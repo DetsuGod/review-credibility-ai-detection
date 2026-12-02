@@ -1,0 +1,1295 @@
+# CHI TIẾT CÔNG VIỆC THEO ID — ĐỒ ÁN DS317, NHÓM 4
+
+> Tài liệu nội bộ. Quy tắc chung đầy đủ ở `README.md`. ID khớp 1–1 với sheet **Công việc theo tuần** trong `08_QuanLyNhom/PhanCong/PhanCong_DS317_Nhom4.xlsx` và với plan `KE_HOACH_DO_AN_DS317.md`. Khi đổi task, sửa plan + bảng phân công rồi sinh lại file này; không sửa tay riêng file này.
+
+## Cách dùng
+
+- Tìm việc của mình ở **mục 1** (theo người), rồi đọc chi tiết ở **mục 3** (theo tuần).
+- **Cần kết quả của**: ID phải xong trước khi bắt đầu; `--` là làm được ngay.
+- **Kết quả dùng cho**: ID đang chờ việc này; sắp trễ thì báo nhóm.
+- **Xong khi**: tiêu chí để đổi Trạng thái sang *Xong* trong bảng phân công, kèm link minh chứng.
+- Kiệt là nhóm trưởng. Việc "Cả nhóm" thì mỗi người làm phần của mình.
+
+## Quy tắc chung (áp dụng cho mọi ID, xem plan mục 16)
+
+1. Đọc dữ liệu chỉ qua `load_split(name)`; **không chia lại tập** sau task 11.
+2. Mọi đặc trưng hoặc mô hình có học tham số chỉ fit trên train (OOF theo cột `fold`). Chọn mô hình, siêu tham số, τ trên OOF/val.
+3. **Không ai mở test**, trừ Lâm ở task 51, đúng 1 lần.
+4. Mỗi con số và mỗi lượt huấn luyện có **notebook chạy hết, giữ nguyên output**; huấn luyện lưu checkpoint định kỳ + tốt nhất, khoá SHA-256 vào `05_Model/checkpoint_lock.json`.
+5. Mỗi lượt chạy ghi 1 dòng `06_Results/nhat_ky_thuc_nghiem.csv`. Số không có notebook và nhật ký thì không đưa vào báo cáo, slide, demo.
+6. Code nằm trong `03_SourceCode/src/`; notebook chỉ gọi `src`, không chép logic. Không dùng đường dẫn tuyệt đối.
+7. Dùng công cụ AI thì ghi `08_QuanLyNhom/khai_bao_cong_cu_AI.md`.
+8. **Seed: mọi thứ dùng 317** (chia tập, fold, huấn luyện, Optuna, bootstrap, KMeans/GMM/IsolationForest/UMAP, MinHash, xáo trộn, tăng cường). Ngoại lệ: các lượt **chạy 5 seed** đo ổn định dùng 2026–2030; dữ liệu sinh bằng LLM qua CLI (không đặt seed được) thì sinh một lần rồi đóng băng bằng SHA-256. Đọc seed từ `configs/seeds.yaml`; chỗ nào không áp được thì báo Kiệt trước khi chạy.
+9. **Notebook GV** (`TaiLieu/NotebookGV/`, xem README ở đó): task có dòng "Notebook GV" thì đọc các mục đó trước khi làm; công thức (độ đo CLDL, AccTEMPO, PSI, Silhouette…) phải khớp notebook GV; tái dùng hàm thì ghi nguồn trong docstring.
+
+## 1. Việc theo người
+
+| Người | Số việc | ID |
+|---|---|---|
+| Lên | 10 | 2, 4, 10, 11, 12, 21, 29, 31, 38, 53 |
+| Khánh | 10 | 5, 14, 15, 22, 27, 32, 39, 43, 46, 48 |
+| Hải | 9 | 6, 7, 16, 23, 25, 33, 34, 40, 59 |
+| Lâm | 11 | 13, 17, 18, 24, 26, 35, 41, 42, 47, 51, 52 |
+| Kiệt | 14 | 3, 8, 9, 19, 20, 28, 30, 36, 37, 44, 49, 50, 54, 56 |
+| Cả nhóm | 11 | 1, 45, 55, 57, 58, 60, 61, 62, 63, 64, 65 |
+
+## 2. Chuỗi phụ thuộc dài nhất (đường găng)
+
+Trễ bất kỳ ID nào dưới đây là trễ cả đồ án:
+
+**2** (Lên) → **10** (Lên) → **11** (Lên) → **13** (Lâm) → **14** (Khánh) → **21** (Lên) → **29** (Lên) → **30** (Kiệt) → **37** (Kiệt) → **50** (Kiệt) → **51** (Lâm) → **55** (Cả nhóm) → **57** (Cả nhóm) → **60** (Cả nhóm) → **61** (Cả nhóm) → **62** (Cả nhóm)
+
+Ngoài ra, task **11** (khoá split) và **13** (harness đánh giá) có nhiều việc chờ nhất: task 11 được 6 việc dùng, task 13 được 6 việc dùng.
+
+## 3. Chi tiết theo tuần
+
+### T0 — Khởi động (02–06/12/2026)
+
+Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
+
+#### [1] Đọc plan; điền tên vào sheet Phân công; tạo nhóm chat và chốt lịch họp
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** Sheet Phân công đã điền
+- **Mục plan:** 5, 20
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 9
+- **Các bước:**
+  1. **Đọc plan trước buổi họp đầu**
+     - Mỗi người đọc hết `KE_HOACH_DO_AN_DS317.md` và file này.
+     - Ghi câu hỏi chưa rõ vào nhóm chat, đánh số để buổi họp trả lời lần lượt.
+  2. **Phân vai (đã chốt)**
+     - Lên: dữ liệu, CLDL, phân tích; Khánh: Tầng 2 ML/DL, kiến trúc và BI, giám sát; Hải: Tầng 2 Transformer/LLM; Lâm: Tầng 1, tích hợp, đánh giá, demo; Kiệt: nhóm trưởng, làm giàu.
+     - Mở `PhanCong_DS317_Nhom4.xlsx`, sheet Phân công, điền MSSV và email vào ô vàng.
+  3. **Công cụ làm việc**
+     - Tạo nhóm chat; chốt giờ họp cố định mỗi tuần (ví dụ 20:00 Chủ nhật).
+     - Mỗi người tạo/kiểm tra tài khoản Kaggle đã xác minh số điện thoại (bắt buộc để dùng GPU), tài khoản GitHub; gửi username cho Kiệt để được mời vào repo.
+- **Xong khi:** Sheet Phân công đủ MSSV; có lịch họp; Kiệt đã nhận đủ username GitHub và Kaggle.
+
+#### [2] Tải 2 nguồn thô (S1 Amazon labelled, S2 Salminen 2022); kiểm tra giấy phép và nguồn gốc nhãn Giả của S1; đếm lại số dòng/cột
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 04_Data/raw/NGUON.md + SHA-256 file thô
+- **Mục plan:** 3.1
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 10
+- **Các bước:**
+  1. **Tải dữ liệu gốc**
+     - S1: bộ Amazon có nhãn Thật/Giả (`Amazon_Reviews.txt`). S2: fake reviews dataset của Salminen et al. (2022).
+     - Tải từ trang nguồn gốc, **không** lấy file đã xử lý trong `Đồ án cũ/`.
+     - Đặt vào `04_Data/raw/` (thư mục này không commit lên git, chỉ để trên Drive).
+  2. **Ghi nguồn**
+     - Tạo `04_Data/raw/NGUON.md`: tên bộ dữ liệu, link, giấy phép, ngày tải, trích dẫn bài gốc.
+     - Tính SHA-256 từng file (`hashlib.sha256` trong Python, hoặc `Get-FileHash` trên PowerShell) và ghi vào `NGUON.md`.
+  3. **Đếm lại bằng code**
+     - Tạo notebook `notebooks/00_kiem_tra_du_lieu_tho.ipynb`.
+     - Đọc từng file, in số dòng, số cột, tên cột, kiểu dữ liệu, số ô trống mỗi cột, phân bố nhãn.
+     - Chạy hết, **giữ nguyên output**, commit notebook.
+  4. **Tìm hiểu nhãn Giả của S1 được tạo thế nào**
+     - Đọc bài báo/trang mô tả của S1: nhãn do người gán, do bộ lọc của sàn, hay suy từ VERIFIED_PURCHASE (VP)?
+     - Trong notebook, lập bảng chéo LABEL × VP. Nếu một giá trị VP gần như chỉ đi với một nhãn thì ghi rõ đây là dấu hiệu rò nhãn.
+     - Viết 1 đoạn kết luận vào `NGUON.md`.
+- **Xong khi:** Hai file thô có hash trong `NGUON.md`; notebook đếm dòng/cột/nhãn có output; có đoạn kết luận về nguồn gốc nhãn S1.
+- **Lưu ý:** Nếu nhãn S1 suy ra từ VP: báo cả nhóm ngay, vì Tầng 2 phải luôn báo cáo bản chỉ văn bản (mục 3.1).
+
+#### [3] Tạo repo GitHub riêng tư và thư mục Drive; đẩy cây thư mục; dựng khung src/ (paths, config, logger), requirements.txt, .gitignore; mời cả nhóm
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** Repo GitHub; Drive; 03_SourceCode/src/
+- **Mục plan:** 15, 16, 20
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 10, 13, 14
+- **Các bước:**
+  1. **Repo và Drive**
+     - Tạo repo GitHub **riêng tư** (ví dụ `ds317-nhom4`), mời 4 thành viên quyền Write.
+     - Tạo thư mục Drive chung `DS317_Nhom4/` với `04_Data/raw/` và `05_Model/` (chứa file lớn), chia quyền Editor cho cả nhóm.
+  2. **Cây thư mục**
+     - Tạo đúng cây ở plan mục 15; thư mục rỗng đặt file `.gitkeep` để git giữ lại.
+     - Commit đầu tiên: "Khởi tạo cây thư mục".
+  3. **Khung `03_SourceCode/src/`**
+     - Tạo các thư mục package: `data`, `quality`, `eda`, `mining`, `enrich`, `models/tier1`, `models/tier2`, `pipeline`, `eval`, `monitor`, `serve`; mỗi thư mục có `__init__.py` rỗng; thêm `src/__init__.py`.
+     - `src/paths.py`: `ROOT = Path(__file__).resolve().parents[2]` (trỏ về `DoAnFinal/`), cùng các hằng `DATA`, `RESULTS`, `MODEL`.
+     - `src/config.py`: hàm `load_config(name)` đọc `configs/<name>.yaml`.
+     - `src/logger.py`: hàm `get_logger(name)` dùng chung định dạng log.
+     - `configs/seeds.yaml`: `default: 317` (dùng cho mọi thứ) và `stability: [2026, 2027, 2028, 2029, 2030]` (chỉ cho lượt chạy 5 seed). Viết hàm `src.config.seed()` trả về 317 để mọi code gọi, không gõ số trực tiếp.
+  4. **Môi trường**
+     - `requirements.txt` ghim phiên bản (ví dụ `pandas==2.2.*`, `scikit-learn==1.5.*`, `lightgbm`, `torch`, `transformers`, `optuna`, `streamlit`, `datasketch`, `cleanlab`, `pytest`).
+     - `.gitignore`: `04_Data/raw/`, `*.pt`, `*.bin`, `*.safetensors`, `.env`, `__pycache__/`, `.ipynb_checkpoints/`.
+     - `03_SourceCode/README.md`: cách tạo môi trường, cài thư viện, chạy notebook từ thư mục `03_SourceCode`.
+  5. **Thử trên máy khác**
+     - Nhờ 1 thành viên clone, cài, chạy `python -c "import src.paths; print(src.paths.ROOT)"`.
+- **Xong khi:** Cả nhóm clone được; cài `requirements.txt` không lỗi; lệnh import `src.paths` in đúng đường dẫn.
+
+#### [4] Điền ≥ 3 bài vào Plan.xlsx (nguồn dữ liệu S1/S2, CLDL)
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
+- **Mục plan:** 6.0, 13 (BT 1)
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Chọn bài**
+     - Bài gốc công bố S1; bài Salminen et al. (2022) của S2; ≥ 1 bài về đo CLDL (ví dụ TEMPO-DQ, Nguyen et al.).
+  2. **Điền `BaiTap/01_KhaoSatTongQuan/Plan.xlsx`**
+     - Theo đúng 6 sheet đang có; mỗi bài ghi: tên, năm, nơi công bố, loại (kinh điển/công nghệ), trạng thái "mới", tóm tắt 2–3 câu.
+     - Lấy BibTeX từ Google Scholar, kiểm theo `Instruction-Review-Ref.md`.
+- **Xong khi:** ≥ 3 bài trong Plan.xlsx đủ cột, có BibTeX.
+
+#### [5] ≥ 4 bài kinh điển Tầng 2 (review giả do người viết), nhánh ML/DL, vào Plan.xlsx
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
+- **Mục plan:** 6.0, 6.2
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 15
+- **Các bước:**
+  1. **Tìm bài kinh điển Tầng 2 (review giả do **người** viết)**
+     - Gợi ý: Jindal & Liu (2008), Ott et al. (2011), Mukherjee et al. (2013); tìm thêm qua "opinion spam detection", "deceptive review detection".
+     - Nhánh của Khánh: phương pháp đặc trưng thủ công, SVM, NB, CNN/LSTM.
+  2. **Ghi vào Plan.xlsx**
+     - Mỗi bài: dữ liệu dùng, phương pháp, kết quả chính, loại = kinh điển, trạng thái = mới.
+     - Nhắn Hải danh sách để không trùng.
+- **Xong khi:** ≥ 4 bài kinh điển nhánh ML/DL trong Plan.xlsx, không trùng Hải.
+
+#### [6] ≥ 4 bài kinh điển Tầng 2 (review giả do người viết), nhánh Transformer/LLM, vào Plan.xlsx
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
+- **Mục plan:** 6.0, 6.2
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 16
+- **Các bước:**
+  1. **Tìm bài kinh điển Tầng 2 nghiêng về biểu diễn ngôn ngữ**
+     - Các bài đầu tiên dùng word embedding, BERT, RoBERTa cho phát hiện review giả.
+     - Đối chiếu danh sách với Khánh để không trùng.
+  2. **Ghi vào Plan.xlsx**
+     - Như task 5: dữ liệu, phương pháp, kết quả, loại, trạng thái.
+- **Xong khi:** ≥ 4 bài kinh điển nhánh Transformer/LLM trong Plan.xlsx.
+
+#### [7] Chuyển 9 bài trong Tài nguyên/paper và các bài đã tái lập ở đồ án cũ vào Plan.xlsx, đánh dấu "đã có" (Tầng 1)
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
+- **Mục plan:** 6.0, 6.3
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 17
+- **Các bước:**
+  1. **Chuyển bài có sẵn**
+     - 9 PDF trong `Tài nguyên/paper/`: 5 bài ở `2 nhãn AI và Human real/`, 4 bài ở `3 nhãn/`.
+     - Mỗi bài một dòng trong Plan.xlsx, trạng thái "đã có", gắn "Tầng 1".
+  2. **Bài đã tái lập ở đồ án cũ**
+     - CoCoNUTS/CoCoDet, DeBERTaV3, DistilBERT, các mô hình cổ điển, đề xuất 2 tầng của Zhao et al.
+     - Ghi thêm cột đường dẫn tới code cũ (lấy từ bảng mục 6.3) để Lâm rà soát nhanh.
+- **Xong khi:** Plan.xlsx có đủ bài Tầng 1 đã có, mỗi bài có đường dẫn code cũ nếu có.
+
+#### [8] Bắt đầu bảng khảo sát các cách làm giàu; đưa vào Plan.xlsx
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
+- **Mục plan:** 9.2, 13
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** 19
+- **Các bước:**
+  1. **Lập khung bảng khảo sát làm giàu (sheet mới trong Plan.xlsx hoặc file riêng)**
+     - Cột: tên bài, năm, ngang (thêm cột) hay dọc (thêm dòng), ngữ cảnh khai thác (sản phẩm, ngôn ngữ, ngữ nghĩa, nhóm, hồi quy…), dữ liệu cần, rủi ro rò rỉ, chi phí, bằng chứng trong bài.
+  2. **Điền 3 bài nền**
+     - Sennrich et al. (2016) back-translation; Wei & Zou (2019) EDA; Kobayashi (2018) contextual augmentation.
+- **Xong khi:** Bảng có cấu trúc cố định và ≥ 3 dòng.
+
+#### [9] Khung Thuyết minh 13 mục; chốt ngày báo cáo chính thức
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 08_QuanLyNhom/ThuyetMinh/ (bản khung)
+- **Mục plan:** 2, 13 (BT 4)
+- **Cần kết quả của:** 1
+- **Kết quả dùng cho:** 20
+- **Các bước:**
+  1. **Khung Thuyết minh**
+     - Lấy mẫu 13 mục trong `ThucHanh/` (Lab 3), tạo file trong `08_QuanLyNhom/ThuyetMinh/`.
+     - Dưới mỗi mục ghi tên người viết và hạn (cuối T1).
+  2. **Điền sẵn từ plan**
+     - Bối cảnh doanh nghiệp (mục 2.1), 5 thành phần bài toán (mục 2.2), hàm f(x) và tham số τ₁, τ₂ (mục 2.3).
+  3. **Chốt ngày báo cáo chính thức**
+     - Hỏi lịch lớp, chốt ngày; nếu khác T8 thì dời các mốc T6–T8 trong bảng phân công và báo cả nhóm.
+- **Xong khi:** File khung đủ 13 mục, mỗi mục có người viết; ngày báo cáo đã chốt.
+
+### T1 — Dữ liệu + bài toán (07–13/12/2026)
+
+Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val*
+
+#### [10] build_dataset: lược đồ hợp nhất, khử trùng (chính xác + gần trùng), audit rò lối tắt (s_leak)
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** scripts/00_build_dataset.py; bảng s_leak
+- **Mục plan:** 3.2, 3.3, 3.4
+- **Notebook GV:** C4 §4.2 (rule engine 6 loại điều kiện), §5.4 (probe s_leak bằng Macro-AUC); C5 §4.2 (làm sạch có cách ly); C7 §7.3 (kiểm rò rỉ trước khi huấn luyện)
+- **Cần kết quả của:** 2, 3
+- **Kết quả dùng cho:** 11
+- **Các bước:**
+  1. **Đọc và chuẩn hoá**
+     - Viết `scripts/00_build_dataset.py`; mỗi bước là một hàm trong `src/data/`.
+     - Đọc 2 file thô, kiểm SHA-256 khớp `NGUON.md` (lệch thì dừng).
+     - Đổi tên cột về lược đồ hợp nhất mục 3.3; cột nguồn không có thì để trống; thêm `source` = S1/S2 và `review_id` duy nhất.
+  2. **Kiểm tra hợp lệ**
+     - rating ∈ {1..5}; VP ∈ {Y, N}; văn bản UTF-8, không rỗng; nhãn thuộc tập cho phép.
+     - Dòng vi phạm: ghi vào `log_invalid.csv` kèm lý do, không xoá im lặng.
+  3. **Khử trùng**
+     - Trùng chính xác: so văn bản sau khi chuẩn hoá khoảng trắng và chữ thường.
+     - Gần trùng: MinHash/LSH (thư viện `datasketch`), shingle 5 từ, ngưỡng Jaccard ≥ 0,9; chạy trong từng nguồn và giữa hai nguồn.
+     - Cùng văn bản mà khác nhãn: loại cả nhóm, ghi `log_conflict.csv`.
+     - Lưu `cluster_dup_id` của S2 để task 11 nhóm khi chia tập.
+  4. **Gán nhãn theo tầng (bảng mục 3.2)**
+     - `y_t1` ∈ {AI, Người}; `y_t2` ∈ {Thật, Giả} chỉ cho S1; `y_3lop` cho S1 và S2-CG; S2-OR để trống `y_t2`, `y_3lop`.
+  5. **Audit rò lối tắt (bảng `s_leak`)**
+     - Với từng đặc điểm đơn lẻ: thiếu VP, category, có dấu câu cuối, độ dài, có HTML entity, có nháy cong.
+     - Huấn luyện LR một biến (5-fold) để đoán `y_t1` và đoán `source`; ghi AUC. AUC gần 1 là lối tắt nguy hiểm.
+     - Lưu `06_Results/b3_eda/s_leak.csv`.
+  6. **Notebook chứng minh**
+     - `notebooks/01_build_dataset.ipynb` gọi script, in số dòng trước/sau mỗi bước, bảng `s_leak`; giữ output.
+- **Xong khi:** Chạy lại script 2 lần ra cùng file (cùng hash); có log hợp lệ, log khử trùng, bảng `s_leak`.
+
+#### [11] Chia tập 1 lần (70/15/15, nhóm theo sản phẩm / cụm gần trùng, seed 317) và khoá hash
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 04_Data/processed/ + HASHES.json
+- **Mục plan:** 3.5
+- **Notebook GV:** C7 §2.3, §6.4 (4 kiểu rò rỉ làm điểm "đẹp giả"), §4.5 (PSI giữa các split); C4 §9 lỗi 11 (không SMOTE/điền khuyết trước khi chia)
+- **Cần kết quả của:** 10
+- **Kết quả dùng cho:** 12, 13, 14, 21, 25, 29
+- **Các bước:**
+  1. **Chia tập một lần**
+     - Seed 317; tỷ lệ 70/15/15; phân tầng theo `y_3lop` (S2-OR theo `y_t1`).
+     - Nhóm để không rò thực thể: S1 theo `PRODUCT_ID`, S2 theo `cluster_dup_id`; dùng `StratifiedGroupKFold` (tách thành 20 fold rồi gộp 14/3/3 để ra 70/15/15).
+  2. **Fold cho OOF**
+     - Trong train tạo cột `fold` ∈ {0..4} bằng `StratifiedGroupKFold(5)` cùng nhóm.
+     - Mọi người dùng cột này để sinh OOF; không ai tự chia fold riêng.
+  3. **Kiểm tra sau khi chia**
+     - 0 văn bản trùng giữa train/val/test; 0 sản phẩm nằm ở 2 tập.
+     - PSI của độ dài, rating, nhãn giữa các tập < 0,1.
+     - Viết thành `tests/test_split.py`, chạy `pytest` xanh.
+  4. **Khoá hash**
+     - Lưu `04_Data/processed/{train,val,test}.parquet`.
+     - Ghi SHA-256 từng file và hash từng dòng (theo `review_id`) vào `04_Data/processed/HASHES.json`.
+  5. **Hàm đọc dùng chung**
+     - `src/data/load_split(name)`: đọc file, kiểm hash với `HASHES.json`, lệch thì báo lỗi và dừng.
+     - Gửi cả nhóm cách dùng: `from src.data import load_split; tr = load_split("train")`.
+- **Xong khi:** Ba file split có hash; `load_split` chạy được; `pytest` xanh. Từ đây không ai được chia lại tập.
+- **Lưu ý:** Task găng: 6 việc đang chờ task này.
+
+#### [12] Từ điển dữ liệu; EDA ≥ 8 hình, mỗi hình có câu hỏi, số liệu, nhận định nghiệp vụ, hành động
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 06_Results/b3_eda/
+- **Mục plan:** 3.7, 3 (PDF Bước 3)
+- **Notebook GV:** C5 §2.6, §3.6 (Tukey), §9 lỗi 7 (quy tắc chọn biểu đồ); mẫu "insight → hành động → KPI" ở §8 mọi notebook
+- **Cần kết quả của:** 11
+- **Kết quả dùng cho:** 27
+- **Các bước:**
+  1. **Từ điển dữ liệu**
+     - Bảng mỗi cột: tên, kiểu, loại (structured/semi-structured/unstructured), ý nghĩa, nguồn, tỷ lệ thiếu theo nguồn, ví dụ giá trị.
+  2. **EDA 8 biểu đồ (danh sách mục 3.7)**
+     - Chỉ dùng **train**, trừ biểu đồ 1 (phân bố nhãn theo split).
+     - Mỗi biểu đồ ghi 5 ý: câu hỏi, số liệu, nhận định nghiệp vụ, hành động, nguồn số (giữ format E3 cũ).
+     - Lưu hình PNG vào `06_Results/b3_eda/`.
+  3. **Bảng tiền xử lý**
+     - Mẫu: phát hiện – hành động – lý do (ví dụ: "VP thiếu 100% ở S2 → không dùng VP ở Tầng 1 → tránh lối tắt").
+  4. **Notebook**
+     - `notebooks/03_eda.ipynb`, giữ output.
+- **Xong khi:** `06_Results/b3_eda/` có từ điển, 8 hình kèm nhận định, bảng tiền xử lý.
+
+#### [13] Harness đánh giá dùng chung, xong đầu tuần (độ đo, bootstrap theo nhóm, nhật ký); baseline Tầng 1 trên val
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** src/eval/; nhật ký thực nghiệm
+- **Mục plan:** 10.1, 10.3, 6.1
+- **Notebook GV:** C7 §4.1–4.4 (độ đo nhị phân, đa lớp, ROC/PR), §4.7 (bootstrap theo cụm, bootstrap ghép cặp), §5.1–5.3 (đối chiếu sklearn)
+- **Cần kết quả của:** 3, 11
+- **Kết quả dùng cho:** 14, 18, 20, 21, 24, 26
+- **Các bước:**
+  1. **Harness đánh giá `src/eval/` (xong **đầu tuần**)**
+     - Hàm `evaluate(pred_file)` nhận file dự đoán có cột `review_id, y_true, p` (và `y_pred` nếu có).
+     - Tính đủ độ đo mục 10.1: Accuracy, Precision, Recall, F1, Macro-F1, Balanced Acc, MCC, Cohen's κ, ROC-AUC, PR-AUC, FPR tố oan.
+     - `bootstrap_ci(a, b)`: CI95 cặp theo sản phẩm, B = 2000, seed 317.
+     - `log_run(...)`: thêm 1 dòng vào `06_Results/nhat_ky_thuc_nghiem.csv` đúng các cột ở mục 16.
+     - Viết `tests/test_eval.py` so với `sklearn.metrics` trên dữ liệu nhỏ.
+  2. **Baseline Tầng 1**
+     - TF-IDF (1–2 gram) + LogisticRegression, đầu vào chỉ văn bản.
+     - OOF trên train theo cột `fold`: huấn luyện trên 4 fold, dự đoán fold còn lại; rồi fit toàn train để chấm val.
+     - Lưu `oof_tier1_baseline.parquet` và `val_tier1_baseline.parquet`; ghi nhật ký.
+  3. **Hướng dẫn nhóm**
+     - Gửi đoạn code mẫu 5 dòng cách gọi `evaluate` và `log_run`.
+- **Xong khi:** Khánh gọi được harness; baseline Tầng 1 có số val, file OOF và 1 dòng nhật ký.
+
+#### [14] Chạy 2 baseline Tầng 2 trên val (quy tắc hiện trạng, mô hình đơn giản)
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Số val trong nhật ký thực nghiệm
+- **Mục plan:** 6.1 (bước 5), 6.2
+- **Notebook GV:** C7 §3.8 (nghịch lý Accuracy), §7.6 (≥ 3 phương pháp có baseline, DummyClassifier)
+- **Cần kết quả của:** 3, 11, 13
+- **Kết quả dùng cho:** 18, 20, 21, 22, 26
+- **Các bước:**
+  1. **Baseline nghiệp vụ**
+     - Quy tắc hiện trạng: VP = N thì Giả, còn lại Thật. Áp lên val (chỉ S1), chấm bằng harness.
+  2. **Baseline mô hình đơn giản Tầng 2**
+     - TF-IDF + LR, chạy 2 bản: (a) chỉ văn bản; (b) văn bản + rating + VP (one-hot).
+     - Sinh OOF trên train theo cột `fold`; fit toàn train rồi chấm val.
+  3. **Lưu và ghi**
+     - Lưu file OOF và val cho cả 2 bản (task 21 dùng OOF để đo Accuracy của dữ liệu).
+     - Ghi nhật ký; notebook `kaggle/` hoặc `notebooks/06_baseline_tier2.ipynb` giữ output.
+- **Xong khi:** 3 kết quả val (quy tắc, LR văn bản, LR văn bản + meta) trong nhật ký; có file OOF.
+
+#### [15] Khảo sát bài công nghệ Tầng 2 nhánh ML/DL (tổng ≥ 8 bài cùng bài kinh điển) theo 5 tiêu chí chọn SOTA
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** 06_Results/b6_mo_hinh/khao_sat_sota_tang2.md
+- **Mục plan:** 6.1, 6.2
+- **Cần kết quả của:** 5
+- **Kết quả dùng cho:** 20, 22
+- **Các bước:**
+  1. **Tìm bài công nghệ gần đây (≤ 5 năm) nhánh ML/DL**
+     - Từ khoá: "fake review detection" + "graph", "behavioral features", "deep learning", "YelpChi", "Amazon"; ưu tiên bài có code.
+  2. **Đánh giá theo 5 tiêu chí mục 6.1**
+     - Bình duyệt, đúng bài toán Tầng 2, dữ liệu gần đề tài, tái lập được, chạy được trên Kaggle.
+  3. **Điền `06_Results/b6_mo_hinh/khao_sat_sota_tang2.md`**
+     - Cột: paper, năm, nơi công bố, họ, dữ liệu, kết quả bài báo, có code không, chi phí, chọn/loại, lý do.
+     - Cuối file: đề xuất 2–3 ứng viên để chốt ở task 22.
+- **Xong khi:** Tổng ≥ 8 bài (kể cả kinh điển ở task 5) đã đánh giá; có đề xuất ứng viên.
+
+#### [16] Khảo sát bài công nghệ Tầng 2 nhánh Transformer/LLM (tổng ≥ 8 bài cùng bài kinh điển); dựng notebook Kaggle
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** khao_sat_sota_tang2.md; 03_SourceCode/kaggle/
+- **Mục plan:** 6.1, 6.2, 16
+- **Cần kết quả của:** 6
+- **Kết quả dùng cho:** 20, 23, 25
+- **Các bước:**
+  1. **Khảo sát nhánh Transformer/LLM**
+     - Như task 15: fine-tune encoder (BERT, RoBERTa, DeBERTa), LLM LoRA, zero-shot/in-context.
+     - Ghi vào cùng file `khao_sat_sota_tang2.md`, phần riêng.
+  2. **Notebook Kaggle mẫu dùng chung (`03_SourceCode/kaggle/_mau.ipynb`)**
+     - Đọc split từ Kaggle Dataset riêng tư, kiểm hash bằng `HASHES.json`.
+     - Đặt seed 317 (lượt chạy 5 seed thì nhận seed từ `stability`); huấn luyện; lưu checkpoint mỗi epoch và checkpoint tốt nhất theo val (kèm optimizer, scheduler, seed).
+     - Có đoạn **resume**: nếu đã có checkpoint thì nạp và chạy tiếp.
+     - Cuối notebook: tính SHA-256 checkpoint, gọi `log_run`, xuất file dự đoán OOF/val.
+     - Hướng dẫn: Save Version → Save & Run All, tải `.ipynb` có output về repo.
+  3. **Chia sẻ**
+     - Gửi Khánh, Lâm; thử resume một lần cho chắc.
+- **Xong khi:** ≥ 8 bài nhánh Transformer/LLM; notebook mẫu chạy được và resume được.
+
+#### [17] Rà soát các bản tái lập Tầng 1 của đồ án cũ (paper gốc, tái lập đúng không, code chạy không, giữ/bỏ)
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 06_Results/b6_mo_hinh/khao_sat_sota_tang1.md
+- **Mục plan:** 6.3
+- **Cần kết quả của:** 7
+- **Kết quả dùng cho:** 20, 24, 25
+- **Các bước:**
+  1. **Lấy danh sách**
+     - Các bản tái lập cũ ở bảng mục 6.3 và các bài Hải đã chuyển vào Plan.xlsx (task 7).
+  2. **Rà từng bản theo 4 câu**
+     - Có paper gốc và trích dẫn đúng không?
+     - Làm đúng bài báo (kiến trúc, loss, siêu tham số) hay chỉ lấy cảm hứng?
+     - Code còn chạy với thư viện hiện tại không (chạy thử 1 epoch/1 fold nhỏ)?
+     - Giữ hay bỏ, lý do.
+  3. **Ghi `06_Results/b6_mo_hinh/khao_sat_sota_tang1.md`**
+     - Mỗi bản 1 dòng; cột "người chạy lại": Lâm cho họ cổ điển/ML, Hải cho họ Transformer.
+- **Xong khi:** Bảng rà soát đủ các bản cũ, mỗi bản có quyết định giữ/bỏ và người chạy lại.
+- **Lưu ý:** Không dùng lại số cũ: số cũ chạy trên bài 3 lớp phẳng và split cũ.
+
+#### [18] Đề xuất ngưỡng chấp nhận từ số val của baseline 2 tầng; ghi vào PRE_REGISTRATION
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 06_Results/PRE_REGISTRATION.md (ngưỡng)
+- **Mục plan:** 10.2
+- **Notebook GV:** C7 §2.5–2.7 (chọn độ đo), §6.1 (tỉ lệ lớp dương ảnh hưởng Accuracy/ROC-AUC/PR-AUC)
+- **Cần kết quả của:** 13, 14
+- **Kết quả dùng cho:** 20
+- **Các bước:**
+  1. **Lấy số baseline**
+     - Số val của task 13 (Tầng 1) và task 14 (Tầng 2); ghép thử 2 baseline để có Macro-F1 3 lớp.
+  2. **Đề xuất ngưỡng KPI-01…04 (bảng mục 10.2)**
+     - Mỗi KPI ghi: số đề xuất, so với baseline cao hơn bao nhiêu, vì sao mức đó hợp lý với nghiệp vụ kiểm duyệt.
+     - Chọn α (trần tỷ lệ tố oan) dùng khi chọn τ.
+  3. **Ghi `06_Results/PRE_REGISTRATION.md`**
+     - Phần "Ngưỡng chấp nhận"; gửi Kiệt duyệt ở task 20.
+- **Xong khi:** PRE_REGISTRATION có số cụ thể cho 4 KPI và α, có lập luận.
+
+#### [19] Khảo sát ≥ 12 bài về làm giàu và tăng cường; lập bảng ngang/dọc, ngữ cảnh, rủi ro rò rỉ
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** Bảng khảo sát làm giàu
+- **Mục plan:** 9.2
+- **Cần kết quả của:** 8
+- **Kết quả dùng cho:** 20, 28, 44
+- **Các bước:**
+  1. **Khảo sát ≥ 12 công trình**
+     - Làm giàu ngang (thêm đặc trưng: phong cách, ngữ cảnh sản phẩm, perplexity, láng giềng) và dọc (tăng cường: back-translation, EDA, paraphrase).
+     - Ưu tiên bài trên review/phát hiện văn bản giả.
+  2. **Điền bảng của task 8**
+     - Thêm cột "dùng được với S1/S2 không" và "ảnh hưởng tới Tầng 1 không" (ví dụ paraphrase bằng LLM làm review người giống AI).
+- **Xong khi:** ≥ 12 dòng, mỗi dòng có đánh giá dùng được hay không.
+
+#### [20] Thuyết minh v1 (cả nhóm góp); duyệt ngưỡng chấp nhận do Lâm đề xuất; nộp cô
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 08_QuanLyNhom/ThuyetMinh/ (v1)
+- **Mục plan:** 2, 13 (BT 4), 10.2
+- **Cần kết quả của:** 9, 13, 14, 15, 16, 17, 18, 19
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Gom nội dung**
+     - Bài toán (Kiệt); dữ liệu (Lên, từ task 2, 10–12); SOTA và khoảng trống (Khánh, Hải, Lâm từ task 15–17); làm giàu (Kiệt, task 19); độ đo và ngưỡng (Lâm, task 13, 18).
+  2. **Kiểm đủ 4 ý của `ThucHanh/.../plan.md`**
+     - (1) bài toán có tham số và hàm toán học; (2) quy trình nghiệp vụ Đăng/Hàng đợi/Chặn; (3) khoảng trống kỹ thuật sau khảo sát; (4) mục tiêu phương pháp (2 tầng, Hướng 1).
+  3. **Duyệt ngưỡng**
+     - Đọc đề xuất của Lâm (task 18), đồng ý hoặc yêu cầu sửa; ghi tên người duyệt và ngày vào PRE_REGISTRATION.
+  4. **Nộp**
+     - Xuất PDF + DOCX, nộp cô; lưu bản nộp vào `08_QuanLyNhom/ThuyetMinh/v1/`.
+- **Xong khi:** Thuyết minh v1 đã nộp; ngưỡng chấp nhận đã duyệt.
+
+### T2 — CLDL + chốt danh sách phương pháp (14–20/12/2026)
+
+Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi tầng có số val*
+
+#### [21] Bước 4: bộ rule, 6 khía cạnh ở mức hạt (Accuracy = 1 − tỷ lệ nghi sai nhãn, confident learning trên OOF baseline), 4 cách cải thiện, đo trước/sau, AccTEMPO
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 06_Results/b4_cldl/
+- **Mục plan:** 7.1–7.4
+- **Notebook GV:** C4 toàn bộ: §2.2–2.6, §4.1–4.4 (độ đo, rule engine, AccTEMPO, cảnh báo), §7.3–7.9 (case), §9 (quy ước tính; MCC/κ chuẩn hoá (x+1)/2; s_leak tốt nhất là 0,5; đo lại bằng cùng bộ độ đo)
+- **Cần kết quả của:** 11, 13, 14
+- **Kết quả dùng cho:** 29, 43
+- **Các bước:**
+  1. **Bộ quy tắc**
+     - Viết `06_Results/b4_cldl/QUALITY_RULES.csv`: Mã – Khía cạnh – Tiêu chí – Ngưỡng – Mức độ (format cũ), cho lược đồ mới.
+     - Thêm Q-19 (rò rỉ theo nhãn, dùng `s_leak`) và Q-20 (tính kịp thời của nguồn sinh).
+  2. **Cài 6 khía cạnh ở mức hạt (1 review) trong `src/quality/`**
+     - Mỗi khía cạnh 1 hàm trả về điểm từng dòng và điểm tổng; công thức theo bảng mục 7.2.
+     - Accuracy: (1) kiểm ánh xạ nhãn đúng đặc tả nguồn; (2) chạy `cleanlab.filter.find_label_issues` trên xác suất OOF của baseline (task 13, 14); Accuracy = 1 − tỷ lệ dòng nghi sai nhãn. Chỉ đo, không sửa nhãn.
+     - Timeliness: max(0; 1 − tuổi / độ biến động), ghi nguồn cho độ biến động.
+  3. **Tổng hợp**
+     - Theo phiên bản V0 (thô), V1 (làm sạch), V2 (khử trùng, xử lý VP); theo nguồn; theo nhãn.
+     - Theo 10 lô giả lập (chia theo thứ tự `review_id`), vẽ biểu đồ điểm theo lô; ghi rõ lô là giả lập.
+  4. **4 cải thiện (mục 7.4) và đo trước/sau**
+     - Điền khuyết VP (so với mode, hằng số, −1); chuẩn hoá văn bản; khử trùng gần; hài hoà category.
+     - Đo lại bằng **cùng** bộ hàm; bảng trước/sau và hình so sánh.
+  5. **AccTEMPO (mục 7.3)**
+     - Chọn phương án pha P (P1–P4 hoặc tiền tố văn bản), viết lập luận.
+     - Tính S_perf, S_san+, M3 → M2 → M1; vẽ mặt phẳng chẩn đoán với ngưỡng (0,75; 0,70).
+  6. **Bàn giao cho Khánh**
+     - Hàm `score_quality(df)` và `psi(ref, cur)` import được từ `src.quality`, có docstring, để làm trang BI (task 43).
+  7. **Notebook**
+     - `notebooks/04_cldl.ipynb`, giữ output.
+- **Xong khi:** `06_Results/b4_cldl/` có rule, bảng 6 khía cạnh, trước/sau, AccTEMPO; Khánh gọi được hàm CLDL.
+
+#### [22] Chốt danh sách phương pháp Tầng 2 nhánh ML/DL (bảng 6.2); bắt đầu tái lập; viết phiếu tái lập
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Bảng 6.2; phieu_tai_lap/
+- **Mục plan:** 6.1, 6.2
+- **Cần kết quả của:** 14, 15
+- **Kết quả dùng cho:** 32
+- **Các bước:**
+  1. **Chốt danh sách**
+     - Từ đề xuất ở task 15, chọn phương pháp nhánh ML/DL đạt 5 tiêu chí; điền bảng chốt mục 6.2 (họ, phương thức học, người, kết quả bài báo).
+  2. **Phiếu tái lập (`06_Results/b6_mo_hinh/phieu_tai_lap/<ten>.md`)**
+     - Nguồn code (link repo hoặc "tự cài theo bài"), cấu hình trong bài, điểm khác bài gốc và lý do, chỗ để ghi số bài báo cạnh số nhóm.
+  3. **Đối chiếu bài gốc (nếu được)**
+     - Nếu bài dùng dữ liệu công khai nhóm có, chạy lại đúng thiết lập của bài trước, ghi số vào phiếu.
+- **Xong khi:** Bảng 6.2 phần ML/DL đã chốt; mỗi phương pháp có phiếu tái lập.
+
+#### [23] Chốt danh sách phương pháp Tầng 2 nhánh Transformer/LLM (bảng 6.2); bắt đầu tái lập; viết phiếu tái lập
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** Bảng 6.2; phieu_tai_lap/
+- **Mục plan:** 6.1, 6.2
+- **Cần kết quả của:** 16
+- **Kết quả dùng cho:** 33, 34
+- **Các bước:**
+  1. **Chốt danh sách**
+     - Như task 22, cho nhánh Transformer/LLM.
+  2. **Phiếu tái lập**
+     - Như task 22.
+  3. **Lịch GPU**
+     - Ước lượng giờ GPU mỗi phương pháp (thử 100 bước, nhân lên).
+     - Lập lịch dùng GPU Kaggle theo tuần cho cả nhóm (mỗi tài khoản 30 giờ/tuần), gửi nhóm.
+- **Xong khi:** Bảng 6.2 phần Transformer/LLM đã chốt; có phiếu tái lập; có lịch GPU.
+
+#### [24] Chốt danh sách Tầng 1 (bảng 6.3); chạy lại bản giữ họ cổ điển/ML trên split mới; bổ sung họ còn thiếu
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** Bảng 6.3; phieu_tai_lap/
+- **Mục plan:** 6.3
+- **Notebook GV:** C7 §2.4 (khung 5 tiêu chí chọn thuật toán), §4.6 (thuật toán cốt lõi), §6.8 (chi phí huấn luyện/dự đoán)
+- **Cần kết quả của:** 13, 17
+- **Kết quả dùng cho:** 35
+- **Các bước:**
+  1. **Chốt bảng 6.3**
+     - Từ kết quả rà soát task 17: bản giữ, bản bỏ, họ còn thiếu.
+  2. **Chạy lại bản cổ điển/ML trên split mới**
+     - Bài toán nhị phân AI/Người, chỉ văn bản; OOF trên train, chấm val bằng harness; ghi nhật ký.
+  3. **Bổ sung họ còn thiếu**
+     - Theo quy trình 6.1 (khảo sát nhanh, chọn, tái lập); nếu cần bản LLM thì báo Hải chạy (task 25).
+- **Xong khi:** Bảng 6.3 chốt; Tầng 1 có ≥ 3 phương pháp + baseline có số val.
+- **Lưu ý:** Nếu dùng detector zero-shot bằng GPT-2 thì ghi rõ là chấm "hộp trắng", vì lớp AI do GPT-2 sinh.
+
+#### [25] Chạy lại các bản tái lập Tầng 1 họ Transformer (DeBERTa, DistilBERT, CoCoDet) trên split mới; bổ sung họ LLM nếu Lâm chốt
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** phieu_tai_lap/; nhật ký thực nghiệm
+- **Mục plan:** 6.3, 16
+- **Cần kết quả của:** 11, 16, 17
+- **Kết quả dùng cho:** 35
+- **Các bước:**
+  1. **Chuẩn bị**
+     - Copy notebook Kaggle mẫu (task 16) cho từng mô hình: DeBERTa, DistilBERT, CoCoDet; lấy code cũ từ đường dẫn ở bảng 6.3.
+  2. **Chạy trên split mới**
+     - Nhị phân AI/Người, chỉ văn bản.
+     - OOF: huấn luyện 5 lần theo cột `fold` (cho Lâm chọn τ₁); 1 lần trên toàn train để chấm val.
+     - Lưu checkpoint định kỳ + tốt nhất; ghi SHA-256 vào `05_Model/checkpoint_lock.json`; upload checkpoint lên Drive/HF riêng tư.
+  3. **Ghi kết quả**
+     - Tải `.ipynb` có output về `03_SourceCode/kaggle/`; ghi nhật ký; cập nhật phiếu tái lập.
+  4. **Bản LLM**
+     - Chỉ làm nếu Lâm chốt ở task 24.
+- **Xong khi:** Mỗi mô hình có số val, file OOF, checkpoint khoá hash, phiếu tái lập.
+
+#### [26] Pipeline 2 tầng v0
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** src/pipeline/
+- **Mục plan:** 2.3, 4
+- **Notebook GV:** C7 §7.5 (tiền xử lý đóng gói trong Pipeline)
+- **Cần kết quả của:** 13, 14
+- **Kết quả dùng cho:** 35
+- **Các bước:**
+  1. **Tiền xử lý dùng chung**
+     - `src/serve/preprocess.py`: một hàm `preprocess(df)` dùng cho train, đánh giá và demo.
+  2. **Pipeline 2 tầng `src/pipeline/`**
+     - Nhận g₁ (Tầng 1), g₂ (Tầng 2), τ₁, τ₂; trả nhãn 3 lớp theo hàm f(x) mục 2.3 và hành động Đăng/Hàng đợi/Chặn.
+     - Nếu thiếu metadata thì Tầng 2 dùng mô hình dự phòng chỉ văn bản.
+  3. **Chạy thử**
+     - Dùng 2 baseline làm g₁, g₂, τ = 0,5; chấm Macro-F1 3 lớp trên val bằng harness.
+- **Xong khi:** Pipeline v0 chạy end-to-end trên val, ra nhãn 3 lớp, có 1 dòng nhật ký.
+
+#### [27] Bước 2: sơ đồ 7 thành phần + bảng công nghệ, chọn Delta, star schema, KPI
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** 06_Results/b2_kien_truc_bi/
+- **Mục plan:** 12.1–12.4
+- **Notebook GV:** C5 §2.1–2.6 (5 thành phần BI), §4.3 (OLAP, độ đo không cộng được, partition pruning), §7.2–7.4 (Bronze → Silver → Gold hình sao), §9; C4 §7.7 (cổng chất lượng Bronze → Silver)
+- **Cần kết quả của:** 12
+- **Kết quả dùng cho:** 43
+- **Các bước:**
+  1. **Sơ đồ 7 thành phần**
+     - Data sources → ingest → store → process → enrich → serve → business users; vẽ bằng draw.io, lưu PNG + file nguồn.
+     - Bảng công nghệ theo mục 12.1.
+  2. **Chọn kiến trúc**
+     - Viết lập luận chọn Delta, so với Lambda và Kappa (mục 12.2).
+  3. **Star schema**
+     - `fact_review_moderation` (hạt: 1 review × 1 lần chấm × 1 phiên bản mô hình) và các chiều `dim_review`, `dim_product`, `dim_model`, `dim_time`, `dim_data_version`.
+     - Viết DDL (SQL `CREATE TABLE`) và vẽ sơ đồ quan hệ.
+  4. **KPI**
+     - 3–5 KPI mục 12.4, mỗi KPI có công thức, mục tiêu, tần suất; lưu `KPI.csv`.
+- **Xong khi:** `06_Results/b2_kien_truc_bi/` có sơ đồ, bảng công nghệ, lập luận Delta, DDL, KPI.csv.
+- **Lưu ý:** Nếu T2 quá dày, dời sang đầu T3; dashboard (task 43) đến T4 mới cần.
+
+#### [28] Shortlist ứng viên làm giàu kèm lập luận; thiết kế cổng G1–G4 và các đối chứng; viết vào PRE_REGISTRATION
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 06_Results/PRE_REGISTRATION.md (phần Hướng 1)
+- **Mục plan:** 9.1–9.3
+- **Cần kết quả của:** 19
+- **Kết quả dùng cho:** 31, 36, 44
+- **Các bước:**
+  1. **Shortlist 4–6 ứng viên**
+     - Lấy từ bảng khảo sát (task 19) và gợi ý bảng mục 9.2.
+     - Mỗi ứng viên: loại (ngang/dọc), ngữ cảnh, cách tính, rủi ro rò rỉ, lý do chọn.
+  2. **Thiết kế cổng G1–G4 (mục 9.3)**
+     - Ghi ngưỡng cụ thể: G1 AUC probe; G2 SBERT ≥ 0,85 và δ cho p_AI; G3 Δ > 0 với CI không chứa 0; G4 PSI < 0,1.
+  3. **Thiết kế đối chứng**
+     - Xáo trộn (cho E ngang) và nhân bản (cho E dọc), cách tính và điều kiện đạt (mục 9.1).
+  4. **Ghi PRE_REGISTRATION**
+     - Phần Hướng 1; gửi Lên danh sách để thử nhanh (task 31).
+- **Xong khi:** PRE_REGISTRATION có shortlist, ngưỡng 4 cổng, thiết kế đối chứng.
+
+### T3 — Bước 5 + tái lập SOTA (21–27/12/2026)
+
+Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng so sánh val*
+
+#### [29] Gom cụm và ngoại lai (≥ 3 thuật toán mỗi loại), khung 5 tiêu chí, đánh giá 4 góc; bàn giao kết quả cụm (OOF) cho Kiệt
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 06_Results/b5_phan_tich_lam_giau/
+- **Mục plan:** 8.1
+- **Notebook GV:** C8 §2.4–2.8 (thuật toán, đánh giá, 5 tiêu chí), §6.4–6.5 (chọn ε, chọn k), §7.4–7.6 (so sánh ≥ 3 phương pháp, ngoại lai), §7.8 (gom cụm văn bản TF-IDF + cosine), §9
+- **Cần kết quả của:** 11, 21
+- **Kết quả dùng cho:** 30
+- **Các bước:**
+  1. **Biểu diễn**
+     - TF-IDF → TruncatedSVD 128 chiều, **fit trên train**.
+     - Embedding câu all-MiniLM-L6-v2 (không cần fit); cache ra file.
+  2. **Gom cụm**
+     - KMeans (baseline; chọn k bằng Silhouette/elbow), GMM, HDBSCAN hoặc Agglomerative; mọi `random_state` = 317.
+  3. **Ngoại lai**
+     - IsolationForest, LOF (`novelty=True`), IQR trên độ dài và độ lệch rating.
+  4. **Trình bày**
+     - Mỗi thuật toán theo khung 5 tiêu chí: thời gian, loại mô hình, ý tưởng, ưu điểm, nhược điểm.
+  5. **Đánh giá 4 góc (bảng mục 8.1)**
+     - Nội bộ: Silhouette, Davies–Bouldin, Calinski–Harabasz.
+     - Bên ngoài: Purity, Entropy, ARI, NMI so với nhãn.
+     - Trực quan: UMAP/PCA 2D; hồ sơ từng cụm.
+     - Nghiệp vụ: tỷ lệ giả/AI theo cụm; top từ của cụm; ngoại lai có đáng đưa vào hàng đợi không.
+  6. **Bàn giao cho Kiệt (trước giữa T3)**
+     - Tính `cluster_id`, khoảng cách tới tâm, xác suất cụm, điểm ngoại lai **theo OOF**: với mỗi fold, fit trên 4 fold còn lại rồi gán cho fold đó; val/test dùng mô hình fit trên toàn train.
+     - Lưu `04_Data/enriched/cluster_oof.parquet` kèm hash.
+  7. **Notebook**
+     - `notebooks/05_phan_tich.ipynb`, giữ output.
+- **Xong khi:** `b5_phan_tich_lam_giau/` có bảng 5 tiêu chí và 4 góc đánh giá; file cụm OOF đã bàn giao.
+
+#### [30] Đặc trưng làm giàu E_Nhóm và E_HQ (tính OOF)
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 04_Data/enriched/
+- **Mục plan:** 8.2
+- **Notebook GV:** C8 §7.3 (đặc trưng không rò rỉ), §4.13 + §3.16 (Hungarian: giữ id cụm giữa các fold), §9 lỗi 1 (fit scaler chỉ trên train)
+- **Cần kết quả của:** 29
+- **Kết quả dùng cho:** 37
+- **Các bước:**
+  1. **E_Nhóm (từ file của Lên)**
+     - `cluster_id`, khoảng cách tới tâm, xác suất cụm (GMM), điểm ngoại lai.
+     - Tỷ lệ Giả của cụm, tính OOF: trong mỗi fold, tỷ lệ lấy từ 4 fold còn lại.
+  2. **E_HQ (giá trị hồi quy)**
+     - Huấn luyện Ridge hoặc LightGBM regressor dự đoán rating từ văn bản, OOF → r̂.
+     - Phần dư r − r̂ và |r − r̂|.
+     - Độ lệch rating so với rating trung bình của sản phẩm, trung bình tính OOF.
+  3. **Lưu**
+     - `04_Data/enriched/e_nhom.parquet`, `e_hq.parquet` kèm hash, cho train (OOF), val, test.
+  4. **Bộ chạy 4 ngữ cảnh dùng chung `src/enrich/runner.py`**
+     - Hàm `run_contexts(base, enrich_sets, model, seeds)`: ghép đặc trưng, huấn luyện, chấm val bằng harness, ghi nhật ký.
+     - Lên dùng lại hàm này cho Hướng 1 (task 31, 38), không viết lại.
+- **Xong khi:** Có 2 file đặc trưng làm giàu và bộ chạy 4 ngữ cảnh import được.
+- **Lưu ý:** Mọi đặc trưng có học tham số phải fit trên fold train, nếu không là rò nhãn.
+
+#### [31] Thử nhanh các ứng viên làm giàu do Kiệt đề xuất; sinh dữ liệu dọc qua cổng G2
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/
+- **Mục plan:** 9.2, 9.3, 9.5
+- **Cần kết quả của:** 28
+- **Kết quả dùng cho:** 36, 38
+- **Các bước:**
+  1. **Thử nhanh ứng viên do Kiệt đề xuất**
+     - Mỗi ứng viên: tính đặc trưng/dòng mới, chạy `run_contexts` với seed 317, mô hình nhẹ (LightGBM), chấm val.
+     - Ghi Δ Macro-F1 so với Raw vào bảng thử nhanh.
+  2. **Ứng viên dọc (thêm dòng)**
+     - Chỉ sinh từ train; mỗi dòng mới có `source_review_id`.
+     - Qua cổng G2: SBERT ≥ 0,85 so với câu gốc; mô hình gốc vẫn giữ nhãn; p_AI của Tầng 1 không tăng quá δ.
+     - Dòng không qua cổng: loại, ghi lý do.
+  3. **Nếu dùng LLM qua CLI**
+     - Làm đúng mục 9.5: script trong `scripts/`, log JSONL đủ trường, đóng băng file bằng hash.
+  4. **Báo Kiệt**
+     - Gửi bảng thử nhanh để Kiệt chốt E1, E2 (task 36).
+- **Xong khi:** Bảng thử nhanh từng ứng viên; dữ liệu dọc đã qua G2 lưu ở `04_Data/enriched/`.
+
+#### [32] Tái lập xong phương pháp Tầng 2 nhánh ML/DL; tinh chỉnh (Optuna)
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Phiếu tái lập; nhật ký thực nghiệm
+- **Mục plan:** 6.1, 10.4
+- **Notebook GV:** C7 §7.7 (tinh chỉnh bằng CV), §6.3 (độ phức tạp mô hình)
+- **Cần kết quả của:** 22
+- **Kết quả dùng cho:** 39
+- **Các bước:**
+  1. **Hoàn tất tái lập**
+     - Các phương pháp ML/DL đã chốt ở task 22, chạy trên split của đồ án.
+  2. **Tinh chỉnh**
+     - Optuna 50 lượt trên val (`TPESampler(seed=317)`); notebook lưu toàn bộ lượt thử (bảng trial) và lý do chọn bộ cuối.
+  3. **Đối chiếu bài báo**
+     - Đặt số nhóm cạnh số bài báo trong phiếu tái lập; lệch nhiều thì giải thích.
+  4. **Bàn giao**
+     - Xác suất OOF Tầng 2 cho Lâm chọn τ₂ và cho stacking; mô hình lưu và khoá hash.
+- **Xong khi:** Phiếu tái lập hoàn chỉnh; số val, OOF, mô hình khoá hash.
+
+#### [33] Tái lập xong phương pháp Tầng 2 nhánh Transformer/LLM; tinh chỉnh
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** Phiếu tái lập; nhật ký thực nghiệm
+- **Mục plan:** 6.1, 10.4
+- **Notebook GV:** C7 §7.7 (tinh chỉnh bằng CV), §6.3 (độ phức tạp mô hình)
+- **Cần kết quả của:** 23
+- **Kết quả dùng cho:** 37, 40
+- **Các bước:**
+  1. **Hoàn tất tái lập nhánh Transformer/LLM**
+     - Phương pháp đã chốt ở task 23.
+  2. **Tinh chỉnh**
+     - Lưới nhỏ: learning rate, số epoch, max_len 256/512; notebook giữ bảng kết quả từng cấu hình.
+  3. **Checkpoint**
+     - Lưu định kỳ để resume khi Kaggle ngắt; khoá hash checkpoint tốt nhất.
+  4. **Bàn giao**
+     - Xác suất OOF Transformer Tầng 2 cho Kiệt (mô hình stacking ở task 37) và Lâm (τ₂).
+- **Xong khi:** Phiếu tái lập hoàn chỉnh; OOF Transformer đã bàn giao.
+
+#### [34] Dựng khung Hướng 2 dự phòng
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** Ghi chú thiết kế Hướng 2
+- **Mục plan:** 9.4
+- **Cần kết quả của:** 23
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Thiết kế Hướng 2 dự phòng**
+     - Chọn 1 ý tưởng cải tiến mô hình, ví dụ: hàm mất mát có tiên nghiệm theo ô VP × rating cho Tầng 2, hoặc ghép văn bản và metadata có cơ chế gating.
+     - Viết ghi chú: ý tưởng, vì sao có thể lợi, cách đo.
+  2. **Chạy thử nhỏ**
+     - Seed 317, ít epoch, để chắc code chạy nếu cuối T5 phải chuyển.
+- **Xong khi:** Ghi chú thiết kế + 1 lượt chạy thử có notebook.
+
+#### [35] Xong các phương pháp Tầng 1 bổ sung; chọn τ trên OOF; so sánh phẳng và 2 tầng
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 06_Results/b6_mo_hinh/
+- **Mục plan:** 2.3, 4, 6.3
+- **Notebook GV:** C7 §3.9, §3.11, §4.3, §6.2 (chọn ngưỡng theo chi phí FN/FP)
+- **Cần kết quả của:** 24, 25, 26
+- **Kết quả dùng cho:** 41
+- **Các bước:**
+  1. **Hoàn tất Tầng 1**
+     - Các phương pháp bổ sung ở task 24; bảng so sánh val Tầng 1.
+  2. **Chọn τ₁, τ₂**
+     - Trên **OOF của train**: quét lưới τ, chọn cặp max Macro-F1 3 lớp với ràng buộc FPR tố oan ≤ α (task 18).
+     - Ghi τ vào `configs/` và nhật ký.
+  3. **Hai so sánh bắt buộc (mục 4)**
+     - Phẳng 3 lớp và 2 tầng, cùng đầu vào.
+     - Tầng 2 chỉ văn bản và Tầng 2 có metadata.
+- **Xong khi:** Bảng so sánh val mỗi tầng ≥ 4 họ phương pháp (mốc M-SOTA); τ đã chọn; 2 bảng so sánh.
+
+#### [36] Chốt E1, E2 kèm giả thuyết cơ chế, ghi vào PRE_REGISTRATION trước khi chạy
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** PRE_REGISTRATION.md
+- **Mục plan:** 9.1, 9.2
+- **Cần kết quả của:** 28, 31
+- **Kết quả dùng cho:** 38, 49
+- **Các bước:**
+  1. **Chốt E1, E2**
+     - Dựa vào bảng thử nhanh (task 31); ghi lý do chọn và lý do loại các ứng viên khác.
+  2. **Giả thuyết cơ chế (viết trước khi chạy)**
+     - Với mỗi E: sẽ giúp lớp nào, tầng nào, ô nào (ví dụ Giả có VP = Y), vì sao.
+     - Dự đoán cụ thể để kiểm được (ví dụ "Δ recall lớp Giả ở ô VP = Y > 0").
+  3. **Ghi PRE_REGISTRATION**
+     - Ghi ngày; gửi Lên bắt đầu task 38 sau ngày này.
+- **Xong khi:** PRE_REGISTRATION có E1, E2, giả thuyết, ngày ghi trước ngày chạy task 38.
+
+### T4 — Làm giàu + ổn định (28/12/2026–03/01/2027)
+
+Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
+
+#### [37] 4 ngữ cảnh phần Cơ bản D0–D3 (5 seed, val); kết luận làm giàu có ích hay không
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** b5_phan_tich_lam_giau/raw_vs_enriched
+- **Mục plan:** 8.2
+- **Notebook GV:** C7 §2.7, §4.7 (bootstrap ghép cặp để so 2 cấu hình), §7.9 (độ ổn định)
+- **Cần kết quả của:** 30, 33
+- **Kết quả dùng cho:** 50, 53, 54
+- **Các bước:**
+  1. **Bốn bộ dữ liệu**
+     - D0 Raw; D1 Raw+E_Nhóm; D2 Raw+E_HQ; D3 Raw+E_Nhóm+E_HQ.
+  2. **Hai mô hình, cùng split**
+     - LightGBM trên [TF-IDF-SVD + metadata].
+     - GBM stacking trên [xác suất Transformer OOF (task 33) + metadata].
+  3. **Chạy**
+     - `run_contexts` với 5 seed, chấm val; báo cáo riêng theo tầng (E_HQ chỉ hợp lý ở Tầng 2).
+  4. **Kết luận**
+     - Δ Macro-F1 của D1, D2, D3 so với D0, kèm CI95 bootstrap cặp.
+     - CI không chứa 0 thì kết luận có ích/có hại; CI chứa 0 thì ghi "chưa đủ bằng chứng".
+  5. **Notebook**
+     - `notebooks/05_lam_giau.ipynb`, giữ output.
+- **Xong khi:** `b5_phan_tich_lam_giau/raw_vs_enriched` có bảng 4 ngữ cảnh × 2 mô hình và đoạn kết luận.
+
+#### [38] Tăng cường không cổng; H0–H3 (5 seed, val) qua cổng G1–G4; đối chứng xáo trộn và nhân bản
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/
+- **Mục plan:** 9.1, 9.3, 9.4
+- **Notebook GV:** C7 §4.7 (bootstrap ghép cặp), §7.9; C4 §2.6 (mặt phẳng chẩn đoán S_san+ × S_perf)
+- **Cần kết quả của:** 31, 36
+- **Kết quả dùng cho:** 49, 50, 53
+- **Các bước:**
+  1. **Bản không cổng (phần Cơ bản)**
+     - Tăng cường/làm giàu đưa thẳng vào, không qua cổng, để có mốc so sánh với bản có cổng.
+  2. **Thiết kế 2×2**
+     - H0 Raw; H1 +E1; H2 +E2; H3 +E1+E2.
+     - Mỗi cấu hình chạy có cổng và không cổng; 5 seed; chấm val bằng `run_contexts`.
+  3. **Đối chứng**
+     - Xáo trộn: giữ cột, xáo giá trị E giữa các dòng (seed 317); lợi phải biến mất.
+     - Nhân bản: thêm đúng số dòng bằng cách chép dòng gốc; lợi của tăng cường phải lớn hơn.
+  4. **Bằng chứng không do may mắn**
+     - Δ cùng chiều trên cả 5 fold OOF và val.
+     - Δ > 2 × độ lệch chuẩn theo seed của H0; CI95 không chứa 0.
+  5. **Ghi kết quả**
+     - Bảng 2×2, hiệu ứng tương tác E1×E2, trạng thái từng cổng; nhật ký; notebook giữ output.
+- **Xong khi:** `h1_nang_cao/` có bảng 2×2 có/không cổng, đối chứng, trạng thái cổng.
+
+#### [39] 5 seed cho ứng viên top-2 Tầng 2 thuộc nhánh ML/DL
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Bảng ổn định 5 seed
+- **Mục plan:** 10.4
+- **Notebook GV:** C7 §2.7, §7.9 (độ ổn định)
+- **Cần kết quả của:** 32
+- **Kết quả dùng cho:** 45, 50
+- **Các bước:**
+  1. **Chọn top-2**
+     - Hai phương pháp ML/DL tốt nhất trên val theo luật chọn trong PRE_REGISTRATION.
+  2. **Chạy 5 seed**
+     - Seed 2026–2030, cùng cấu hình đã tinh chỉnh.
+  3. **Bảng ổn định**
+     - Trung bình ± độ lệch chuẩn, min–max của Macro-F1 và F1 từng lớp.
+- **Xong khi:** Bảng ổn định 5 seed cho top-2 nhánh ML/DL.
+
+#### [40] 5 seed cho ứng viên top-2 Tầng 2 thuộc nhánh Transformer/LLM
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** Bảng ổn định 5 seed
+- **Mục plan:** 10.4
+- **Notebook GV:** C7 §2.7, §7.9 (độ ổn định)
+- **Cần kết quả của:** 33
+- **Kết quả dùng cho:** 45, 50
+- **Các bước:**
+  1. **Như task 39 cho nhánh Transformer/LLM**
+     - Lưu checkpoint mọi seed; khoá hash checkpoint của seed dùng cho pipeline.
+- **Xong khi:** Bảng ổn định 5 seed cho top-2 nhánh Transformer/LLM.
+
+#### [41] 5 seed cho top-2 Tầng 1; pipeline cuối v1
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** Bảng ổn định 5 seed; pipeline v1
+- **Mục plan:** 10.4, 4
+- **Notebook GV:** C7 §2.7, §7.9 (độ ổn định)
+- **Cần kết quả của:** 35
+- **Kết quả dùng cho:** 42, 45, 46, 47, 50
+- **Các bước:**
+  1. **5 seed cho top-2 Tầng 1**
+     - Như task 39.
+  2. **Pipeline cuối v1**
+     - Chọn mô hình Tầng 1, Tầng 2 theo luật trong PRE_REGISTRATION (trung bình 5 seed trên val).
+     - Ghép với τ đã chọn (task 35); chấm val.
+  3. **Khoá**
+     - Ghi SHA-256 checkpoint pipeline v1 vào `05_Model/checkpoint_lock.json`.
+- **Xong khi:** Bảng ổn định Tầng 1; pipeline v1 chạy được trên val, checkpoint đã khoá.
+
+#### [42] Demo Giai đoạn A: chức năng A1–A6
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 03_SourceCode/demo/
+- **Mục plan:** 11.3
+- **Notebook GV:** C7 §7.13 (FastAPI + Streamlit; nhãn + xác suất + lý do; thanh trượt ngưỡng); C8 §7.9 (chấm điểm có lý do)
+- **Cần kết quả của:** 41
+- **Kết quả dùng cho:** 46, 48, 52, 53
+- **Các bước:**
+  1. **Khung app Streamlit `03_SourceCode/demo/`**
+     - Một app nhiều trang: Dự đoán, Lô, Độ đo test, BI CLDL, Làm giàu, Giám sát.
+     - Trang của người khác để file trống có tiêu đề, họ chỉ cần viết nội dung.
+  2. **A1–A4, A6**
+     - A1: nhập 1 review (văn bản, rating, VP, tiêu đề, sản phẩm) và tải CSV theo lô.
+     - A2: gọi đúng `src.serve.preprocess`; `tests/test_preprocess.py` so kết quả train và serve trên 500 dòng, trùng 100%.
+     - A3: nạp checkpoint, kiểm SHA-256 khớp `checkpoint_lock.json`.
+     - A4: hiện nhãn, p_AI, p_Gia, hành động, lý do (top từ/đặc trưng), bảng và biểu đồ.
+     - A6: danh sách review cần ưu tiên kiểm duyệt kèm lý do; kích thước hàng đợi; số tố oan dự kiến.
+  3. **A5**
+     - Làm khung trang Độ đo test; số thật có ở T6 (task 52).
+- **Xong khi:** A1–A4, A6 chạy được; các trang khác có khung để B và A cắm vào.
+
+#### [43] Dashboard BI v1 (KPI + trang BI CLDL, dùng hàm tính CLDL của Lên)
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Trang BI trong demo
+- **Mục plan:** 12.4, 7, 11.3
+- **Notebook GV:** C5 §7.6 (trực quan hoá), §9 lỗi 7 (dashboard ≤ 9 thành phần, con số có ngữ cảnh); C4 §7.4–7.6 (kho độ đo, cảnh báo phân cấp, 5 trụ cột quan sát)
+- **Cần kết quả của:** 21, 27
+- **Kết quả dùng cho:** 48
+- **Các bước:**
+  1. **Trang BI trong app**
+     - Thẻ KPI (mục 12.4) với giá trị hiện tại và mục tiêu.
+     - Trang BI CLDL: gọi `score_quality` của Lên, hiện 6 khía cạnh theo phiên bản và theo lô, biểu đồ theo lô.
+  2. **Nếu dùng Power BI**
+     - Để riêng 1 file `.pbix` trong `06_Results/b2_kien_truc_bi/`; trang trong app vẫn phải có.
+- **Xong khi:** Trang BI v1 hiển thị KPI và CLDL từ dữ liệu thật.
+
+#### [44] Viết Ch.2 (công trình liên quan, lý thuyết làm giàu); chuẩn bị khung phân tích vì sao
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 01_BaoCao/chuong/C2
+- **Mục plan:** 17.1, 6.0, 9.2
+- **Cần kết quả của:** 19, 28
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Viết Ch.2**
+     - Công trình liên quan: gom bảng khảo sát của Lên, Khánh, Hải, Lâm, Kiệt; chia theo Tầng 1, Tầng 2, làm giàu, CLDL.
+     - Bảng so sánh ≥ 5 công trình (dữ liệu, phương pháp, kết quả, hạn chế).
+     - Lý thuyết làm giàu: ngang/dọc, các ngữ cảnh khai thác.
+  2. **Khung phân tích "vì sao" cho task 49**
+     - Mẫu bảng tách Δ theo lớp, tầng, ô VP × rating, độ dài; mẫu ví dụ ca được sửa/bị hỏng.
+- **Xong khi:** Nháp Ch.2 trong `01_BaoCao/chuong/C2`; có khung phân tích vì sao.
+
+### T5 — Phân tích lỗi + quyết định H1/H2 + đóng băng (04–10/01/2027)
+
+Mốc nghiệm thu: *PRE_REGISTRATION có hash; demo A7*
+
+#### [45] Phân tích lỗi trên val và giải thích mô hình (mỗi người phần mình)
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 06_Results/b7_danh_gia/
+- **Mục plan:** 10.4
+- **Notebook GV:** C7 §7.10 (phân tích lỗi, giải thích), §4.7 + §5.6 (độ quan trọng hoán vị); C10 §7.7 (phân tích lỗi trên ca dự đoán sai)
+- **Cần kết quả của:** 39, 40, 41
+- **Kết quả dùng cho:** 46, 47
+- **Các bước:**
+  1. **Mỗi người phân tích phần mình, chỉ trên **val****
+     - Ma trận nhầm lẫn.
+     - Lỗi theo ô VP × rating, theo độ dài, theo category.
+     - Đọc tay 50 mẫu sai, xếp nhóm nguyên nhân (ví dụ: review quá ngắn, giọng quảng cáo, mâu thuẫn rating).
+  2. **Giải thích mô hình**
+     - SHAP cho mô hình GBM; LIME hoặc Integrated Gradients cho Transformer; vài ví dụ minh hoạ.
+  3. **Gom**
+     - Lâm ghép thành 1 mục chung trong `06_Results/b7_danh_gia/`.
+- **Xong khi:** `b7_danh_gia/` có phân tích lỗi cho Tầng 1, Tầng 2 và pipeline.
+
+#### [46] Bước 8: kế hoạch giám sát mô hình, ≥ 4 chế độ lỗi kèm hành động khắc phục, cơ chế huấn luyện lại; trang Giám sát trên demo (PSI, cảnh báo)
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** 06_Results/b8_giam_sat/; trang Giám sát
+- **Mục plan:** 11.1, 11.2
+- **Notebook GV:** C7 §2.9, §4.5, §6.7 (PSI, JSD, KS), §7.14–7.15 (mẫu kế hoạch giám sát slide 62); C4 §2.6 (4 chế độ lỗi), §4.4 (cảnh báo phân cấp); C8 §7.10; C10 §9 lỗi 7 (PSI cao chưa chắc phải huấn luyện lại)
+- **Cần kết quả của:** 41, 42, 45
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Kế hoạch giám sát**
+     - Bảng chỉ số – ngưỡng – tần suất – hành động theo mục 11.1 (PSI > 0,25 → xem xét huấn luyện lại).
+  2. **Chế độ lỗi**
+     - ≥ 4 chế độ lỗi (mục 11.2): rò rỉ thời gian; thiếu dữ liệu, bất nhất nguồn; trôi phân phối; nhãn nhiễu và mất cân bằng; mỗi cái có dấu hiệu nhận biết và hành động.
+  3. **Cơ chế huấn luyện lại**
+     - Định kỳ, theo kích hoạt, champion–challenger (điều kiện thay mô hình).
+  4. **Trang Giám sát**
+     - Tải 1 lô → tính PSI từng đặc trưng và phân phối p_AI, p_Gia so với train (dùng `psi` của Lên).
+     - Tô màu theo ngưỡng 0,1 / 0,25; hiện cảnh báo và hành động gợi ý.
+- **Xong khi:** `b8_giam_sat/` đủ 3 phần; trang Giám sát chạy trên lô tải lên.
+
+#### [47] Giá trị nghiệp vụ: quy đổi kết quả ra chi phí kiểm duyệt, số review giả bắt được, tỷ lệ buộc tội oan
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 06_Results/b7_danh_gia/
+- **Mục plan:** 10.4
+- **Notebook GV:** C7 §3.11, §4.3, §7.8 (quy đổi giá trị nghiệp vụ), §8; C4 §8.2 (quy tắc 1-10-100)
+- **Cần kết quả của:** 41, 45
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Quy đổi trên mỗi 10.000 review (dùng số val)**
+     - Số review giả/AI bị chặn; số khách thật bị tố oan; kích thước hàng đợi.
+     - Số giờ kiểm duyệt (giả định thời gian/review, ghi rõ là giả định).
+     - Chi phí theo ma trận C_FN, C_FP (ghi giả định).
+  2. **So với hiện trạng**
+     - Quy tắc VP = N và kiểm duyệt ngẫu nhiên.
+  3. **T6**
+     - Thay số val bằng số test sau task 51.
+- **Xong khi:** Bảng giá trị nghiệp vụ, giả định ghi rõ.
+
+#### [48] Demo A7 (BI CLDL cho lô tải lên)
+
+- **Người phụ trách:** Khánh
+- **Sản phẩm / minh chứng:** Trang BI CLDL
+- **Mục plan:** 11.3 (A7)
+- **Notebook GV:** C4 §7.4–7.7 (đo theo lô, cảnh báo, cổng chất lượng); C5 §7.6
+- **Cần kết quả của:** 42, 43
+- **Kết quả dùng cho:** 52
+- **Các bước:**
+  1. **Trang BI CLDL cho lô tải lên**
+     - Người dùng tải CSV → chấm 6 khía cạnh và PSI cho lô đó.
+     - Hiện trước/sau khi áp 4 cải thiện của Lên.
+- **Xong khi:** A7 đạt: tải CSV lên là thấy điểm CLDL, PSI, trước/sau.
+
+#### [49] Kiểm chứng giả thuyết cơ chế trên kết quả của Lên (lợi ở đâu, vì sao)
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/phan_tich_vi_sao
+- **Mục plan:** 9.1
+- **Cần kết quả của:** 36, 38
+- **Kết quả dùng cho:** 50
+- **Các bước:**
+  1. **Đối chiếu giả thuyết**
+     - Lấy giả thuyết ghi trước (task 36), so với kết quả task 38: đúng, sai hay một phần.
+  2. **Phân tích lợi ở đâu**
+     - Tách Δ theo lớp, tầng, ô VP × rating, độ dài, loại lỗi.
+     - Đếm ca được sửa và ca bị làm hỏng, mỗi loại 3–5 ví dụ.
+  3. **Phân tích vì sao**
+     - Ablation từng thành phần của E; SHAP/độ quan trọng đặc trưng.
+     - Thay đổi s_leak, s_drift, s_ent và vị trí trên mặt phẳng chẩn đoán AccTEMPO.
+  4. **Giới hạn**
+     - Nêu điều kiện E không lợi.
+- **Xong khi:** `h1_nang_cao/phan_tich_vi_sao` trả lời: giả thuyết đúng hay sai, lợi ở đâu, vì sao.
+
+#### [50] Cùng Lâm: quyết định Hướng 1 hay Hướng 2; đóng băng PRE_REGISTRATION (ghi hash)
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** PRE_REGISTRATION.md có hash
+- **Mục plan:** 9.4, 10.5
+- **Cần kết quả của:** 37, 38, 39, 40, 41, 49
+- **Kết quả dùng cho:** 51
+- **Các bước:**
+  1. **Quyết định H1/H2 (cùng Lâm)**
+     - Áp đúng luật đã ghi trong PRE_REGISTRATION, chỉ dùng số val/OOF.
+     - Không đạt thì chuyển sang khung Hướng 2 của Hải (task 34).
+  2. **Hoàn chỉnh PRE_REGISTRATION**
+     - Danh sách hệ thống sẽ chấm test, τ, độ đo, ngưỡng chấp nhận, luật kết luận.
+  3. **Đóng băng**
+     - Tính SHA-256 file, ghi vào biên bản họp; từ đây không sửa file nữa.
+- **Xong khi:** PRE_REGISTRATION có hash; quyết định H1/H2 có biên bản.
+- **Lưu ý:** Không dời mốc này: đây là mốc đóng băng trước khi đọc test.
+
+### T6 — Đọc test 1 lần + demo đủ (11–17/01/2027)
+
+Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
+
+#### [51] Chạy 90_final_test.py đúng 1 lần; tạo so_lieu_chot.json; ghi TEST_ACCESS_LOG
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 06_Results/so_lieu_chot.json
+- **Mục plan:** 10.5
+- **Cần kết quả của:** 50
+- **Kết quả dùng cho:** 52, 55
+- **Các bước:**
+  1. **Chuẩn bị**
+     - Kiểm PRE_REGISTRATION đúng hash; kiểm mọi checkpoint đúng `checkpoint_lock.json`.
+  2. **Chạy `scripts/90_final_test.py` đúng 1 lần**
+     - Script nạp checkpoint đã khoá, chấm test cho mọi hệ thống đã đăng ký, không huấn luyện lại.
+     - Mỗi lần mở test ghi 1 dòng `TEST_ACCESS_LOG.csv` (ngày, người, lý do).
+  3. **Lưu**
+     - `06_Results/so_lieu_chot.json` và file dự đoán test; báo cả nhóm.
+  4. **Nếu phát hiện lỗi code sau đó**
+     - Sửa, chạy lại, báo cáo **cả hai** lần trong `nhat_ky_thay_doi.md`.
+- **Xong khi:** `so_lieu_chot.json`, file dự đoán test, log truy cập test.
+
+#### [52] Demo A5 khớp 100% số liệu chốt; đạt A1–A9; Giai đoạn B (giao diện)
+
+- **Người phụ trách:** Lâm
+- **Sản phẩm / minh chứng:** 03_SourceCode/demo/
+- **Mục plan:** 11.3
+- **Notebook GV:** C7 §7.13 (dịch vụ dự đoán, danh sách ưu tiên kèm lý do)
+- **Cần kết quả của:** 42, 48, 51
+- **Kết quả dùng cho:** 56, 59
+- **Các bước:**
+  1. **A5**
+     - Trang Độ đo test tính lại độ đo trực tiếp từ file dự đoán test, so khớp 100% với `so_lieu_chot.json`; có nút kiểm hash.
+  2. **Kiểm A1–A9**
+     - Chạy lần lượt theo bảng mục 11.3; A9: một lượt ≤ 3 phút (nạp sẵn mô hình, `st.cache_resource`).
+  3. **Giai đoạn B**
+     - Bố cục, màu, chữ; chạy thử trên máy trình chiếu.
+- **Xong khi:** Demo đạt A1–A9 trên máy trình chiếu.
+
+#### [53] Trang Làm giàu trên demo, cả Bước 5 (4 ngữ cảnh) và Hướng 1 (Raw và có làm giàu, trạng thái cổng)
+
+- **Người phụ trách:** Lên
+- **Sản phẩm / minh chứng:** 03_SourceCode/demo/
+- **Mục plan:** 11.3, 8.2, 9.4
+- **Cần kết quả của:** 37, 38, 42
+- **Kết quả dùng cho:** 56
+- **Các bước:**
+  1. **Phần Bước 5**
+     - Bảng D0–D3 do Kiệt bàn giao (task 54) và đoạn diễn giải.
+  2. **Phần Hướng 1**
+     - Raw và có làm giàu, trạng thái 4 cổng, kết quả đối chứng.
+  3. **Tương tác**
+     - Chọn 1 review để xem đặc trưng làm giàu và thay đổi dự đoán của nó.
+- **Xong khi:** Trang Làm giàu đủ 2 phần, số khớp `so_lieu_chot.json`.
+
+#### [54] Bàn giao bảng kết quả Bước 5 cho Lên đưa lên trang Làm giàu; viết nội dung diễn giải
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** Bảng kết quả Bước 5; văn bản diễn giải
+- **Mục plan:** 8.2
+- **Cần kết quả của:** 37
+- **Kết quả dùng cho:** 56
+- **Các bước:**
+  1. **Bàn giao**
+     - Bảng kết quả Bước 5 (file CSV) cho Lên.
+  2. **Viết diễn giải**
+     - 3–5 câu tiếng nghiệp vụ: làm giàu nào có ích, cho tầng nào, vì sao.
+- **Xong khi:** Lên nhận được bảng và văn bản, dán thẳng vào trang.
+
+#### [55] Sinh bảng/hình từ số liệu chốt; viết chương báo cáo phần mình (xem sheet Báo cáo & Slide)
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 01_BaoCao/chuong/
+- **Mục plan:** 16, 17.1
+- **Notebook GV:** §8 mọi notebook (insight → hành động → KPI → hạn chế); C7 §2.12 (bảng hạng mục ↔ chương báo cáo)
+- **Cần kết quả của:** 51
+- **Kết quả dùng cho:** 57, 58
+- **Các bước:**
+  1. **Script sinh bảng/hình**
+     - `scripts/91_collect_numbers.py` đọc `so_lieu_chot.json`, xuất bảng và hình cho báo cáo; không gõ tay số.
+  2. **Viết chương**
+     - Mỗi người viết phần mình theo bảng 17.1 vào `01_BaoCao/chuong/`.
+- **Xong khi:** Mọi bảng/hình sinh từ số liệu chốt; nháp từng chương đủ.
+
+### T7 — Hồ sơ (18–24/01/2027)
+
+Mốc nghiệm thu: *Hồ sơ hoàn chỉnh*
+
+#### [56] Tái lập trên máy sạch: clone, cài, chạy notebook 01–08 không lỗi, chạy demo
+
+- **Người phụ trách:** Kiệt
+- **Sản phẩm / minh chứng:** Biên bản tái lập
+- **Mục plan:** 16, 18
+- **Cần kết quả của:** 52, 53, 54
+- **Kết quả dùng cho:** 61
+- **Các bước:**
+  1. **Máy sạch**
+     - Máy chưa từng chạy dự án (hoặc môi trường ảo mới).
+  2. **Làm theo README, không hỏi ai**
+     - Clone repo, cài `requirements.txt`, tải dữ liệu và checkpoint theo hướng dẫn.
+     - Chạy notebook 01–08 từ đầu tới cuối; chạy demo.
+  3. **Biên bản**
+     - Ghi từng lỗi gặp và người phụ trách sửa; chạy lại tới khi không lỗi; so số với `so_lieu_chot.json`.
+- **Xong khi:** Biên bản tái lập ghi "chạy được" và số khớp.
+
+#### [57] Báo cáo 30–50 trang (DOCX + PDF), đúng định dạng
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 01_BaoCao/
+- **Mục plan:** 17.1
+- **Notebook GV:** C7 §2.12 (hạng mục ↔ chương báo cáo); C10 §7.13 (bảng kiểm đồ án slide 63)
+- **Cần kết quả của:** 55
+- **Kết quả dùng cho:** 60, 61
+- **Các bước:**
+  1. **Ghép báo cáo**
+     - 30–50 trang; A4; Times New Roman 13; giãn dòng 1,5; lề trái 3 cm, các lề khác 2 cm.
+  2. **Phụ lục**
+     - Cài đặt và chạy, cấu trúc mã, nhật ký thực nghiệm, nhật ký thay đổi, khai báo AI.
+  3. **Kiểm**
+     - Trích dẫn đủ; số khớp `so_lieu_chot.json`; xuất DOCX + PDF.
+- **Xong khi:** Báo cáo hoàn chỉnh trong `01_BaoCao/`.
+
+#### [58] Slide (PPTX + PDF)
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 02_Slides/
+- **Mục plan:** 17.2
+- **Cần kết quả của:** 55
+- **Kết quả dùng cho:** 60, 61
+- **Các bước:**
+  1. **Slide**
+     - Bố cục 10 mục; mỗi người làm phần mình trình bày (bảng 17.2); số lấy từ `so_lieu_chot.json`.
+  2. **Xuất**
+     - PPTX + PDF vào `02_Slides/`.
+- **Xong khi:** Slide hoàn chỉnh.
+
+#### [59] Video demo dự phòng (≤ 3 phút một lượt) và kịch bản demo
+
+- **Người phụ trách:** Hải
+- **Sản phẩm / minh chứng:** 07_Demo/
+- **Mục plan:** 11.3 (A9)
+- **Cần kết quả của:** 52
+- **Kết quả dùng cho:** 60
+- **Các bước:**
+  1. **Kịch bản demo**
+     - Thứ tự trang, câu nói, dữ liệu mẫu dùng khi demo.
+  2. **Video dự phòng**
+     - Quay màn hình 1 lượt ≤ 3 phút theo kịch bản; lưu `07_Demo/`.
+- **Xong khi:** Video + kịch bản trong `07_Demo/`.
+
+#### [60] Video thuyết trình đủ thành viên; tập dượt; hỏi đáp thử
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 07_Demo/; ngân hàng câu hỏi
+- **Mục plan:** 5, 17.2
+- **Notebook GV:** C7 §2.12 (4 câu hỏi bảo vệ thường gặp); §9 "Lỗi thường gặp" của C4, C5, C7, C8
+- **Cần kết quả của:** 57, 58, 59
+- **Kết quả dùng cho:** 61
+- **Các bước:**
+  1. **Video thuyết trình**
+     - Đủ thành viên, mỗi người phần mình.
+  2. **Tập dượt**
+     - Bấm giờ; hỏi đáp thử với ngân hàng câu hỏi phản biện, mỗi người bị hỏi cả phần của người khác.
+- **Xong khi:** Video thuyết trình; ngân hàng câu hỏi có đáp án.
+
+### T8 — Dự phòng + nộp (25–31/01/2027)
+
+Mốc nghiệm thu: *Nộp hồ sơ, báo cáo trước lớp*
+
+#### [61] Sửa lỗi phát sinh; nộp hồ sơ lên Drive; báo cáo trước lớp
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** Hồ sơ 01–08 trên Drive
+- **Mục plan:** 19; mục 4 của PDF yêu cầu
+- **Cần kết quả của:** 56, 57, 58, 60
+- **Kết quả dùng cho:** 62
+- **Các bước:**
+  1. **Kiểm hồ sơ**
+     - Đối chiếu checklist mục 19; đủ thư mục 01–08 và README.
+  2. **Quét bí mật**
+     - Tìm khoá API, token, email trong repo trước khi nộp.
+  3. **Nộp và báo cáo**
+     - Đưa lên Drive của nhóm; báo cáo trước lớp.
+- **Xong khi:** Hồ sơ đủ trên Drive; đã báo cáo.
+
+#### [62] Chốt % đóng góp thực tế (sheet Đánh giá đóng góp)
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 08_QuanLyNhom/PhanCong/
+- **Mục plan:** 5
+- **Cần kết quả của:** 61
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Tự đánh giá**
+     - Mỗi người đối chiếu số task Xong ở sheet Công việc theo tuần với nhật ký.
+  2. **Chốt % đóng góp**
+     - Điền sheet Đánh giá đóng góp, tổng đúng 100%.
+- **Xong khi:** Sheet Đánh giá đóng góp đủ và tổng 100%.
+
+### Hằng tuần — Việc lặp lại (Mỗi tuần)
+
+Mốc nghiệm thu: *Biên bản họp; buổi dạy lại*
+
+#### [63] Họp nhóm; thư ký xoay vòng ghi biên bản
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 08_QuanLyNhom/BienBanHop/
+- **Mục plan:** 5
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Họp**
+     - Mỗi người báo 3 ý: đã xong gì, đang kẹt gì, đang chờ kết quả ID nào.
+  2. **Biên bản**
+     - Thư ký tuần đó ghi vào `08_QuanLyNhom/BienBanHop/`; cập nhật cột Trạng thái, % trong bảng phân công.
+- **Xong khi:** Mỗi tuần có 1 biên bản.
+
+#### [64] Buổi "dạy lại" 30 phút: mỗi người trình bày lại phần của người khác 5 phút
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** Ghi trong biên bản họp
+- **Mục plan:** 5
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Buổi dạy lại 30 phút**
+     - Mỗi người trình bày lại phần **của người khác** trong 5 phút; người phụ trách sửa chỗ hiểu sai.
+- **Xong khi:** Biên bản ghi ai trình bày phần nào.
+
+#### [65] Ghi nhật ký thực nghiệm cho mọi lượt chạy (kèm notebook có output và hash checkpoint); ghi khai báo công cụ AI khi dùng
+
+- **Người phụ trách:** Cả nhóm
+- **Sản phẩm / minh chứng:** 06_Results/nhat_ky_thuc_nghiem.csv; khai_bao_cong_cu_AI.md
+- **Mục plan:** 16
+- **Cần kết quả của:** --
+- **Kết quả dùng cho:** --
+- **Các bước:**
+  1. **Nhật ký thực nghiệm**
+     - Mỗi lượt chạy gọi `log_run`, đủ cột `notebook` và `checkpoint_sha256`.
+  2. **Notebook và checkpoint**
+     - Giữ output khi commit; huấn luyện có checkpoint khoá hash.
+  3. **Khai báo AI**
+     - Ghi `khai_bao_cong_cu_AI.md`: ngày, người, công cụ, phần nào, đã kiểm chứng ra sao.
+- **Xong khi:** Mọi số trong `so_lieu_chot.json` truy được về 1 dòng nhật ký và 1 notebook có output.

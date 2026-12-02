@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.key
+*.pem
+credentials.json
+
+# Raw and large data
+04_Data/raw/*
+04_Data/interim/*
+04_Data/processed/*.parquet
+04_Data/enriched/*
+05_Model/**/*.pt
+05_Model/**/*.bin
+05_Model/**/*.safetensors
+05_Model/**/*.ckpt
+
+# Generated temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Keep folder placeholders
+!04_Data/raw/.gitkeep
+!04_Data/interim/.gitkeep
+!04_Data/enriched/.gitkeep
