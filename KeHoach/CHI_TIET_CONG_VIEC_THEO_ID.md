@@ -182,19 +182,9 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
      - Ghi thêm cột đường dẫn tới code cũ (lấy từ bảng mục 6.3) để Lâm rà soát nhanh.
 - **Xong khi:** Plan.xlsx có đủ bài Tầng 1 đã có, mỗi bài có đường dẫn code cũ nếu có.
 
-#### [8] Bắt đầu bảng khảo sát các cách làm giàu; đưa vào Plan.xlsx
+#### [8] ~~Bắt đầu bảng khảo sát các cách làm giàu; đưa vào Plan.xlsx~~ *(Đã bỏ — gộp vào Task 19 theo quyết định của nhóm trưởng 03/12/2026)*
 
-- **Người phụ trách:** Kiệt
-- **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
-- **Mục plan:** 9.2, 13
-- **Cần kết quả của:** --
-- **Kết quả dùng cho:** 19
-- **Các bước:**
-  1. **Lập khung bảng khảo sát làm giàu (sheet mới trong Plan.xlsx hoặc file riêng)**
-     - Cột: tên bài, năm, ngang (thêm cột) hay dọc (thêm dòng), ngữ cảnh khai thác (sản phẩm, ngôn ngữ, ngữ nghĩa, nhóm, hồi quy…), dữ liệu cần, rủi ro rò rỉ, chi phí, bằng chứng trong bài.
-  2. **Điền 3 bài nền**
-     - Sennrich et al. (2016) back-translation; Wei & Zou (2019) EDA; Kobayashi (2018) contextual augmentation.
-- **Xong khi:** Bảng có cấu trúc cố định và ≥ 3 dòng.
+- **Trạng thái:** Đã gộp trọn vẹn vào **Task 19** (`06_Results/h1_nang_cao/khao_sat_lam_giau.md`). Không cần thực hiện riêng.
 
 #### [9] Khung Thuyết minh 13 mục; chốt ngày báo cáo chính thức
 
@@ -415,20 +405,22 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
      - Phần "Ngưỡng chấp nhận"; gửi Kiệt duyệt ở task 20.
 - **Xong khi:** PRE_REGISTRATION có số cụ thể cho 4 KPI và α, có lập luận.
 
-#### [19] Khảo sát ≥ 12 bài về làm giàu và tăng cường; lập bảng ngang/dọc, ngữ cảnh, rủi ro rò rỉ
+#### [19] Khảo sát toàn bộ phương pháp làm giàu trong slide (2 chiều ngang/dọc) và ≥ 12 công trình khoa học; lập bảng ngữ cảnh, rủi ro rò rỉ
 
 - **Người phụ trách:** Kiệt
-- **Sản phẩm / minh chứng:** Bảng khảo sát làm giàu
+- **Sản phẩm / minh chứng:** `06_Results/h1_nang_cao/khao_sat_lam_giau.md`
 - **Mục plan:** 9.2
-- **Cần kết quả của:** 8
+- **Cần kết quả của:** -- *(đã gộp Task 8 vào đây)*
 - **Kết quả dùng cho:** 20, 28, 44
 - **Các bước:**
-  1. **Khảo sát ≥ 12 công trình**
-     - Làm giàu ngang (thêm đặc trưng: phong cách, ngữ cảnh sản phẩm, perplexity, láng giềng) và dọc (tăng cường: back-translation, EDA, paraphrase).
+  1. **Khảo sát theo khung slide DS317 (cả 2 chiều)**
+     - Tổng hợp đầy đủ mọi phương pháp làm giàu dữ liệu được dạy trong slide môn học (Chương 2, 4, 5, 8, 10) theo 2 chiều: **Ngang** (bổ sung ngữ cảnh/master data, model scoring, AI service/LLM embedding, thông tin nhóm & ngoại lai `E_Nhóm`, giá trị hồi quy `E_Hồi_quy`, tổng hợp tầng Gold) và **Dọc** (data augmentation giữ nhãn, synthetic/oversampling, tăng cường bằng LLM có kiểm soát) + điền khuyết nền tảng.
+  2. **Khảo sát ≥ 12 công trình khoa học**
+     - Bao phủ cả làm giàu ngang (phong cách, ngữ cảnh sản phẩm, perplexity/GLTR, láng giềng ngữ nghĩa, đặc trưng đồ thị/hành vi, LLM embedding) và làm giàu dọc (back-translation, EDA, contextual augmentation, paraphrase/LLM, oversampling).
      - Ưu tiên bài trên review/phát hiện văn bản giả.
-  2. **Điền bảng của task 8**
-     - Thêm cột "dùng được với S1/S2 không" và "ảnh hưởng tới Tầng 1 không" (ví dụ paraphrase bằng LLM làm review người giống AI).
-- **Xong khi:** ≥ 12 dòng, mỗi dòng có đánh giá dùng được hay không.
+  3. **Đánh giá tương thích S1/S2 & 2 tầng**
+     - Đủ cột: tên/công trình, năm, chiều (ngang/dọc), ngữ cảnh khai thác, dữ liệu cần, rủi ro rò rỉ, chi phí, bằng chứng, dùng được với S1/S2 mới không, ảnh hưởng tới Tầng 1 không.
+- **Xong khi:** Đủ 2 phần (khung phương pháp slide theo 2 chiều + ≥ 12 công trình), mỗi dòng có đánh giá dùng được với S1/S2 và tác động Tầng 1.
 
 #### [20] Thuyết minh v1 (cả nhóm góp); duyệt ngưỡng chấp nhận do Lâm đề xuất; nộp cô
 
