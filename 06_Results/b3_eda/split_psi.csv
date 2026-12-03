@@ -1,0 +1,16 @@
+cap,bien,psi
+train-val,do_dai_tu,0.000313
+train-val,rating,0.000327
+train-val,nhan_tang,0.0
+train-val,y_t1,0.0
+train-val,y_t2_trong_S1,0.0
+train-test,do_dai_tu,0.000857
+train-test,rating,0.000435
+train-test,nhan_tang,0.0
+train-test,y_t1,0.0
+train-test,y_t2_trong_S1,0.0
+val-test,do_dai_tu,0.001267
+val-test,rating,0.001201
+val-test,nhan_tang,0.0
+val-test,y_t1,0.0
+val-test,y_t2_trong_S1,0.0

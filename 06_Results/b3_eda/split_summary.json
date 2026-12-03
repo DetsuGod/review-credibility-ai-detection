@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "so_dong": {
+      "train": 62534,
+      "val": 13402,
+      "test": 13401
+    },
+    "du_dong": true,
+    "review_id_trung": 0,
+    "van_ban_trung": 0,
+    "nhom_trung": 0,
+    "san_pham_trung": 0,
+    "fold_chi_trong_train": true,
+    "fold_gia_tri": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "fold_nhom_trung": 0,
+    "lech_ty_le_tang_fold_max": 0.0001,
+    "lech_ty_le_tang_max": 0.0001,
+    "psi_max": 0.001267,
+    "ok": true
+  },
+  "hashes": {
+    "train": "7c77d1e0f744d984a4228710c341304214ce3afbd5f8cac2647d88af1bdc4cf7",
+    "val": "46701431ce31d07c9be9220542fdee47d559c88f7ceb750e60c6e047e4cfb780",
+    "test": "b7fbc540ac23befd880f13b324acc7acd0a8b91bb0af5cd710c39e8038fe7db1"
+  },
+  "content": {
+    "train": "ec8c39e551d4437111cb4697d17aa549203fe42ad83e096e7c0bf1d8a39c6489",
+    "val": "c5d925781319e8eb475d47a79dd296ce1943adad18334b7315b3122fd3504f29",
+    "test": "af5bd21ca9ea7ca7f5f1a8ceabb9a47843466725df567bc03320678cc0b74e00"
+  }
+}

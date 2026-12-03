@@ -20,7 +20,7 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 Bộ dữ liệu **không có cột nhãn Thật/Giả cho từng review**. Tác giả theo dõi các nhóm Facebook nơi người bán thuê người mua sản phẩm và viết review 5 sao (10/2019–06/2020); `fake_review_campaign_start_date` là ngày đầu tiên thấy sản phẩm được rao thuê — đây là **bằng chứng trực tiếp ở mức sản phẩm**. Các cột `fake_review_product`, `reviewer_classified_*`, `reviewer_labeled_*` là kết quả **mô hình phân loại** của tác giả (He et al. 2022b; Feldman et al. 2025) → nhóm **không dùng** làm nhãn hay đặc trưng (học theo chúng là bắt chước mô hình khác, không phải phát hiện review giả).
 
-Luật đề xuất (hàm `src.data.raw.s1_direct_label`, chốt lại ở task 10):
+Luật **đã chốt ở task 10** (03/12/2026, `strict_real: false` trong `03_SourceCode/configs/data.yaml`; hàm `src.data.raw.s1_direct_label`). Số đếm dưới đây là trên file thô, trước khi khử trùng:
 
 | Nhãn | Luật | Số review | Số sản phẩm |
 |---|---|---|---|
@@ -30,14 +30,22 @@ Luật đề xuất (hàm `src.data.raw.s1_direct_label`, chốt lại ở task 
 
 Giới hạn 5 sao ở **cả hai lớp** để số sao không thành lối tắt; giới hạn khoảng ngày để năm đăng không thành lối tắt. Không sản phẩm nào có mặt ở cả hai lớp.
 
-### Rủi ro đã thấy (phải xử lý ở task 10 / audit s_leak)
+Sau khử trùng (task 10, `06_Results/b3_eda/build_summary.json`): Giả **35.914** review / 1.300 sản phẩm; Thật **13.051** review / 1.401 sản phẩm. Phần bị bỏ chủ yếu là review rất ngắn trùng văn bản mà khác nhãn ("good", "great product"…), xem `log_conflict.csv`.
+
+### Rủi ro đã thấy (task 2) và cách xử lý (task 10)
 
 1. **Nhãn nhiễu:** nhãn Giả ở mức sản phẩm, không phải mọi review 5 sao sau ngày bắt đầu đều là review thuê. Đối chiếu: 37,0% lớp Giả bị Amazon xoá về sau, so với 2,9% lớp Thật — cùng chiều với nhãn nhưng còn nhiều review "Giả" không bị xoá.
-2. **Lớp Thật chưa sạch hẳn:** 33,3% review lớp Thật thuộc sản phẩm mà mô hình của tác giả xếp là có mua review giả (`fake_review_product = True`). Tuỳ chọn chặt hơn: loại các sản phẩm này khỏi lớp Thật (chỉ dùng cột này để **loại bớt**, không để gán nhãn) — cần nhóm quyết ở task 10.
-3. **Lệch theo thời gian:** trong khoảng ngày chung, phân bố theo quý vẫn khác (Thật dồn 2019Q3–Q4, Giả dồn 2020Q2) → `review_date` phải đưa vào s_leak; Tầng 2 bản metadata không được dùng ngày thô.
-4. **Mất cân bằng:** Giả 72% / Thật 28%; độ dài trung bình Giả 57 từ vs Thật 43 từ (đặc điểm cần kiểm trong s_leak).
+2. **Lớp Thật chưa sạch hẳn:** 33,3% review lớp Thật thuộc sản phẩm mà mô hình của tác giả xếp là có mua review giả (`fake_review_product = True`). Tuỳ chọn chặt hơn: loại các sản phẩm này khỏi lớp Thật (chỉ dùng cột này để **loại bớt**, không để gán nhãn). **Đã quyết ở task 10: không áp dụng.** Bản chặt làm lớp Thật còn 8.563 review (mất 34%) và làm lối tắt Tầng 2 nặng hơn (AUC quý đăng 0,70 → 0,77; độ dài 0,64 → 0,70). Kết quả bản chặt lưu ở `06_Results/b3_eda/bien_the_strict_real/` để đối chiếu.
+3. **Lệch theo thời gian:** trong khoảng ngày chung, phân bố theo quý vẫn khác (Thật dồn 2019Q3–Q4, Giả dồn 2020Q2). `s_leak`: quý đăng đoán Thật/Giả với AUC **0,70** → Tầng 2 bản metadata không được dùng ngày thô.
+4. **Mất cân bằng:** Giả 72% / Thật 28%; độ dài trung bình Giả 57 từ vs Thật 43 từ. `s_leak`: độ dài (log số từ) AUC **0,64** với Thật/Giả.
 5. **Không có Verified Purchase và danh mục sản phẩm** như S1 cũ → bản "văn bản + metadata" của Tầng 2 dùng các cột còn lại (số helpful, số ảnh, tiêu đề…); không dùng `review_is_removed_by_amazon` làm đặc trưng (hậu nghiệm, và không đo được sau 15/06/2020).
-6. **Phân bố số sao bất thường:** ở sản phẩm không có chiến dịch, 5 sao chỉ có 15.185 review trong khi 4 sao là 78.485 (bất thường so với Amazon thông thường). Chưa rõ do cách tác giả lấy mẫu hay do mã hoá; cần hỏi/kiểm thêm trước khi chốt luật.
+6. **Phân bố số sao bất thường:** ở sản phẩm không có chiến dịch, 5 sao chỉ có 15.185 review trong khi 4 sao là 78.485 (bất thường so với Amazon thông thường). Chưa rõ do cách tác giả lấy mẫu hay do mã hoá; vẫn còn mở. Luật nhãn đã giới hạn cả hai lớp ở 5 sao nên không ảnh hưởng trực tiếp tới nhãn, nhưng cần nêu trong phần giới hạn của báo cáo.
+
+### Rủi ro mới phát hiện ở task 10 (bảng `06_Results/b3_eda/s_leak.csv`)
+
+7. **Hai khoảng trắng liên tiếp (S1):** 87,8% review lớp Thật có, so với 56,3% lớp Giả → AUC **0,66** khi đoán Thật/Giả. Nhiều khả năng là dấu vết định dạng (cách gõ/cách lưu theo thời kỳ), không phải nội dung → phải chuẩn hoá khoảng trắng trước khi đưa văn bản vào mô hình Tầng 2.
+8. **Dấu câu cuối (S2-CG):** chỉ 35,0% review AI kết thúc bằng `.`, `!`, `?`, so với 82,4% review Người → AUC **0,74** khi đoán AI/Người. Nhiều khả năng do GPT-2 bị cắt giữa câu khi sinh → Bước 4 cần kiểm xem mô hình Tầng 1 có học theo dấu hiệu này không (vd. đánh giá lại trên văn bản đã bỏ câu cuối dở dang).
+9. **Cột chỉ một nguồn có:** tiêu đề, số helpful/ảnh, ngày đăng (chỉ S1) và danh mục (chỉ S2) đoán được nguồn với AUC 0,97–1,0, và đoán AI/Người với AUC khoảng 0,85 → **Tầng 1 chỉ dùng văn bản.** Nháy cong (19,5% ở S1, 0% ở S2) có AUC 0,60 khi đoán nguồn, nên cũng cần chuẩn hoá về nháy thẳng.
 
 ## S2 — Salminen et al. (2022), Fake Reviews Dataset
 
