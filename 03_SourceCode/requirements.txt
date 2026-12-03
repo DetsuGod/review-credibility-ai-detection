@@ -4,3 +4,4 @@ scikit-learn==1.5.*
 pyarrow==18.*
 pytest==8.*
 datasketch==2.0.*
+matplotlib==3.11.*
