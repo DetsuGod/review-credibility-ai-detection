@@ -66,7 +66,7 @@ def profile(df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for c in df.columns:
         s = df[c]
-        empty = int(s.isna().sum() + (s.astype(str).str.strip() == "").sum() * (s.dtype == object))
+        empty = int(s.isna().sum() + (s.astype(str).str.strip() == "").sum() * (not pd.api.types.is_numeric_dtype(s)))
         first = s.dropna()
         rows.append({"cot": c, "kieu": str(s.dtype), "o_trong": empty,
                      "ty_le_trong": round(empty / len(df), 4),
