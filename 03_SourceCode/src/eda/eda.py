@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import scipy.sparse as sp  # noqa: E402
+from scipy.stats import norm  # noqa: E402
 from sklearn.feature_extraction.text import CountVectorizer  # noqa: E402
 
 from src.data.leak import CURLY, HTML_ENTITY  # noqa: E402
@@ -29,7 +30,7 @@ NAME = {"Human_Authentic": "Thật (S1)", "Human_Fake": "Giả (S1)",
         "AI_Generated": "AI (S2-CG)", "S2_OR": "Người (S2-OR)"}
 COLOR = {"Human_Authentic": "#2a9d8f", "Human_Fake": "#e76f51",
          "AI_Generated": "#6a4c93", "S2_OR": "#8ab17d"}
-PNG_META = {"Software": None}          # PNG không ghi phiên bản -> byte ổn định giữa các máy
+PNG_META = {"Software": None}          # PNG không ghi phiên bản matplotlib; byte chỉ ổn định trên cùng máy/font
 
 
 # ------------------------------------------------------------------ tiện ích
@@ -298,6 +299,9 @@ def ngram_contrast(s1: pd.DataFrame, min_df: int = 20, min_products: int = 20) -
     return out.sort_values("z", ascending=False).reset_index(drop=True)
 
 
+BAND = (20, 60)   # khoảng số từ để so n-gram khi đã khớp độ dài
+
+
 def fig08_ngrams(df: pd.DataFrame, out_dir: Path, top: int = 12) -> dict:
     s1 = df[df.source == "S1"]
     ng = ngram_contrast(s1)
@@ -308,10 +312,23 @@ def fig08_ngrams(df: pd.DataFrame, out_dir: Path, top: int = 12) -> dict:
     ax[1].barh(g.ngram[::-1], g.z[::-1], color=COLOR["Human_Fake"]); ax[1].set_title("Nghiêng về Giả (z)")
     fig.suptitle("Top n-gram phân biệt Thật/Giả, tính ở mức sản phẩm (S1, train)")
     n_words = text_features(s1)["so_tu"]
+    z_bonf = float(norm.isf(0.05 / 2 / len(ng)))           # ngưỡng Bonferroni, alpha 0,05 hai phía
+    band = s1[(n_words >= BAND[0]) & (n_words <= BAND[1])]
+    nb = ngram_contrast(band)
+    nb.to_csv(out_dir / "eda_08_ngram_contrast_cung_do_dai.csv", index=False)
+    zb = float(norm.isf(0.05 / 2 / len(nb)))
+    nbw = text_features(band)["so_tu"]
     rec = lambda d: [{"ngram": r.ngram, "z": round(float(r.z), 2), "gia": float(r.ty_le_gia),  # noqa: E731
                       "that": float(r.ty_le_that)} for r in d.itertuples()]
     return {"hinh": _save(fig, out_dir, "eda_08_top_ngrams"), "so_ngram_xet": int(len(ng)),
-            "top_gia": rec(g), "top_that": rec(t),
+            "top_gia": rec(g), "top_that": rec(t), "z_bonferroni": z_bonf,
+            "so_vuot_nguong": {"Gia": int((ng.z >= z_bonf).sum()), "That": int((ng.z <= -z_bonf).sum())},
+            "z_that_manh_nhat": float(ng.z.min()),
+            "cung_do_dai": {"khoang_tu": list(BAND), "so_review": int(len(band)),
+                            "median_tu": {y_: float(nbw[band.y_t2 == y_].median()) for y_ in ("That", "Gia")},
+                            "so_ngram_xet": int(len(nb)), "z_bonferroni": zb,
+                            "vuot_gia": rec(nb[nb.z >= zb]), "vuot_that": rec(nb[nb.z <= -zb].iloc[::-1]),
+                            "top_that": rec(nb.tail(top).iloc[::-1])},
             "median_tu": {y_: float(n_words[s1.y_t2 == y_].median()) for y_ in ("That", "Gia")}}
 
 
@@ -364,14 +381,14 @@ def preprocessing_table(s: dict) -> pd.DataFrame:
          "Ba đặc điểm này chỉ mã hoá nguồn"),
         (f"Kết thúc bằng dấu câu: AI {pct(f6['dau_cau_cuoi']['AI_Generated'], 0)} vs OR {pct(f6['dau_cau_cuoi']['S2_OR'], 0)} (cùng nguồn S2) (hình 6)",
          "Giữ trong văn bản nhưng Tầng 1 phải báo thêm bản bỏ dấu câu cuối (ablation)",
-         "Dấu vết GPT-2 bị cắt giữa câu; tín hiệu thật trong dữ liệu nhưng không tổng quát cho LLM hiện đại"),
+         "Nhiều khả năng do GPT-2 bị cắt giữa câu; tín hiệu thật trong dữ liệu nhưng không tổng quát cho LLM hiện đại"),
         (f"Độ dài: {pct(s['eda_02']['tren_256_train'])} review train dài hơn 256 từ (hình 2)",
          "Không cắt tay văn bản; chọn max_length khi huấn luyện dựa trên tỷ lệ này",
          "Giữ nguyên dữ liệu, quyết định cắt thuộc mô hình"),
         (f"Sản phẩm S1 thuần một nhãn ({s['eda_07']['san_pham_2_nhan']}/{s['eda_07']['so_san_pham']} sản phẩm có cả hai nhãn); top 1% sản phẩm chiếm {pct(s['eda_07']['top1pct_ty_le_review'])} review S1 (hình 7)",
          "Đã chia theo nhóm (task 11). Bootstrap CI theo group_id; đặc trưng theo sản phẩm chỉ tính trên OOF",
          "Biết sản phẩm là biết nhãn -> rò rỉ thực thể"),
-        (f"Ngày đăng S1 gắn với nhãn: tỷ lệ Thật theo quý từ {pct(s['eda_09']['ty_le_that_min'], 0)} đến {pct(s['eda_09']['ty_le_that_max'], 0)} (hình 9)",
+        (f"Ngày đăng S1 gắn với nhãn: tỷ lệ Thật theo quý từ {pct(s['eda_09']['ty_le_that_min'])} đến {pct(s['eda_09']['ty_le_that_max'])} (hình 9)",
          "Không dùng ngày thô ở Tầng 2; không chia tập theo thời gian",
          "Lối tắt thời điểm thu thập, không tổng quát khi triển khai"),
     ]
@@ -385,6 +402,9 @@ def build_report(s: dict, meta: dict) -> str:
     d2 = e2["theo_tang"]; f6 = e6["ty_le"]
     top_g = ", ".join(f"`{r['ngram']}`" for r in e8["top_gia"][:8])
     top_t = ", ".join(f"`{r['ngram']}`" for r in e8["top_that"][:8])
+    cd = e8["cung_do_dai"]
+    cd_g = ", ".join(f"`{r['ngram']}`" for r in cd["vuot_gia"][:8]) or "không có"
+    cd_t = ", ".join(f"`{r['ngram']}`" for r in cd["vuot_that"][:8]) or "không có"
     src = "`notebooks/03_eda.ipynb` → `06_Results/b3_eda/eda_summary.json`"
     out = [
         "# Báo cáo EDA — Bước 3 (task 12)", "",
@@ -432,7 +452,7 @@ def build_report(s: dict, meta: dict) -> str:
         "### eda_06_format",
         "- Câu hỏi: Dấu câu cuối và các đặc điểm định dạng khác nhau thế nào giữa các tầng?",
         "- Số: " + "; ".join(f"{FMT_NAME[f]}: " + " / ".join(f"{L(k)} {pct(f6[f][k], 1)}" for k in ORDER) for f in FMT) + ".",
-        f"- Nhận định nghiệp vụ: Có hai loại tín hiệu. (1) Trong cùng S2, AI kết thúc bằng dấu câu ít hơn hẳn OR ({pct(f6['dau_cau_cuoi']['AI_Generated'], 0)} vs {pct(f6['dau_cau_cuoi']['S2_OR'], 0)}) vì GPT-2 bị cắt giữa câu: đúng với dữ liệu này nhưng không tổng quát cho LLM hiện đại. (2) Xuống dòng và HTML entity chỉ S2 có, nháy cong chỉ S1 có, hai khoảng trắng lệch giữa Thật và Giả ({pct(f6['hai_khoang_trang']['Human_Authentic'], 0)} vs {pct(f6['hai_khoang_trang']['Human_Fake'], 0)}): đây là dấu vết thu thập.",
+        f"- Nhận định nghiệp vụ: Có hai loại tín hiệu. (1) Trong cùng S2, AI kết thúc bằng dấu câu ít hơn hẳn OR ({pct(f6['dau_cau_cuoi']['AI_Generated'], 0)} vs {pct(f6['dau_cau_cuoi']['S2_OR'], 0)}) nhiều khả năng vì GPT-2 bị cắt giữa câu khi sinh: đúng với dữ liệu này nhưng không tổng quát cho LLM hiện đại. (2) Xuống dòng và HTML entity chỉ S2 có, nháy cong chỉ S1 có, hai khoảng trắng lệch giữa Thật và Giả ({pct(f6['hai_khoang_trang']['Human_Authentic'], 0)} vs {pct(f6['hai_khoang_trang']['Human_Fake'], 0)}): đây là dấu vết thu thập.",
         "- Hành động: Chuẩn hoá trong `serve/preprocess.py` (gộp khoảng trắng, xuống dòng thành khoảng trắng, giải mã HTML entity, nháy cong thành nháy thẳng). Tầng 1 báo thêm bản bỏ dấu câu cuối.",
         f"- Nguồn số: `eda_summary.json` › `eda_06` (`{e6['hinh']}`); đối chiếu `s_leak.csv` (task 10).", "",
         "### eda_07_reviews_per_product",
@@ -443,9 +463,10 @@ def build_report(s: dict, meta: dict) -> str:
         f"- Nguồn số: `eda_summary.json` › `eda_07` (`{e7['hinh']}`).", "",
         "### eda_08_top_ngrams",
         "- Câu hỏi: Những từ và cụm từ nào phân biệt review Thật với Giả, khi đã loại ảnh hưởng của sản phẩm?",
-        f"- Số: Tính ở mức sản phẩm (mỗi sản phẩm nặng như nhau), chỉ xét {vn(e8['so_ngram_xet'])} n-gram có mặt ở ≥ 20 sản phẩm mỗi lớp, bỏ stopword. Nghiêng về Giả: {top_g}. Nghiêng về Thật: {top_t}. Bảng đủ ở `eda_08_ngram_contrast.csv`.",
-        f"- Nhận định nghiệp vụ: Review Giả dùng từ mô tả chung chung, giống quảng cáo (really, easy, quality, good). Review Thật kể trải nghiệm cụ thể: dịch vụ khách hàng, thời gian dùng, quà tặng. Một phần chênh lệch đến từ độ dài (median Giả {vn(e8['median_tu']['Gia'])} từ, Thật {vn(e8['median_tu']['That'])} từ): review dài chứa nhiều từ hơn.",
-        "- Hành động: Đặc trưng n-gram/TF-IDF chỉ fit trong fold (OOF). Đưa 'mức độ cụ thể của trải nghiệm' vào danh sách ứng viên làm giàu (Bước 5). Khi so mô hình, kiểm thêm trên tập con cùng khoảng độ dài.",
+        f"- Số: Tính ở mức sản phẩm (mỗi sản phẩm nặng như nhau), chỉ xét {vn(e8['so_ngram_xet'])} n-gram có mặt ở ≥ 20 sản phẩm mỗi lớp, bỏ stopword. Ngưỡng Bonferroni (α = 0,05, hai phía) là |z| ≥ {vn(e8['z_bonferroni'], 2)}: {e8['so_vuot_nguong']['Gia']} n-gram nghiêng Giả vượt ngưỡng, {e8['so_vuot_nguong']['That']} n-gram nghiêng Thật vượt ngưỡng (mạnh nhất |z| = {vn(-e8['z_that_manh_nhat'], 2)}). Nghiêng về Giả: {top_g}. Nghiêng về Thật (chưa vượt ngưỡng): {top_t}. "
+        f"Kiểm lại trên review cùng khoảng {cd['khoang_tu'][0]}–{cd['khoang_tu'][1]} từ ({vn(cd['so_review'])} review, median Giả {vn(cd['median_tu']['Gia'])} / Thật {vn(cd['median_tu']['That'])} từ; ngưỡng |z| ≥ {vn(cd['z_bonferroni'], 2)}): vượt ngưỡng phía Giả {len(cd['vuot_gia'])} n-gram ({cd_g}); phía Thật {len(cd['vuot_that'])} ({cd_t}). Bảng đủ: `eda_08_ngram_contrast.csv`, `eda_08_ngram_contrast_cung_do_dai.csv`.",
+        f"- Nhận định nghiệp vụ: Phía Giả có tín hiệu rõ và vẫn còn khi đã khớp độ dài: review Giả dùng nhiều từ mô tả tính năng, chất lượng sản phẩm (easy, quality, easy use, material, comes), phù hợp (giả thuyết, chưa kiểm) với việc review được viết theo yêu cầu của người bán. Phía Thật yếu: trên toàn bộ không n-gram nào vượt ngưỡng, và nhiều từ đứng đầu chỉ là khen chung (great product, works great). Khi khớp độ dài, phía Thật nổi lên các từ về thời gian dùng và việc mua (months, years, ago, purchased) nhưng z gần ngưỡng, chỉ nên coi là gợi ý. Chênh lệch trên toàn bộ một phần do độ dài (median Giả {vn(e8['median_tu']['Gia'])} từ, Thật {vn(e8['median_tu']['That'])} từ).",
+        "- Hành động: Đặc trưng n-gram/TF-IDF chỉ fit trong fold (OOF). Đưa 'tỷ lệ từ mô tả tính năng' và 'nhắc tới thời gian dùng' vào danh sách ứng viên làm giàu (Bước 5), phải qua kiểm định trước khi dùng. Khi so mô hình Tầng 2, báo thêm kết quả trên tập con cùng khoảng độ dài.",
         f"- Nguồn số: `eda_summary.json` › `eda_08`, `eda_08_ngram_contrast.csv` (`{e8['hinh']}`).", "",
         "### eda_09_date_by_label (thêm ngoài danh sách plan)",
         "- Câu hỏi: Ngày đăng của S1 có gắn với nhãn Thật/Giả không?",

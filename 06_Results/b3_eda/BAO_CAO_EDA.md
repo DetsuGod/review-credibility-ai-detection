@@ -47,7 +47,7 @@
 ### eda_06_format
 - Câu hỏi: Dấu câu cuối và các đặc điểm định dạng khác nhau thế nào giữa các tầng?
 - Số: kết thúc bằng . ! ?: Thật (S1) 75,7% / Giả (S1) 80,6% / AI (S2-CG) 34,9% / Người (S2-OR) 89,7%; có 2 khoảng trắng liền: Thật (S1) 87,9% / Giả (S1) 56,2% / AI (S2-CG) 45,4% / Người (S2-OR) 37,3%; có xuống dòng: Thật (S1) 0,0% / Giả (S1) 0,0% / AI (S2-CG) 16,8% / Người (S2-OR) 20,5%; có nháy cong ‘ ’ “ ”: Thật (S1) 15,2% / Giả (S1) 21,0% / AI (S2-CG) 0,0% / Người (S2-OR) 0,0%; có HTML entity: Thật (S1) 0,0% / Giả (S1) 0,0% / AI (S2-CG) 0,2% / Người (S2-OR) 0,7%.
-- Nhận định nghiệp vụ: Có hai loại tín hiệu. (1) Trong cùng S2, AI kết thúc bằng dấu câu ít hơn hẳn OR (35% vs 90%) vì GPT-2 bị cắt giữa câu: đúng với dữ liệu này nhưng không tổng quát cho LLM hiện đại. (2) Xuống dòng và HTML entity chỉ S2 có, nháy cong chỉ S1 có, hai khoảng trắng lệch giữa Thật và Giả (88% vs 56%): đây là dấu vết thu thập.
+- Nhận định nghiệp vụ: Có hai loại tín hiệu. (1) Trong cùng S2, AI kết thúc bằng dấu câu ít hơn hẳn OR (35% vs 90%) nhiều khả năng vì GPT-2 bị cắt giữa câu khi sinh: đúng với dữ liệu này nhưng không tổng quát cho LLM hiện đại. (2) Xuống dòng và HTML entity chỉ S2 có, nháy cong chỉ S1 có, hai khoảng trắng lệch giữa Thật và Giả (88% vs 56%): đây là dấu vết thu thập.
 - Hành động: Chuẩn hoá trong `serve/preprocess.py` (gộp khoảng trắng, xuống dòng thành khoảng trắng, giải mã HTML entity, nháy cong thành nháy thẳng). Tầng 1 báo thêm bản bỏ dấu câu cuối.
 - Nguồn số: `eda_summary.json` › `eda_06` (`eda_06_format.png`); đối chiếu `s_leak.csv` (task 10).
 
@@ -60,9 +60,9 @@
 
 ### eda_08_top_ngrams
 - Câu hỏi: Những từ và cụm từ nào phân biệt review Thật với Giả, khi đã loại ảnh hưởng của sản phẩm?
-- Số: Tính ở mức sản phẩm (mỗi sản phẩm nặng như nhau), chỉ xét 1.078 n-gram có mặt ở ≥ 20 sản phẩm mỗi lớp, bỏ stopword. Nghiêng về Giả: `really`, `easy`, `use`, `good`, `like`, `time`, `quality`, `comes`. Nghiêng về Thật: `service`, `christmas`, `customer service`, `months`, `customer`, `great product`, `grandson`, `advertised`. Bảng đủ ở `eda_08_ngram_contrast.csv`.
-- Nhận định nghiệp vụ: Review Giả dùng từ mô tả chung chung, giống quảng cáo (really, easy, quality, good). Review Thật kể trải nghiệm cụ thể: dịch vụ khách hàng, thời gian dùng, quà tặng. Một phần chênh lệch đến từ độ dài (median Giả 46 từ, Thật 29 từ): review dài chứa nhiều từ hơn.
-- Hành động: Đặc trưng n-gram/TF-IDF chỉ fit trong fold (OOF). Đưa 'mức độ cụ thể của trải nghiệm' vào danh sách ứng viên làm giàu (Bước 5). Khi so mô hình, kiểm thêm trên tập con cùng khoảng độ dài.
+- Số: Tính ở mức sản phẩm (mỗi sản phẩm nặng như nhau), chỉ xét 1.078 n-gram có mặt ở ≥ 20 sản phẩm mỗi lớp, bỏ stopword. Ngưỡng Bonferroni (α = 0,05, hai phía) là |z| ≥ 4,07: 66 n-gram nghiêng Giả vượt ngưỡng, 0 n-gram nghiêng Thật vượt ngưỡng (mạnh nhất |z| = 3,72). Nghiêng về Giả: `really`, `easy`, `use`, `good`, `like`, `time`, `quality`, `comes`. Nghiêng về Thật (chưa vượt ngưỡng): `service`, `christmas`, `customer service`, `months`, `customer`, `great product`, `grandson`, `advertised`. Kiểm lại trên review cùng khoảng 20–60 từ (17.173 review, median Giả 39 / Thật 35 từ; ngưỡng |z| ≥ 3,86): vượt ngưỡng phía Giả 15 n-gram (`easy`, `good`, `really`, `quality`, `useful`, `material`, `easy use`, `good quality`); phía Thật 1 (`purchased`). Bảng đủ: `eda_08_ngram_contrast.csv`, `eda_08_ngram_contrast_cung_do_dai.csv`.
+- Nhận định nghiệp vụ: Phía Giả có tín hiệu rõ và vẫn còn khi đã khớp độ dài: review Giả dùng nhiều từ mô tả tính năng, chất lượng sản phẩm (easy, quality, easy use, material, comes), phù hợp (giả thuyết, chưa kiểm) với việc review được viết theo yêu cầu của người bán. Phía Thật yếu: trên toàn bộ không n-gram nào vượt ngưỡng, và nhiều từ đứng đầu chỉ là khen chung (great product, works great). Khi khớp độ dài, phía Thật nổi lên các từ về thời gian dùng và việc mua (months, years, ago, purchased) nhưng z gần ngưỡng, chỉ nên coi là gợi ý. Chênh lệch trên toàn bộ một phần do độ dài (median Giả 46 từ, Thật 29 từ).
+- Hành động: Đặc trưng n-gram/TF-IDF chỉ fit trong fold (OOF). Đưa 'tỷ lệ từ mô tả tính năng' và 'nhắc tới thời gian dùng' vào danh sách ứng viên làm giàu (Bước 5), phải qua kiểm định trước khi dùng. Khi so mô hình Tầng 2, báo thêm kết quả trên tập con cùng khoảng độ dài.
 - Nguồn số: `eda_summary.json` › `eda_08`, `eda_08_ngram_contrast.csv` (`eda_08_top_ngrams.png`).
 
 ### eda_09_date_by_label (thêm ngoài danh sách plan)
@@ -82,9 +82,9 @@
 | review_title, product_title, review_date, n_helpful, n_photos chỉ S1 có (hình 4) | Cấm ở Tầng 1, kể cả cờ 'thiếu X'. Tầng 2 chỉ dùng ở bản 'văn bản + metadata' | Thiếu có cấu trúc theo nguồn, s_leak AUC 0,97–1,0 khi đoán nguồn |
 | Hai khoảng trắng liền: Thật 88% vs Giả 56% (hình 6) | Gộp khoảng trắng về 1 trong serve/preprocess.py, áp dụng như nhau cho train, đánh giá, demo | Dấu vết định dạng khi thu thập, không phải nội dung |
 | Xuống dòng và HTML entity chỉ có ở S2 (S1: 0% xuống dòng); nháy cong chỉ có ở S1 (S2: 0%) (hình 6) | Đổi xuống dòng thành khoảng trắng, giải mã HTML entity, đổi nháy cong thành nháy thẳng | Ba đặc điểm này chỉ mã hoá nguồn |
-| Kết thúc bằng dấu câu: AI 35% vs OR 90% (cùng nguồn S2) (hình 6) | Giữ trong văn bản nhưng Tầng 1 phải báo thêm bản bỏ dấu câu cuối (ablation) | Dấu vết GPT-2 bị cắt giữa câu; tín hiệu thật trong dữ liệu nhưng không tổng quát cho LLM hiện đại |
+| Kết thúc bằng dấu câu: AI 35% vs OR 90% (cùng nguồn S2) (hình 6) | Giữ trong văn bản nhưng Tầng 1 phải báo thêm bản bỏ dấu câu cuối (ablation) | Nhiều khả năng do GPT-2 bị cắt giữa câu; tín hiệu thật trong dữ liệu nhưng không tổng quát cho LLM hiện đại |
 | Độ dài: 2,0% review train dài hơn 256 từ (hình 2) | Không cắt tay văn bản; chọn max_length khi huấn luyện dựa trên tỷ lệ này | Giữ nguyên dữ liệu, quyết định cắt thuộc mô hình |
 | Sản phẩm S1 thuần một nhãn (0/1898 sản phẩm có cả hai nhãn); top 1% sản phẩm chiếm 16,0% review S1 (hình 7) | Đã chia theo nhóm (task 11). Bootstrap CI theo group_id; đặc trưng theo sản phẩm chỉ tính trên OOF | Biết sản phẩm là biết nhãn -> rò rỉ thực thể |
-| Ngày đăng S1 gắn với nhãn: tỷ lệ Thật theo quý từ 14% đến 100% (hình 9) | Không dùng ngày thô ở Tầng 2; không chia tập theo thời gian | Lối tắt thời điểm thu thập, không tổng quát khi triển khai |
+| Ngày đăng S1 gắn với nhãn: tỷ lệ Thật theo quý từ 14,4% đến 99,8% (hình 9) | Không dùng ngày thô ở Tầng 2; không chia tập theo thời gian | Lối tắt thời điểm thu thập, không tổng quát khi triển khai |
 
 Bảng đủ: `tien_xu_ly.csv`. Từ điển dữ liệu: `tu_dien_du_lieu.csv`.
