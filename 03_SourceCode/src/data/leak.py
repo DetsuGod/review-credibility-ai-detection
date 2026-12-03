@@ -49,11 +49,16 @@ def leak_features(df: pd.DataFrame) -> dict[str, pd.Series]:
     }
 
 
+def _is_categorical(x: pd.Series) -> bool:
+    """Chuỗi -> one-hot. Không so ``dtype == object``: pandas 3 mặc định dtype ``str``."""
+    return not pd.api.types.is_numeric_dtype(x)
+
+
 def univariate_auc(x: pd.Series, y: pd.Series, folds: int, seed: int) -> float:
     """AUC ngoài fold của LR một biến (one-hot nếu x là chuỗi)."""
     if x.nunique() <= 1:
         return 0.5
-    X = pd.get_dummies(x).to_numpy(float) if x.dtype == object else x.to_numpy(float).reshape(-1, 1)
+    X = pd.get_dummies(x).to_numpy(float) if _is_categorical(x) else x.to_numpy(float).reshape(-1, 1)
     if X.shape[1] == 1:
         X = (X - X.mean()) / (X.std() or 1.0)
     cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
@@ -86,7 +91,7 @@ def s_leak_table(df: pd.DataFrame, folds: int = 5, seed: int = 317) -> pd.DataFr
                    "dac_diem": name, "so_gia_tri": int(x.nunique()),
                    "auc": round(auc, 4), "chieu": "+" if auc_raw >= 0.5 else "-",
                    "muc_rui_ro": _risk(auc)}
-            if x.dtype != object:
+            if not _is_categorical(x):
                 row["tb_lop_duong"] = round(float(x[y == 1].mean()), 4)
                 row["tb_lop_con_lai"] = round(float(x[y == 0].mean()), 4)
             rows.append(row)
