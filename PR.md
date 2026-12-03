@@ -2,7 +2,10 @@
 
 ## 1. Tóm tắt ngữ cảnh
 
-- **Task ID:** `XX`
+- **Loại thay đổi:** Task / RULE / FIX / DOCS
+- **Task ID:** `XX` (bắt buộc nếu loại là Task; đối chiếu bảng phân công)
+- **Commit prefix:** `[Task XX]`, `[RULE: ...]`, `[FIX: ...]` hoặc `[DOCS: ...]`
+- **Người được phân công task:**
 - **Tiêu đề task:**
 - **Người thực hiện:**
 - **Người phụ trách liên quan:**
