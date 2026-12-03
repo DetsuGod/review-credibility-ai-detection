@@ -16,13 +16,48 @@ fix/task-03-import-path
 docs/task-19-enrichment-research
 ```
 
-4. Commit đầu tiên và các commit liên quan phải ghi rõ task:
+4. Commit phải dùng đúng mã thuộc loại thay đổi:
+
+- **Task của thành viên:** mã `[Task XX]` phải tồn tại trong danh sách phân công/kế hoạch và phải đúng task thành viên được giao. Không dùng mã task của người khác.
+- **Thay đổi quy định/quy trình:** dùng `[RULE: short-description]`, không giả mạo mã task.
+- **Sửa lỗi kỹ thuật thuộc task:** dùng `[Task XX]` của task đang sửa; nếu không thuộc task nào, ghi `[FIX: short-description]` và nêu lý do trong PR.
+
+Ví dụ:
 
 ```text
 [Task 28] Add OOF enrichment pipeline
 [Task 19] Add enrichment literature survey
-[Task 03] Fix source scaffold import
+[RULE: duplicate filename naming]
+[FIX: import path in raw loader]
 ```
+
+5. Với commit `[Task XX]`, người review phải đối chiếu `XX` với `08_QuanLyNhom/PhanCong/` và kế hoạch. Nếu task chưa được giao cho người commit hoặc sai mã, PR phải sửa trước khi review tiếp.
+6. Với `[RULE: ...]` hoặc `[FIX: ...]`, PR phải ghi rõ phạm vi, lý do và người phê duyệt; các commit này không được dùng để né việc khai báo task.
+
+### Quy tắc mã commit
+
+| Loại thay đổi | Mẫu commit | Bắt buộc đối chiếu |
+|---|---|---|
+| Task được giao | `[Task XX] Mô tả` | Task ID + người phụ trách trong phân công |
+| Quy định/quy trình | `[RULE: mô tả]` | PR và Kiệt duyệt |
+| Sửa lỗi ngoài task | `[FIX: mô tả]` | PR nêu nguyên nhân/phạm vi |
+| Tài liệu không thuộc task | `[DOCS: mô tả]` | PR nêu người yêu cầu |
+
+Không dùng commit message mơ hồ như `update`, `fix`, `work`, `change`.
+
+### Quy tắc branch
+
+- Branch task: `feature/task-XX-mo-ta`, `fix/task-XX-mo-ta`, hoặc `docs/task-XX-mo-ta`.
+- Branch quy định: `docs/rule-mo-ta`.
+- Branch sửa lỗi ngoài task: `fix/issue-mo-ta`.
+
+7. Không trộn nhiều task không liên quan trong một branch/PR.
+8. Mở Pull Request vào `main`; không tự merge.
+9. Chỉ Kiệt được merge sau khi đã kiểm tra code, dữ liệu, leakage, seed, notebook, test và artifact.
+10. Không commit raw data, checkpoint lớn, secret, token, `.env`, cache hoặc file tạm.
+11. Mọi số liệu phải có notebook đã chạy, artifact và dòng trong `06_Results/nhat_ky_thuc_nghiem.csv`.
+12. Nếu thay đổi bài toán, dataset, phạm vi hoặc quy tắc đã chốt, phải ghi vào `08_QuanLyNhom/nhat_ky_thay_doi.md` và báo Kiệt trước.
+13. **Không ghi đè file đã tồn tại khi tải lên Drive hoặc thêm artifact vào Git.** Nếu file cùng tên đã có, giữ nguyên tên file cũ làm tiền tố và thêm mã task + commit ở cuối tên.
 
 5. Không trộn nhiều task không liên quan trong một branch/PR.
 6. Mở Pull Request vào `main`; không tự merge.
@@ -116,8 +151,9 @@ Gán reviewer là Kiệt. Thành viên không tự merge PR của mình.
 
 - [ ] Branch không phải `main`.
 - [ ] Branch được tạo từ `main` mới nhất.
-- [ ] Tên branch có `task-XX`.
-- [ ] Mọi commit liên quan có `[Task XX]`.
+- [ ] Tên branch phù hợp loại thay đổi (`task-XX`, `rule-...`, `issue-...`).
+- [ ] Commit prefix đúng loại (`[Task XX]`, `[RULE: ...]`, `[FIX: ...]`, `[DOCS: ...]`).
+- [ ] Nếu là Task, ID tồn tại trong phân công và đúng người phụ trách.
 - [ ] PR dùng mẫu `PR.md`.
 - [ ] Chỉ thay đổi file thuộc task.
 - [ ] Không có secret hoặc dữ liệu lớn bị commit.
