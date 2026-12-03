@@ -30,6 +30,32 @@ docs/task-19-enrichment-research
 8. Không commit raw data, checkpoint lớn, secret, token, `.env`, cache hoặc file tạm.
 9. Mọi số liệu phải có notebook đã chạy, artifact và dòng trong `06_Results/nhat_ky_thuc_nghiem.csv`.
 10. Nếu thay đổi bài toán, dataset, phạm vi hoặc quy tắc đã chốt, phải ghi vào `08_QuanLyNhom/nhat_ky_thay_doi.md` và báo Kiệt trước.
+11. **Không ghi đè file đã tồn tại khi tải lên Drive hoặc thêm artifact vào Git.** Nếu file cùng tên đã có, giữ nguyên tên file cũ làm tiền tố và thêm mã task + commit ở cuối tên.
+
+### Quy tắc đặt tên khi file bị trùng
+
+Mẫu bắt buộc:
+
+```text
+<ten-file-hien-co>__task-XX__commit-<shortsha>.<duoi>
+```
+
+Ví dụ:
+
+```text
+results.csv
+results__task-37__commit-a1b2c3d.csv
+README.md
+README__task-03__commit-d26ed08.md
+```
+
+- Áp dụng cho cả **Google Drive** và các artifact/file mới trong **GitHub**.
+- Không dùng tên mơ hồ như `final_v2`, `new`, `latest`, `copy`.
+- File mới phải ghi rõ tên file gốc, task, commit và lý do tạo bản mới trong PR.
+- Nếu mục đích là cập nhật chính file đang dùng (ví dụ `README.md`, config hoặc source code), phải sửa qua branch/PR; không tạo bản trùng để né review.
+- Nếu file là output/artifact hoặc dữ liệu kết quả, giữ bản cũ và tạo tên mới theo mẫu trên.
+- Với file trên Drive, ghi thêm link file mới và SHA-256 (nếu là artifact) trong PR hoặc nhật ký task.
+
 
 ## Quy trình làm việc
 

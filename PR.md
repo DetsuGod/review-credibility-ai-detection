@@ -27,6 +27,17 @@
 |---|---|---|
 | `path/to/file` | thêm/sửa/xóa | ... |
 
+### File trùng tên (nếu có)
+
+- [ ] Không có file trùng tên.
+- [ ] Có file trùng tên; đã giữ file cũ và đặt tên file mới theo mẫu:
+  `<ten-file-hien-co>__task-XX__commit-<shortsha>.<duoi>`
+- **File cũ:**
+- **File mới:**
+- **Lý do tạo bản mới:**
+- **Link Drive (nếu có):**
+- **SHA-256 file mới (nếu có):**
+
 ## 3. Dữ liệu và tính tái lập
 
 - **Dataset/split sử dụng:**
