@@ -16,6 +16,8 @@ credentials.json
 
 # Raw and large data
 04_Data/raw/*
+!04_Data/raw/.gitkeep
+!04_Data/raw/NGUON.md
 04_Data/interim/*
 04_Data/processed/*.parquet
 04_Data/enriched/*

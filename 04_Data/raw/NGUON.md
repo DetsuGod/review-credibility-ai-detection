@@ -1,0 +1,64 @@
+# NGUON.md — Nguồn dữ liệu thô (Task 2)
+
+Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gitignore` chặn `04_Data/raw/`), chỉ để trên Drive `DS317_Nhom4/04_Data/raw/`. Số liệu bên dưới lấy từ `03_SourceCode/notebooks/00_kiem_tra_du_lieu_tho.ipynb`.
+
+> **Thay đổi so với Thuyết minh:** S1 cũ (Kaggle `lievgarcia/amazon-reviews`, `amazon_reviews.txt`) bị **thay** vì không có giấy phép (Kaggle ghi `unknown`, không tìm thấy nguồn nào khác khai báo) và không rõ nguồn gốc nhãn. S1 mới là bộ của He, Hollenbeck, Proserpio et al. (MIT). Xem mục "S1 cũ" cuối file và `08_QuanLyNhom/nhat_ky_thay_doi.md`. Cần Kiệt và cô chấp thuận.
+
+## S1 — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
+
+| Mục | Nội dung |
+|---|---|
+| Tên | fake-reviews-data — "Large set of Amazon reviews labeled fake or real", bản cập nhật 03/2026 |
+| Link | https://github.com/bretthollenbeck/fake-reviews-data (commit `f4416ab`, 15/03/2026) |
+| Tải trực tiếp | https://bretthollenbeckcom.wordpress.com/wp-content/uploads/2026/03/public_reviews_dataset_cleaned.csv_.zip (lưu thành `hollenbeck_public_reviews_dataset_cleaned.csv.zip`; đã xoá thư mục `__MACOSX` sau khi giải nén) |
+| Giấy phép | **MIT** (file `LICENSE` trong repo) — được dùng, sửa, công bố; phải giữ thông báo bản quyền và trích dẫn |
+| Quy mô (đếm bằng code) | 381.734 review × 23 cột; 3.389 sản phẩm (asin); 334.342 người viết; 2000-06-12 → 2021-01-19; không trùng review_id; 9.329 review_text trùng chính xác |
+| Cột chính | asin, review_id, reviewer_id, review_title, review_text, review_rating, review_date, product_title, number_of_helpful, number_of_photos, fake_review_campaign_start_date, fake_review_product, reviewer_classified_fake/honest, reviewer_labeled_fake/honest, review_is_removed_by_amazon (+ các cột URL) |
+| Trích dẫn | He, S., Hollenbeck, B., Overgoor, G., Proserpio, D., & Tosyali, A. (2022). Detecting fake-review buyers using network structure: Direct evidence from Amazon. *PNAS*, 119(47). https://doi.org/10.1073/pnas.2211932119 — He, S., Hollenbeck, B., & Proserpio, D. (2022). The market for fake reviews. *Marketing Science*, 41(5), 896–921. https://doi.org/10.1287/mksc.2022.1353 |
+
+### Nguồn gốc nhãn và cách nhóm dựng nhãn
+
+Bộ dữ liệu **không có cột nhãn Thật/Giả cho từng review**. Tác giả theo dõi các nhóm Facebook nơi người bán thuê người mua sản phẩm và viết review 5 sao (10/2019–06/2020); `fake_review_campaign_start_date` là ngày đầu tiên thấy sản phẩm được rao thuê — đây là **bằng chứng trực tiếp ở mức sản phẩm**. Các cột `fake_review_product`, `reviewer_classified_*`, `reviewer_labeled_*` là kết quả **mô hình phân loại** của tác giả (He et al. 2022b; Feldman et al. 2025) → nhóm **không dùng** làm nhãn hay đặc trưng (học theo chúng là bắt chước mô hình khác, không phải phát hiện review giả).
+
+Luật đề xuất (hàm `src.data.raw.s1_direct_label`, chốt lại ở task 10):
+
+| Nhãn | Luật | Số review | Số sản phẩm |
+|---|---|---|---|
+| Giả | Sản phẩm có ngày bắt đầu chiến dịch; review đăng từ ngày đó trở đi; 5 sao | 36.093 | 1.302 |
+| Thật | Sản phẩm không bị bắt gặp thuê review; 5 sao; đăng trong khoảng 24/08/2019–23/11/2020 (cùng khoảng với lớp Giả) | 13.728 | 1.435 |
+| Bỏ | Còn lại | 331.913 | — |
+
+Giới hạn 5 sao ở **cả hai lớp** để số sao không thành lối tắt; giới hạn khoảng ngày để năm đăng không thành lối tắt. Không sản phẩm nào có mặt ở cả hai lớp.
+
+### Rủi ro đã thấy (phải xử lý ở task 10 / audit s_leak)
+
+1. **Nhãn nhiễu:** nhãn Giả ở mức sản phẩm, không phải mọi review 5 sao sau ngày bắt đầu đều là review thuê. Đối chiếu: 37,0% lớp Giả bị Amazon xoá về sau, so với 2,9% lớp Thật — cùng chiều với nhãn nhưng còn nhiều review "Giả" không bị xoá.
+2. **Lớp Thật chưa sạch hẳn:** 33,3% review lớp Thật thuộc sản phẩm mà mô hình của tác giả xếp là có mua review giả (`fake_review_product = True`). Tuỳ chọn chặt hơn: loại các sản phẩm này khỏi lớp Thật (chỉ dùng cột này để **loại bớt**, không để gán nhãn) — cần nhóm quyết ở task 10.
+3. **Lệch theo thời gian:** trong khoảng ngày chung, phân bố theo quý vẫn khác (Thật dồn 2019Q3–Q4, Giả dồn 2020Q2) → `review_date` phải đưa vào s_leak; Tầng 2 bản metadata không được dùng ngày thô.
+4. **Mất cân bằng:** Giả 72% / Thật 28%; độ dài trung bình Giả 57 từ vs Thật 43 từ (đặc điểm cần kiểm trong s_leak).
+5. **Không có Verified Purchase và danh mục sản phẩm** như S1 cũ → bản "văn bản + metadata" của Tầng 2 dùng các cột còn lại (số helpful, số ảnh, tiêu đề…); không dùng `review_is_removed_by_amazon` làm đặc trưng (hậu nghiệm, và không đo được sau 15/06/2020).
+6. **Phân bố số sao bất thường:** ở sản phẩm không có chiến dịch, 5 sao chỉ có 15.185 review trong khi 4 sao là 78.485 (bất thường so với Amazon thông thường). Chưa rõ do cách tác giả lấy mẫu hay do mã hoá; cần hỏi/kiểm thêm trước khi chốt luật.
+
+## S2 — Salminen et al. (2022), Fake Reviews Dataset
+
+| Mục | Nội dung |
+|---|---|
+| Tên | Fake Reviews Dataset (OSF `tyue9`) |
+| Link | https://osf.io/tyue9/ ; tải trực tiếp https://osf.io/download/3vds7/ |
+| Giấy phép | CC-BY 4.0 (theo OSF) — được dùng cho nghiên cứu học thuật, phải trích dẫn |
+| Mô tả nguồn | OR = review gốc do người viết (lấy từ Amazon Review Data); CG = review giả do GPT-2 sinh |
+| Quy mô (đếm bằng code) | 40.432 dòng × 4 cột (category, rating, label, text_); 20.216 CG / 20.216 OR; 10 danh mục, cân bằng CG/OR trong từng danh mục; 20 text_ trùng chính xác |
+| Trích dẫn | Salminen, J., Kandpal, C., Kamel, A. M., Jung, S., & Jansen, B. J. (2022). Creating and detecting fake reviews of online products. *Journal of Retailing and Consumer Services*, 64, 102771. (DOI: cần kiểm lại trên trang tạp chí trước khi đưa vào báo cáo) |
+| Ghi chú | Bảng nguồn của nhóm có nhắc Ott et al. (2011). Theo plan mục 3.1 chỉ dùng **2 nguồn S1, S2**; Ott et al. chỉ trích dẫn ở phần công trình liên quan, không ghép dữ liệu. |
+
+## SHA-256
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `public_reviews_dataset_cleaned.csv` (S1) | 279.920.660 | `b8f332513a5573b54a545b3fce4a32f79eba8bac321799de46cde91b6f7d3b11` |
+| `hollenbeck_public_reviews_dataset_cleaned.csv.zip` (S1, file tải về) | 64.369.322 | `d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8` |
+| `fake reviews dataset.csv` (S2) | 15.324.616 | `ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a` (khớp SHA-256 OSF công bố) |
+
+## S1 cũ (không dùng nữa)
+
+Kaggle `lievgarcia/amazon-reviews`, `amazon_reviews.txt` (21.000 dòng; SHA-256 `b07dea603f3f7e8fa9ae39e3405ef4dbd28e90912920a9b8177baf88e24522c1`). Lý do bỏ: (1) giấy phép không xác định — Kaggle ghi `licenses: unknown`, mô tả trống; repo GitHub từng chứa file (aayush210789/Deception-Detection-on-Amazon-reviews, được arXiv 2009.09102 trỏ tới) đã 404; không tìm thấy nguồn nào xác nhận CC0 (dòng "CC0" trong bảng nguồn cũ không có căn cứ); (2) không rõ nhãn được tạo thế nào, và nhãn tương quan mạnh với VERIFIED_PURCHASE (chỉ dùng VP đoán nhãn đạt AUC 0,783) — dấu hiệu rò nhãn.
