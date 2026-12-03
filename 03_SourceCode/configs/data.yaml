@@ -23,3 +23,23 @@ grouping:
 
 leak_audit:
   folds: 5
+
+split:
+  # Task 11 — chia tập 1 lần (plan 3.5). Đầu vào phải đúng bản task 10 (hash dưới), lệch thì dừng.
+  input: 04_Data/interim/dataset_t10.parquet
+  input_sha256: e7ba018147c7fbf366c63cba816bab418f2cc527b6306fd6c3088c053d78e95b
+  # method: greedy = gán nhóm theo phần còn thiếu của từng tầng (src/data/split.py greedy_group_assign).
+  #         sgkf   = StratifiedGroupKFold(n_outer) gộp 14/3/3 như plan; chỉ giữ để so sánh: sản phẩm S1
+  #                  thuần một lớp và to nên Thật lệch 11-16% ở val/test, PSI y_t2 trong S1 vượt 0,1.
+  # Đổi so với plan: Lên, 03/12/2026, task 11 — xem nhat_ky_thay_doi.md.
+  method: greedy
+  n_outer: 20             # chỉ dùng khi method = sgkf
+  assign: {train: 14, val: 3, test: 3}
+  # Fold OOF trong train (cột `fold` 0..n_inner-1), cùng nhóm, cùng tầng.
+  n_inner: 5
+  # Tầng = y_3lop; S2-OR (y_3lop trống) thành tầng riêng "S2_OR". Nhóm = group_id (S1 P_<asin>, S2 C_<cluster_dup_id>).
+  or_stratum: S2_OR
+  # Ngưỡng kiểm tra sau khi chia
+  psi_max: 0.1
+  psi_bins: 10
+  stratum_share_tol: 0.02   # tỷ lệ mỗi tầng trong mỗi tập (và mỗi fold OOF) lệch tối đa ±2 điểm %
