@@ -75,13 +75,15 @@ def profile(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def s1_direct_label(df: pd.DataFrame) -> pd.Series:
-    """Nhãn S1 từ bằng chứng trực tiếp (bản đề xuất cho task 10).
+def s1_direct_label(df: pd.DataFrame, strict_real: bool = False) -> pd.Series:
+    """Nhãn S1 từ bằng chứng trực tiếp (task 2 đề xuất, task 10 dùng).
 
     - "Gia":  sản phẩm có ngày bắt đầu chiến dịch thuê review (quan sát trên Facebook),
               review đăng từ ngày đó trở đi, 5 sao.
     - "That": sản phẩm không bị bắt gặp thuê review, 5 sao, đăng trong cùng khoảng
               thời gian với lớp Giả (tránh lối tắt theo ngày và theo số sao).
+              ``strict_real=True``: loại thêm sản phẩm có ``fake_review_product`` = True
+              (cột mô hình chỉ dùng để loại bớt, không dùng để gán nhãn).
     - NA:     còn lại (bỏ).
     """
     d = pd.to_datetime(df["review_date"])
@@ -91,6 +93,8 @@ def s1_direct_label(df: pd.DataFrame) -> pd.Series:
     fake = campaign & (d >= start) & five
     lo, hi = d[fake].min(), d[fake].max()
     real = ~campaign & five & d.between(lo, hi)
+    if strict_real:
+        real &= ~df["fake_review_product"].astype(bool)
     out = pd.Series(pd.NA, index=df.index, dtype="object")
     out[fake] = "Gia"
     out[real] = "That"

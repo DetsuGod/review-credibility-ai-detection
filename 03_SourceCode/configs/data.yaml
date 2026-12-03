@@ -1,0 +1,23 @@
+# Cấu hình dựng bộ dữ liệu (task 10). Giá trị hash lấy từ 04_Data/raw/NGUON.md (task 2).
+raw_sha256:
+  S1: b8f332513a5573b54a545b3fce4a32f79eba8bac321799de46cde91b6f7d3b11
+  S2: ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a
+
+s1_label:
+  # false = luật đã ghi trong NGUON.md (task 2).
+  # true  = lớp Thật loại thêm sản phẩm có fake_review_product = True
+  #         (cột mô hình chỉ dùng để LOẠI BỚT, không dùng để gán nhãn).
+  strict_real: false
+
+dedup:
+  shingle_words: 5        # shingle theo từ
+  jaccard: 0.9            # ngưỡng gần trùng (xác nhận lại bằng Jaccard thật sau LSH)
+  num_perm: 128
+  minhash_seed: 317
+
+grouping:
+  # S2: CG và OR cùng danh mục, cùng N từ đầu -> chung cluster_dup_id (task 11 chia theo nhóm)
+  s2_prefix_words: 5
+
+leak_audit:
+  folds: 5
