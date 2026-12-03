@@ -1,0 +1,418 @@
+{
+  "meta": {
+    "task": 12,
+    "nguoi_tao": "Lên",
+    "train_sha256": "7c77d1e0f744d984a4228710c341304214ce3afbd5f8cac2647d88af1bdc4cf7",
+    "thu_vien": "Python 3.12.10, pandas 2.3.3, scikit-learn 1.6.1, matplotlib 3.11.2"
+  },
+  "eda_01": {
+    "hinh": "eda_01_label_distribution.png",
+    "dem": {
+      "Human_Authentic": {
+        "train": 9135,
+        "val": 1958,
+        "test": 1958
+      },
+      "Human_Fake": {
+        "train": 25140,
+        "val": 5387,
+        "test": 5387
+      },
+      "AI_Generated": {
+        "train": 14109,
+        "val": 3024,
+        "test": 3024
+      },
+      "S2_OR": {
+        "train": 14150,
+        "val": 3033,
+        "test": 3032
+      }
+    },
+    "tong": {
+      "train": 62534,
+      "val": 13402,
+      "test": 13401
+    },
+    "ty_le_train": {
+      "Human_Authentic": 0.1460805321904884,
+      "Human_Fake": 0.40202130041257556,
+      "AI_Generated": 0.2256212620334538,
+      "S2_OR": 0.22627690536348227
+    },
+    "ty_le_split": {
+      "train": 0.699978732216215,
+      "val": 0.15001623067709907,
+      "test": 0.15000503710668592
+    },
+    "s1": 34275,
+    "s2": 28259,
+    "that_tren_gia": 0.36336515513126494
+  },
+  "eda_02": {
+    "hinh": "eda_02_text_length.png",
+    "theo_tang": {
+      "Human_Authentic": {
+        "median": 29.0,
+        "p95": 135.0,
+        "max": 921,
+        "tren_256": 0.010290093048713738
+      },
+      "Human_Fake": {
+        "median": 46.0,
+        "p95": 136.0,
+        "max": 2382,
+        "tren_256": 0.0065632458233890216
+      },
+      "AI_Generated": {
+        "median": 35.0,
+        "p95": 210.59999999999854,
+        "max": 318,
+        "tren_256": 0.017790063080303353
+      },
+      "S2_OR": {
+        "median": 43.0,
+        "p95": 261.0,
+        "max": 373,
+        "tren_256": 0.05314487632508834
+      }
+    },
+    "tren_256_train": 0.020181021524290785,
+    "tren_512_train": 0.0003677999168452362
+  },
+  "eda_03": {
+    "hinh": "eda_03_rating.png",
+    "ty_le_5_sao": {
+      "Human_Authentic": 1.0,
+      "Human_Fake": 1.0,
+      "AI_Generated": 0.610674037848182,
+      "S2_OR": 0.6077031802120141
+    },
+    "s1_chi_5_sao": true,
+    "s2_duoi_5_sao": 0.3908135461268976,
+    "lech_max_ai_or": 0.007215252675597139,
+    "tb": {
+      "Human_Authentic": 5.0,
+      "Human_Fake": 5.0,
+      "AI_Generated": 4.261535190304061,
+      "S2_OR": 4.259222614840989
+    }
+  },
+  "eda_04": {
+    "hinh": "eda_04_missing_by_source.png",
+    "thieu_theo_nguon": {
+      "S1": {
+        "vp": 1.0,
+        "category_raw": 1.0,
+        "review_title": 0.014150255288110867,
+        "product_id": 0.0,
+        "product_title": 0.1762217359591539,
+        "review_date": 0.0,
+        "n_helpful": 0.04971553610503282,
+        "n_photos": 0.04971553610503282
+      },
+      "S2": {
+        "vp": 1.0,
+        "category_raw": 0.0,
+        "review_title": 1.0,
+        "product_id": 1.0,
+        "product_title": 1.0,
+        "review_date": 1.0,
+        "n_helpful": 1.0,
+        "n_photos": 1.0
+      }
+    },
+    "vp_trong_ca_hai": true,
+    "cot_chi_mot_nguon_co": [
+      "category_raw",
+      "review_title",
+      "product_id",
+      "product_title",
+      "review_date",
+      "n_helpful",
+      "n_photos"
+    ],
+    "lech_trong_s1_max": 0.13121952207212678,
+    "cot_lech_s1_max": "product_title",
+    "thieu_s1_theo_nhan": {
+      "Human_Authentic": {
+        "vp": 1.0,
+        "category_raw": 1.0,
+        "review_title": 0.00021893814997263274,
+        "product_id": 0.0,
+        "product_title": 0.2724685276409414,
+        "review_date": 0.0,
+        "n_helpful": 0.05155993431855501,
+        "n_photos": 0.05155993431855501
+      },
+      "Human_Fake": {
+        "vp": 1.0,
+        "category_raw": 1.0,
+        "review_title": 0.01921241050119332,
+        "product_id": 0.0,
+        "product_title": 0.14124900556881465,
+        "review_date": 0.0,
+        "n_helpful": 0.049045346062052506,
+        "n_photos": 0.049045346062052506
+      }
+    },
+    "lech_trong_s2_max": 0.0
+  },
+  "eda_05": {
+    "hinh": "eda_05_category.png",
+    "so_danh_muc_s2": 10,
+    "s1_thieu": 1.0,
+    "lech_ty_le_ai_or_max": 0.003807709135862203,
+    "danh_muc_lon_nhat": "Kindle_Store_5",
+    "ty_le_ai_trong_s2": 0.4992745673944584
+  },
+  "eda_06": {
+    "hinh": "eda_06_format.png",
+    "ty_le": {
+      "dau_cau_cuoi": {
+        "Human_Authentic": 0.7573070607553366,
+        "Human_Fake": 0.8062052505966587,
+        "AI_Generated": 0.34928060103480046,
+        "S2_OR": 0.8969611307420494
+      },
+      "hai_khoang_trang": {
+        "Human_Authentic": 0.8793650793650793,
+        "Human_Fake": 0.5618138424821002,
+        "AI_Generated": 0.45410730739244454,
+        "S2_OR": 0.37335689045936393
+      },
+      "xuong_dong": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.1676235027287547,
+        "S2_OR": 0.20487632508833922
+      },
+      "nhay_cong": {
+        "Human_Authentic": 0.15150519978106186,
+        "Human_Fake": 0.20954653937947493,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "html_entity": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.00177191863349635,
+        "S2_OR": 0.006643109540636042
+      }
+    }
+  },
+  "eda_07": {
+    "hinh": "eda_07_reviews_per_product.png",
+    "so_san_pham": 1898,
+    "san_pham_2_nhan": 0,
+    "so_sp": {
+      "That": 984,
+      "Gia": 914
+    },
+    "median_theo_nhan": {
+      "That": 4.0,
+      "Gia": 12.0
+    },
+    "median": 6.0,
+    "p90": 41.0,
+    "max": 526,
+    "sp_1_review": 0.15700737618545837,
+    "top1pct_so_sp": 19,
+    "top1pct_ty_le_review": 0.1600291757840992,
+    "s2_so_nhom": 27718,
+    "s2_nhom_1_review": 0.99022295980951,
+    "s2_nhom_max": 28
+  },
+  "eda_08": {
+    "hinh": "eda_08_top_ngrams.png",
+    "so_ngram_xet": 1078,
+    "top_gia": [
+      {
+        "ngram": "really",
+        "z": 10.53,
+        "gia": 0.18016883362358035,
+        "that": 0.09185116255239148
+      },
+      {
+        "ngram": "easy",
+        "z": 10.34,
+        "gia": 0.3049974056683451,
+        "that": 0.18376422231788134
+      },
+      {
+        "ngram": "use",
+        "z": 9.97,
+        "gia": 0.29600243810800847,
+        "that": 0.18255310480414436
+      },
+      {
+        "ngram": "good",
+        "z": 9.34,
+        "gia": 0.23940747690949832,
+        "that": 0.14580650588622004
+      },
+      {
+        "ngram": "like",
+        "z": 9.15,
+        "gia": 0.20998292053430567,
+        "that": 0.12644580284356013
+      },
+      {
+        "ngram": "time",
+        "z": 7.77,
+        "gia": 0.12924821307851328,
+        "that": 0.07139115197431503
+      },
+      {
+        "ngram": "quality",
+        "z": 7.49,
+        "gia": 0.13120693515500528,
+        "that": 0.07180469011173661
+      },
+      {
+        "ngram": "comes",
+        "z": 7.28,
+        "gia": 0.0684894310191256,
+        "that": 0.03053611177876482
+      },
+      {
+        "ngram": "lightweight",
+        "z": 6.66,
+        "gia": 0.017038366005069534,
+        "that": 0.004321291029254064
+      },
+      {
+        "ngram": "easy use",
+        "z": 6.44,
+        "gia": 0.11289066329742532,
+        "that": 0.06440230407555636
+      },
+      {
+        "ngram": "came",
+        "z": 6.43,
+        "gia": 0.04221578477345041,
+        "that": 0.01666641345684712
+      },
+      {
+        "ngram": "makes",
+        "z": 6.37,
+        "gia": 0.060462129368237034,
+        "that": 0.029511078717190498
+      }
+    ],
+    "top_that": [
+      {
+        "ngram": "service",
+        "z": -3.72,
+        "gia": 0.0032881018408579686,
+        "that": 0.01250305638044224
+      },
+      {
+        "ngram": "christmas",
+        "z": -2.63,
+        "gia": 0.0036386982109875062,
+        "that": 0.010379224822519661
+      },
+      {
+        "ngram": "customer service",
+        "z": -2.59,
+        "gia": 0.002383199129489221,
+        "that": 0.007873746982252506
+      },
+      {
+        "ngram": "months",
+        "z": -2.47,
+        "gia": 0.009905990507745535,
+        "that": 0.01734029225798425
+      },
+      {
+        "ngram": "customer",
+        "z": -2.23,
+        "gia": 0.003852982638007817,
+        "that": 0.008742482533931409
+      },
+      {
+        "ngram": "great product",
+        "z": -2.14,
+        "gia": 0.019894831780386625,
+        "that": 0.02855676257767216
+      },
+      {
+        "ngram": "grandson",
+        "z": -2.09,
+        "gia": 0.0017882473781944705,
+        "that": 0.004373842909148675
+      },
+      {
+        "ngram": "advertised",
+        "z": -2.01,
+        "gia": 0.003690625235775637,
+        "that": 0.00808273463903319
+      },
+      {
+        "ngram": "excellent product",
+        "z": -1.96,
+        "gia": 0.001605344688149276,
+        "that": 0.003547820846037271
+      },
+      {
+        "ngram": "wonderful",
+        "z": -1.95,
+        "gia": 0.007344692549256903,
+        "that": 0.012073888122335716
+      },
+      {
+        "ngram": "just fine",
+        "z": -1.77,
+        "gia": 0.002407419842416744,
+        "that": 0.005158819888734048
+      },
+      {
+        "ngram": "works great",
+        "z": -1.74,
+        "gia": 0.030306986099340707,
+        "that": 0.037569272652577014
+      }
+    ],
+    "median_tu": {
+      "That": 29.0,
+      "Gia": 46.0
+    }
+  },
+  "eda_09": {
+    "hinh": "eda_09_date_by_label.png",
+    "quy": [
+      "2019Q3",
+      "2019Q4",
+      "2020Q1",
+      "2020Q2",
+      "2020Q3",
+      "2020Q4"
+    ],
+    "so_review_theo_quy": {
+      "2019Q3": 633,
+      "2019Q4": 2581,
+      "2020Q1": 6496,
+      "2020Q2": 18679,
+      "2020Q3": 5670,
+      "2020Q4": 216
+    },
+    "ty_le_that_theo_quy": {
+      "2019Q3": 0.9984202211690363,
+      "2019Q4": 0.7407981402557149,
+      "2020Q1": 0.3560652709359606,
+      "2020Q2": 0.16467690989881686,
+      "2020Q3": 0.20652557319223985,
+      "2020Q4": 0.14351851851851852
+    },
+    "ty_le_that_min": 0.14351851851851852,
+    "ty_le_that_max": 0.9984202211690363,
+    "quy_min": "2020Q4",
+    "quy_max": "2019Q3",
+    "nam": [
+      2019,
+      2020
+    ],
+    "auc_quy_y_t2_task10": 0.6959
+  }
+}
