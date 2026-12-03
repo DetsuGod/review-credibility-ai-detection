@@ -1,0 +1,43 @@
+dich,mo_ta_dich,lop_duong,n,dac_diem,so_gia_tri,auc,chieu,muc_rui_ro,tb_lop_duong,tb_lop_con_lai,ghi_chu
+source,Nguồn S1 vs S2,S2,84860,category,11,1.0,+,nguy_hiem,,,
+source,Nguồn S1 vs S2,S2,84860,quy_dang,7,1.0,+,nguy_hiem,,,
+source,Nguồn S1 vs S2,S2,84860,thieu_tieu_de,2,0.9922,+,nguy_hiem,1.0,0.0149,
+source,Nguồn S1 vs S2,S2,84860,thieu_helpful_photos,2,0.9786,+,nguy_hiem,1.0,0.0417,
+source,Nguồn S1 vs S2,S2,84860,rating,5,0.6951,+,can_chu_y,4.2561,5.0,
+source,Nguồn S1 vs S2,S2,84860,hai_khoang_trang,2,0.6147,+,thap,0.4122,0.6447,
+source,Nguồn S1 vs S2,S2,84860,nhay_cong,2,0.5977,+,thap,0.0,0.1973,
+source,Nguồn S1 vs S2,S2,84860,xuong_dong,2,0.5928,+,thap,0.188,0.0,
+source,Nguồn S1 vs S2,S2,84860,so_anh,17,0.5855,+,thap,0.0,0.35,
+source,Nguồn S1 vs S2,S2,84860,dau_cau_cuoi,2,0.5827,+,thap,0.6234,0.7924,
+source,Nguồn S1 vs S2,S2,84860,so_helpful_log,160,0.5581,+,thap,0.0,0.212,
+source,Nguồn S1 vs S2,S2,84860,do_dai_tu_log,445,0.5108,+,thap,3.8165,3.6863,
+source,Nguồn S1 vs S2,S2,84860,html_entity,2,0.5019,+,thap,0.0041,0.0,
+source,Nguồn S1 vs S2,S2,84860,thieu_vp,1,0.5,+,thap,1.0,1.0,hang_so_trong_tap_nay
+y_t1,Tầng 1: AI vs Người,AI,84860,quy_dang,7,0.8428,+,nguy_hiem,,,
+y_t1,Tầng 1: AI vs Người,AI,84860,category,11,0.8387,+,nguy_hiem,,,
+y_t1,Tầng 1: AI vs Người,AI,84860,thieu_tieu_de,2,0.8376,+,nguy_hiem,1.0,0.3227,
+y_t1,Tầng 1: AI vs Người,AI,84860,thieu_helpful_photos,2,0.8283,+,nguy_hiem,1.0,0.3411,
+y_t1,Tầng 1: AI vs Người,AI,84860,dau_cau_cuoi,2,0.7348,+,can_chu_y,0.35,0.8248,
+y_t1,Tầng 1: AI vs Người,AI,84860,rating,5,0.6323,+,thap,4.259,4.7667,
+y_t1,Tầng 1: AI vs Người,AI,84860,nhay_cong,2,0.5675,+,thap,0.0,0.1357,
+y_t1,Tầng 1: AI vs Người,AI,84860,so_anh,17,0.5588,+,thap,0.0,0.2407,
+y_t1,Tầng 1: AI vs Người,AI,84860,hai_khoang_trang,2,0.5516,+,thap,0.4534,0.5592,
+y_t1,Tầng 1: AI vs Người,AI,84860,xuong_dong,2,0.5516,+,thap,0.1693,0.0646,
+y_t1,Tầng 1: AI vs Người,AI,84860,so_helpful_log,160,0.5399,+,thap,0.0,0.1457,
+y_t1,Tầng 1: AI vs Người,AI,84860,do_dai_tu_log,445,0.5015,-,thap,3.7478,3.7484,
+y_t1,Tầng 1: AI vs Người,AI,84860,html_entity,2,0.5002,-,thap,0.0017,0.002,
+y_t1,Tầng 1: AI vs Người,AI,84860,thieu_vp,1,0.5,+,thap,1.0,1.0,hang_so_trong_tap_nay
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,quy_dang,6,0.7713,+,can_chu_y,,,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,hai_khoang_trang,2,0.7111,+,can_chu_y,0.5628,0.9882,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,do_dai_tu_log,430,0.7031,+,can_chu_y,3.8169,3.1386,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,so_anh,17,0.5542,+,thap,0.3916,0.1754,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,dau_cau_cuoi,2,0.5344,+,thap,0.8068,0.7319,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,nhay_cong,2,0.5332,+,thap,0.2105,0.1419,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,thieu_helpful_photos,2,0.5169,+,thap,0.0485,0.013,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,thieu_tieu_de,2,0.5086,+,thap,0.0184,0.0002,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,so_helpful_log,160,0.5026,-,thap,0.2192,0.1814,
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,thieu_vp,1,0.5,+,thap,1.0,1.0,hang_so_trong_tap_nay
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,category,1,0.5,+,thap,,,hang_so_trong_tap_nay
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,html_entity,1,0.5,+,thap,0.0,0.0,hang_so_trong_tap_nay
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,xuong_dong,1,0.5,+,thap,0.0,0.0,hang_so_trong_tap_nay
+y_t2,Tầng 2: Giả vs Thật (chỉ S1),Gia,44488,rating,1,0.5,+,thap,5.0,5.0,hang_so_trong_tap_nay
