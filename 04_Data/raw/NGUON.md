@@ -59,6 +59,16 @@ Giới hạn 5 sao ở **cả hai lớp** để số sao không thành lối t�
 | `hollenbeck_public_reviews_dataset_cleaned.csv.zip` (S1, file tải về) | 64.369.322 | `d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8` |
 | `fake reviews dataset.csv` (S2) | 15.324.616 | `ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a` (khớp SHA-256 OSF công bố) |
 
+## Bản lưu trên Drive và đối chiếu tên
+
+Thư mục Drive: `DoAnFinal/04_Data/raw/` — https://drive.google.com/drive/folders/1gwR6eAPMnEuy-hFO_0HkG4Gx9XOghj1n (tải lên 03/12/2026, Lên, task 2, v1). Trên Drive file được đổi tên theo quy định (người tạo, ngày, task, phiên bản); **trên máy phải giữ tên gốc** vì `src.data.raw.RAW_FILES` đọc theo tên gốc. Tải từ Drive về thì đổi lại tên gốc rồi đặt vào `04_Data/raw/`, sau đó kiểm SHA-256 theo bảng trên.
+
+| Tên trên Drive | Tên trên máy (`04_Data/raw/`) | Bytes |
+|---|---|---|
+| `S1_hollenbeck_public_reviews_dataset_cleaned_Len_20261203_task02_v1.csv` | `public_reviews_dataset_cleaned.csv` | 279.920.660 |
+| `S2_salminen2022_fake_reviews_dataset_Len_20261203_task02_v1.csv` | `fake reviews dataset.csv` | 15.324.616 |
+| `NGUON_Len_20261203_task02_v1.md` | `NGUON.md` (bản trên Drive là bản lúc tải lên; bản mới nhất ở repo) | — |
+
 ## S1 cũ (không dùng nữa)
 
 Kaggle `lievgarcia/amazon-reviews`, `amazon_reviews.txt` (21.000 dòng; SHA-256 `b07dea603f3f7e8fa9ae39e3405ef4dbd28e90912920a9b8177baf88e24522c1`). Lý do bỏ: (1) giấy phép không xác định — Kaggle ghi `licenses: unknown`, mô tả trống; repo GitHub từng chứa file (aayush210789/Deception-Detection-on-Amazon-reviews, được arXiv 2009.09102 trỏ tới) đã 404; không tìm thấy nguồn nào xác nhận CC0 (dòng "CC0" trong bảng nguồn cũ không có căn cứ); (2) không rõ nhãn được tạo thế nào, và nhãn tương quan mạnh với VERIFIED_PURCHASE (chỉ dùng VP đoán nhãn đạt AUC 0,783) — dấu hiệu rò nhãn.
