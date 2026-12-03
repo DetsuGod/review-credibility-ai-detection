@@ -1,0 +1,6 @@
+# Khai báo sử dụng công cụ AI
+
+| Ngày | Người | Công cụ | Phần dùng | Kiểm chứng |
+|---|---|---|---|---|
+| 03/12/2026 | Lên | Claude Code (Claude Opus 5.5) | Task 2: tìm link nguồn S1/S2, tải file, viết `src/data/raw.py`, notebook `00_kiem_tra_du_lieu_tho.ipynb`, bản nháp `04_Data/raw/NGUON.md` | SHA-256 S2 khớp hash OSF công bố; số dòng/cột/nhãn đọc lại từ output notebook; giấy phép đối chiếu bảng nguồn của nhóm |
+| 03/12/2026 | Lên | Claude Code (Claude Opus 5.5) | Task 2: tìm giấy phép S1 cũ ngoài Kaggle, tìm bộ thay thế, tải bộ Hollenbeck, viết luật nhãn trực tiếp `s1_direct_label`, chạy lại notebook, viết `nhat_ky_thay_doi.md` | Giấy phép MIT đọc trực tiếp từ repo GitHub qua API; số nhãn đọc lại từ output notebook; luật nhãn đối chiếu README của tác giả |

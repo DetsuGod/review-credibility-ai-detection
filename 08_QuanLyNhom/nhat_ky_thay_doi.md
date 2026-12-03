@@ -1,0 +1,5 @@
+# Nhật ký thay đổi
+
+| Ngày | Người | Thay đổi | Lý do | Ảnh hưởng | Trạng thái duyệt |
+|---|---|---|---|---|---|
+| 03/12/2026 | Lên | **Đề xuất thay S1**: bỏ Kaggle `lievgarcia/amazon-reviews` (`amazon_reviews.txt`, 21.000 dòng), dùng He, Hollenbeck, Proserpio et al. `fake-reviews-data` (MIT, 381.734 review). Nhãn chỉ dựng từ bằng chứng trực tiếp (sản phẩm có chiến dịch thuê review + đăng sau ngày bắt đầu + 5 sao = Giả; sản phẩm không có chiến dịch + 5 sao + cùng khoảng ngày = Thật), không dùng các cột do mô hình phân loại. Dự kiến 36.093 Giả / 13.728 Thật. | S1 cũ không có giấy phép (Kaggle `unknown`, không nguồn nào khác khai báo) và không rõ nguồn gốc nhãn; nhãn tương quan mạnh với VP (AUC 0,783). | Plan mục 3.1, 3.2 (lược đồ: không còn `vp`, `category`; nhóm theo `asin`), mục 5 (Tầng 2 bản metadata không còn VP), baseline nghiệp vụ "VP = N thì Giả" phải đổi; Thuyết minh phần dữ liệu; task 10 (luật nhãn, s_leak thêm `review_date`, độ dài). Chi tiết và rủi ro: `04_Data/raw/NGUON.md`. | Chờ Kiệt và cô duyệt |
