@@ -48,7 +48,7 @@ Giới hạn 5 sao ở **cả hai lớp** để số sao không thành lối t�
 | Giấy phép | CC-BY 4.0 (theo OSF) — được dùng cho nghiên cứu học thuật, phải trích dẫn |
 | Mô tả nguồn | OR = review gốc do người viết (lấy từ Amazon Review Data); CG = review giả do GPT-2 sinh |
 | Quy mô (đếm bằng code) | 40.432 dòng × 4 cột (category, rating, label, text_); 20.216 CG / 20.216 OR; 10 danh mục, cân bằng CG/OR trong từng danh mục; 20 text_ trùng chính xác |
-| Trích dẫn | Salminen, J., Kandpal, C., Kamel, A. M., Jung, S., & Jansen, B. J. (2022). Creating and detecting fake reviews of online products. *Journal of Retailing and Consumer Services*, 64, 102771. (DOI: cần kiểm lại trên trang tạp chí trước khi đưa vào báo cáo) |
+| Trích dẫn | Salminen, J., Kandpal, C., Kamel, A. M., Jung, S., & Jansen, B. J. (2022). Creating and detecting fake reviews of online products. *Journal of Retailing and Consumer Services*, 64, 102771. https://doi.org/10.1016/j.jretconser.2021.102771 |
 | Ghi chú | Bảng nguồn của nhóm có nhắc Ott et al. (2011). Theo plan mục 3.1 chỉ dùng **2 nguồn S1, S2**; Ott et al. chỉ trích dẫn ở phần công trình liên quan, không ghép dữ liệu. |
 
 ## SHA-256
