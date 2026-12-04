@@ -1,0 +1,28 @@
+# Mirror locked Light Theme config when running `streamlit run app.py`
+# from inside `03_SourceCode/demo`.
+
+[theme]
+base = "light"
+primaryColor = "#1E40AF"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#CBD5E1"
+dataframeBorderColor = "#CBD5E1"
+dataframeHeaderBackgroundColor = "#EFF6FF"
+linkColor = "#1D4ED8"
+font = "sans serif"
+headingFont = "sans serif"
+codeFont = "monospace"
+baseRadius = "0.625rem"
+buttonRadius = "0.5rem"
+showSidebarBorder = true
+showWidgetBorder = true
+chartCategoricalColors = ["#1E40AF", "#3B82F6", "#D97706", "#059669", "#7C3AED", "#DC2626"]
+
+[theme.sidebar]
+primaryColor = "#1E40AF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+borderColor = "#DBEAFE"
