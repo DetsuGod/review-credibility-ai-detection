@@ -11,10 +11,10 @@
 - **Bài nền tảng kế thừa:**
   - Kennedy et al. (2019), *Fact or Factitious? Contextualized Opinion Spam Detection* (ACL 2019 SRW, repo: https://github.com/CPSSD/LUCAS).
   - Catelli et al. (2022), *Deceptive reviews and sentiment polarity: Effective link by exploiting BERT* (ESWA Q1, DOI: https://doi.org/10.1016/j.eswa.2022.118290).
-- **Nguồn code tái lập:** Tự cài chuẩn bằng PyTorch + Hugging Face `transformers` (`microsoft/deberta-v3-base`, **184.423.682 tham số**) trên khung notebook dùng chung `03_SourceCode/kaggle/Notebook_Hai_task16.ipynb`.
+- **Nguồn code tái lập:** Tự cài chuẩn bằng PyTorch + Hugging Face `transformers` (`microsoft/deberta-v3-base`, **184.423.682 tham số**) trên khung notebook dùng chung `03_SourceCode/kaggle/_mau.ipynb`.
 - **Notebook chứng minh (có đầy đủ output):**
-  - Benchmark 100 bước: `03_SourceCode/kaggle/benchmark.ipynb`
-  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/deberta-v3-base.ipynb`
+  - Benchmark 100 bước: `03_SourceCode/kaggle/ID_23_t2_benchmark_100steps.ipynb`
+  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/ID_23_t2_deberta_v3_opspam.ipynb`
 
 ---
 
@@ -55,10 +55,10 @@
 
 ## 5. Truy vết tái lập & Chi phí GPU thực tế (Kaggle Tesla T4 15,64 GB)
 
-- **Benchmark 100 bước trên S1 train (`L=256, B=16×1, fp16`, seed 317 — từ `benchmark.ipynb`):**
+- **Benchmark 100 bước trên S1 train (`L=256, B=16×1, fp16`, seed 317 — từ `ID_23_t2_benchmark_100steps.ipynb`):**
   - Thời gian 100 bước: **`37,76` giây** | VRAM đỉnh: **`6,94` GB**
   - Ước lượng 1 epoch/fold S1 (27.420 dòng): **`10,79` phút** | 1 fold (3 epoch): **`0,59` giờ** | 5-fold OOF + full-train: **`3,71` giờ**
-- **Lượt chạy đối chiếu OpSpam (`deberta-v3-base.ipynb`):**
+- **Lượt chạy đối chiếu OpSpam (`ID_23_t2_deberta_v3_opspam.ipynb`):**
   - `run_id`: `T23-deberta-v3-opspam-f0` · Thời gian tổng (4 epoch): `157,8` giây (~2,6 phút) · Best epoch: `3`
   - `checkpoint_sha256` (`best_checkpoint.pt`): `a1ccceb8d908ab57b0a693ab653ad4a25923cb566cb6b9a6a5bd6767d1065723`
   - Artifact đầu ra: `T23-deberta-v3-opspam-f0_opspam_val_preds.parquet` (320 dòng), `checkpoint_lock_entry.json`, `nhat_ky_row.csv`.

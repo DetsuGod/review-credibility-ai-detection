@@ -3,7 +3,7 @@
 > **Người lập:** Vũ Đình Hải (Task 23) · **Phạm vi:** Tuần T2–T4 (14/12/2026 – 03/01/2027)
 > **Phần cứng đo thực tế:** Kaggle GPU **Tesla T4** (`15,64 GB` VRAM) · **Quota:** **30 giờ GPU/tuần/tài khoản**, tối đa **12 giờ/phiên** *(Hải có 2 tài khoản Kaggle = 60 giờ/tuần; cả nhóm 5 thành viên ≥ 150 giờ/tuần)*.
 > **Dữ liệu đo benchmark:** `train_Len_20261203_task11_v1.parquet` (SHA-256 khớp 100% `HASHES.json`; S1 train = `34.275` dòng, `4/5 = 27.420` dòng/fold OOF; Tầng 1 train = `62.534` dòng).
-> **Notebook chứng minh:** `03_SourceCode/kaggle/benchmark.ipynb` *(đã chạy đủ output trên Kaggle)*.
+> **Notebook chứng minh:** `03_SourceCode/kaggle/ID_23_t2_benchmark_100steps.ipynb` *(đã chạy đủ output trên Kaggle)*.
 
 ---
 

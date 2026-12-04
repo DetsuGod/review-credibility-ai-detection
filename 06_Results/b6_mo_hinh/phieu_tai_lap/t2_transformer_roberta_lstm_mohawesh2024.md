@@ -9,10 +9,10 @@
 - **Bài báo chính:** Mohawesh, R., Salameh, H. B., Jararweh, Y., Alkhalaileh, M., & Maqsood, S. (2024). *Fake review detection using transformer-based enhanced LSTM and RoBERTa*. **International Journal of Cognitive Computing in Engineering** (Elsevier, Q1), 5, 250–258.
   - **DOI / PDF (Open Access):** https://doi.org/10.1016/j.ijcce.2024.06.001
 - **Bài tham khảo bổ trợ (xử lý mất cân bằng lớp & giải thích):** Shahariar et al. (2024), *Bengali fake reviews: A benchmark dataset and detection system* (**Neurocomputing**, Elsevier Q1, DOI: https://doi.org/10.1016/j.neucom.2024.127732, GitHub: https://github.com/shahariar-shibli/Bengali-Fake-Reviews-A-Benchmark-Dataset-and-Detection-System).
-- **Nguồn code tái lập:** Tự cài chuẩn bằng PyTorch + Hugging Face `transformers` (`roberta-base` + 2-layer BiLSTM `hidden=256` + Masked Attention Pooling + LayerNorm + Dropout `0.2`, tổng **128.326.403 tham số**) trên khung `03_SourceCode/kaggle/Notebook_Hai_task16.ipynb`.
+- **Nguồn code tái lập:** Tự cài chuẩn bằng PyTorch + Hugging Face `transformers` (`roberta-base` + 2-layer BiLSTM `hidden=256` + Masked Attention Pooling + LayerNorm + Dropout `0.2`, tổng **128.326.403 tham số**) trên khung `03_SourceCode/kaggle/_mau.ipynb`.
 - **Notebook chứng minh (có đầy đủ output):**
-  - Benchmark 100 bước: `03_SourceCode/kaggle/benchmark.ipynb`
-  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/roberta-base-enhanced-lstm.ipynb`
+  - Benchmark 100 bước: `03_SourceCode/kaggle/ID_23_t2_benchmark_100steps.ipynb`
+  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/ID_23_t2_roberta_lstm_opspam.ipynb`
 
 ---
 
@@ -53,10 +53,10 @@
 
 ## 5. Truy vết tái lập & Chi phí GPU thực tế (Kaggle Tesla T4 15,64 GB)
 
-- **Benchmark 100 bước trên S1 train (`L=256, B=16×1, fp16`, seed 317 — từ `benchmark.ipynb`):**
+- **Benchmark 100 bước trên S1 train (`L=256, B=16×1, fp16`, seed 317 — từ `ID_23_t2_benchmark_100steps.ipynb`):**
   - Thời gian 100 bước: **`24,85` giây** *(nhanh nhất trong 3 PP!)* | VRAM đỉnh: **`3,60` GB** *(nhẹ nhất trong 3 PP!)*
   - Ước lượng 1 epoch/fold S1 (27.420 dòng): **`7,10` phút** | 1 fold (3 epoch): **`0,39` giờ** | 5-fold OOF + full-train: **`2,44` giờ**
-- **Lượt chạy đối chiếu OpSpam (`roberta-base-enhanced-lstm.ipynb`):**
+- **Lượt chạy đối chiếu OpSpam (`ID_23_t2_roberta_lstm_opspam.ipynb`):**
   - `run_id`: `T23-roberta-lstm-opspam-f0` · Thời gian tổng (4 epoch): `89,6` giây (~1,5 phút) · Best epoch: `3`
   - `checkpoint_sha256` (`best_checkpoint.pt`): `cddb7d000d60ccfb70fb66a63cfe2a38cfe66608e5a359b3180d770352ab23a7`
   - Artifact đầu ra: `T23-roberta-lstm-opspam-f0_opspam_val_preds.parquet` (320 dòng), `checkpoint_lock_entry.json`, `nhat_ky_row.csv`.

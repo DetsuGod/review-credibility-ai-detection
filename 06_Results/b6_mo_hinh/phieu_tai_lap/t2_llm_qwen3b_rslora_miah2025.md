@@ -12,10 +12,10 @@
   - **DOI / PDF:** https://doi.org/10.26615/978-954-452-098-4-101 · https://aclanthology.org/2025.ranlp-1.101.pdf
   - **Mã nguồn chính thức (GitLab):** https://gitlab.isl.ics.forth.gr/papanton/evaluating-llms-on-deceptive-text
 - **Cơ sở lý thuyết (tránh zero-shot Truth-Bias):** Markowitz & Hancock (2024), *Generative AI Are More Truth-Biased Than Humans* (JLSP Q1, Task 6).
-- **Nguồn code tái lập:** Tham chiếu cấu hình `rsLoRA` (`r=16, α=8, dropout=0.05`, `all-linear`) từ GitLab của Papantoniou et al. (2025), triển khai bằng `transformers` + `peft` + `bitsandbytes` (`Qwen/Qwen2.5-3B-Instruct`, tổng **3.115.880.448 tham số**, huấn luyện **29.937.664 tham số = 0,9608%**) trên khung `03_SourceCode/kaggle/Notebook_Hai_task16.ipynb`.
+- **Nguồn code tái lập:** Tham chiếu cấu hình `rsLoRA` (`r=16, α=8, dropout=0.05`, `all-linear`) từ GitLab của Papantoniou et al. (2025), triển khai bằng `transformers` + `peft` + `bitsandbytes` (`Qwen/Qwen2.5-3B-Instruct`, tổng **3.115.880.448 tham số**, huấn luyện **29.937.664 tham số = 0,9608%**) trên khung `03_SourceCode/kaggle/_mau.ipynb`.
 - **Notebook chứng minh (có đầy đủ output):**
-  - Benchmark 100 bước: `03_SourceCode/kaggle/benchmark.ipynb`
-  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/open-source-llm-rslora.ipynb`
+  - Benchmark 100 bước: `03_SourceCode/kaggle/ID_23_t2_benchmark_100steps.ipynb`
+  - Đối chiếu bài gốc (OpSpam): `03_SourceCode/kaggle/ID_23_t2_llm_qwen3b_rslora_opspam.ipynb`
 
 ---
 
@@ -56,11 +56,11 @@
 
 ## 5. Truy vết tái lập & Chi phí GPU thực tế (Kaggle Tesla T4 15,64 GB)
 
-- **Benchmark 100 bước trên S1 train (`L=256, B=4×4, nf4+rsLoRA, grad_ckpt=True`, seed 317 — từ `benchmark.ipynb`):**
+- **Benchmark 100 bước trên S1 train (`L=256, B=4×4, nf4+rsLoRA, grad_ckpt=True`, seed 317 — từ `ID_23_t2_benchmark_100steps.ipynb`):**
   - Thời gian 100 bước: **`815,82` giây** | VRAM đỉnh: **`3,85` GB** *(còn dư ~11,8 GB VRAM → đủ điều kiện tắt `grad_ckpt` & tăng `micro_bs=8` ở Task 33!)*
   - Ước lượng cấu hình bảo thủ (3 ep, `padding=max_length`, `grad_ckpt=True`): `233,02` phút/epoch/fold (`12,82h`/fold, `80,10h`/5-fold+full) → **đã lập kế hoạch tối ưu còn ~3,5–5,0h/lượt full-train 2 epoch ở Task 33**.
 - **Backbone chốt cuối:** **`Qwen/Qwen2.5-3B-Instruct`** *(loại `LLaMA-3.1-8B-Instruct`; giữ `Qwen/Qwen2.5-1.5B-Instruct` làm phương án dự phòng nếu cần chạy đủ 5-fold OOF + 5-seed ở T3–T4)*.
-- **Lượt chạy đối chiếu OpSpam (`open-source-llm-rslora.ipynb`):**
+- **Lượt chạy đối chiếu OpSpam (`ID_23_t2_llm_qwen3b_rslora_opspam.ipynb`):**
   - `run_id`: `T23-qwen3b-rslora-opspam-f0` · Thời gian tổng (3 epoch): `1.933,3` giây (~32,2 phút; best epoch 2 sau `1.292,3s` ≈ 21,5 phút)
   - `checkpoint_sha256` (`best_checkpoint.pt`): `24802c666c00e4a57b66d4002a0db0a824f985ba4c6a5616c30741cc520c19d1`
   - Artifact đầu ra: `T23-qwen3b-rslora-opspam-f0_opspam_val_preds.parquet` (320 dòng), `checkpoint_lock_entry.json`, `nhat_ky_row.csv`.
