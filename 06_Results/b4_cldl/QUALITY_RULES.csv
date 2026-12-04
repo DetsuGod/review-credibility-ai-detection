@@ -1,0 +1,22 @@
+quality_id,dimension,column,rule,formula,threshold,severity,action
+Q-01,completeness,text,"text không null, không rỗng sau trim (cả 2 nguồn)","count(text present)/n",=1.0,block,reject_row
+Q-02,completeness,label_raw,"nhãn gốc không null (cả 2 nguồn)","count(label_raw present)/n",=1.0,block,reject_split
+Q-03,completeness,"review_title;product_id;product_title;review_date;n_helpful;n_photos","cột bắt buộc của S1 có mặt (S2 không có các cột này -> không áp dụng)","mean_hạt(ô có mặt/ô bắt buộc), chỉ S1",>=0.95,warn,report_only
+Q-04,completeness,"rating;category_raw","rating (2 nguồn), category_raw (chỉ S2) có mặt","mean_hạt(ô có mặt/ô bắt buộc)",>=0.99,warn,report_only
+Q-05,uniqueness,text,"không trùng chính xác sau chuẩn hoá (chữ thường, gộp khoảng trắng)","1 - dòng_trùng_bị_bỏ/n",>=0.99,info,flag_dup
+Q-06,uniqueness,text,"không gần trùng (MinHash 5-từ, Jaccard >= 0,9, num_perm 128, seed 317 — như task 10)","1 - dòng_gần_trùng_bị_bỏ/n",>=0.99,info,flag_dup
+Q-07,uniqueness,text,"không trùng giữa train-val-test (đối chiếu 04_Data/processed/row_hashes.csv.gz, không mở test)","count(khoá chung)",=0,block,investigate
+Q-08,uniqueness,label,"trùng văn bản nhưng khác nhãn (khác y_t1, hoặc cùng biết y_t2 mà khác)","count(dòng mâu thuẫn)/n",=0.0,block,drop_group
+Q-09,timeliness,review_date,"S1 có ngày đăng để đo tuổi; S2 không có -> không đo được tuổi bản ghi","exists(review_date) theo nguồn",S1: yes; S2: no,info,not_measurable_if_no
+Q-10,validity,rating,"rating thuộc {1..5}","count(in_set)/n",=1.0,block,reject_row
+Q-11,validity,label_raw,"nhãn gốc hợp lệ theo nguồn: S1 {That, Gia}; S2 {CG, OR}","count(valid)/n",=1.0,block,reject_row
+Q-12,validity,text,"UTF-8 sạch: không ký tự thay thế U+FFFD, không ký tự điều khiển","count(OK)/n",=1.0,block,reject_row
+Q-13,validity,text,"không còn HTML entity (&amp; &#39; ...)","count(OK)/n",>=0.999,warn,normalize
+Q-14,validity,text,"văn bản >= 3 từ","count(n_tu>=3)/n",>=0.99,warn,report_only
+Q-15,validity,text,"không 2+ khoảng trắng liền, không xuống dòng, không nháy cong, không khoảng trắng đầu/cuối (dấu vết định dạng lộ nguồn)","count(OK)/n",>=0.99,warn,normalize
+Q-16,accuracy,"y_t1;y_t2;y_3lop","nhãn tầng khớp đặc tả ánh xạ nguồn (plan 3.2: S1 That/Gia -> Người; S2 CG -> AI; S2 OR -> Người)","count(khớp LABEL_MAP)/n",=1.0,block,reject_split
+Q-17,consistency,rating,"rating là số nguyên cùng thang 1–5 ở cả 2 nguồn","count(rating % 1 == 0)/n",=1.0,block,reject_split
+Q-18,consistency,category_raw,"category thuộc từ vựng chung 10 danh mục (bỏ hậu tố _5)","count(in_vocab)/n_áp_dụng",=1.0,warn,harmonize
+Q-19,accuracy/leak,"chỉ báo thiếu metadata","rò rỉ theo nhãn: probe LR chỉ học trên chỉ báo thiếu không đoán được nhãn (s_leak = 1 − AUC_probe; 0,5 = không lối tắt)","1 - AUC(LR(miss_mask) -> y_t1)",>=0.40,block,route_or_drop_feature
+Q-20,timeliness,"source;label_raw","tính kịp thời của nguồn sinh lớp AI (GPT-2, 02/2019): max(0; 1 − tuổi/độ biến động), độ biến động = chu kỳ thế hệ LLM ≈ 2,0 năm (GPT-2 02/2019 -> GPT-3 05/2020 -> GPT-4 03/2023; Radford et al. 2019, Brown et al. 2020, OpenAI 2023)","max(0, 1 - (2026,92 - 2019,1)/2,0)",>=0.5,warn,report_limitation
+Q-21,accuracy,"y_t1;y_t2","tỷ lệ nghi sai nhãn bằng confident learning (cleanlab.find_label_issues) trên xác suất OOF của baseline task 13 (Tầng 1) và task 14 (Tầng 2, chỉ văn bản); chỉ đo, không sửa nhãn","1 - n_nghi_sai/n_có_OOF",>=0.95,warn,report_only
