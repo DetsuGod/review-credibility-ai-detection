@@ -2,13 +2,13 @@
 
 - **Mã phương pháp (Bảng 6.2):** `#5` (DL lai thuần văn bản nhẹ — ứng viên phụ trợ không dùng pretrained Transformer lớn)
 - **Người phụ trách:** Khánh (Task 22 → kiểm chứng trên `S1` ở Task 32 nếu đủ quỹ thời gian)
-- **Bài báo gốc:** Bathla, G., Singh, P., Singh, R. K., Cambria, E., & Tiwari, R. (2022). *Intelligent fake reviews detection based on aspect extraction and analysis using deep learning*. Neural Computing and Applications, 34, 20213–20229. DOI: `https://doi.org/10.1007/s00521-022-07531-8` (`khánh/bathla2022.pdf`).
+- **Bài báo gốc:** Bathla, G., Singh, P., Singh, R. K., Cambria, E., & Tiwari, R. (2022). *Intelligent fake reviews detection based on aspect extraction and analysis using deep learning*. Neural Computing and Applications, 34, 20213–20229. DOI: `https://doi.org/10.1007/s00521-022-07531-8` (`bathla2022.pdf`).
 
 ---
 
 ## 1. Nguồn code
 - **Trạng thái nguồn:** **Tự cài theo bài bằng PyTorch** (bài dùng Keras 2.3.0, không công bố repo GitHub riêng).
-- **Mã cài đặt khởi động:** `BathlaCNNLSTM` ở Cell 10 (Mục 5.2) trong [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb).
+- **Mã cài đặt khởi động:** `BathlaCNNLSTM` ở Cell 10 (Mục 5.2) trong `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb`.
 
 ---
 

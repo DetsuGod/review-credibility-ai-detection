@@ -2,39 +2,39 @@
 
 - **Mã công việc:** `[14]` (Kế hoạch tổng thể: Mục `6.1` bước 5, Mục `6.2`)
 - **Người thực hiện:** Khánh
-- **Notebook thực thi (đã chạy hết 17 cell, giữ nguyên toàn bộ output & biểu đồ):** [ID_14_baseline_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_14_baseline_t2.ipynb)
-- **Tài liệu chuẩn & phụ thuộc:** [CHI_TIET_CONG_VIEC_THEO_ID.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md#L323-L340), [KE_HOACH_DO_AN_DS317.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/KeHoach/KE_HOACH_DO_AN_DS317.md#L274-L290), [BAO_CAO_EDA.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/BAO_CAO_EDA.md), [tien_xu_ly.csv](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/tien_xu_ly.csv), [tu_dien_du_lieu.csv](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/tu_dien_du_lieu.csv), Harness Task 13 ([ID_13_harness_baseline_t1.ipynb](file:///d:/VS%20CODE/DS317/ds317-nhom4/03_SourceCode/src/eval/ID_13_harness_baseline_t1.ipynb)), Notebook GV `DS317_C7` (§3.8, §6.5, §7.6).
+- **Notebook thực thi (đã chạy hết 17 cell, giữ nguyên toàn bộ output & biểu đồ):** `03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`
+- **Tài liệu chuẩn & phụ thuộc:** `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md` (dòng 323–340), `KeHoach/KE_HOACH_DO_AN_DS317.md` (mục 274–290), `06_Results/b3_eda/BAO_CAO_EDA.md`, `06_Results/b3_eda/tien_xu_ly.csv`, `06_Results/b3_eda/tu_dien_du_lieu.csv`, Harness Task 13 (`03_SourceCode/src/eval/` & `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb`), Notebook GV `DS317_C7` (§3.8, §6.5, §7.6).
 
 ---
 
 ## 1. Tóm tắt công việc Task [14] & Điều chỉnh thực tế theo kết quả Task 10–12
 
-1. **Phạm vi dữ liệu Tầng 2:** Chỉ dùng tập con `source == 'S1'` có nhãn `y_t2 ∈ {'That', 'Gia'}` (tập trung phân biệt review thật vs review giả do người viết; **tuyệt đối không mở `test`**, xác thực `file_sha256` khớp [HASHES.json](file:///d:/VS%20CODE/DS317/ds317-nhom4/04_Data/processed/HASHES.json)):
+1. **Phạm vi dữ liệu Tầng 2:** Chỉ dùng tập con `source == 'S1'` có nhãn `y_t2 ∈ {'That', 'Gia'}` (tập trung phân biệt review thật vs review giả do người viết; **tuyệt đối không mở `test`**, xác thực `file_sha256` khớp `04_Data/processed/HASHES.json`):
    - `train (S1)`: `34,275` dòng, `1,898` sản phẩm (`group_id`), `25,140` Giả (`73.35%`) / `9,135` Thật (`26.65%`), chia thành 5 `fold` (`6,855` dòng/fold, `0` giao `group_id` giữa các fold).
    - `val (S1)`: `7,345` dòng, `401` sản phẩm (`group_id`), `5,387` Giả (`73.34%`) / `1,958` Thật (`26.66%`), `0` giao `group_id` với `train`.
-2. **Điều chỉnh bắt buộc so với mô tả ban đầu trong kế hoạch** *(khớp ghi chú trong [BAO_CAO_EDA.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/BAO_CAO_EDA.md) và [tien_xu_ly.csv](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/tien_xu_ly.csv))*:
+2. **Điều chỉnh bắt buộc so với mô tả ban đầu trong kế hoạch** *(khớp ghi chú trong `06_Results/b3_eda/BAO_CAO_EDA.md` và `06_Results/b3_eda/tien_xu_ly.csv`)*:
    - **`vp` trống 100% ở cả `train S1` (`0/34,275`) và `val S1` (`0/7,345`):** Quy tắc nguyên văn *"VP = N thì Giả, còn lại Thật"* cho `0/7,345` cảnh báo Giả (suy biến thành đoán 100% Thật). Do đó:
      - Ghi nhận kết quả đối chứng quy tắc `VP = N` để chứng minh thực nghiệm;
      - Bổ sung đối chứng `DummyClassifier(most_frequent / prior)` theo C7 §3.8 & §7.6;
      - Dùng **quy tắc nghiệp vụ thay thế hợp lệ** từ EDA `train` (`eda_02`): **`word_count >= 40 -> Giả, else Thật`**.
-   - **`rating` là hằng số `5` trên 100% `S1`** (vì nhãn S1 của Task 10 chỉ lấy review 5 sao để tránh lối tắt số sao): Không có phương sai nên không thể đưa `rating` và `vp` (one-hot) vào Bản (b). Theo [tu_dien_du_lieu.csv](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b3_eda/tu_dien_du_lieu.csv), Bản (b) **"văn bản + metadata"** sử dụng các biến hợp lệ của `S1`: `text`, `review_title`, `n_helpful`, `n_photos`, kèm biến độ dài văn bản (`text_wc_log`, `title_wc_log`) và cờ thiếu review-level (`title_missing`, `helpful_missing`). **Cấm tuyệt đối** `product_title` & cờ thiếu của nó, `product_id`, và `review_date` (tránh rò rỉ sản phẩm và lối tắt thời gian chiến dịch AUC `0.70`).
+   - **`rating` là hằng số `5` trên 100% `S1`** (vì nhãn S1 của Task 10 chỉ lấy review 5 sao để tránh lối tắt số sao): Không có phương sai nên không thể đưa `rating` và `vp` (one-hot) vào Bản (b). Theo `06_Results/b3_eda/tu_dien_du_lieu.csv`, Bản (b) **"văn bản + metadata"** sử dụng các biến hợp lệ của `S1`: `text`, `review_title`, `n_helpful`, `n_photos`, kèm biến độ dài văn bản (`text_wc_log`, `title_wc_log`) và cờ thiếu review-level (`title_missing`, `helpful_missing`). **Cấm tuyệt đối** `product_title` & cờ thiếu của nó, `product_id`, và `review_date` (tránh rò rỉ sản phẩm và lối tắt thời gian chiến dịch AUC `0.70`).
    - **Chuẩn hoá định dạng văn bản** (`tien_xu_ly.csv` dòng 6–7): Giải mã HTML entity, thay xuống dòng bằng khoảng trắng, đổi nháy cong sang nháy thẳng và gộp nhiều khoảng trắng về 1 trước khi đưa vào mọi mô hình để loại dấu vết hai khoảng trắng (`Thật 88%` vs `Giả 56%`).
 
 ---
 
-## 2. Danh mục sản phẩm đã tạo (trong `khánh/`)
+## 2. Danh mục sản phẩm đã tạo
 
-| Sản phẩm | Đường dẫn | Dung lượng / Ghi chú |
+| Sản phẩm | Đường dẫn (tương đối từ gốc repo) | Dung lượng / Ghi chú |
 |---|---|---|
-| Notebook thực thi đầy đủ | [ID_14_baseline_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_14_baseline_t2.ipynb) | 17 cell (8 code, 9 markdown), đã chạy sạch và lưu nguyên output + hình |
-| Báo cáo Task 14 | [ID_14_baseline_t2.md](file:///d:/VS%20CODE/DS317/khánh/ID_14_baseline_t2.md) | File báo cáo hiện tại |
-| OOF & Val — Bản (a) Chỉ văn bản | [oof_tier2_tfidf_text.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/oof_tier2_tfidf_text.parquet), [val_tier2_tfidf_text.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_tfidf_text.parquet) | `1,030,994` bytes (`34,275` dòng OOF cho Task 21) / `215,710` bytes (`7,345` dòng) |
-| OOF & Val — Bản (b) Văn bản + Metadata | [oof_tier2_tfidf_meta.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/oof_tier2_tfidf_meta.parquet), [val_tier2_tfidf_meta.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_tfidf_meta.parquet) | `1,031,669` bytes (`34,275` dòng OOF cho Task 21) / `215,795` bytes (`7,345` dòng) |
-| OOF & Val — Bản đối chứng `balanced` | [oof_tier2_tfidf_meta_balanced.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/oof_tier2_tfidf_meta_balanced.parquet), [val_tier2_tfidf_meta_balanced.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_tfidf_meta_balanced.parquet) | `1,031,041` bytes / `215,673` bytes (`class_weight='balanced'`) |
-| Val — Quy tắc & Dummy | [val_tier2_rule.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_rule.parquet), [val_tier2_rule_vp_degen.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_rule_vp_degen.parquet), [val_tier2_dummy_majority.parquet](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/val_tier2_dummy_majority.parquet) | `145,883` / `143,982` / `143,977` bytes |
-| Checkpoint `.joblib` | `tier2_tfidf_text.joblib`, `tier2_tfidf_meta.joblib`, `tier2_tfidf_meta_balanced.joblib` | Đều lưu trong [id14_outputs/](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/) kèm SHA-256 |
-| Nhật ký thực nghiệm (17 cột §16) | [nhat_ky_thuc_nghiem.csv](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/nhat_ky_thuc_nghiem.csv) | `5,528` bytes (`9` dòng: 3 baseline quy tắc/dummy trên `val` + OOF & `val` của 3 bản LR) |
-| Biểu đồ chẩn đoán trên `val` | [tier2_baseline_val_diagnostics.png](file:///d:/VS%20CODE/DS317/khánh/id14_outputs/tier2_baseline_val_diagnostics.png) | `266,606` bytes (ROC, PR, Calibration, So sánh cột) |
+| Notebook thực thi đầy đủ | `03_SourceCode/notebooks/ID_14_baseline_t2.ipynb` | 17 cell (8 code, 9 markdown), đã chạy sạch và lưu nguyên output + hình |
+| Báo cáo Task 14 | `06_Results/b6_mo_hinh/ID_14_baseline_t2.md` | File báo cáo hiện tại |
+| OOF & Val — Bản (a) Chỉ văn bản | `06_Results/b6_mo_hinh/id14_outputs/oof_tier2_tfidf_text.parquet`, `06_Results/b6_mo_hinh/id14_outputs/val_tier2_tfidf_text.parquet` | `1,030,994` bytes (`34,275` dòng OOF cho Task 21) / `215,710` bytes (`7,345` dòng) |
+| OOF & Val — Bản (b) Văn bản + Metadata | `06_Results/b6_mo_hinh/id14_outputs/oof_tier2_tfidf_meta.parquet`, `06_Results/b6_mo_hinh/id14_outputs/val_tier2_tfidf_meta.parquet` | `1,031,669` bytes (`34,275` dòng OOF cho Task 21) / `215,795` bytes (`7,345` dòng) |
+| OOF & Val — Bản đối chứng `balanced` | `06_Results/b6_mo_hinh/id14_outputs/oof_tier2_tfidf_meta_balanced.parquet`, `06_Results/b6_mo_hinh/id14_outputs/val_tier2_tfidf_meta_balanced.parquet` | `1,031,041` bytes / `215,673` bytes (`class_weight='balanced'`) |
+| Val — Quy tắc & Dummy | `06_Results/b6_mo_hinh/id14_outputs/val_tier2_rule.parquet`, `06_Results/b6_mo_hinh/id14_outputs/val_tier2_rule_vp_degen.parquet`, `06_Results/b6_mo_hinh/id14_outputs/val_tier2_dummy_majority.parquet` | `145,883` / `143,982` / `143,977` bytes |
+| Checkpoint `.joblib` | `tier2_tfidf_text.joblib`, `tier2_tfidf_meta.joblib`, `tier2_tfidf_meta_balanced.joblib` | Đều lưu trong `06_Results/b6_mo_hinh/id14_outputs/` kèm SHA-256 |
+| Nhật ký thực nghiệm (17 cột §16) | `06_Results/nhat_ky_thuc_nghiem.csv` | `9` dòng Task 14: 3 baseline quy tắc/dummy trên `val` + OOF & `val` của 3 bản LR |
+| Biểu đồ chẩn đoán trên `val` | `06_Results/b6_mo_hinh/id14_outputs/tier2_baseline_val_diagnostics.png` | `266,606` bytes (ROC, PR, Calibration, So sánh cột) |
 
 ---
 
@@ -97,4 +97,4 @@
 
 - [x] Baseline nghiệp vụ trên `val (S1)`: kiểm chứng quy tắc `VP = N` suy biến do `VP` trống 100%; bổ sung đối chứng `Dummy` (`most_frequent`, `prior`) và quy tắc thay thế hợp lệ `Rule-EDA (wc >= 40)`.
 - [x] Baseline mô hình đơn giản Tầng 2 (`TF-IDF + LR`): chạy đủ 2 bản **(a) chỉ văn bản** và **(b) văn bản + metadata hợp lệ của `S1`** (`review_title`, `n_helpful`, `n_photos`, độ dài), kèm bản đối chứng `class_weight="balanced"`; sinh OOF 5-fold theo `fold` và fit toàn `train` chấm `val`.
-- [x] Lưu đủ file OOF và `val` (`.parquet`) cho Task 18, 20, 21, 22, 26; ghi đầy đủ các dòng vào `nhat_ky_thuc_nghiem.csv` đúng 17 cột §16; giữ nguyên output và biểu đồ trong notebook [ID_14_baseline_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_14_baseline_t2.ipynb).
+- [x] Lưu đủ file OOF và `val` (`.parquet`) cho Task 18, 20, 21, 22, 26; ghi đầy đủ các dòng vào `06_Results/nhat_ky_thuc_nghiem.csv` đúng 17 cột §16; giữ nguyên output và biểu đồ trong notebook `03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`.

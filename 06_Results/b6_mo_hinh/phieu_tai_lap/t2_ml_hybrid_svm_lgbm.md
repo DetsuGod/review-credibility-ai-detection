@@ -11,7 +11,7 @@
 
 ## 1. Nguồn code
 - **Trạng thái nguồn:** **Tự cài theo bài** bằng `scikit-learn` / `LightGBM` / `Optuna` (Ott 2011 dùng SVMlight/LIWC không mở mã nguồn phần trích đặc trưng LIWC; Jindal & Liu 2008 và Rayana & Akoglu 2015 không có repo Python tương thích trực tiếp với lược đồ S1).
-- **Mã khởi động của nhóm:** Cell 4 & Cell 6 trong [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb) (bộ trích xuất 19 đặc trưng tâm lý–ngôn ngữ + `CalibratedClassifierCV(LinearSVC)` + `TruncatedSVD` + `HistGradientBoostingClassifier`).
+- **Mã khởi động của nhóm:** Cell 4 & Cell 6 trong `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb` (bộ trích xuất 19 đặc trưng tâm lý–ngôn ngữ + `CalibratedClassifierCV(LinearSVC)` + `TruncatedSVD` + `HistGradientBoostingClassifier`).
 - **Thư mục module mục tiêu (Task 32):** `03_SourceCode/src/models/tier2/ml_hybrid.py`
 
 ---

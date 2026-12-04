@@ -1,25 +1,27 @@
 # Báo cáo Task [13] — Harness đánh giá dùng chung & Baseline Tầng 1 (`TF-IDF 1–2 gram + LogisticRegression`)
 
 - **Mã công việc:** `[13]` (Kế hoạch tổng thể: Mục `10.1`, `10.3`, `6.1`, `16`)
-- **Người thực hiện:** Lâm *(triển khai bản hoàn chỉnh và báo cáo trong thư mục làm việc `khánh/`)*
-- **Notebook thực thi (đã chạy hết, giữ nguyên toàn bộ output):** [ID_13_harness_baseline_t1.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_13_harness_baseline_t1.ipynb)
-- **Tài liệu chuẩn đối chiếu:** [CHI_TIET_CONG_VIEC_THEO_ID.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md#L300-L321), [KE_HOACH_DO_AN_DS317.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/KeHoach/KE_HOACH_DO_AN_DS317.md#L507-L550), Notebook GV `DS317_C7_he_thong_phan_loai_van_dung_do_an.ipynb` (§3.7–3.13, §4.1–4.4, §4.7, §5.1–5.3).
+- **Người thực hiện:** Lâm *(triển khai trong `03_SourceCode/src/eval/`, `03_SourceCode/tests/`, `03_SourceCode/notebooks/` và `06_Results/b6_mo_hinh/`)*
+- **Notebook thực thi (đã chạy hết, giữ nguyên toàn bộ output):** `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb`
+- **Tài liệu chuẩn đối chiếu:** `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md` (dòng 300–321), `KeHoach/KE_HOACH_DO_AN_DS317.md` (mục 10.1, 10.3, 16), Notebook GV `DS317_C7_he_thong_phan_loai_van_dung_do_an.ipynb` (§3.7–3.13, §4.1–4.4, §4.7, §5.1–5.3).
 
 ---
 
-## 1. Tổng quan sản phẩm đã tạo (trong thư mục `khánh/`)
+## 1. Tổng quan sản phẩm đã tạo
 
-Toàn bộ mã nguồn thực thi, kiểm thử, artifact đầu ra và nhật ký được đặt gọn trong `khánh/` để **giữ nguyên trạng sạch của repository `ds317-nhom4`** (`git status --short` = trống) và tuyệt đối tuân thủ **Rule 3 (chỉ đọc `train` và `val`, không mở `test_Len_20261203_task11_v1.parquet`)**:
+Toàn bộ mã nguồn dùng chung, kiểm thử, artifact đầu ra và nhật ký được tổ chức đúng cấu trúc `ds317-nhom4` và tuyệt đối tuân thủ **Rule 3 (chỉ đọc `train` và `val`, không mở `test_Len_20261203_task11_v1.parquet`)**:
 
-| Thành phần | Đường dẫn | Kích thước / Vai trò |
+| Thành phần | Đường dẫn (tương đối từ gốc repo) | Kích thước / Vai trò |
 |---|---|---|
-| Notebook chính (code + test + train + hình) | [ID_13_harness_baseline_t1.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_13_harness_baseline_t1.ipynb) | 21 cell (10 code, 11 markdown), đã chạy sạch từ đầu đến cuối |
-| Dự đoán OOF 5-fold Tầng 1 | [oof_tier1_baseline.parquet](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/oof_tier1_baseline.parquet) | 1,701,974 bytes (`62,534` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source, fold`) |
-| Dự đoán Val Tầng 1 | [val_tier1_baseline.parquet](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/val_tier1_baseline.parquet) | 358,210 bytes (`13,402` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source`) |
-| Dự đoán Val đối chứng (Majority Dummy) | [val_tier1_dummy.parquet](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/val_tier1_dummy.parquet) | 213,476 bytes (dùng để kiểm chứng `bootstrap_ci(a, b)` ghép cặp) |
-| Checkpoint Pipeline TF-IDF + LR | [tier1_baseline_tfidf_lr.joblib](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/tier1_baseline_tfidf_lr.joblib) | 7,668,516 bytes (`sha256`: `2ab6872a8510d170d2a721638a540c009404971c1871c65dc803c87045fa36a2`) |
-| Nhật ký thực nghiệm (17 cột §16) | [nhat_ky_thuc_nghiem.csv](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/nhat_ky_thuc_nghiem.csv) | 1,508 bytes (2 dòng `oof` và `val`, đúng 17 cột Kế hoạch §16) |
-| Biểu đồ chẩn đoán trên Val | [tier1_baseline_val_diagnostics.png](file:///d:/VS%20CODE/DS317/khánh/id13_outputs/tier1_baseline_val_diagnostics.png) | 162,400 bytes (Confusion Matrix, ROC, Precision–Recall, Calibration 10-bin) |
+| Package harness dùng chung | `03_SourceCode/src/eval/` (`__init__.py`, `harness.py`, `metrics.py`) | Cung cấp `evaluate`, `bootstrap_ci`, `log_run`, các hàm độ đo nhị phân/đa lớp/hiệu chỉnh |
+| Kiểm thử tự động (`pytest`) | `03_SourceCode/tests/test_eval.py` | Kiểm chứng 6 nhóm hàm đối chiếu `sklearn.metrics` & Notebook GV C7 |
+| Notebook chính (code + test + train + hình) | `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb` | 21 cell (10 code, 11 markdown), đã chạy sạch từ đầu đến cuối |
+| Dự đoán OOF 5-fold Tầng 1 | `06_Results/b6_mo_hinh/id13_outputs/oof_tier1_baseline.parquet` | 1,701,974 bytes (`62,534` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source, fold`) |
+| Dự đoán Val Tầng 1 | `06_Results/b6_mo_hinh/id13_outputs/val_tier1_baseline.parquet` | 358,210 bytes (`13,402` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source`) |
+| Dự đoán Val đối chứng (Majority Dummy) | `06_Results/b6_mo_hinh/id13_outputs/val_tier1_dummy.parquet` | 213,476 bytes (dùng để kiểm chứng `bootstrap_ci(a, b)` ghép cặp) |
+| Checkpoint Pipeline TF-IDF + LR | `06_Results/b6_mo_hinh/id13_outputs/tier1_baseline_tfidf_lr.joblib` | 7,668,516 bytes (`sha256`: `2ab6872a8510d170d2a721638a540c009404971c1871c65dc803c87045fa36a2`) |
+| Nhật ký thực nghiệm (17 cột §16) | `06_Results/nhat_ky_thuc_nghiem.csv` | Ghi đủ 2 dòng `oof` và `val` đúng 17 cột Kế hoạch §16 |
+| Biểu đồ chẩn đoán trên Val | `06_Results/b6_mo_hinh/id13_outputs/tier1_baseline_val_diagnostics.png` | 162,400 bytes (Confusion Matrix, ROC, Precision–Recall, Calibration 10-bin) |
 
 ---
 
@@ -42,7 +44,7 @@ Toàn bộ mã nguồn thực thi, kiểm thử, artifact đầu ra và nhật k
      - Tầng 2 (`pos_label='Gia'`): `P(pred = Gia | true = That)`.
      - End-to-end 3 lớp: `P(pred != Human_Authentic | true = Human_Authentic)` (khớp KPI-03).
 4. **`bootstrap_ci(a, b=None, metric="macro_f1", n_boot=2000, seed=317)`**
-   - Hỗ trợ cả **CI đơn** (khi chỉ truyền `a`) và **CI ghép cặp** `metric(a) - metric(b)` căn chỉnh 1–1 theo `review_id` (khi truyền cả `a` và `b`), dùng `seed = src.config.seed() = 317` từ [seeds.yaml](file:///d:/VS%20CODE/DS317/ds317-nhom4/03_SourceCode/configs/seeds.yaml).
+   - Hỗ trợ cả **CI đơn** (khi chỉ truyền `a`) và **CI ghép cặp** `metric(a) - metric(b)` căn chỉnh 1–1 theo `review_id` (khi truyền cả `a` và `b`), dùng `seed = src.config.seed() = 317` từ `03_SourceCode/configs/seeds.yaml`.
    - **Xử lý an toàn lỗi `NaN` của cột nhóm trong dữ liệu Task 11:** Kiểm tra thực tế cho thấy `product_id` thiếu 100% ở nguồn S2 (`28,259` dòng ở `train`, `6,057` dòng ở `val`), còn cột `group_id` đầy đủ 100% (`P_<product_id>` cho S1; `C_<cluster_dup_id>` cho S2). Nếu gọi `pd.factorize` trực tiếp trên `product_id` có `NaN`, toàn bộ các dòng `NaN` sẽ bị gộp sai thành một siêu cụm `-1`. Harness ưu tiên `group_id` trước và tự động thay các phần tử `NaN` (nếu có) thành ID đơn vị duy nhất (`__rev_<review_id>`).
    - **Tối ưu tốc độ:** Áp dụng tái trọng số cụm vector hóa (`np.bincount` trên ma trận nhầm lẫn và trên thứ tự sắp điểm trước vòng lặp) cho kết quả tương đương toán học tuyệt đối (`< 1e-12`) so với tái lập chỉ số rời rạc C7 §4.7, giúp 5 phép đo `B = 2,000` cụm chạy xong chỉ trong vài giây.
 5. **`log_run(...)`**
@@ -147,7 +149,7 @@ log_run(run_id="t2_lr_val_v1", nguoi="Khanh", buoc="14", tang="T2", mo_hinh="TFI
         ghi_chu=f"CI95_vs_rule=[{ci['ci_low']:.4f}, {ci['ci_high']:.4f}]")
 ```
 
-> **Ghi chú chuyển giao vào repo `ds317-nhom4` (nếu nhóm mở PR theo `CONTRIBUTION.md`):** Khi sẵn sàng tích hợp chính thức từ thư mục `khánh/` vào `ds317-nhom4`, toàn bộ các hàm ở Mục 3 của [ID_13_harness_baseline_t1.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_13_harness_baseline_t1.ipynb) có thể tách trực tiếp thành `03_SourceCode/src/eval/__init__.py` (`evaluate`, `bootstrap_ci`, `log_run`, `binary_metrics`, `multiclass_metrics`, ...), bộ test ở Cell 9 thành `03_SourceCode/tests/test_eval.py`, và chép 2 file `.parquet` + 2 dòng `nhat_ky_thuc_nghiem.csv` sang `06_Results/`.
+> **Ghi chú tích hợp vào repo `ds317-nhom4`:** Các hàm đánh giá ở Mục 3 của `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb` đã được tách thành package dùng chung `03_SourceCode/src/eval/` (`__init__.py`, `harness.py`, `metrics.py`), bộ kiểm thử tương ứng nằm tại `03_SourceCode/tests/test_eval.py`, còn các file `.parquet` và nhật ký nằm tại `06_Results/b6_mo_hinh/id13_outputs/` và `06_Results/nhat_ky_thuc_nghiem.csv`.
 
 ---
 

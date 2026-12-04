@@ -2,13 +2,13 @@
 
 - **Mã phương pháp (Bảng 6.2):** `#3` (Ưu tiên #1 — Họ DL tuần tự + Hybrid Attention)
 - **Người phụ trách:** Khánh (Task 22 → hoàn thiện full S1 & Optuna/tuning ở Task 32)
-- **Bài báo gốc:** Chen, J., Zhang, T., Yan, Z., Zheng, Z., Zhang, W., & Zhang, J. (2025). *Attention-based BiLSTM with positional embeddings for fake review detection*. Journal of Big Data, 12:83. DOI: `https://doi.org/10.1186/s40537-025-01130-9` (`khánh/s40537-025-01130-9.pdf`).
+- **Bài báo gốc:** Chen, J., Zhang, T., Yan, Z., Zheng, Z., Zhang, W., & Zhang, J. (2025). *Attention-based BiLSTM with positional embeddings for fake review detection*. Journal of Big Data, 12:83. DOI: `https://doi.org/10.1186/s40537-025-01130-9` (`s40537-025-01130-9.pdf`).
 
 ---
 
 ## 1. Nguồn code
 - **Trạng thái nguồn:** **Tự cài theo bài bằng PyTorch** (bài báo không đính link repo GitHub công khai, nhưng trình bày đầy đủ kiến trúc 5 tầng, công thức Eq. (1)–(10) và siêu tham số Bảng 2).
-- **Mã cài đặt khởi động đã kiểm chứng:** Cell 8 trong [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb) gồm các lớp PyTorch:
+- **Mã cài đặt khởi động đã kiểm chứng:** Cell 8 trong `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb` gồm các lớp PyTorch:
   - `NonNegativeSinusoidalPE` (`NN-SPE`)
   - `HybridAttentionHAM` (`HAM`: Global + Local window `m = 30` + cổng động `g_i`)
   - `PosAttBiLSTM`

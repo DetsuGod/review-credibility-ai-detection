@@ -2,7 +2,7 @@
 
 - **Mã phương pháp (Bảng 6.2):** `#6` (Phương án dự phòng/mở rộng cho Bản (b) Văn bản + Metadata `S1`, chỉ chạy ở dạng **Inductive** nếu còn quỹ GPU Kaggle ở Task 32)
 - **Người phụ trách:** Khánh
-- **Bài báo gốc:** Jain, R., & Jain, A. K. (2026). *Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection*. Proceedings of RRRAI 2026, AISR vol. 210, tr. 163–174. DOI: `https://doi.org/10.2991/978-94-6239-723-1_15` (`khánh/Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection.pdf`).
+- **Bài báo gốc:** Jain, R., & Jain, A. K. (2026). *Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection*. Proceedings of RRRAI 2026, AISR vol. 210, tr. 163–174. DOI: `https://doi.org/10.2991/978-94-6239-723-1_15` (`Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection.pdf`).
 
 ---
 

@@ -3,34 +3,34 @@
 - **Mã công việc:** `[22]` (Tuần T2: 14–20/12/2026 — Mục plan `6.1`, `6.2`)
 - **Người phụ trách:** Khánh
 - **Phụ thuộc:**
-  - Task 14 ([ID_14_baseline_t2.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/03_SourceCode/src/eval/ID_14_baseline_t2.md), [ID_14_baseline_t2.ipynb](file:///d:/VS%20CODE/DS317/ds317-nhom4/03_SourceCode/src/eval/ID_14_baseline_t2.ipynb))
-  - Task 15 ([ID_15_khao_sat_sota_tang2.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b6_mo_hinh/ID_15_khao_sat_sota_tang2.md))
-- **Notebook khởi động tái lập & đối chiếu bài gốc (đã chạy sạch, giữ output):** [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb)
-- **Thư mục phiếu tái lập:** [phieu_tai_lap/](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/)
+  - Task 14 (`06_Results/b6_mo_hinh/ID_14_baseline_t2.md`, `03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`)
+  - Task 15 (`06_Results/b6_mo_hinh/khao_sat_sota_tang2.md`)
+- **Notebook khởi động tái lập & đối chiếu bài gốc (đã chạy sạch, giữ output):** `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb`
+- **Thư mục phiếu tái lập:** `06_Results/b6_mo_hinh/phieu_tai_lap/`
 - **Kết quả phục vụ trực tiếp cho:** Task 32 *(T3: Tái lập hoàn chỉnh Tầng 2 ML/DL trên `S1` và tinh chỉnh Optuna)*.
 
 ---
 
 ## 1. Quyết định chốt danh sách phương pháp Tầng 2 — Nhánh ML/DL (Bảng 6.2)
 
-Dựa trên kết quả đánh giá 12 công trình theo 5 tiêu chí Mục 6.1 tại [ID_15_khao_sat_sota_tang2.md](file:///d:/VS%20CODE/DS317/ds317-nhom4/06_Results/b6_mo_hinh/ID_15_khao_sat_sota_tang2.md), kết hợp với thực tế dữ liệu `S1` mới (`34,275` train / `7,345` val, `73.3%` Giả / `26.7%` Thật, `vp` trống 100%, `rating = 5`, chia nhóm theo `asin`), chốt **Bảng 6.2 (phần Khánh + baseline Task 14)**:
+Dựa trên kết quả đánh giá 12 công trình theo 5 tiêu chí Mục 6.1 tại `06_Results/b6_mo_hinh/khao_sat_sota_tang2.md`, kết hợp với thực tế dữ liệu `S1` mới (`34,275` train / `7,345` val, `73.3%` Giả / `26.7%` Thật, `vp` trống 100%, `rating = 5`, chia nhóm theo `asin`), chốt **Bảng 6.2 (phần Khánh + baseline Task 14)**:
 
 | # | Phương pháp (paper) | Họ | Phương thức học | Người | Kết quả bài báo | Trạng thái tái lập & Phiếu |
 |---|---|---|---|---|---|---|
-| **0** | **Baseline nghiệp vụ:** Quy tắc độ dài `word_count >= 40 -> Giả` *(thay `VP = N` do `vp` trống 100% ở S1)* | Quy tắc | — | Khánh | — *(Thực nghiệm Val S1 Task 14: `Macro-F1 = 0,55104`, `FPR = 41,16%`)* | **Đã chạy ở T1** (`ID_14_baseline_t2.ipynb`) |
-| **1** | **Baseline mô hình đơn giản:** `TF-IDF (1–2 gram) + LogisticRegression` — Bản (a) Chỉ văn bản & Bản (b) Văn bản + Metadata S1 | ML tuyến tính | Giám sát | Khánh | — *(Val S1 Task 14: Bản (a) `Macro-F1 = 0,56923`; Bản (b) `0,60900`)* | **Đã chạy ở T1** (`ID_14_baseline_t2.ipynb`) |
-| **2** | **Chốt ML cổ điển:** **Hybrid Feature Engineering (`TF-IDF + Tâm lý-Ngôn ngữ Ott 2011 + Hành vi S1/SpLite`) + `LinearSVC / LightGBM` (Optuna)** *(kế thừa Ott et al., ACL 2011; Jindal & Liu, WSDM 2008; Rayana & Akoglu, KDD 2015)* | ML cổ điển & GBDT | Giám sát | Khánh | **Ott 2011:** Acc **89,6%–89,8%** (5-fold CV); **Jindal & Liu 2008:** AUC 78%; **SpLite 2015:** vượt văn bản thuần trên Yelp | **Chốt & bắt đầu tái lập (T2)** → [t2_ml_hybrid_svm_lgbm.md](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/t2_ml_hybrid_svm_lgbm.md) |
-| **3** | **Chốt DL #1 (Ưu tiên #1):** **`PosAtt-BiLSTM`** (`Word/RoBERTa Emb + NN-SPE + BiLSTM + HAM [Global + Local m=30 + Gate] + MLP`) *(Chen et al., Journal of Big Data 2025)* | DL tuần tự + Attention | Giám sát *(hỗ trợ ghép embedding RoBERTa)* | Khánh | **Ott Spam (8:2):** Acc **88,75%**, F1 **89,22%**; **Yelp Hotel:** F1 76,39% (ghép RoBERTa **82,67%**); **Yelp Rest:** F1 77,30% | **Chốt & bắt đầu tái lập (T2)** → [t2_dl_posatt_bilstm_chen2025.md](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/t2_dl_posatt_bilstm_chen2025.md) |
-| **4** | **Chốt DL #2 (Ưu tiên #2):** **`Multi-View Representation + DL (MLP/CNN/Bi-LSTM) & Late Fusion Stacking`** *(Melleng et al., RANLP 2023)* | DL đa góc nhìn + Stacking Ensemble | Giám sát + Meta-Stacking | Khánh | **Ott Hotel (1,6k):** RF Stacking **F1 0,891**; **Amazon (21k):** F1 1,0; **Restaurant:** F1 0,864; **Yelp (50k):** Stacking SVM vượt early fusion | **Chốt & bắt đầu tái lập (T2)** → [t2_dl_multiview_stacking_melleng2023.md](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/t2_dl_multiview_stacking_melleng2023.md) |
-| **5** | **Chốt DL #3 / Phụ trợ nhẹ thuần văn bản:** **`Aspect–Sentiment CNN–LSTM`** (`Conv1D 32/64/64 + LSTM 50`) *(Bathla et al., NCAA 2022)* | DL lai (CNN + LSTM) | Giám sát | Khánh | **Ott (80%):** Acc **95,5%**, Prec 89,5%, **F1 87,0%**; **Yelp Filter (58,5k):** Acc **89,5%**, Prec 88,7%, **F1 87,2%** | **Chốt dự phòng / thuần văn bản nhẹ (T2)** → [t2_dl_aspect_cnn_lstm_bathla2022.md](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/t2_dl_aspect_cnn_lstm_bathla2022.md) |
-| **6** | **Mở rộng tùy chọn (bản Metadata S1 Inductive):** **`Burst-Aware Attribute–Temporal Attention`** *(rút gọn inductive từ Jain & Jain, RRRAI 2026)* | Hybrid DL (Attr MLP + Temporal GRU + Attention Fusion + Weighted BCE) | Giám sát *(inductive, không nối cạnh xuyên split)* | Khánh | **YelpChi (DGL):** Acc **95,2%**, Prec **0,973**, Recall **0,798**, **F1 0,832** | **Dự phòng nhánh metadata S1 (T2)** → [t2_dl_attr_temporal_jain2026.md](file:///d:/VS%20CODE/DS317/khánh/phieu_tai_lap/t2_dl_attr_temporal_jain2026.md) |
+| **0** | **Baseline nghiệp vụ:** Quy tắc độ dài `word_count >= 40 -> Giả` *(thay `VP = N` do `vp` trống 100% ở S1)* | Quy tắc | — | Khánh | — *(Thực nghiệm Val S1 Task 14: `Macro-F1 = 0,55104`, `FPR = 41,16%`)* | **Đã chạy ở T1** (`03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`) |
+| **1** | **Baseline mô hình đơn giản:** `TF-IDF (1–2 gram) + LogisticRegression` — Bản (a) Chỉ văn bản & Bản (b) Văn bản + Metadata S1 | ML tuyến tính | Giám sát | Khánh | — *(Val S1 Task 14: Bản (a) `Macro-F1 = 0,56923`; Bản (b) `0,60900`)* | **Đã chạy ở T1** (`03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`) |
+| **2** | **Chốt ML cổ điển:** **Hybrid Feature Engineering (`TF-IDF + Tâm lý-Ngôn ngữ Ott 2011 + Hành vi S1/SpLite`) + `LinearSVC / LightGBM` (Optuna)** *(kế thừa Ott et al., ACL 2011; Jindal & Liu, WSDM 2008; Rayana & Akoglu, KDD 2015)* | ML cổ điển & GBDT | Giám sát | Khánh | **Ott 2011:** Acc **89,6%–89,8%** (5-fold CV); **Jindal & Liu 2008:** AUC 78%; **SpLite 2015:** vượt văn bản thuần trên Yelp | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_ml_hybrid_svm_lgbm.md` |
+| **3** | **Chốt DL #1 (Ưu tiên #1):** **`PosAtt-BiLSTM`** (`Word/RoBERTa Emb + NN-SPE + BiLSTM + HAM [Global + Local m=30 + Gate] + MLP`) *(Chen et al., Journal of Big Data 2025)* | DL tuần tự + Attention | Giám sát *(hỗ trợ ghép embedding RoBERTa)* | Khánh | **Ott Spam (8:2):** Acc **88,75%**, F1 **89,22%**; **Yelp Hotel:** F1 76,39% (ghép RoBERTa **82,67%**); **Yelp Rest:** F1 77,30% | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_posatt_bilstm_chen2025.md` |
+| **4** | **Chốt DL #2 (Ưu tiên #2):** **`Multi-View Representation + DL (MLP/CNN/Bi-LSTM) & Late Fusion Stacking`** *(Melleng et al., RANLP 2023)* | DL đa góc nhìn + Stacking Ensemble | Giám sát + Meta-Stacking | Khánh | **Ott Hotel (1,6k):** RF Stacking **F1 0,891**; **Amazon (21k):** F1 1,0; **Restaurant:** F1 0,864; **Yelp (50k):** Stacking SVM vượt early fusion | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_multiview_stacking_melleng2023.md` |
+| **5** | **Chốt DL #3 / Phụ trợ nhẹ thuần văn bản:** **`Aspect–Sentiment CNN–LSTM`** (`Conv1D 32/64/64 + LSTM 50`) *(Bathla et al., NCAA 2022)* | DL lai (CNN + LSTM) | Giám sát | Khánh | **Ott (80%):** Acc **95,5%**, Prec 89,5%, **F1 87,0%**; **Yelp Filter (58,5k):** Acc **89,5%**, Prec 88,7%, **F1 87,2%** | **Chốt dự phòng / thuần văn bản nhẹ (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_aspect_cnn_lstm_bathla2022.md` |
+| **6** | **Mở rộng tùy chọn (bản Metadata S1 Inductive):** **`Burst-Aware Attribute–Temporal Attention`** *(rút gọn inductive từ Jain & Jain, RRRAI 2026)* | Hybrid DL (Attr MLP + Temporal GRU + Attention Fusion + Weighted BCE) | Giám sát *(inductive, không nối cạnh xuyên split)* | Khánh | **YelpChi (DGL):** Acc **95,2%**, Prec **0,973**, Recall **0,798**, **F1 0,832** | **Dự phòng nhánh metadata S1 (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_attr_temporal_jain2026.md` |
 | **7+** | *Nhánh Transformer/LLM Tầng 2 (`DeBERTa/RoBERTa`, `LLM LoRA/zero-shot`)* | Transformer / LLM | Fine-tune / LoRA / Zero-shot | Hải *(Task 23)* | *(Hải chốt & điền ở Task 23)* | Chờ Task 23 |
 
 ---
 
 ## 2. Kết quả đối chiếu bài gốc trên dữ liệu công khai `deceptive-opinion.csv` (Ott Corpus, 1.600 dòng)
 
-Tất cả các phương pháp nhánh ML/DL chạy trên review tiếng Anh có thể kiểm chứng ngay trên bộ **Ott Deceptive Opinion Spam Corpus** (`data/deceptive-opinion.csv`: `800` truthful + `800` deceptive, `20` khách sạn) trong notebook [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb) (`seed = 317`):
+Tất cả các phương pháp nhánh ML/DL chạy trên review tiếng Anh có thể kiểm chứng ngay trên bộ **Ott Deceptive Opinion Spam Corpus** (`deceptive-opinion.csv`: `800` truthful + `800` deceptive, `20` khách sạn) trong notebook `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb` (`seed = 317`):
 
 ### 2.1 Đối chiếu Cross-Validation 5-Fold & GroupKFold (`hotel`) — Nhánh ML (Ott 2011 + Hybrid)
 
@@ -60,7 +60,7 @@ Tất cả các phương pháp nhánh ML/DL chạy trên review tiếng Anh có 
 
 ## 3. Kiểm thử sẵn sàng cho `S1` & Bước tiếp theo (Task 32)
 
-- **Smoke check `S1 + Harness Task 13`:** Đã kiểm chứng trên `1,000` mẫu `train (S1)` trong Cell 12 của [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb): toàn bộ pipeline đặc trưng tâm lý-ngôn ngữ (`1,000 × 19`) và forward pass của `PosAtt-BiLSTM` trả về `p = P(Gia) ∈ [0, 1]` khớp trực tiếp với `evaluate(..., pos_label="Gia", neg_label="That")`.
+- **Smoke check `S1 + Harness Task 13`:** Đã kiểm chứng trên `1,000` mẫu `train (S1)` trong Cell 12 của `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb`: toàn bộ pipeline đặc trưng tâm lý-ngôn ngữ (`1,000 × 19`) và forward pass của `PosAtt-BiLSTM` trả về `p = P(Gia) ∈ [0, 1]` khớp trực tiếp với `evaluate(..., pos_label="Gia", neg_label="That")`.
 - **Lộ trình sang Task 32 (Tuần T3):**
   1. Hoàn thiện nhánh ML cổ điển (`TF-IDF + Psycholinguistic + Behavioral S1 OOF + LightGBM / CalibLinearSVC`, tinh chỉnh 50 lượt Optuna trên `val`, dùng `class_weight` / hiệu chỉnh ngưỡng cho mất cân bằng `73,3% / 26,7%`).
   2. Chạy `PosAtt-BiLSTM` (kèm pretrained Word2Vec/RoBERTa + `pos_weight` cho BCE) và `Multi-View DL + Late Fusion Stacking` trên 5 fold OOF + `val` của `S1` trên Kaggle GPU, xuất đủ 2 bản (*chỉ văn bản* và *văn bản + metadata S1 hợp lệ*) để so sánh ghép cặp CI95 bằng `bootstrap_ci`.

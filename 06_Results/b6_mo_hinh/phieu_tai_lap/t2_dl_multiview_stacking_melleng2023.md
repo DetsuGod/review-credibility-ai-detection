@@ -2,13 +2,13 @@
 
 - **Mã phương pháp (Bảng 6.2):** `#4` (Ưu tiên #2 — Họ DL đa góc nhìn + Stacking Ensemble)
 - **Người phụ trách:** Khánh (Task 22 → hoàn thiện full S1 & 8-view `roberta-large` trên Kaggle ở Task 32)
-- **Bài báo gốc:** Melleng, A., Loughrey, A.-J., & Deepak P. (2023). *Data Fusion for Better Fake Reviews Detection*. Proceedings of Recent Advances in Natural Language Processing (RANLP 2023), tr. 730–738. DOI: `https://doi.org/10.26615/978-954-452-092-2_079` (`khánh/Data Fusion for Better Fake Reviews Detection.pdf`).
+- **Bài báo gốc:** Melleng, A., Loughrey, A.-J., & Deepak P. (2023). *Data Fusion for Better Fake Reviews Detection*. Proceedings of Recent Advances in Natural Language Processing (RANLP 2023), tr. 730–738. DOI: `https://doi.org/10.26615/978-954-452-092-2_079` (`Data Fusion for Better Fake Reviews Detection.pdf`).
 
 ---
 
 ## 1. Nguồn code
 - **Trạng thái nguồn:** **Tự cài theo bài** bằng `SentenceTransformers` (`roberta-large-nli-stsb-mean-tokens`), `spaCy`, `PyTorch` và `scikit-learn` (bài không công bố link repo GitHub riêng, nhưng mô tả rõ ràng pipeline 8 góc nhìn + 5 base model + Stacking RF/SVM).
-- **Mã cài đặt khởi động đã kiểm chứng:** Cell 10 (Mục 5.1) trong [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](file:///d:/VS%20CODE/DS317/khánh/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb) gồm `MultiViewMLP`, `MultiViewCNN1D`, 4 góc nhìn văn bản SVD + OOF Stacking `RandomForestClassifier` / `LogisticRegression`.
+- **Mã cài đặt khởi động đã kiểm chứng:** Cell 10 (Mục 5.1) trong `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb` gồm `MultiViewMLP`, `MultiViewCNN1D`, 4 góc nhìn văn bản SVD + OOF Stacking `RandomForestClassifier` / `LogisticRegression`.
 - **Thư mục module mục tiêu (Task 32):** `03_SourceCode/src/models/tier2/multiview_stacking.py`.
 
 ---
