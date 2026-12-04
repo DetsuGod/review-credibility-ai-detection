@@ -1,4 +1,4 @@
- """Harness đánh giá dùng chung (Task 13): độ đo, bootstrap theo nhóm, nhật ký."""
+"""Harness đánh giá dùng chung (Task 13): độ đo, bootstrap theo nhóm, nhật ký."""
 from .harness import LOG_COLUMNS, bootstrap_ci, evaluate, log_run, paired_bootstrap_diff
 from .metrics import (
     _safe_div,
