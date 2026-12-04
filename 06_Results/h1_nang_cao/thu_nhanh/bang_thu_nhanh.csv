@@ -1,0 +1,7 @@
+ma,ten,loai,trang_thai,g1_auc_lon_nhat,g4_psi_lon_nhat,g2,delta_macro_f1_val_seed317
+U1,E_Nhóm,Ngang,task 30 (Kiệt) dựng từ cluster_oof của task 29,,,,chờ runner task 30
+U2,E_Hồi_quy,Ngang,task 30 (Kiệt),,,,chờ runner task 30
+U3,E_LM_Style,Ngang,đã tính (u3_lm_style.parquet),0.9325151617506491,0.0016953759162018972,,chờ runner task 30
+U4,E_Sem_Context,Ngang,đã tính (u4_sem_context.parquet),0.6253224308404952,0.006537310400587366,,chờ runner task 30
+U5-eda,E_Aug_HumanAuth (EDA),Dọc,đã sinh + lọc G2,0.542500479138014,,TRƯỢT,chờ runner task 30
+U5-bt,E_Aug_HumanAuth (back-translation),Dọc,đã sinh + lọc G2,0.5472136754361608,,TRƯỢT,chờ runner task 30
