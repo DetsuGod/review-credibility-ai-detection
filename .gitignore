@@ -36,3 +36,5 @@ Thumbs.db
 !04_Data/raw/.gitkeep
 !04_Data/interim/.gitkeep
 !04_Data/enriched/.gitkeep
+
+*.joblib
