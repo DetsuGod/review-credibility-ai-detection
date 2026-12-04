@@ -1,0 +1,76 @@
+{
+  "seed": 317,
+  "bieu_dien": {
+    "tfidf_vocab": 50000,
+    "svd_dim": 128,
+    "svd_explained_var": 0.12102668876140746,
+    "giay": 20.222707509994507
+  },
+  "chon_k": {
+    "kmeans": 5,
+    "gmm": 5,
+    "khoang_nghiep_vu": [
+      4,
+      10
+    ],
+    "gmm_bic_min_tai": 12,
+    "gmm_bic_o_bien": true,
+    "nguong_on_dinh_ari_min": 0.9
+  },
+  "hdbscan": {
+    "n_cum": 2,
+    "ty_le_nhieu": 0.866,
+    "min_cluster_size": 100,
+    "min_samples": 10,
+    "fit_tren": 10000
+  },
+  "embedding_minilm": "đã chạy",
+  "ban_giao": {
+    "content_sha256": "9f5f13711f71a63fa4857f21fe3436c323d92b855e94864a31d6c36978355e8c",
+    "giay": 194.09974360466003,
+    "km_trung_id_min": 0.9852279768924781,
+    "gmm_trung_id_min": 0.5812661162971995
+  },
+  "ngoai_lai": {
+    "ty_le_canh_bao_iqr_do_dai": 0.0074359548405667315,
+    "ty_le_canh_bao_iqr_rating_s2": 0.19441593828514808
+  },
+  "cum": {
+    "KMeans": {
+      "silhouette": 0.04280984979731934,
+      "ari_t1": 0.038891860695330016,
+      "nmi_lop4": 0.1086552231891821,
+      "nmi_nguon": 0.10605155145342439,
+      "purity_t2": 0.7335375638220277
+    },
+    "GMM": {
+      "silhouette": 0.015208498568672178,
+      "ari_t1": 0.03287161056802309,
+      "nmi_lop4": 0.11304180878911843,
+      "nmi_nguon": 0.115771287703023,
+      "purity_t2": 0.7334792122538293
+    },
+    "Agglomerative (Ward)": {
+      "silhouette": 0.04618214029983746,
+      "ari_t1": 0.046743727449177465,
+      "nmi_lop4": 0.11406450449825005,
+      "nmi_nguon": 0.12396554370042571,
+      "purity_t2": 0.7336250911743253
+    },
+    "HDBSCAN": {
+      "silhouette": 0.17182338197295471,
+      "ari_t1": -0.0033336996296586302,
+      "nmi_lop4": 0.1678558467222094,
+      "nmi_nguon": 0.2794086890713189,
+      "purity_t2": 0.7173333333333334
+    },
+    "KMeans (MiniLM)": {
+      "silhouette": 0.08034055680036545,
+      "ari_t1": 0.04432808952618615,
+      "nmi_lop4": 0.12373102083064191,
+      "nmi_nguon": 0.15148805486090816,
+      "purity_t2": 0.7336250911743253
+    }
+  },
+  "giay_tong": 1029.8698513507843
+}

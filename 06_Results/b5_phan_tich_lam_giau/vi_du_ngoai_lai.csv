@@ -1,0 +1,21 @@
+review_id,source,label_raw,text,if_score,lof_score,theo
+S2_33008,S2,CG,Everything I expected from a toy. The pieces are sturdy and the pieces fit well in the container.,0.490408997112274,0.9940252773880163,IsolationForest
+S1_R2S9FPSQ0J1X04,S1,That,  My teeth are looking white💕,0.4833222998764673,1.0975206885691624,IsolationForest
+S2_33777,S2,CG,Kept the kids entertained for hours. The pieces are sturdy and the puzzle is well made.,0.4804278698292516,0.9923085163259223,IsolationForest
+S1_R3H4M94FBPBASN,S1,Gia,  A need in a house of wine drinkers. Highly recommended,0.4799302509180354,1.0178269367828159,IsolationForest
+S1_R3QQR3B9HJODAJ,S1,That,  Liked,0.47827083473405063,1.0639390799852384,IsolationForest
+S2_33336,S2,CG,Had foils and barely any time to make the pieces. I will admit that my daughter was pretty,0.47823235059685226,1.0263081326340895,IsolationForest
+S1_R3ADPQ3T76PXKX,S1,That,  this little thing is a powerful beast.. definitely had more power ans good quality than expected.,0.47799870897851093,1.042621306026326,IsolationForest
+S2_37376,S2,CG,I loved the angel. I have the wide knee and I normally wear a medium.,0.4776913905420607,1.0473716469197334,IsolationForest
+S2_00285,S2,OR,I loved this! Small little cookie cutter - does its job perfectly.,0.47765140967165415,1.1006297360177744,IsolationForest
+S1_R2PAXJVWF67MTV,S1,That,  Awesome 👏,0.4773881628877122,1.0316069040321834,IsolationForest
+S2_38003,S2,OR,"Que tremendo reloj, todas las funciones que trae son buenisimas y funcionan al 100%, lo recomiendo a las personas de buen gusto. casio 1005 original...",0.4581853400527198,1.8163504831342199,LOF (novelty)
+S1_R2VC2FCD31OQBQ,S1,That,"  These wonderful place settings were brought to you by amazon. I didn't like the look of every plate being the exact same so I combined the ""OCCASIONS""  (White",0.4356908811247205,1.7374178804853178,LOF (novelty)
+S2_28878,S2,CG,Long but full of history.  I love the way it is written.  The characters are well,0.42003671100442114,1.7147778083210965,LOF (novelty)
+S2_23782,S2,CG,I really enjoy reading Sable and her characters.  Her characters are believable and relatable. ,0.43540188302921873,1.6741715093606064,LOF (novelty)
+S2_25441,S2,CG,"Fantastic, T.A. Grey really knows what she wants.  Her characters are complex, well developed and full of depth.  This is the story of a young woman who has had",0.4138428117235089,1.6531212672591493,LOF (novelty)
+S2_12040,S2,OR,Wonderful hard to find series.  Enjoy it a lot.,0.4472436477352542,1.650689070662731,LOF (novelty)
+S2_13851,S2,CG,"The close relationship of the two characters, the two families, the history of the era and the past is so well-told. The characters and the story are so well-dr",0.40719348609817746,1.637430441370763,LOF (novelty)
+S2_08081,S2,OR,It hard to find a signal that doesn't have static.,0.44825323171113274,1.633897486142984,LOF (novelty)
+S1_R29A1S0ERXAQ0B,S1,Gia,  Buena calidad de producto. Manejable para personas mayores. Simple y silencioso,0.45394332633761025,1.6235899867800168,LOF (novelty)
+S2_28600,S2,OR,"Daniel Silva continues to provide incredibly well-written, exciting versions of Gabriel Allon's escapades.",0.4173904317521236,1.6195540913149404,LOF (novelty)
