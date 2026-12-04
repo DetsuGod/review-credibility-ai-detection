@@ -20,18 +20,36 @@
 
 ---
 
-## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Khung chờ Lâm — Task 18)*
+## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Task 18 — Lâm đề xuất; chờ Kiệt chốt ở Task 20)*
 
 - **Luật chọn mô hình chính (Plan §10.1–10.3):**
-  - Chọn trên `val` theo **trung bình 5 seed** (`2026–2030`) của `Macro-F1` 3 lớp (kèm ràng buộc `FPR tố oan <= alpha`), kiểm tra ý nghĩa thống kê bằng `bootstrap_ci` ghép cặp theo `group_id` (`B = 2000`, `seed = 317`).
-- **Bảng ngưỡng KPI-01..04 & trần `alpha`:** *(Chờ Task 18 của Lâm điền trước khi chốt Thuyết minh v1 — Task 20).*
+  - Chọn trên `val` theo **trung bình 5 seed** (`2026–2030`) của `Macro-F1` 3 lớp (kèm ràng buộc cứng `FPR tố oan <= alpha`), kiểm tra ý nghĩa thống kê bằng `bootstrap_ci` ghép cặp theo `group_id` (`B = 2000`, `seed = 317`).
+- **Ước lượng giải tích baseline 2 tầng trên `val` (`y_3lop`, `N = 10,369`):**
+  - Nguồn hợp thành: Tầng 1 `TF-IDF + LR` (`val N = 13,402`: `Nguoi = 10,378`, `AI = 3,024`; `TN=10,282, FP=96, FN=465, TP=2,559`, `ID_13_harness_baseline_t1.md`) kết hợp Tầng 2 (`val S1 N = 7,345`: `Thật = 1,958`, `Giả = 5,387`, `ID_14_baseline_t2.md`), loại `3,033` mẫu S2-Người không có nhãn Thật/Giả (`1,958 + 5,387 + 3,024 = 10,369`). Do các file dự đoán `.parquet` lưu trên Drive, bảng dưới đây là **ước lượng giải tích** từ ma trận nhầm lẫn Task 13 & Task 14 (giả định lỗi dương tính giả Tầng 1 `FP/Nguoi = 0,925%` phân bổ đều giữa `Thật` và `Giả`); kết hợp từng dòng theo `review_id` sẽ được kiểm chứng trực tiếp ở **Task 26 (`Pipeline 2 tầng v0`)**:
+
+| Tổ hợp baseline 2 tầng (`t = 0,5`) | `Macro-F1` (3 lớp) | `F1_Thật` | `F1_Giả` | `F1_AI` | `Recall_Giả` | `FPR tố oan` (`Thật -> Giả/AI`) |
+|---|---|---|---|---|---|---|
+| `T1 (LR Text) + T2 (LR Text-only)` | `~0,6687` | `~0,2899` | `~0,8105` | `~0,9057` | `~0,9328` | `~0,8011` (`80,11%`) |
+| `T1 (LR Text) + T2 (LR Text+Meta)` | `~0,6945` | `~0,3674` | `~0,8104` | `~0,9057` | `~0,9117` | `~0,7217` (`72,17%`) |
+| `T1 (LR Text) + T2 (LR Text+Meta Balanced)` | `~0,7198` | `~0,4925` | `~0,7613` | `~0,9057` | `~0,7507` | `~0,4388` (`43,88%`) |
+
+- **Lý do phương pháp chọn độ đo (Notebook GV `C7 §2.5–2.7, §6.1`):**
+  - Tập `val` Tầng 2 (`S1`) có tỷ lệ dương tính `Giả = 73,34%` (`2,75:1`), làm `Accuracy` (`0,7334` ngay cả với `Dummy` toàn Giả) và sàn `PR-AUC` (`0,7334`) bị thổi phồng; đồng thời `class_weight="balanced"` tuy đẩy `Macro-F1` Tầng 2 từ `0,6090` lên `0,6493` nhưng làm méo xác suất (`ECE = 0,1398` so với `0,0305`). Do đó không dùng `Accuracy` hay `ROC-AUC` đơn lẻ mà chốt `Macro-F1` 3 lớp kết hợp trần `FPR tố oan <= alpha` khi chọn mô hình và quét ngưỡng `tau` (Task 35).
+
+- **Bảng ngưỡng KPI-01..04 & trần `alpha`:**
 
 | KPI | Độ đo | Ngưỡng đề xuất | So với baseline `val` | Người chốt | Trạng thái |
 |---|---|---|---|---|---|
-| `KPI-01` | Macro-F1 (3 lớp) | *(Chờ Task 18)* | — | Lâm + Kiệt | Chờ Task 18 |
-| `KPI-02` | Recall lớp Giả | `>= 0,80` (Plan §12.4) | — | Lâm + Kiệt | Chờ Task 18 |
-| `KPI-03` | FPR tố oan (`alpha`) | `<= 0,15` (Plan §12.4) | — | Lâm + Kiệt | Chờ Task 18 |
-| `KPI-04` | F1 lớp AI | *(Chờ Task 18)* | — | Lâm + Kiệt | Chờ Task 18 |
+| `KPI-01` | Macro-F1 (3 lớp) | `>= 0,80` (tối thiểu; mục tiêu `>= 0,85` Plan §10.2) & `CI95(delta) > 0` | `+0,080` so với `T1+T2 Balanced (~0,7198)`; `+0,106` so với `T1+T2 Text+Meta (~0,6945)` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-02` | Recall lớp Giả | `>= 0,80` (Plan §12.4) | `+0,049` so với `T1+T2 Balanced (~0,7507)`; giữ sàn khi siết `alpha` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-03` | FPR tố oan (`alpha`) | `<= 0,15` (`alpha = 0,15`, Plan §12.4) | Giảm `-28,9` điểm % so với `Balanced (~43,88%)`; giảm `-57,2` điểm % so với `Text+Meta (~72,17%)` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-04` | Tầng 1 (`AI vs Nguoi`) | `F1_AI >= 0,95` & `FPR (Nguoi -> AI) <= 0,01` | `F1_AI`: `+0,0488` so với `0,9012`; `FPR`: giữ trần `<= 1,00%` (baseline `0,93%`) | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+
+- **Diễn giải nghiệp vụ kiểm duyệt cho từng KPI & trần `alpha`:**
+  - **`KPI-01` (`Macro-F1 >= 0,80`, mục tiêu `>= 0,85`):** Cả 3 baseline TF-IDF+LR trên `val` chỉ đạt `~0,6687–0,7198` do đánh giá theo `asin` chưa từng gặp (`unseen product`) khiến Tầng 2 nhận diện lớp `Thật` rất yếu (`F1_Thật = 0,29–0,49`). Ngưỡng `>= 0,80` đảm bảo hệ 2 tầng cân bằng cả 3 lớp (`Thật / Giả / AI`) vượt rõ rệt baseline tuyến tính (`>= +0,08` kèm `CI95` ghép cặp `> 0`), còn `>= 0,85` giữ làm mục tiêu SOTA + tối ưu ngưỡng `tau`.
+  - **`KPI-02` (`Recall_Giả >= 0,80`):** Giữ khả năng phát hiện tối thiểu `80%` review giả mạo để bảo vệ người mua khỏi thao túng đánh giá. Không đặt `>= 0,90` vì ở baseline (`Text+Meta 0,9117`), Recall cao chỉ đạt được nhờ đánh dấu tràn lan khiến `FPR tố oan` vọt lên `72,17%`.
+  - **`KPI-03` (`alpha = 0,15` — trần FPR tố oan `Thật -> Giả/AI <= 15%`):** Tố oan người mua thật (`43,9%–80,1%` ở baseline) sẽ làm kiểm duyệt viên quá tải xử lý khiếu nại và phá vỡ niềm tin người dùng. Chọn `alpha = 0,15` làm **ràng buộc cứng** khi tối ưu ngưỡng $(\tau_1, \tau_2)$ ở Task 35 (ưu tiên chuyển vùng xám sang hàng đợi kiểm duyệt theo `KPI.csv` Task 27 thay vì gắn cờ sai).
+  - **`KPI-04` (`F1_AI >= 0,95` & `FPR_T1 <= 0,01`):** Gán nhầm review người thật thành nội dung AI tạo sinh (`Nguoi -> AI`) có chi phí uy tín cao, nên Tầng 1 bắt buộc giữ `FPR <= 1%` (baseline `0,93%` đã đạt chuẩn này với `Precision_AI = 0,9638`), đồng thời nâng `Recall_AI` (`0,8462` -> `>= 0,93+`) bằng Transformer (Task 24–25) để kéo `F1_AI` từ `0,9012` lên `>= 0,95`, hạn chế lỗi lan sang Tầng 2.
 
 ---
 
