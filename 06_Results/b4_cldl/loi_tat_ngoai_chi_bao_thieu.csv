@@ -1,0 +1,16 @@
+﻿dich,dac_diem,auc,muc_rui_ro
+source,category,1.0,nguy_hiem
+source,quy_dang,1.0,nguy_hiem
+source,thieu_tieu_de,0.9929,nguy_hiem
+source,thieu_helpful_photos,0.9744,nguy_hiem
+source,thieu_vp,0.5,thap
+y_t1,quy_dang,0.8528,nguy_hiem
+y_t1,category,0.8502,nguy_hiem
+y_t1,thieu_tieu_de,0.8479,nguy_hiem
+y_t1,thieu_helpful_photos,0.8354,nguy_hiem
+y_t1,thieu_vp,0.5,thap
+y_t2,quy_dang,0.6959,can_chu_y
+y_t2,thieu_tieu_de,0.5088,thap
+y_t2,thieu_helpful_photos,0.5012,thap
+y_t2,thieu_vp,0.5,thap
+y_t2,category,0.5,thap
