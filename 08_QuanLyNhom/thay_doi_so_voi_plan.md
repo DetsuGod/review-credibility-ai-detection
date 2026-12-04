@@ -40,6 +40,8 @@
 | 16 | 11.1–11.2 (giám sát, chế độ lỗi), **Bước 8** | PSI "tỷ lệ VP"; KPI tố oan "xem lại ô VP = N"; rủi ro 1 "dữ liệu không có ngày" | Không có VP; S1 có ngày | Bỏ VP khỏi danh sách PSI. Rủi ro 1 sửa thành "S1 có ngày nhưng ngày gắn với luật nhãn" | **Khánh** |
 | 17 | 11.3 (demo A1), **task 42, 52** | Ô nhập "văn bản, rating, VP, tiêu đề, sản phẩm" | Mô hình không dùng VP và rating | Bỏ ô VP hoặc ghi rõ là không dùng; rating chỉ để hiển thị | **Lâm** |
 | 18 | Mục 18 (rủi ro) | "Nhãn S1 phụ thuộc VP" | Đã xử lý bằng cách đổi nguồn | Đổi thành "Nhãn S1 dựng ở mức sản phẩm, nhãn nhiễu" (NGUON.md rủi ro 1) | Kiệt (cập nhật plan) |
+| 19 | 7.3 (pha AccTEMPO); task 21 | P1 văn bản → P2 + rating → P3 + VP → P4 + sản phẩm | Rating của S1 luôn là 5, không có VP: P2, P3 không thêm thông tin | Dùng phương án thay thế của plan: tiền tố văn bản 25/50/75/100% trên Tầng 1 | Lên (xong, task 21) |
+| 20 | 7.3 (điểm nhấn s_leak); task 21 | s_leak thô = 0 (probe "thiếu VP" AUC 1), sau định tuyến ≈ 0,5 | Đo được s_leak thô = 0,146 (probe chỉ báo thiếu metadata, AUC 0,85 vì S2 còn lớp Người); sau định tuyến = 0,5. Confident learning nghi sai 35,4% lớp Thật của S1 | Báo đúng số đo; Tầng 2 nên thêm phân tích độ nhạy khi bỏ dòng nghi sai nhãn (`b4_cldl/nghi_sai_nhan_cleanlab.csv`) | Lên (xong); Khánh, Hải (Tầng 2) |
 
 ## 3. Không do đổi dữ liệu (để khỏi nhầm)
 

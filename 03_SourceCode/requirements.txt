@@ -5,3 +5,5 @@ pyarrow==18.*
 pytest==8.*
 datasketch==2.0.*
 matplotlib==3.11.*
+cleanlab==2.9.*
+lightgbm==4.*

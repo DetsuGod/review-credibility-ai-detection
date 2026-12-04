@@ -1,0 +1,59 @@
+{
+  "so_dong": {
+    "V0": 90253,
+    "V1": 90253,
+    "V2": 89337
+  },
+  "oof_tai_tao_macro_f1": {
+    "T1": 0.9302,
+    "T2_text": 0.6191
+  },
+  "cleanlab_nghi_sai": {
+    "T1": 299,
+    "T1_n": 62534,
+    "T2": 4484,
+    "T2_n": 34275
+  },
+  "diem_theo_phien_ban": {
+    "V0": {
+      "Completeness": 0.9808,
+      "Uniqueness": 0.9899,
+      "Timeliness": 0.0,
+      "Validity": 0.892,
+      "Accuracy": 0.9471,
+      "Consistency": 0.8858
+    },
+    "V1": {
+      "Completeness": 0.9808,
+      "Uniqueness": 0.9899,
+      "Timeliness": 0.0,
+      "Validity": 0.9981,
+      "Accuracy": 0.9471,
+      "Consistency": 0.9978
+    },
+    "V2": {
+      "Completeness": 0.981,
+      "Uniqueness": 1.0,
+      "Timeliness": 0.0,
+      "Validity": 0.9993,
+      "Accuracy": 0.9465,
+      "Consistency": 1.0
+    }
+  },
+  "acctempo_M1": {
+    "V0": 0.3982,
+    "V1": 0.3804,
+    "V2": 0.8217
+  },
+  "acctempo_s_leak": {
+    "V0": 0.1461,
+    "V1": 0.1461,
+    "V2": 0.5
+  },
+  "seed": 317,
+  "thoi_gian_giay": 625,
+  "Q07": {
+    "khoa_van_ban_chung_giua_cac_tap": 0,
+    "id_chung": 0
+  }
+}
