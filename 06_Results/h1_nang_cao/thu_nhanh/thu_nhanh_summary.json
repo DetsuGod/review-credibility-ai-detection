@@ -1,0 +1,110 @@
+{
+  "seed": 317,
+  "khong_dung_llm": true,
+  "u3_file": {
+    "file": "04_Data/enriched/u3_lm_style.parquet",
+    "rows": 75936,
+    "file_sha256": "fdf3e58fe0e7e9d19043911e8ee7040408493e2a18655098eedb5017344c0c5c",
+    "content_sha256": "e4cd1e60a500a0c132d4e44fa870e1db2218bc385dbd39ff96b00a5164b3690a"
+  },
+  "u4_file": {
+    "file": "04_Data/enriched/u4_sem_context.parquet",
+    "rows": 41620,
+    "file_sha256": "b471f76c3966158d553819b4d0aa0bb77d72b3368b17aeca096712520d77ffc1",
+    "content_sha256": "b7f61d9287856c6309575d9109fca0aec6696ab31281f315e5408ce3e5b6b1a1"
+  },
+  "u5_eda_file": {
+    "file": "04_Data/enriched/u5_aug_eda.parquet",
+    "rows": 6694,
+    "file_sha256": "6e88e08afffe80e010a86b870cc96424b2e5a5629e3166a35296d7c260b52f72",
+    "content_sha256": "542176d649b9e847c05ddef2c4e0d68fb1f428482544a18d9a43aa61a4c57cd7"
+  },
+  "u5_bt_file": {
+    "file": "04_Data/enriched/u5_aug_bt.parquet",
+    "rows": 5880,
+    "file_sha256": "53d2d7551117ff103f9a806ed0ef6c31ea0f32e0efdc790b96e4c79f72828cb5",
+    "content_sha256": "6faf2a17f294471438cb1f851aea583dc5dc7450eb99b987c4cccc11c14cfd8e"
+  },
+  "g1": [
+    {
+      "ung_vien": "U3",
+      "probe": "source (S1/S2), mọi dòng",
+      "auc": 0.7757404681903397,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U3",
+      "probe": "y_t1 (AI/Người)",
+      "auc": 0.9325151617506491,
+      "ket_luan_g1": "CHẶN (≥ 0,90)"
+    },
+    {
+      "ung_vien": "U3",
+      "probe": "source trong dòng Người (bỏ nhiễu nhãn)",
+      "auc": 0.6896248829231456,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "y_t2 (Giả/Thật), tham khảo, không phải rò rỉ",
+      "auc": 0.6253224308404952,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "source",
+      "auc": NaN,
+      "ket_luan_g1": "không áp dụng"
+    },
+    {
+      "ung_vien": "U5-eda",
+      "probe": "dòng sinh vs dòng gốc (phong cách)",
+      "auc": 0.542500479138014,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U5-bt",
+      "probe": "dòng sinh vs dòng gốc (phong cách)",
+      "auc": 0.5472136754361608,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    }
+  ],
+  "g2": [
+    {
+      "phuong_phap": "eda",
+      "n_goc": 9135,
+      "n_qua_g2": 6694,
+      "ty_le_loai": 0.2672140120415982,
+      "sbert_tb": 0.9186418056488037,
+      "ty_le_sbert_duoi_0_85": 0.15205254515599342,
+      "ty_le_lat_nhan": 0.05342090859332239,
+      "dp_ai_tb": -0.0027190915926695387,
+      "ty_le_p_ai_tang_qua_delta": 0.018828680897646416,
+      "ty_le_trung_nguyen_van": 0.06294471811713191,
+      "lat_nhan_duoi_5pct": false,
+      "loai_duoi_30pct": "True",
+      "ket_luan_g2": "TRƯỢT"
+    },
+    {
+      "phuong_phap": "bt",
+      "n_goc": 9135,
+      "n_qua_g2": 5880,
+      "ty_le_loai": 0.3563218390804598,
+      "sbert_tb": 0.906539261341095,
+      "ty_le_sbert_duoi_0_85": 0.18489326765188835,
+      "ty_le_lat_nhan": 0.10311986863711002,
+      "dp_ai_tb": 0.002401665004612482,
+      "ty_le_p_ai_tang_qua_delta": 0.0668856048166393,
+      "ty_le_trung_nguyen_van": 0.060207991242474,
+      "lat_nhan_duoi_5pct": false,
+      "loai_duoi_30pct": "False",
+      "ket_luan_g2": "TRƯỢT"
+    }
+  ],
+  "psi_max": {
+    "U3": 0.0016953759162018972,
+    "U4": 0.006537310400587366
+  },
+  "n_human_authentic_s1_train": 9135,
+  "thoi_gian_giay": 149
+}

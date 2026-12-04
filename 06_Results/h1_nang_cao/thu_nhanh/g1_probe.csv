@@ -1,0 +1,8 @@
+ung_vien,probe,auc,ket_luan_g1
+U3,"source (S1/S2), mọi dòng",0.7757404681903397,"cần giải thích (0,70–0,90)"
+U3,y_t1 (AI/Người),0.9325151617506491,"CHẶN (≥ 0,90)"
+U3,source trong dòng Người (bỏ nhiễu nhãn),0.6896248829231456,"ĐẠT (< 0,70)"
+U4,"y_t2 (Giả/Thật), tham khảo, không phải rò rỉ",0.6253224308404952,"ĐẠT (< 0,70)"
+U4,source,,không áp dụng
+U5-eda,dòng sinh vs dòng gốc (phong cách),0.542500479138014,"ĐẠT (< 0,70)"
+U5-bt,dòng sinh vs dòng gốc (phong cách),0.5472136754361608,"ĐẠT (< 0,70)"
