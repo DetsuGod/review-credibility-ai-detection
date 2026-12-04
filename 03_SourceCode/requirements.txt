@@ -1,7 +1,7 @@
 pandas==2.2.*
 pyyaml==6.0.*
 scikit-learn==1.5.*
-pyarrow==18.*
+pyarrow==25.*
 pytest==8.*
 datasketch==2.0.*
 matplotlib==3.11.*

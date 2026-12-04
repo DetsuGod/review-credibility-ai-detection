@@ -38,17 +38,23 @@ Kết luận: "thiếu VP" không còn mang thông tin; các cờ thiếu tiêu 
 | V1 | 0,981 | 0,990 | 0,000 | 0,998 | 0,947 | 0,998 |
 | V2 | 0,981 | 1,000 | 0,000 | 0,999 | 0,947 | 1,000 |
 
-- **Timeliness (Q-20):** lớp AI sinh bằng GPT-2 (02/2019). Độ biến động = chu kỳ thế hệ LLM ≈ 2,0 năm (GPT-2 02/2019 → GPT-3 05/2020 → GPT-4 03/2023). Tuổi 7,8 năm → max(0; 1 − 7,8/2) = **0**. Đây là con số định lượng cho giới hạn "lớp AI không đại diện cho LLM hiện đại". Review người viết không có nguồn sinh nên không áp dụng.
+- **Timeliness (Q-20) = 0 là kết quả hợp lệ, không phải lỗi triển khai:**
+  - *Công thức:* Pipino (C4 §2.9, `pipino_timeliness`): max(0; 1 − tuổi/độ biến động), s = 1.
+  - *Áp dụng cho dòng nào:* chỉ 20.157 dòng lớp AI (S2-CG). Review người viết không có "nguồn sinh" để lỗi thời nên không áp dụng (NaN, bỏ khỏi mẫu số theo C4 §9). Vì vậy điểm bảng chính là điểm của lớp AI.
+  - *Tuổi:* ngày đo (04/12/2026 ≈ 2026,92) − năm ra đời mô hình sinh. Lớp AI của S2 sinh bằng GPT-2 (Salminen et al., 2022), GPT-2 công bố 02/2019 (Radford et al., 2019) ≈ 2019,1. Tuổi = 7,8 năm.
+  - *Độ biến động:* chu kỳ thế hệ LLM, lấy từ ngày công bố 3 thế hệ GPT: GPT-2 02/2019 → GPT-3 05/2020 (Brown et al., 2020) → GPT-4 03/2023 (OpenAI, 2023); khoảng cách 1,25 và 2,83 năm, trung bình ≈ 2,0 năm.
+  - *Kết quả:* 1 − 7,8/2,0 = −2,9 → cắt về **0**. Độ nhạy: muốn Timeliness > 0 thì độ biến động phải > 7,8 năm; với 3, 5 năm vẫn bằng 0. Kiểm thử `test_timeliness_only_ai_rows` khẳng định điểm 0 chỉ rơi vào dòng AI.
+  - *Ý nghĩa:* đây là **giới hạn đại diện của S2/GPT-2**: lớp AI phản ánh văn bản máy sinh thế hệ 2019, không đại diện cho LLM hiện đại. Không cải thiện nào trong mục 3 sửa được (Timeliness giữ 0 ở mọi bước); phải ghi ở phần giới hạn của báo cáo và Thuyết minh.
 - **Accuracy:** (1) ánh xạ nhãn đúng đặc tả 100%; (2) confident learning trên OOF baseline ([`accuracy_cleanlab_theo_nhan.csv`](accuracy_cleanlab_theo_nhan.csv)). OOF được **tạo lại** vì file của task 13/14 không có trong repo; cấu hình y hệt (TF-IDF 1–2 gram, min_df 2, LR C=1, cùng cột `fold`), Macro-F1 khớp nhật ký: T1 0,9302; T2 0,6191.
 
-| Tầng | Lớp | n | Nghi sai | Accuracy |
+| Tầng | Lớp | n | Bị baseline nghi ngờ | Accuracy |
 |---|---|---|---|---|
 | T1 | Người | 48.425 | 111 | 0,998 |
 | T1 | AI | 14.109 | 188 | 0,987 |
-| T2 | Thật | 9.135 | 3.231 | **0,646** |
+| T2 | Thật | 9.135 | 3.231 | **0,646** (1 − tỷ lệ bị nghi ngờ) |
 | T2 | Giả | 25.140 | 1.253 | 0,950 |
 
-  **Phát hiện:** 35,4% lớp Thật của S1 bị nghi sai nhãn, khớp rủi ro 1 của NGUON.md (nhãn S1 dựng ở mức sản phẩm). Chỉ đo, không sửa nhãn; danh sách và ví dụ ở [`nghi_sai_nhan_cleanlab.csv`](nghi_sai_nhan_cleanlab.csv). Gợi ý cho Tầng 2 (Khánh, Hải): báo cáo thêm điểm trên tập đã bỏ các dòng nghi sai như một phân tích độ nhạy. Cleanlab dựa trên một baseline yếu (Macro-F1 0,62), nên tỷ lệ này là cận trên, không phải tỷ lệ sai thật.
+  **Phát hiện:** 35,4% dòng lớp Thật của S1 (3.231/9.135; cả Tầng 2: 4.484/34.275) **bị baseline OOF nghi ngờ** sai nhãn. Đây **không phải tỷ lệ nhãn sai thật**: cleanlab chỉ đánh dấu dòng mà xác suất OOF của baseline TF-IDF + LR (Macro-F1 0,62) mâu thuẫn mạnh với nhãn; baseline yếu đoán sai nhiều dòng khó, nên các dòng này bị đánh dấu dù nhãn có thể vẫn đúng. Con số chỉ cho thấy nhãn Tầng 2 cần kiểm tra, khớp rủi ro 1 của NGUON.md (nhãn S1 dựng ở mức sản phẩm). Chỉ đo, không sửa nhãn; danh sách và ví dụ ở [`nghi_sai_nhan_cleanlab.csv`](nghi_sai_nhan_cleanlab.csv). Gợi ý cho Tầng 2 (Khánh, Hải): báo cáo thêm điểm trên tập đã bỏ các dòng nghi sai như một phân tích độ nhạy. Muốn biết tỷ lệ sai thật cần mẫu kiểm toán do người gán (chưa có).
 - **Theo nhãn** ([`diem_6_khia_canh_theo_nhan.csv`](diem_6_khia_canh_theo_nhan.csv)): Uniqueness thấp nhất ở S1-Thật (0,951 ở V0; trùng chính xác các câu ngắn như "Great"); Validity thô thấp nhất ở S1-Thật (0,840, do 2 khoảng trắng đầu dòng); Consistency thô của S2 = 0,75 vì category còn hậu tố `_5`.
 - **Theo nguồn:** [`diem_6_khia_canh_theo_nguon.csv`](diem_6_khia_canh_theo_nguon.csv).
 - **Q-07:** không có văn bản chuẩn hoá nào xuất hiện ở hai tập khác nhau, không có `review_id` trùng (đối chiếu `row_hashes.csv.gz`; khử trùng làm trước khi chia).
