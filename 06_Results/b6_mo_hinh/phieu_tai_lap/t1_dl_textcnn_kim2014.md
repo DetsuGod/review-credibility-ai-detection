@@ -13,5 +13,12 @@
 - Không dùng từ điển nhúng tĩnh GoogleNews 300d để tránh tải file nhị phân nặng `1,5 GB` và mất khớp OOV đặc trưng review thương mại điện tử; thay bằng Embedding học trực tiếp trong từng fold của `train` (không rò vocab từ `val`).
 - Đánh giá trên `Macro-F1`, `F1_AI`, `FPR tố oan`, xuất đủ `oof_preds_textcnn.parquet` (5-fold) và `val_preds_textcnn.parquet`.
 
-## 3. Trạng thái
-- Đã hoàn thiện notebook & kiểm tra cú pháp; sẵn sàng chạy trên Kaggle GPU (~10–15 phút). Số liệu `val`/`OOF` sẽ cập nhật sau phiên chạy Kaggle trước Task 35.
+## 3. Kết quả thực nghiệm trên split khoá (Kaggle GPU, `seed = 317`)
+- **Checkpoint SHA-256 (`05_Model/tier1/best_textcnn.pt`):** `01067df8d2c6396d089da36cc92409004d31f138f8a63d45b6e37d7a8631e877`
+
+| Thiết lập | `Macro-F1` | `F1_AI` | `F1_Nguoi` | `ROC-AUC` | `PR-AUC` | `FPR tố oan` | `ECE` |
+|---|---|---|---|---|---|---|---|
+| **5-fold OOF (`train`, N=62.534)** | `0,94419` | `0,91369` | `0,97469` | `0,98796` | `0,97186` | `2,68%` | `0,01384` |
+| **`val` (N=13.402)** | **`0,94876`** (`CI95 [0,9438, 0,9533]`) | **`0,92078`** | `0,97674` | `0,98904` | `0,97515` | `2,50%` | `0,01511` |
+
+- **Kiểm định bootstrap ghép cặp theo `group_id` (`B = 2.000`, `seed = 317`, `6.341` cụm):** So với Baseline `TF-IDF+LR clean` (`0,93644`), `TextCNN` vượt rõ **`+0,01232`** (`CI95 = [+0,00723, +0,01768]`, `p <= 0 = 0,0`). Ngưỡng $\tau_1$ mặc định `0,5` đang có `FPR = 2,50%`, sẽ được quét lưới siết về `<= 1,00%` ở Task 35.
