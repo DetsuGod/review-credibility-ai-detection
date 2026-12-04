@@ -104,7 +104,7 @@ Cách điền thông thường làm Completeness đẹp lên nhưng vẫn để 
 
 - **Khánh (task 43, trang BI CLDL):** `from src.quality import score_quality, summarize, psi`. `score_quality(df, near_dup=False)` trả điểm 6 khía cạnh từng review; `summarize(scores, by="source")` ra điểm bảng; `psi(ref, cur)` so lô mới với lô tham chiếu. Có docstring và ví dụ.
 - **Lên (task 29):** dùng V2 và danh sách nghi sai nhãn làm đầu vào cho phân tích ngoại lai.
-- **Ghi vào `thay_doi_so_voi_plan.md`:** pha AccTEMPO là tiền tố văn bản; s_leak thô đo được 0,146 thay vì 0.
+- **Ghi vào `nhat_ky_thay_doi.md`:** pha AccTEMPO là tiền tố văn bản; s_leak thô đo được 0,146 thay vì 0.
 
 ## 6. Giới hạn
 
