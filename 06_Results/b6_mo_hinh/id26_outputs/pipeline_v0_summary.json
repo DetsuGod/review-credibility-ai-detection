@@ -1,0 +1,100 @@
+{
+  "seed": 317,
+  "tau1": 0.5,
+  "tau2": 0.5,
+  "n_val_total": 13402,
+  "n_val_3class": 10369,
+  "checkpoint_sha256": "683c5c35d386c19e37f3661d112c9d715a36a61c2ebad8405f778edf3f84b3dd",
+  "val_branch_counts_all": {
+    "meta": 7312,
+    "fallback_text": 3435,
+    "skipped_ai": 2655
+  },
+  "val_action_counts_all": {
+    "Chan": 11959,
+    "Dang": 1443
+  },
+  "pipeline_v0_meta": {
+    "Macro-F1": 0.69503,
+    "Balanced Acc": 0.679674,
+    "Accuracy": 0.775581,
+    "FPR_to_oan": 0.724208,
+    "Recall_Fake": 0.918322,
+    "ROC-AUC": 0.884282,
+    "PR-AUC": 0.759953,
+    "Brier": 0.303476,
+    "ECE": 0.037955,
+    "f1_tung_lop": {
+      "Human_Authentic": 0.356789,
+      "Human_Fake": 0.817754,
+      "AI_Generated": 0.910549
+    },
+    "confusion_matrix": {
+      "pred_Human_Authentic": {
+        "true_Human_Authentic": 540,
+        "true_Human_Fake": 425,
+        "true_AI_Generated": 104
+      },
+      "pred_Human_Fake": {
+        "true_Human_Authentic": 1400,
+        "true_Human_Fake": 4947,
+        "true_AI_Generated": 365
+      },
+      "pred_AI_Generated": {
+        "true_Human_Authentic": 18,
+        "true_Human_Fake": 15,
+        "true_AI_Generated": 2555
+      }
+    }
+  },
+  "pipeline_v0_text_fallback": {
+    "Macro-F1": 0.669019,
+    "Balanced Acc": 0.660046,
+    "Accuracy": 0.771338,
+    "FPR_to_oan": 0.803882,
+    "Recall_Fake": 0.939113,
+    "ROC-AUC": 0.878757,
+    "PR-AUC": 0.745414,
+    "Brier": 0.307661,
+    "ECE": 0.040689,
+    "f1_tung_lop": {
+      "Human_Authentic": 0.278362,
+      "Human_Fake": 0.818145,
+      "AI_Generated": 0.910549
+    },
+    "confusion_matrix": {
+      "pred_Human_Authentic": {
+        "true_Human_Authentic": 384,
+        "true_Human_Fake": 313,
+        "true_AI_Generated": 104
+      },
+      "pred_Human_Fake": {
+        "true_Human_Authentic": 1556,
+        "true_Human_Fake": 5059,
+        "true_AI_Generated": 365
+      },
+      "pred_AI_Generated": {
+        "true_Human_Authentic": 18,
+        "true_Human_Fake": 15,
+        "true_AI_Generated": 2555
+      }
+    }
+  },
+  "bootstrap_meta_minus_text": {
+    "mode": "paired",
+    "metric": "macro_f1",
+    "estimate_a": 0.69503,
+    "estimate_b": 0.669019,
+    "diff": 0.026012,
+    "ci_low": 0.016186,
+    "ci_high": 0.033823,
+    "se": 0.004382,
+    "p_value_le_0": 0.0,
+    "significant": true,
+    "n_boot_valid": 2000,
+    "n_clusters": 3395,
+    "n_rows": 10369,
+    "seed": 317
+  },
+  "elapsed_sec": 32.74
+}
