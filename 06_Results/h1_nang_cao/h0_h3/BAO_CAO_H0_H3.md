@@ -110,7 +110,7 @@ Tầng 1 là tầng duy nhất có hai ứng viên dương ở bước thử nha
 
 | Ứng viên | G1 | G2 | G3 | G4 (PSI) | Qua đủ cổng? |
 |---|---|---|---|---|---|
-| U1, Tầng 1 | 0,745–0,774: cần giải thích, chưa được Kiệt chấp nhận | – | Đạt ở mục 3 (5 seed) | Đạt (lớn nhất 0,052); chưa đo `S_san+` | Chưa |
+| U1, Tầng 1 | 0,745–0,774: cần giải thích; phép thử trong S2 ủng hộ cơ chế nội dung (hồ sơ U1) | – | Đạt ở mục 3 (5 seed) | PSI đạt (0,052); **`S_san+` trượt** (0,578 → 0,488, hồ sơ U1) | Không |
 | U1, Tầng 2 | Không áp dụng (chỉ S1) | – | Trượt (Δ −0,0024) | Trượt: 4 cột > 0,10, xem mục 4 | Không |
 | U2, Tầng 2 | Không áp dụng (chỉ S1) | – | Trượt (Δ −0,0002) | Trượt: `rating_prod_dev` 4,87, xem mục 4 | Không |
 | U3, Tầng 1 | **Chặn** (y_t1 0,933) | – | Đạt ở mục 3 | Đạt (0,0017) | Không |
@@ -122,11 +122,10 @@ Tầng 1 là tầng duy nhất có hai ứng viên dương ở bước thử nha
 - Không ứng viên nào qua đủ G1–G4. Vì vậy hệ có cổng là H0 = Raw: Tầng 1 Macro-F1 0,9437, Tầng 2 0,6313 (trung bình 5 seed).
 - Theo PRE_REG, **Hướng 1 không đạt**. Đây là đầu vào cho luật của task 50 ("không đạt thì chuyển Hướng 2"). Quyết định cuối thuộc Kiệt và Lâm.
 
-**Riêng U1 ở Tầng 1** là ứng viên duy nhất chưa bị cổng nào loại. Nó còn thiếu hai thứ:
-1. Kiệt chấp nhận lời giải thích G1. Probe source trong dòng Người đạt 0,745, tín hiệu đến từ cụm GMM (PR #33).
-2. Đo `S_san+`.
-
-Nếu task 50 muốn xét lại Hướng 1, đây là ứng viên duy nhất cần xem. Δ chỉ +0,009, so với +0,027 của U3.
+**Riêng U1 ở Tầng 1** đã được xét kỹ trong `06_Results/h1_nang_cao/u1_ho_so/HO_SO_U1.md`:
+- G1 có bằng chứng ủng hộ: U1 vẫn có lợi ngay trong S2 (Δ +0,0107, CI dương).
+- Nhưng U1 **trượt G4-`S_san+`** theo luật đã chốt trước: `s_ent` giảm khi mô hình tự tin hơn.
+- Vì vậy U1 cũng không qua đủ cổng.
 
 ## 3. Nhánh không cổng (tham khảo): trung bình 5 seed 2026–2030
 
@@ -194,5 +193,5 @@ Nếu task 50 muốn xét lại Hướng 1, đây là ứng viên duy nhất c�
 - **std của H0 Tầng 1 bằng 0:** Raw Tầng 1 chỉ có một cột `txt_score`, nên LightGBM cho kết quả giống hệt nhau ở mọi seed. Vì vậy luật "Δ > 2·std" ở Tầng 1 luôn đúng và không phân biệt được gì. Ở Tầng 1, chỉ CI, kiểm theo fold và xáo trộn là có ý nghĩa.
 - **CI95 chỉ trên seed 2026**, đúng cách của `run_contexts`, không phải trên trung bình 5 seed.
 - **Kiểm theo fold:** `txt_score` của dòng train là OOF từ các mô hình đã thấy fold được chấm. Rò rỉ này là bậc hai và chung cho mọi ngữ cảnh, nên chỉ dùng để xét chiều.
-- **Chưa đo `S_san+`.**
+- **`S_san+`:** chỉ đo cho U1 ở Tầng 1 (hồ sơ U1); chưa đo cho các ứng viên khác.
 - **Chưa chấm test.**

@@ -68,3 +68,48 @@ Người làm: Lên. Ngày: 05/12/2026. Trạng thái: **chờ Kiệt duyệt**.
   - **P4:** trên toàn val, số ca được sửa ≥ 1,5 lần số ca bị làm hỏng. Đếm theo seed 2026, ngưỡng 0,5.
 - **Đánh giá:** P1 và P2 đúng thì cơ chế được kiểm chứng. P3 và P4 chỉ bổ sung.
 - **Script kiểm chứng:** `03_SourceCode/scripts/10_u1_kiem_gia_thuyet.py`. **Chưa chạy.** Chỉ chạy sau khi Kiệt ghi duyệt vào `nhat_ky_thay_doi.md`. Nếu Kiệt sửa giả thuyết thì sửa script tương ứng trước khi chạy.
+
+---
+
+*Từ mục 4 là kết quả của phần 1–2, thêm sau khi chạy (commit chốt cách đo: `c93dad6`). Phần 3 chưa chạy.*
+
+- **Code:** `03_SourceCode/scripts/09_u1_san_va_g1.py`, `03_SourceCode/src/enrich/h1_t1.py`
+- **Notebook:** `03_SourceCode/notebooks/08_u1_ho_so.ipynb` (giữ output)
+- **Bảng:** `san_plus_tung_seed.csv`, `g1_phan_dinh_tung_seed.csv`, `u1_san_g1_ket_qua.json`
+
+## 4. Kết quả
+
+### 4.1 G4 phần `S_san+`: **TRƯỢT** theo luật đã chốt
+
+| Nhánh | s_nan | s_maj/jsd | s_ent | s_drift | s_eff | s_leak | **S_san+** | S_perf | Macro-F1 |
+|---|---|---|---|---|---|---|---|---|---|
+| Raw | 1,000 | 1,000 | 0,0743 | 1,000 | 1,0 | 0,5 | **0,5776** | 0,9431 | 0,9437 |
+| Raw + U1 | 1,000 | 1,000 | 0,0271 | 1,000 | 1,0 | 0,5 | **0,4882** | 0,9516 | 0,9523 |
+
+*(Trung bình 5 seed.)*
+
+- `s_ent` của cả hai nhánh đều ≥ 0,01, nên không rơi vào trường hợp "không phân biệt được". Theo luật mục 1: `S_san+(Raw+U1)` = 0,488 < 0,578 = `S_san+(Raw)`, tức **trượt**.
+- Toàn bộ phần giảm đến từ `s_ent`. Thêm U1 làm mô hình tự tin hơn: trung vị entropy chuẩn hoá xa mức 0,5 hơn. Mọi thành phần khác gần như không đổi.
+- **Ghi nhận cho Kiệt (không đề xuất đổi luật):** với Tầng 1, `s_ent` phạt mọi đặc trưng làm mô hình tự tin hơn. Vì vậy luật "`S_san+` không giảm" gần như chặn mọi E có lợi ở Tầng 1. U3 nhiều khả năng cũng trượt điều kiện này (chưa đo). Đây là hạn chế của luật, có thể nêu trong phần thảo luận của báo cáo. Không được dùng điểm này để nới G4 sau khi đã thấy kết quả.
+
+### 4.2 Phép thử phân định G1: **ủng hộ lời giải thích bằng cơ chế nội dung**
+
+| Nhánh | Macro-F1 chỉ trên S2 (6.057 dòng) | FPR chỉ trên S1 (7.345 dòng Người) |
+|---|---|---|
+| Raw | 0,9247 | 0,0094 |
+| Raw + U1 | 0,9354 | 0,0072 |
+| Δ | **+0,0107**, CI95 [+0,0073; +0,0168] | −0,0022 |
+
+- Trong S2, nơi biết nguồn không giúp đoán nhãn, U1 vẫn tăng Macro-F1 với CI dương. Như vậy phần lợi của U1 **không** đi qua việc nhận diện nguồn.
+- Theo luật mục 2, kết quả này ủng hộ lời giải thích bằng cơ chế nội dung. FPR trên S1 cũng giảm, nhưng không phải nguồn lợi chính.
+- Kiệt có thể dùng bằng chứng này để chấp nhận G1 (vùng 0,70–0,90) cho U1.
+
+## 5. Kết luận hồ sơ
+
+- U1 ở Tầng 1:
+  - **G1:** có bằng chứng ủng hộ (mục 4.2), chờ Kiệt chấp nhận.
+  - **G3 và đối chứng xáo trộn:** đạt (task 38).
+  - **G4 PSI:** đạt.
+  - **G4 `S_san+`:** **trượt** theo luật đã đăng ký.
+- Vì vậy **U1 không qua đủ 4 cổng**, nên không làm E1 được theo PRE_REG. Kết luận "Hướng 1 không đạt" ở task 36 và task 38 vẫn giữ nguyên.
+- Phần 3 (giả thuyết cơ chế) không còn cần thiết, vì U1 đã trượt một cổng. Script `10_u1_kiem_gia_thuyet.py` để nguyên, chưa chạy. Chỉ chạy nếu Kiệt quyết định khác về G4.
