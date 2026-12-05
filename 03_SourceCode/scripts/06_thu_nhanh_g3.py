@@ -7,7 +7,7 @@ Raw (cột nền cho LightGBM, vì LightGBM không nhận văn bản thô):
 - ``txt_score``: xác suất lớp dương của TF-IDF+LR (công thức baseline task 26), OOF theo fold trên train,
   val chấm bằng mô hình fit toàn train. Dòng sinh U5 chấm bằng mô hình của fold chứa dòng gốc.
 - Tầng 2 thêm 6 cột meta S1 hợp lệ của ``preprocess`` (TIER2_META_NUM_COLS).
-Đây là thử nhanh (1 seed) theo CHI_TIET task 31; G3 chính thức (5 seed + CI) thuộc task 37.
+Đây là thử nhanh (1 seed) theo CHI_TIET task 31; G3 chính thức (5 seed + CI, đối chứng) thuộc task 38.
 """
 from __future__ import annotations
 
