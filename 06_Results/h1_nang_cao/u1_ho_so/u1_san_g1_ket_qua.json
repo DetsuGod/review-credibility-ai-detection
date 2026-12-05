@@ -1,0 +1,53 @@
+{
+  "g4_san_plus": "TRƯỢT",
+  "san_plus_tb": {
+    "Raw": {
+      "s_nan": 1.0,
+      "s_maj/jsd": 0.999992,
+      "s_ent": 0.074274,
+      "s_drift": 0.999992,
+      "s_eff": 1.0,
+      "s_leak": 0.5,
+      "S_san": 0.577598,
+      "S_perf": 0.943112,
+      "MacroF1": 0.943666
+    },
+    "Raw+U1": {
+      "s_nan": 1.0,
+      "s_maj/jsd": 0.999998,
+      "s_ent": 0.027095,
+      "s_drift": 0.999998,
+      "s_eff": 1.0,
+      "s_leak": 0.5,
+      "S_san": 0.488195,
+      "S_perf": 0.951624,
+      "MacroF1": 0.952306
+    }
+  },
+  "g1_phan_dinh": "Ủng hộ giải thích nội dung: U1 có lợi ngay trong S2",
+  "delta_macro_f1_S2_tb5seed": 0.01073847862707844,
+  "ci95_delta_S2_seed2026": [
+    0.0072850290493165605,
+    0.016793863295595766
+  ],
+  "delta_fpr_S1_tb5seed": -0.002178352620830497,
+  "phan_dinh_tb": {
+    "Raw": {
+      "macro_f1_S2": 0.924685,
+      "fpr_S1": 0.009394
+    },
+    "Raw+U1": {
+      "macro_f1_S2": 0.935424,
+      "fpr_S1": 0.007216
+    }
+  },
+  "n_val_S2": 6057,
+  "n_val_S1": 7345,
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ]
+}
