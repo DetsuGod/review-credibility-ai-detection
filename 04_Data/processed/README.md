@@ -36,3 +36,15 @@ tr = load_split("train")
 - Byte khớp → đọc bình thường.
 - Byte lệch nhưng nội dung khớp → cảnh báo rồi vẫn đọc.
 - Nội dung lệch → `ValueError`, dừng.
+
+## Bản v1-opspam (task 11, phương án B)
+
+Thư mục `04_Data/processed/v1_opspam/`. Tải từ cùng thư mục Drive ở trên (tải lên 05/12/2026, Lên), đổi tên rồi lưu vào `v1_opspam/`:
+
+| Tên trên Drive | Đổi tên thành | Kích thước (byte) |
+|---|---|---|
+| `train_Len_20261205_task11_v1opspam.parquet` | `train.parquet` | 6.639.641 |
+| `val_Len_20261205_task11_v1opspam.parquet` | `val.parquet` | 1.482.886 |
+| `test_Len_20261205_task11_v1opspam.parquet` | `test.parquet` | 1.505.917 |
+
+Đọc: `load_split("train", processed_dir="04_Data/processed/v1_opspam")`. S1: test = fold Ott 3, val = fold Ott 1 (12/4/4 khách sạn); S2 giữ split và fold v0. Tự tạo lại: `01_split_dataset.py` (mặc định v1).
