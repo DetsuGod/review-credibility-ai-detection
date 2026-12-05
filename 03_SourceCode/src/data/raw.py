@@ -137,3 +137,47 @@ def load_opspam(root: Path | None = None) -> pd.DataFrame:
     if len(df) != OPSPAM_N:
         raise ValueError(f"OpSpam phải có {OPSPAM_N} review, đọc được {len(df)}")
     return df
+
+
+# S1b (task 2, đổi dữ liệu T2): Deception (Li, Ott, Cardie, Hovy 2014). File không có cột lĩnh vực,
+# cực tính, người viết; gán lại theo khối liền nhau của participant_id (giữ đúng thứ tự gốc),
+# đối chiếu mô tả và Table 2 của bài Li 2014, kiểm bằng khớp văn bản OpSpam. Xem NGUON.md mục S1b.
+LI2014_FILE = "li2014_deception/li2014_deception.csv"
+LI2014_SHA256 = "92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960"
+LI2014_N = 2836
+# (pid đầu, pid cuối, lĩnh vực, cực tính, nhãn, người viết)
+LI2014_BLOCKS = [
+    (1, 140, "hotel", "pos", "deceptive", "employee"),
+    (141, 540, "hotel", "pos", "deceptive", "turker"),        # OpSpam
+    (541, 940, "hotel", "pos", "truthful", "customer"),       # OpSpam
+    (941, 1080, "hotel", "neg", "deceptive", "employee"),
+    (1081, 1480, "hotel", "neg", "deceptive", "turker"),      # OpSpam
+    (1481, 1880, "hotel", "neg", "truthful", "customer"),     # OpSpam
+    (1881, 2080, "doctor", "pos", "truthful", "customer"),
+    (2081, 2436, "doctor", "pos", "deceptive", "turker_or_employee"),
+    (2437, 2636, "restaurant", "pos", "truthful", "customer"),
+    (2637, 2836, "restaurant", "pos", "deceptive", "turker_or_employee"),
+]
+
+
+def load_li2014(path: Path | None = None) -> pd.DataFrame:
+    """Đọc Deception (Li 2014) và gán lĩnh vực, cực tính, người viết theo ``LI2014_BLOCKS``.
+
+    Cột: pid, label, domain, polarity, writer_type, text. Dừng nếu số dòng, pid hay nhãn
+    lệch với bảng khối. Không khử trùng (task 10 làm).
+    """
+    p = Path(path) if path is not None else RAW_DATA / LI2014_FILE
+    raw = pd.read_csv(p)
+    if len(raw) != LI2014_N:
+        raise ValueError(f"Deception phải có {LI2014_N} dòng, đọc được {len(raw)}")
+    pid = raw["participant_id"].str.removeprefix("li-2014_").astype(int)
+    if sorted(pid) != list(range(1, LI2014_N + 1)):
+        raise ValueError("participant_id không liền 1..N")
+    df = pd.DataFrame({"pid": pid, "label": raw["original_label"], "text": raw["text"].astype(str).str.strip()})
+    df = df.sort_values("pid", kind="mergesort").reset_index(drop=True)
+    for a, b, dom, pol, lab, wr in LI2014_BLOCKS:
+        m = df["pid"].between(a, b)
+        if not (df.loc[m, "label"] == lab).all():
+            raise ValueError(f"Khối {a}-{b} lệch nhãn {lab}")
+        df.loc[m, ["domain", "polarity", "writer_type"]] = [dom, pol, wr]
+    return df
