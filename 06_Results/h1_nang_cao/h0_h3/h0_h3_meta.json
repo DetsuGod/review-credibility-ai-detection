@@ -1,0 +1,36 @@
+{
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "seed_txt_lr_xao_tron_bootstrap": 317,
+  "model": "LGBMClassifier(n_estimators=300, lr=0.05, num_leaves=31, subsample=0.8, colsample=0.8)",
+  "raw_t1": [
+    "txt_score"
+  ],
+  "raw_t2": [
+    "txt_score",
+    "text_wc_log",
+    "title_wc_log",
+    "title_missing",
+    "helpful_log",
+    "photos_log",
+    "helpful_missing"
+  ],
+  "std_raw_5seed": {
+    "T1": 0.0,
+    "T2": 0.0021388980103189997
+  },
+  "n_dong_sinh": {
+    "eda-kc": 9135,
+    "eda-l": 6694,
+    "bt-kc": 9135,
+    "bt-l": 5880
+  },
+  "ci": "run_contexts: bootstrap ghép cặp theo group_id, B=2000, seed 317, trên dự đoán seed 2026",
+  "nhanh_co_cong": "H0 Raw (task 36 không chốt E1/E2)",
+  "thoi_gian_giay": 206
+}

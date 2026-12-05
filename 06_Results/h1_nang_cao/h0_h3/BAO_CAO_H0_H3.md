@@ -93,3 +93,106 @@ Tầng 1 là tầng duy nhất có hai ứng viên dương ở bước thử nha
 - **Nhánh không cổng:** chỉ để tham khảo.
   - Nếu một ứng viên bị cổng chặn mà vẫn đạt G3 và đối chứng ở nhánh này, báo cáo ghi: **cổng đã loại một tín hiệu có thật nhưng bị gắn cờ rò rỉ**.
   - Không dùng kết quả đó làm bằng chứng rằng cổng sai, cũng không dùng để nới ngưỡng.
+
+---
+
+*Từ mục 2 trở đi là kết quả, thêm sau khi chạy (commit thiết kế: `9e92f26`).*
+
+- **Code:** `03_SourceCode/scripts/08_h0_h3_thu_gon.py`
+- **Notebook:** `03_SourceCode/notebooks/07_h0_h3_thu_gon.ipynb` (giữ output)
+- **Bảng:**
+  - `h0_h3_tom_tat_5seed.csv`, `h0_h3_tung_seed.csv`
+  - `h0_h3_theo_fold_seed2026.csv`
+  - `luat_dat_khong_cong.csv`, `doi_chung_nhan_ban.csv`
+  - `g4_psi_u1_u2.csv`, `h0_h3_meta.json`
+
+## 2. Nhánh có cổng (chính thức)
+
+| Ứng viên | G1 | G2 | G3 | G4 (PSI) | Qua đủ cổng? |
+|---|---|---|---|---|---|
+| U1, Tầng 1 | 0,745–0,774: cần giải thích, chưa được Kiệt chấp nhận | – | Đạt ở mục 3 (5 seed) | Đạt (lớn nhất 0,052); chưa đo `S_san+` | Chưa |
+| U1, Tầng 2 | Không áp dụng (chỉ S1) | – | Trượt (Δ −0,0024) | Trượt: 4 cột > 0,10, xem mục 4 | Không |
+| U2, Tầng 2 | Không áp dụng (chỉ S1) | – | Trượt (Δ −0,0002) | Trượt: `rating_prod_dev` 4,87, xem mục 4 | Không |
+| U3, Tầng 1 | **Chặn** (y_t1 0,933) | – | Đạt ở mục 3 | Đạt (0,0017) | Không |
+| U4, Tầng 2 | Không áp dụng; tham khảo y_t2 0,625 | – | Trượt (Δ −0,0043) | Đạt (0,0065) | Không |
+| U5 EDA | Đạt (0,543) | **Trượt** (lật nhãn 5,3%) | Trượt, thua nhân bản | – | Không |
+| U5 BT | Đạt (0,547) | **Trượt** (loại 35,6%, lật nhãn 10,3%) | Trượt, thua nhân bản | – | Không |
+
+**Kết luận chính thức:**
+- Không ứng viên nào qua đủ G1–G4. Vì vậy hệ có cổng là H0 = Raw: Tầng 1 Macro-F1 0,9437, Tầng 2 0,6313 (trung bình 5 seed).
+- Theo PRE_REG, **Hướng 1 không đạt**. Đây là đầu vào cho luật của task 50 ("không đạt thì chuyển Hướng 2"). Quyết định cuối thuộc Kiệt và Lâm.
+
+**Riêng U1 ở Tầng 1** là ứng viên duy nhất chưa bị cổng nào loại. Nó còn thiếu hai thứ:
+1. Kiệt chấp nhận lời giải thích G1. Probe source trong dòng Người đạt 0,745, tín hiệu đến từ cụm GMM (PR #33).
+2. Đo `S_san+`.
+
+Nếu task 50 muốn xét lại Hướng 1, đây là ứng viên duy nhất cần xem. Δ chỉ +0,009, so với +0,027 của U3.
+
+## 3. Nhánh không cổng (tham khảo): trung bình 5 seed 2026–2030
+
+| Tầng | Ngữ cảnh | Macro-F1 | std | Δ so với H0 | CI95 (seed 2026) | FPR tố oan |
+|---|---|---|---|---|---|---|
+| T1 | H0 Raw | 0,9437 | 0,0000 | – | – | 0,023 |
+| T1 | H1 +U3 | 0,9703 | 0,0005 | **+0,0267** | [+0,0228; +0,0314] | 0,013 |
+| T1 | H2 +U1 | 0,9523 | 0,0009 | **+0,0086** | [+0,0059; +0,0131] | 0,019 |
+| T1 | H3 +U3+U1 | 0,9731 | 0,0004 | **+0,0294** | [+0,0249; +0,0343] | 0,013 |
+| T1 | X1 U3 xáo trộn | 0,9440 | 0,0003 | +0,0004 | [−0,0016; +0,0022] | 0,021 |
+| T1 | X2 U1 xáo trộn | 0,9435 | 0,0012 | −0,0001 | [−0,0014; +0,0021] | 0,021 |
+| T1 | X3 U3+U1 xáo trộn | 0,9433 | 0,0010 | −0,0004 | [−0,0038; +0,0001] | 0,021 |
+| T2 | H0 Raw | 0,6313 | 0,0021 | – | – | 0,678 |
+| T2 | N1 +U1 | 0,6290 | 0,0016 | −0,0024 | [−0,0105; +0,0044] | 0,676 |
+| T2 | N2 +U2 | 0,6311 | 0,0013 | −0,0002 | [−0,0059; +0,0084] | 0,679 |
+| T2 | N4 +U4 | 0,6270 | 0,0018 | −0,0043 | [−0,0134; +0,0044] | 0,690 |
+| T2 | D-eda-kc (9.135 dòng, không cổng) | 0,6540 | 0,0019 | +0,0227 | [−0,0196; +0,0648] | 0,506 |
+| T2 | C-eda-kc (nhân bản 9.135) | 0,6558 | 0,0009 | +0,0244 | [−0,0185; +0,0624] | 0,512 |
+| T2 | D-eda-l (6.694 dòng, lọc qua G2) | 0,6508 | 0,0011 | +0,0195 | [−0,0202; +0,0536] | 0,536 |
+| T2 | C-eda-l (nhân bản 6.694) | 0,6527 | 0,0016 | +0,0214 | [−0,0190; +0,0552] | 0,541 |
+| T2 | D-bt-kc (9.135 dòng, không cổng) | 0,6523 | 0,0018 | +0,0210 | [−0,0222; +0,0606] | 0,507 |
+| T2 | D-bt-l (5.880 dòng, lọc qua G2) | 0,6520 | 0,0015 | +0,0207 | [−0,0111; +0,0490] | 0,557 |
+| T2 | C-bt-l (nhân bản 5.880) | 0,6536 | 0,0013 | +0,0223 | [−0,0134; +0,0519] | 0,558 |
+
+- C-bt-kc trùng hệt C-eda-kc vì cả hai đều nhân bản đúng 9.135 dòng Human_Authentic. Bản xáo trộn của Tầng 2 nằm trong `h0_h3_tom_tat_5seed.csv`.
+
+**Luật đạt (mục 1.3), `luat_dat_khong_cong.csv`:**
+
+| Ngữ cảnh | Δ > 0 | CI > 0 | Δ > 2·std H0 | Cùng chiều 5 fold + val | Đối chứng | Đạt |
+|---|---|---|---|---|---|---|
+| T1 H1 +U3 | ✓ | ✓ | ✓ | ✓ (5/5) | ✓ xáo trộn về 0 | **Đạt** |
+| T1 H2 +U1 | ✓ | ✓ | ✓ | ✓ (5/5) | ✓ xáo trộn về 0 | **Đạt** |
+| T1 H3 +U3+U1 | ✓ | ✓ | ✓ | ✓ (5/5) | ✓ xáo trộn về 0 | **Đạt** |
+| T2 N1, N2, N4 | ✗ | ✗ | ✗ | ✗ (3/5, 1/5, 2/5) | – | Trượt |
+| T2 U5 (cả 4 bản) | ✓ | ✗ | ✓ | ✓ (5/5) | ✗ thua nhân bản 0,0016–0,0035 | Trượt |
+
+**Nhận xét:**
+- **Tầng 1:**
+  - U3 và U1 đều có lợi thật: lợi biến mất khi xáo trộn, và cùng chiều trên mọi fold.
+  - Gộp hai ứng viên (H3) tăng thêm khoảng 0,003 so với chỉ U3. Như vậy tương tác gần như cộng dồn một phần: +0,0267 và +0,0086 cho ra +0,0294, nhỏ hơn tổng +0,0353.
+  - Theo mục 1.4: **cổng G1 đã loại một tín hiệu có thật (U3) nhưng bị gắn cờ rò rỉ**. Kết quả này không phải bằng chứng rằng cổng sai.
+- **Tầng 2:**
+  - Không ứng viên ngang nào có lợi; bản xáo trộn cho Δ tương đương bản thật.
+  - U5 tăng khoảng +0,02 nhưng **luôn thua nhân bản** ở cả bản không cổng lẫn bản lọc dòng. Lợi ích đến từ việc thêm dòng lớp Thật (cân bằng lớp), không đến từ nội dung mới.
+  - Lọc qua G2 không làm thay đổi kết luận này.
+- **Có cổng so với không cổng:**
+  - Tầng 1: bỏ cổng sẽ "tuyên bố" được +0,029 nhờ U3, là tín hiệu G1 đã chặn.
+  - Tầng 2: bỏ cổng cũng không có gì để tuyên bố.
+
+## 4. Lưu ý về PSI của U1/U2 (đo bổ sung)
+
+- 4 cột có PSI rất lớn: `rating_prod_dev` 4,87, `rating_dev` 4,34, `cluster_fake_rate_km` 4,21, `cluster_fake_rate_gmm` 3,70.
+- **Đây chủ yếu là do cách chia bin, không phải dữ liệu trôi thật.**
+  - Ở train, các cột này là mã hoá OOF, nên mỗi giá trị gốc có khoảng 5 bản gần bằng nhau (mỗi fold một bản; ví dụ `rating_dev` có 30 giá trị riêng).
+  - Ở val, chỉ có một giá trị từ mô hình fit trên toàn train (6 giá trị riêng). Ví dụ: train 0,3329 / 0,3352 / 0,3358, còn val 0,3342.
+  - PSI chia bin theo phân vị của train, nên tách các bản gần bằng nhau vào nhiều bin, trong khi val dồn vào một bin.
+- Theo câu chữ của PRE_REG (PSI < 0,10), các cột này trượt.
+- Không ảnh hưởng kết luận:
+  - Bộ cột Tầng 1 của U1 không chứa 4 cột này.
+  - U1 Tầng 2 và U2 đã trượt G3.
+- Kiệt (task 30) nên biết điểm này nếu dùng E_Nhóm/E_HQ ở task 37.
+
+## 5. Giới hạn
+
+- **std của H0 Tầng 1 bằng 0:** Raw Tầng 1 chỉ có một cột `txt_score`, nên LightGBM cho kết quả giống hệt nhau ở mọi seed. Vì vậy luật "Δ > 2·std" ở Tầng 1 luôn đúng và không phân biệt được gì. Ở Tầng 1, chỉ CI, kiểm theo fold và xáo trộn là có ý nghĩa.
+- **CI95 chỉ trên seed 2026**, đúng cách của `run_contexts`, không phải trên trung bình 5 seed.
+- **Kiểm theo fold:** `txt_score` của dòng train là OOF từ các mô hình đã thấy fold được chấm. Rò rỉ này là bậc hai và chung cho mọi ngữ cảnh, nên chỉ dùng để xét chiều.
+- **Chưa đo `S_san+`.**
+- **Chưa chấm test.**
