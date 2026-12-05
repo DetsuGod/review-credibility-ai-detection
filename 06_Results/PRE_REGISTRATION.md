@@ -96,16 +96,56 @@ Mỗi ứng viên làm giàu **chỉ được chấp nhận** vào dữ liệu c
 
 ---
 
-## 4. Chốt E1, E2 & Giả thuyết cơ chế *(Khung chờ Kiệt — Task 36, sau Task 31)*
+## 4. Kết luận Task 36 — Hướng 1 chưa chốt E1/E2; đăng ký protocol Hướng 2
 
-*(Phần này sẽ được điền sau khi Lên hoàn thành chạy thử nhanh 5 ứng viên U1–U5 trên `val` ở Task 31, trước khi chạy thí nghiệm 2×2 ở Task 37.)*
+> Cập nhật theo kết quả Task 31, ngày 05/12/2026. Task 31 là thử nhanh seed 317, không phải kết quả G3 chính thức 5 seed. Không ứng viên nào được tuyên bố đạt đầy đủ G1–G4.
 
-- **E1 được chọn:** *(Chờ Task 31)*
-- **E2 được chọn:** *(Chờ Task 31)*
-- **Giả thuyết cơ chế trước khi chạy 2×2:**
-  - *E1 giúp ở lớp/nhóm độ dài/loại lỗi nào, vì sao:* *(Chờ Task 36)*
-  - *E2 giúp ở lớp/nhóm độ dài/loại lỗi nào, vì sao:* *(Chờ Task 36)*
-  - *Dự đoán tương tác E1+E2 và điều kiện E không có lợi:* *(Chờ Task 36)*
+### 4.1 Kết luận Hướng 1 sau thử nhanh
+
+| Ứng viên | Kết quả | Quyết định |
+|---|---|---|
+| U3 — E_LM_Style | G1 probe `y_t1` AUC `0,9325` → vượt ngưỡng chặn `0,90` | Không chọn làm E1/E2 chính thức |
+| U4 — E_Sem_Context | G1 đạt; PSI G4 đạt (`0,0065`); chưa có G3 chính thức dương | Chưa chốt; không chạy 2×2 trước khi có G3 |
+| U5 EDA | G2 trượt: loại `26,7%`, lật nhãn `5,3%` | Không chọn |
+| U5 Back-Translation | G2 trượt: loại `35,6%`, lật nhãn `10,3%` | Không chọn |
+| U1/U2 | Chưa có bằng chứng thử nhanh đủ để chốt G3 | Không chốt |
+
+**Quyết định:** E1 và E2 của Hướng 1 **chưa được chốt**. Không đưa U3/U4/U5 vào thí nghiệm H0–H3 chính thức và không tuyên bố Hướng 1 đạt. Các kết quả Task 31 chỉ là bằng chứng thăm dò, được báo cáo trung thực.
+
+### 4.2 Protocol Hướng 2 đăng ký trước (chỉ kích hoạt sau quyết định Task 50)
+
+Hướng 2 cải tiến mô hình, không dùng khái niệm E1/E2. Khi được Kiệt và Lâm kích hoạt ở Task 50, chạy ba cấu hình trên cùng `split_t11`, không mở test:
+
+| Mã | Cấu hình | Mục đích |
+|---|---|---|
+| M0 | Baseline Task 14/Task 32 phù hợp cùng input | Đối chứng mô hình |
+| M1 | Gated Text–Metadata Fusion + Cross-Entropy | Tách tác động của gating |
+| M2 | Gated Text–Metadata Fusion + Asymmetric Focal Loss (`alpha_That=0,65`, `alpha_Gia=0,35`, `gamma=1,5`) | Cấu hình Hướng 2 đề xuất |
+
+**Input được phép:** `text_clean` và metadata hợp lệ của S1: `review_title`, `n_helpful`, `n_photos` cùng các biến dẫn xuất đã fit trên train. Cấm `vp`, `rating`, `category_raw`, `product_id/asin`, `review_date` và mọi nhãn đích làm feature.
+
+**Protocol:** seed mặc định `317` cho phát triển; OOF trên train theo `fold`; chọn epoch/siêu tham số/ngưỡng chỉ trên OOF/val; báo cáo text-only và text+metadata; chạy đủ 5 seed `2026–2030` nếu Hướng 2 được kích hoạt; bootstrap CI95 theo `group_id`, `B=2000`, seed `317`.
+
+**Độ đo và điều kiện đạt:** Macro-F1 là độ đo chính; kèm F1 Thật/Giả, Balanced Accuracy, PR-AUC, ECE và FPR tố oan. Không tuyên bố cải thiện nếu CI95 của delta Macro-F1 chứa 0 hoặc FPR vượt `alpha=0,15`. Không cập nhật `so_lieu_chot.json` và không mở test ở Task 36.
+
+**Giả thuyết Hướng 2:** Gated Fusion sẽ giảm việc metadata yếu/thiếu chi phối dự đoán bằng cách học trọng số giữa text và metadata; Asymmetric Focal Loss với trọng số cao hơn cho lớp Thật sẽ giảm `Thật → Giả`, tăng F1 Thật và giảm FPR tố oan so với M0. Đây là giả thuyết cần kiểm chứng, không phải kết quả đã xác nhận.
+
+**Trạng thái:** Task 34 pilot là bằng chứng khả thi (`Macro-F1=0,67909` trên val S1, 2 epoch), chưa phải kết quả Hướng 2 chính thức. Full ablation M0/M1/M2 chỉ chạy sau khi Task 50 kích hoạt Hướng 2.
+
+### 4.3 Trách nhiệm tiếp theo
+
+- Task 37: vẫn đánh giá D0–D3 Bước 5 cơ bản, độc lập với Hướng 1/Hướng 2.
+- Task 50: Kiệt và Lâm quyết định Hướng 1/Hướng 2 sau các kết quả stability/phân tích liên quan.
+- Task 34: cung cấp khung pilot; không tự động kích hoạt full Hướng 2.
+- Task 51: test chỉ mở một lần theo quy định, sau khi PRE_REGISTRATION được đóng băng.
+
+### 4.4 Phê duyệt cập nhật
+
+- **Người ghi:** Kiệt (nhóm trưởng)
+- **Ngày:** 05/12/2026
+- **Trạng thái:** Đăng ký trước Task 36; chờ đồng quyết định cuối Hướng 1/Hướng 2 tại Task 50.
+
+---
 
 ---
 
