@@ -2,7 +2,8 @@
 
 > Tài liệu nội bộ. Quy tắc chung đầy đủ ở `README.md`. ID khớp 1–1 với sheet **Công việc theo tuần** trong `08_QuanLyNhom/PhanCong/PhanCong_DS317_Nhom4.xlsx` và với plan `KE_HOACH_DO_AN_DS317.md`. Khi đổi task, sửa plan + bảng phân công rồi sinh lại file này; không sửa tay riêng file này.
 
-> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Ngày 05/12/2026 Lên đề xuất thay S1 (Hollenbeck/He et al.) bằng **OpSpam v1.4** (Ott et al. 2011, 2013; 1.600 review khách sạn, nhãn vàng ở mức từng review); thay bằng **Deception** (Li et al. 2014) nếu nhận được trước khi khoá split. S2 (Salminen 2022) và Tầng 1 giữ nguyên.
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Ngày 05/12/2026 Lên đề xuất thay S1 (Hollenbeck/He et al.) bằng hai benchmark Tầng 2 **đo riêng như Mohawesh et al. (2021, 2024)**: **S1a = OpSpam v1.4** (Ott et al. 2011, 2013; 1.600 review khách sạn) là benchmark chính, có ngay; **S1b = Deception** (Li et al. 2014; 3.032 review khách sạn, nhà hàng, bác sĩ) thêm khi tác giả gửi. Nhãn của cả hai là nhãn vàng ở mức từng review. S2 (Salminen 2022) và Tầng 1 giữ nguyên.
+> - Deception chứa trọn 1.600 dòng OpSpam, nên hai bộ **không bao giờ gộp để học**, và **không train trên bộ này rồi chấm trên bộ kia** (trừ thí nghiệm chéo lĩnh vực ở task 32, chỉ chấm trên phần nhà hàng và bác sĩ).
 > - Các khối có nhãn trên trong file này **thay thế** phần tương ứng của task. Phần gốc giữ lại để đối chiếu.
 > - Kế hoạch tổng: `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`. Quy định: `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu".
 > - **Chưa đồng bộ:** plan `KE_HOACH_DO_AN_DS317.md` (mục 3, 5, 7, 8, 10, 12, 16) và sheet `PhanCong_DS317_Nhom4.xlsx`. Khi Kiệt duyệt, Kiệt sửa hai file đó rồi bỏ nhãn "chờ duyệt" ở đây.
@@ -75,11 +76,11 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 
 > **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1–4 như sau.
 > 1. **S1 mới = OpSpam v1.4.** Tải `op_spam_v1.4.zip` từ bản lưu Internet Archive của trang tác giả (`myleott.com`, trang gốc đã 404). Đã tải: `04_Data/raw/ott_opspam_v1.4/`, SHA-256 `e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa`, giấy phép CC BY-NC-SA 3.0 (file `LICENSE` trong zip). Bản Kaggle `deceptive-opinion.csv` chỉ dùng đối chiếu (1.600/1.600 dòng khớp sau chuẩn hoá chữ–số), không làm nguồn chính.
-> 2. **Deception (Li et al. 2014)** chỉ cấp theo yêu cầu: Lên gửi email xin tác giả đầu (Jiwei Li). Nhận được trước task 11 thì thay OpSpam. **Không** dùng cả hai làm hai nguồn vì phần khách sạn của Deception chính là OpSpam.
+> 2. **S1b = Deception (Li et al. 2014)** chỉ cấp theo yêu cầu: Lên gửi email xin tác giả đầu (Jiwei Li). Khi nhận được: thêm vào `NGUON.md` (link, ngày, SHA-256, điều kiện dùng của tác giả) làm benchmark thứ hai, **không thay** OpSpam. Kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
 > 3. **S2 giữ nguyên**: link, giấy phép, SHA-256 như `NGUON.md` hiện tại.
 > 4. **Notebook `00_kiem_tra_du_lieu_tho.ipynb`** đếm: 2 cực tính × 2 lớp × 5 fold × 20 khách sạn (mỗi khách sạn đúng 20 review mỗi ô); 4 văn bản trùng chính xác (đều ở ô tiêu cực–thật, cùng khách sạn: monaco 17/20, affinia 14/19, omni 10/13, omni 5/9).
 > 5. **Đoạn kết luận về nhãn** (thay bước 4 cũ về VP): Giả = review do người trên Amazon Mechanical Turk viết theo yêu cầu; Thật = review 5 sao trên TripAdvisor (tích cực, Ott 2011) và review 1–2 sao từ nhiều trang đặt phòng (tiêu cực, Ott 2013). Nhãn ở mức từng review, đúng bài toán. Ghi giới hạn: dữ liệu dàn dựng, chỉ khách sạn Chicago, tỷ lệ 50/50 khác thực tế.
-> - **Xong khi:** `NGUON.md` mới có SHA-256 và giấy phép của OpSpam và S2; notebook 00 có output; có đoạn kết luận nhãn; đã gửi email xin Deception.
+> - **Xong khi:** `NGUON.md` mới có SHA-256 và giấy phép của OpSpam và S2; notebook 00 có output; có đoạn kết luận nhãn; đã gửi email xin Deception. Phần Deception bổ sung sau, không chặn task 10.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 04_Data/raw/NGUON.md + SHA-256 file thô
@@ -231,6 +232,7 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 > **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1, 2, 4, 5:
 > 1. **Đọc**: duyệt 1.600 file `.txt` (cấu trúc `<cực tính>/<lớp>/fold<k>/<d|t>_<khách sạn>_<số>.txt`), kiểm SHA-256 file zip khớp `NGUON.md`.
 > 2. **Lược đồ hợp nhất mới**: `review_id`, `text`, `source` (S1/S2), `domain` (hotel/product), `polarity` (pos/neg, chỉ S1), `entity` (tên khách sạn cho S1; category cho S2), `writer_type` (turker/customer cho S1; nhân viên nếu dùng Deception), `ott_fold` (1–5, chỉ S1), các cột S2 giữ nguyên. S1 để trống rating, VP, ngày, sản phẩm.
+> 2a. **Cột `benchmark`** ∈ {`opspam`, `deception`, `s2`}. Mỗi benchmark Tầng 2 ra một file riêng (`dataset_t10_opspam.parquet`, sau này `dataset_t10_deception.parquet`); dòng Deception trùng OpSpam giữ thêm cột `opspam_review_id` để truy vết. `domain` của Deception gồm hotel/restaurant/doctor; `writer_type` thêm `employee`.
 > 3. **Hợp lệ**: đủ 1.600 file, mỗi ô khách sạn × cực tính × lớp đúng 20; văn bản UTF-8 không rỗng.
 > 4. **Khử trùng**: bỏ bản sau trong 4 cặp trùng chính xác (còn 1.596 dòng S1); gần trùng MinHash như cũ, trong S1 và giữa S1–S2.
 > 5. **Nhãn**: `y_t2` = Giả (MTurk) / Thật (customer) cho S1; `y_t1` = Người cho S1; `y_3lop` cho S1 và S2-CG như cũ.
@@ -274,9 +276,10 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 >    - Phương án B: 60/20/20 = 12/4/4 khách sạn, val và test mỗi tập đúng 1 fold Ott (320 dòng), so được trực tiếp với cách chia của Ott. **Kiệt chốt A hay B.**
 > 2. **Phần S2**: giữ nguyên `split` và `fold` hiện có theo `review_id` (lấy từ `04_Data/processed/` bản cũ) để không phải làm lại các task Tầng 1 chỉ dùng S2. Nếu Kiệt muốn chia lại cả S2 thì ghi rõ trong nhật ký thay đổi.
 > 3. **Fold OOF trong train (S1)**: 5 fold theo khách sạn; giữ cột `ott_fold` để đối chiếu.
+> 3a. **Deception (khi có)**: split riêng, cùng seed 317. Phần khách sạn nhóm theo khách sạn và **dùng đúng phân bổ khách sạn của split OpSpam** (khách sạn ở test OpSpam thì cũng ở test Deception), nên 1.600 dòng trùng nằm cùng tập ở cả hai bộ. Phần nhà hàng, bác sĩ nhóm theo thực thể nếu có tên, nếu không thì theo cụm gần trùng; phân tầng theo `y_t2` × `domain` × `writer_type`. Split Deception khoá hash riêng trong `HASHES.json` và không làm đổi split OpSpam.
 > 4. **Kiểm tra**: 0 khách sạn nằm ở 2 tập; 0 văn bản trùng giữa các tập; PSI độ dài < 0,1.
 > 5. **Khoá hash**: `HASHES.json` cũ chuyển thành `HASHES__v0-s1-hollenbeck.json`; file split cũ đổi tên theo quy tắc mục 13, **không mở** `test.parquet` cũ hay mới.
-> - **Xong khi:** split mới có hash; `load_split` đọc được; `pytest` xanh. Từ đây không đổi bộ dữ liệu nữa.
+> - **Xong khi:** split mới có hash; `load_split` đọc được; `pytest` xanh. Từ đây không đổi bộ dữ liệu nữa. Thêm Deception theo bước 3a không tính là đổi, vì không chạm split OpSpam và S2; hạn chót nhận Deception là trước khi bắt đầu task 32, 33.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 04_Data/processed/ + HASHES.json
@@ -446,7 +449,7 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [18] Đề xuất ngưỡng chấp nhận từ số val của baseline 2 tầng; ghi vào PRE_REGISTRATION
 
-> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Đặt lại KPI-01…04 và α theo số baseline mới (task 13, 14 chạy lại). Mức tham khảo đã công bố trên OpSpam: Accuracy 94–96%, F1 94–95% (Mohawesh et al. 2024, chia 80/20). Ngưỡng phải ghi vào PRE_REGISTRATION trước khi chạy mô hình chính.
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Đặt lại KPI-01…04 và α theo số baseline mới (task 13, 14 chạy lại). KPI-02, KPI-03 (Tầng 2) đặt trên OpSpam (benchmark chính); Deception báo cùng độ đo nhưng không gắn ngưỡng đạt/trượt. Mức tham khảo đã công bố (chia 80/20, Mohawesh et al. 2024): OpSpam Accuracy 94–96%, F1 94–95%; Deception Accuracy 92–93%, F1 90–91%. Ngưỡng phải ghi vào PRE_REGISTRATION trước khi chạy mô hình chính.
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/PRE_REGISTRATION.md (ngưỡng)
@@ -776,7 +779,9 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 
 #### [32] Tái lập xong phương pháp Tầng 2 nhánh ML/DL; tinh chỉnh (Optuna)
 
-> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chạy lại trên split mới. Thêm bảng đối chiếu bài báo: 5-fold theo `ott_fold` **chỉ trong train + val** (không dùng khách sạn của test), ghi rõ khác thiết lập 80/20 của bài báo.
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chạy lại trên split mới. Báo **hai cột riêng**: OpSpam và Deception (khi có), mỗi bộ train, chọn siêu tham số và chấm trên split của chính nó. Thêm:
+> - Bảng đối chiếu bài báo: 5-fold theo `ott_fold` **chỉ trong train + val** của OpSpam (không dùng khách sạn của test), ghi rõ khác thiết lập 80/20 của bài báo.
+> - Thí nghiệm chéo lĩnh vực (theo Li et al. 2014): mô hình train trên train OpSpam, chấm trên phần **nhà hàng và bác sĩ** của Deception (không trùng OpSpam). Không chấm chéo trên phần khách sạn của Deception.
 
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Phiếu tái lập; nhật ký thực nghiệm
@@ -1170,7 +1175,7 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 
 #### [51] Chạy 90_final_test.py đúng 1 lần; tạo so_lieu_chot.json; ghi TEST_ACCESS_LOG
 
-> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Test là split mới (task 11 làm lại). Test cũ đã nghỉ hưu, không mở.
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Test là split mới (task 11 làm lại), gồm test OpSpam và test Deception (nếu có), chấm cùng một lần. Test cũ đã nghỉ hưu, không mở.
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/so_lieu_chot.json

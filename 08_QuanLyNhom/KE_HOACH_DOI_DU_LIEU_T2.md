@@ -1,4 +1,4 @@
-# Kế hoạch đổi dữ liệu Tầng 2 sang OpSpam / Deception và làm lại từ task 02
+# Kế hoạch đổi dữ liệu Tầng 2 sang hai benchmark OpSpam và Deception (đo riêng) và làm lại từ task 02
 
 Người lập: Lên. Ngày: 05/12/2026. Trạng thái: **bản nháp, cần Kiệt và cả nhóm đồng ý** trước khi làm, vì kế hoạch chạm vào task của mọi người và vào repo, Drive chung.
 
@@ -23,10 +23,11 @@ Theo Li et al. (2014, ACL), mục 3 và Bảng 2:
 | **Tổng** | | | | **3.032** |
 
 Hệ quả:
-- **Không được ghép OpSpam với Deception thành hai nguồn riêng.** 1.600 dòng sẽ trùng, gây rò rỉ giữa train và test.
-- Chọn một trong hai:
-  - **Deception (3.032 dòng)**: lớn hơn, có 3 lĩnh vực, có cả giả do nhân viên viết.
-  - **OpSpam (1.600 dòng)**: là tập con của Deception.
+- **Không gộp OpSpam với Deception để học**, và không train trên bộ này rồi chấm trên bộ kia: 1.600 dòng trùng sẽ gây rò rỉ giữa train và test.
+- Cách dùng (giống Mohawesh et al. 2021, 2024): **hai benchmark đo riêng**, mỗi bộ có split, huấn luyện, chọn siêu tham số và số liệu riêng.
+  - **OpSpam (1.600 dòng)**: benchmark khách sạn kinh điển, là benchmark chính (KPI Tầng 2 đặt trên bộ này).
+  - **Deception (3.032 dòng)**: benchmark đa lĩnh vực (khách sạn 62%, nhà hàng, bác sĩ), có thêm giả do nhân viên viết. Phần khách sạn chứa trọn OpSpam, nên nó không độc lập với OpSpam.
+  - Thêm một thí nghiệm hợp lệ nhờ Deception: train trên OpSpam, chấm trên phần nhà hàng và bác sĩ (chéo lĩnh vực như Li et al. 2014).
 - **Cách lấy:**
 
   | Bộ | Cách lấy | Giấy phép | Trạng thái |
@@ -36,7 +37,7 @@ Hệ quả:
 
   Bản Kaggle `deceptive-opinion.csv` (1.600 dòng, cột `deceptive, hotel, polarity, source, text`) **là OpSpam, không phải Deception**. Khớp 1.600/1.600 với bản gốc sau chuẩn hoá chữ–số; chỉ dùng để đối chiếu.
 
-- **Đề xuất:** làm ngay với OpSpam. Gửi email xin Deception song song. Nếu có Deception trước task 11 thì thay bằng Deception, vì OpSpam nằm trọn trong đó.
+- **Đề xuất:** làm ngay với OpSpam. Gửi email xin Deception song song. Khi nhận được thì **thêm** làm benchmark thứ hai, không thay OpSpam. Hạn chót nhận: trước task 32, 33.
 - Mức số liệu đã công bố (cách chia 80/20):
 
   | Bộ | Accuracy | F1 |
@@ -50,7 +51,8 @@ Hệ quả:
 
 | Nguồn | Vai trò | Nhãn |
 |---|---|---|
-| **S1 mới = OpSpam** (sau này là Deception) | Tầng 2 và lớp Người–Thật / Người–Giả của tập 3 lớp | Giả = MTurk, nhân viên; Thật = khách hàng |
+| **S1a = OpSpam** (benchmark chính) | Tầng 2 và lớp Người–Thật / Người–Giả của tập 3 lớp | Giả = MTurk; Thật = khách hàng |
+| **S1b = Deception** (khi có, đo riêng) | Tầng 2, bảng số riêng và thí nghiệm chéo lĩnh vực | Giả = MTurk, nhân viên; Thật = khách hàng |
 | **S2 = Salminen 2022** (giữ nguyên) | Tầng 1 (CG = AI, OR = Người) | Giữ nguyên |
 
 ### Bốn vấn đề thiết kế phải chốt trước task 10
@@ -83,7 +85,7 @@ Ký hiệu: **LL** = làm lại hoàn toàn; **S** = sửa một phần; **G** =
 
 | ID | Việc | Mức | Làm gì |
 |---|---|---|---|
-| 2 | Tải nguồn thô | **LL** | NGUON.md mới: S1 = OpSpam (và Deception khi có), S2 giữ nguyên. Ghi giấy phép CC BY-NC-SA, SHA-256. Gửi email xin Deception |
+| 2 | Tải nguồn thô | **LL** | NGUON.md mới: S1a = OpSpam, S1b = Deception khi có (thêm, không thay), S2 giữ nguyên. Ghi giấy phép CC BY-NC-SA, SHA-256. Gửi email xin Deception |
 | 4 | Bài nguồn dữ liệu trong Plan.xlsx | S | Thay bài Hollenbeck bằng Ott 2011, Ott 2013, Li 2014 |
 | 10 | Dựng bộ dữ liệu | **LL** | Đọc 1.600 file vào lược đồ hợp nhất (thêm cột `domain`, `polarity`, `entity`, `writer_type`). Khử trùng (4 văn bản trùng). Audit `s_leak` mới: độ dài, cực tính, khách sạn, dấu câu |
 | 11 | Chia tập, khoá hash | **LL** | Nhóm theo khách sạn, phân tầng theo nhãn × cực tính (phương án A hoặc B ở mục 1). Giữ phần S2 cũ. Giữ thêm cột `ott_fold`. Lưu trữ `HASHES.json` cũ |
@@ -130,6 +132,6 @@ Ký hiệu: **LL** = làm lại hoàn toàn; **S** = sửa một phần; **G** =
 
 1. Kiệt duyệt kế hoạch này, bốn vấn đề thiết kế ở mục 1 và quy định đổi bộ dữ liệu. Lên gửi email xin Deception.
 2. Kiệt gắn tag `v0-s1-hollenbeck` (nếu dọn trong repo cũ), sửa plan và sheet phân công.
-3. Task 2 → 10 → 11 → 12 (Lên). Đây là mốc chặn: mọi task khác cần split mới. Sau khi khoá split mới thì không đổi bộ dữ liệu nữa, kể cả khi nhận được Deception muộn.
+3. Task 2 → 10 → 11 → 12 (Lên). Đây là mốc chặn: mọi task khác cần split mới. Sau khi khoá split mới thì không đổi bộ dữ liệu nữa. Deception đến sau thì thêm làm benchmark riêng (split riêng, không chạm split OpSpam), miễn là trước task 32, 33.
 4. Song song sau khi có split: 13, 14, 18, 21, 24, 29.
 5. Tiếp theo theo plan cũ: 30 → 36 → 31 → 37, 38 …
