@@ -1,0 +1,10 @@
+Mo_hinh,vs_Baseline,dMacroF1,CI95_MacroF1,Sig_MacroF1,dPRAUC,CI95_PRAUC,dFPR,CI95_FPR
+PP #2a Hybrid CalibSVC (text_only),val_tier2_tfidf_text.parquet,0.020354327591409094,"[+0.0028, +0.0337]",True,-0.0038416991842472603,"[-0.0138, +0.0068]",-0.05005107252298269,"[-0.0638, -0.0325]"
+PP #2a Hybrid CalibSVC (text_meta),val_tier2_tfidf_meta.parquet,-0.04496311606434433,"[-0.0584, -0.0286]",True,-0.008936965881397141,"[-0.0202, +0.0012]",0.0873340143003064,"[+0.0702, +0.1114]"
+PP #2b Hybrid LGBM Optuna#50 (text_only),val_tier2_tfidf_text.parquet,0.07250555605070919,"[+0.0155, +0.1210]",True,0.0035236122839308326,"[-0.0069, +0.0132]",-0.3329928498467825,"[-0.3723, -0.3029]"
+PP #2b Hybrid LGBM Optuna#50 (text_meta),val_tier2_tfidf_meta.parquet,0.03885308891658279,"[-0.0044, +0.0766]",False,0.0008321280945740028,"[-0.0116, +0.0111]",-0.25383043922369763,"[-0.2960, -0.2285]"
+PP #2b Hybrid LGBM Calibrated spw=1.0 (text_meta),val_tier2_tfidf_meta.parquet,-0.0033210298924870596,"[-0.0381, +0.0362]",False,0.0014702756244098225,"[-0.0115, +0.0120]",0.019407558733401498,"[-0.0394, +0.0618]"
+PP #4 MultiView Stacking Optuna#50 (text_only),val_tier2_tfidf_text.parquet,0.0662677916778186,"[+0.0245, +0.1012]",True,0.003942541406102729,"[-0.0081, +0.0157]",-0.29622063329928505,"[-0.3663, -0.2504]"
+PP #4 MultiView Stacking Optuna#50 (text_meta),val_tier2_tfidf_meta.parquet,0.03781147355394521,"[+0.0146, +0.0619]",True,-0.006424726974113448,"[-0.0271, +0.0100]",-0.18488253319713988,"[-0.2587, -0.1348]"
+PP #6 Inductive Attr-Attn DL (text_only),val_tier2_tfidf_text.parquet,0.06947387802508154,"[+0.0205, +0.1112]",True,0.010343170799764101,"[-0.0023, +0.0241]",-0.2972420837589378,"[-0.3438, -0.2661]"
+PP #6 Inductive Attr-Attn DL (text_meta),val_tier2_tfidf_meta.parquet,0.046057910892417064,"[-0.0106, +0.0984]",False,0.008363843680657679,"[-0.0026, +0.0203]",-0.2819203268641471,"[-0.3102, -0.2427]"
