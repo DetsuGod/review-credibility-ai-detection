@@ -28,7 +28,7 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 ## S1b — Deception (Li et al. 2014)
 
-Chưa có: chỉ cấp theo yêu cầu từ tác giả đầu (Jiwei Li). Khi nhận: ghi link, ngày, SHA-256, điều kiện dùng; kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
+Chưa có: chỉ cấp theo yêu cầu từ tác giả đầu (Jiwei Li). Lên đã gửi email xin dữ liệu ngày 05/12/2026, đang chờ trả lời. Khi nhận: ghi link, ngày, SHA-256, điều kiện dùng; kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
 
 ## S1 (v0, không dùng cho Tầng 2 nữa) — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
 
