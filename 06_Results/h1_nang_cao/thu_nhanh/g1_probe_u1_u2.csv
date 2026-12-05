@@ -1,0 +1,8 @@
+ung_vien,probe,auc,ket_luan_g1
+U1,"Tầng 1: source (S1/S2), mọi dòng",0.7625944797535373,"cần giải thích (0,70–0,90)"
+U1,Tầng 1: y_t1 (AI/Người),0.7741316008817405,"cần giải thích (0,70–0,90)"
+U1,Tầng 1: source trong dòng Người,0.7454155121355281,"cần giải thích (0,70–0,90)"
+U1,"Tầng 2 (S1): y_t2 (Giả/Thật), tham khảo, không phải rò rỉ",0.6730049457030775,tham khảo
+U1,"Tầng 2 (S1): source, y_t1 (hằng trong S1)",,không áp dụng
+U2,"Tầng 2 (S1): y_t2 (Giả/Thật), tham khảo, không phải rò rỉ",0.5415596665242784,tham khảo
+U2,"Tầng 2 (S1): source, y_t1 (hằng trong S1)",,không áp dụng

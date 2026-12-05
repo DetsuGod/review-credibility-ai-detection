@@ -6,8 +6,9 @@ Người làm: Lên. Ngày: 05/12/2026. Ứng viên lấy từ PRE_REGISTRATION 
   - `03_SourceCode/src/enrich/candidates.py`
   - `scripts/05_thu_nhanh_lam_giau.py`: phần nặng chạy trên Kaggle T4, kernel private `ds317-t31-thu-nhanh`.
   - `scripts/06_thu_nhanh_g3.py`
+  - `scripts/07_g1_probe_u1_u2.py`: probe G1 cho U1, U2 (bổ sung sau khi merge, xem mục 3).
   - `notebooks/06_thu_nhanh_lam_giau.ipynb`: chạy lại toàn bộ và giữ output.
-- **Bảng gửi Kiệt để chốt E1, E2 (task 36):** `g3_thu_nhanh_seed317.csv`, kèm `g1_probe.csv`, `g2_tong_hop.csv`, `g4_psi.csv`.
+- **Bảng gửi Kiệt để chốt E1, E2 (task 36):** `g3_thu_nhanh_seed317.csv`, kèm `g1_probe.csv`, `g1_probe_u1_u2.csv`, `g2_tong_hop.csv`, `g4_psi.csv`.
 - Không dùng LLM, nên plan mục 9.5 không áp dụng.
 - Không mở test. Seed 317.
 
@@ -26,7 +27,7 @@ Người làm: Lên. Ngày: 05/12/2026. Ứng viên lấy từ PRE_REGISTRATION 
 - **Ứng viên:**
   - U1 (`e_nhom`) và U2 (`e_hq`) lấy từ task 30.
   - U1 ở Tầng 1 bỏ 4 cột liên quan đến rating hoặc nhãn: `rating_dev`, `iqr_rating_flag`, `cluster_fake_rate_*`.
-- **Phạm vi bài thử:** Đây là thử nhanh 1 seed, đúng như CHI_TIET task 31. G3 chính thức (5 seed, cùng chiều trên 5 fold, đối chứng xáo trộn) thuộc task 37.
+- **Phạm vi bài thử:** Đây là thử nhanh 1 seed, đúng như CHI_TIET task 31. G3 chính thức (5 seed, cùng chiều trên 5 fold, đối chứng xáo trộn) thuộc task 38 (2×2 H0–H3). Task 37 là D0–D3 phần Cơ bản, không xét U3–U5.
 
 ## 2. Kết quả Δ Macro-F1 trên val
 
@@ -61,14 +62,28 @@ Người làm: Lên. Ngày: 05/12/2026. Ứng viên lấy từ PRE_REGISTRATION 
 | U3 | y_t1 (AI/Người) | 0,933 | **chặn theo câu chữ (≥ 0,90)** |
 | U3 | source, chỉ trong dòng Người | 0,690 | đạt |
 | U4 | y_t2, chỉ để tham khảo | 0,625 | – |
+| U1 (bộ cột Tầng 1) | source (S1/S2), mọi dòng | 0,763 | cần giải thích (0,70–0,90) |
+| U1 (bộ cột Tầng 1) | y_t1 (AI/Người) | 0,774 | cần giải thích (0,70–0,90) |
+| U1 (bộ cột Tầng 1) | source, chỉ trong dòng Người | 0,745 | cần giải thích (0,70–0,90) |
+| U1 (đủ cột, Tầng 2, S1) | y_t2, chỉ để tham khảo | 0,673 | – |
+| U2 (Tầng 2, S1) | y_t2, chỉ để tham khảo | 0,542 | – |
 | U5-EDA | dòng sinh với dòng gốc (phong cách) | 0,543 | đạt |
 | U5-BT | dòng sinh với dòng gốc (phong cách) | 0,547 | đạt |
+
+**G1 cho U1, U2 (bổ sung, `g1_probe_u1_u2.csv`):**
+- Bản đầu của task 31 chưa đo G1 cho U1, U2. Bảng trên đo cùng cách với U3, trên đúng bộ cột đã đưa vào G3 ở mục 2.
+- U1 ở Tầng 1 không bị chặn (mọi AUC < 0,90) nhưng cả ba probe nằm trong vùng 0,70–0,90, nên theo PRE_REG §3.2 phải giải thích bằng cơ chế nội dung.
+- Khác U3, probe source trong dòng Người của U1 vẫn 0,745: U1 mang thông tin nguồn S1/S2 ngoài phần do lớp AI.
+  - Thử từng cột: không cột nào vượt 0,66; cao nhất là `gmm_p4` 0,657 và `gmm_p2` 0,650. Bỏ `len_log`, `iqr_len_flag` vẫn còn 0,738.
+  - Như vậy tín hiệu nguồn đến từ vị trí cụm GMM trong không gian văn bản (chủ đề/miền của hai nguồn khác nhau), không phải từ độ dài.
+- U1 ở Tầng 2 và U2 chỉ dùng trên S1, nên source và y_t1 là hằng: G1 như định nghĩa không áp dụng. Probe y_t2 chỉ để tham khảo; `cluster_fake_rate_*` là mã hoá nhãn OOF nên có tín hiệu y_t2 là chủ ý.
 
 **Điểm cần Kiệt quyết (mâu thuẫn trong pre-registration):**
 - G1 chặn mọi đặc trưng có probe `y_t1` ≥ 0,90.
 - Nhưng U3 là đặc trưng phát hiện văn bản AI, nên đoán được AI/Người chính là mục đích của nó. Áp đúng câu chữ thì mọi đặc trưng Tầng 1 tốt đều bị chặn.
 - Probe source trong cùng lớp Người chỉ 0,690. Như vậy U3 không học đặc điểm riêng của nguồn S2: AUC 0,776 trên mọi dòng chủ yếu do S2 có lớp AI.
 - Mình đề nghị: với Tầng 1, G1 chỉ xét probe source trong cùng nhãn. Mình **không tự sửa ngưỡng**.
+- Cập nhật: ở task 36, Kiệt áp G1 đúng câu chữ, nên U3 không được chọn (PRE_REG §4.1).
 
 ## 4. Cổng G2 (trung thực nhãn) cho U5
 
@@ -88,7 +103,7 @@ Nguồn sinh là 9.135 dòng `Human_Authentic` S1 trong train, mỗi dòng 1 b�
   - Lý do fit lại: checkpoint `pipeline_v0_baselines.joblib` không có ở máy. Thay đổi này ghi trong `nhat_ky_thay_doi.md`.
 - **Dữ liệu dòng sinh:**
   - Mỗi dòng sinh có `review_id` mới (`…__aug_eda` hoặc `…__aug_bt`), cùng `source_review_id`, `is_aug` và `aug_method`.
-  - Các cột `fold`, `group_id`, `product_id`, `rating` và nhãn được chép từ dòng gốc, để OOF ở task 37 không rò.
+  - Các cột `fold`, `group_id`, `product_id`, `rating` và nhãn được chép từ dòng gốc, để OOF ở task 38 không rò.
   - `review_title` giữ nguyên.
 - **Ghi chú về back-translation:**
   - Dịch theo từng câu, vì Marian cắt đầu vào ở khoảng 512 token.
@@ -98,7 +113,7 @@ Nguồn sinh là 9.135 dòng `Human_Authentic` S1 trong train, mỗi dòng 1 b�
 
 - Mọi đặc trưng của U3 và U4 có PSI < 0,01. PSI lớn nhất là 0,0065, thuộc `sem_max_sim_other_asin`.
 - Như vậy đạt ngưỡng < 0,10.
-- Chưa đo `S_san+` (phần còn lại của G4). Phần này thuộc task 37.
+- Chưa đo `S_san+` (phần còn lại của G4). Phần này thuộc task 38.
 
 ## 6. File bàn giao (`04_Data/enriched/`, không commit vì nằm trong gitignore)
 
@@ -127,5 +142,5 @@ Nguồn sinh là 9.135 dòng `Human_Authentic` S1 trong train, mỗi dòng 1 b�
 - **E2:** chưa có ứng viên Tầng 2 qua được.
   - U1, U2, U4 có Δ ≤ 0.
   - U5 trượt G2 và không hơn đối chứng nhân bản.
-  - Ứng viên còn lại là U1 ở Tầng 1 (+0,009).
+  - Ứng viên còn lại là U1 ở Tầng 1 (+0,009). G1 của U1 không chặn nhưng cần giải thích (mục 3); còn thiếu đối chứng xáo trộn và 5 seed.
 - **Kết quả âm:** ghi trung thực theo PRE_REG §3.2 G3.
