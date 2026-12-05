@@ -28,7 +28,22 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 ## S1b — Deception (Li et al. 2014)
 
-Chưa có: chỉ cấp theo yêu cầu từ tác giả đầu (Jiwei Li). Lên đã gửi email xin dữ liệu ngày 05/12/2026, đang chờ trả lời. Khi nhận: ghi link, ngày, SHA-256, điều kiện dùng; kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
+| Mục | Nội dung |
+|---|---|
+| Tên | Deception dataset (Li, Ott, Cardie, Hovy 2014), gồm khách sạn, nhà hàng, bác sĩ |
+| Nguồn | Lên cung cấp ngày 06/12/2026, tên gốc `lol-bulk-li-2014.csv` (bản gom của một bộ sưu tập corpus lừa dối, cột `dataset_id = li-2014`). **Cần ghi link gốc.** Đổi tên thành `04_Data/raw/li2014_deception/li2014_deception.csv` |
+| SHA-256 | `92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960` |
+| Giấy phép | Chưa rõ (bài gốc ghi cấp theo yêu cầu tác giả); phần OpSpam bên trong theo CC BY-NC-SA 3.0. Chỉ dùng học thuật, phải trích dẫn |
+| Cột | `dataset_id, participant_id, text, original_label, standardized_label` + 9 cột mô tả hằng số cho cả bộ (ngôn ngữ, thiết kế, loại lừa dối…). **Không có cột lĩnh vực, không có cột nguồn người viết** |
+| Quy mô (đếm bằng code) | 2.836 review: Giả 1.636, Thật 1.200 |
+| Phần trùng OpSpam | Khớp đủ **1.600/1.600** review OpSpam v1.4 (so sau chuẩn hoá chữ–số), gồm cả hai cực tính, 400 mỗi ô. Còn 1.236 review không thuộc OpSpam: khách sạn do nhân viên viết, nhà hàng, bác sĩ |
+| Đối chiếu bài gốc | Li 2014: khách sạn 800 turker + 280 nhân viên + 800 khách; nhà hàng 200 + 120 + 200; bác sĩ 200 + 32 + 200 → 1.632 Giả, 1.200 Thật (2.832). File có thêm 4 Giả. Bài Mohawesh ghi 3.032, Bảng 2 cộng ra 3.118: không khớp cả bài gốc |
+| Trùng lặp | 4 văn bản trùng, chính là 4 dòng trùng của OpSpam |
+| Độ dài (từ, trung vị) | Giả 108, Thật 116,5 |
+| Trích dẫn | Li, J., Ott, M., Cardie, C., & Hovy, E. (2014). Towards a general rule for identifying deceptive opinion spam. *ACL*, 1566–1576. |
+
+- Theo kế hoạch đổi dữ liệu: đo riêng, không gộp với OpSpam để học, không train trên bộ này rồi chấm trên OpSpam (1.600 dòng trùng). Thí nghiệm chéo lĩnh vực hợp lệ: train OpSpam, chấm trên 1.236 dòng không thuộc OpSpam.
+- Thiếu nhãn lĩnh vực và nguồn người viết: task 10 phải suy ra (khớp OpSpam → khách sạn; còn lại cần phân loại khách sạn/nhà hàng/bác sĩ).
 
 ## S1 (v0, không dùng cho Tầng 2 nữa) — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
 
