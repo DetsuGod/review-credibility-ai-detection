@@ -20,6 +20,7 @@ credentials.json
 !04_Data/raw/NGUON.md
 04_Data/interim/*
 04_Data/processed/*.parquet
+04_Data/processed/*/*.parquet
 04_Data/enriched/*
 05_Model/**/*.pt
 05_Model/**/*.bin
