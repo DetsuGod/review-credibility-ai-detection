@@ -101,6 +101,7 @@ Thư mục Drive: `DoAnFinal/04_Data/raw/` — https://drive.google.com/drive/fo
 | Tên trên Drive | Tên trên máy (`04_Data/raw/`) | Bytes |
 |---|---|---|
 | `S1_hollenbeck_public_reviews_dataset_cleaned_Len_20261203_task02_v1.csv` | `public_reviews_dataset_cleaned.csv` | 279.920.660 |
+| `S1a_ott_opspam_v1.4_Len_20261205_task02_v1.zip` (tải lên 05/12/2026; https://drive.google.com/file/d/1fsi-1190bqXX06SRME8BaTXhZr4lMwrT/view) | `ott_opspam_v1.4/op_spam_v1.4.zip` (giải nén tại chỗ thành `ott_opspam_v1.4/op_spam_v1.4/`) | 1.172.634 |
 | `S2_salminen2022_fake_reviews_dataset_Len_20261203_task02_v1.csv` | `fake reviews dataset.csv` | 15.324.616 |
 | `NGUON_Len_20261203_task02_v1.md` | `NGUON.md` (bản trên Drive là bản lúc tải lên; bản mới nhất ở repo) | — |
 
