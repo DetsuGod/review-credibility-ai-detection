@@ -28,7 +28,41 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 ## S1b — Deception (Li et al. 2014)
 
-Chưa có: chỉ cấp theo yêu cầu từ tác giả đầu (Jiwei Li). Lên đã gửi email xin dữ liệu ngày 05/12/2026, đang chờ trả lời. Khi nhận: ghi link, ngày, SHA-256, điều kiện dùng; kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
+| Mục | Nội dung |
+|---|---|
+| Tên | Deception dataset (Li, Ott, Cardie, Hovy 2014), gồm khách sạn, nhà hàng, bác sĩ |
+| Nguồn | Lên cung cấp ngày 06/12/2026, tên gốc `lol-bulk-li-2014.csv` (bản gom của một bộ sưu tập corpus lừa dối, cột `dataset_id = li-2014`). **Cần ghi link gốc.** Đổi tên thành `04_Data/raw/li2014_deception/li2014_deception.csv` |
+| SHA-256 | `92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960` |
+| Giấy phép | Chưa rõ (bài gốc ghi cấp theo yêu cầu tác giả); phần OpSpam bên trong theo CC BY-NC-SA 3.0. Chỉ dùng học thuật, phải trích dẫn |
+| Cột | `dataset_id, participant_id, text, original_label, standardized_label` + 9 cột mô tả hằng số cho cả bộ (ngôn ngữ, thiết kế, loại lừa dối…). **Không có cột lĩnh vực, không có cột nguồn người viết** |
+| Quy mô (đếm bằng code) | 2.836 review: Giả 1.636, Thật 1.200 |
+| Phần trùng OpSpam | Khớp đủ **1.600/1.600** review OpSpam v1.4 (so sau chuẩn hoá chữ–số), gồm cả hai cực tính, 400 mỗi ô. Còn 1.236 review không thuộc OpSpam: khách sạn do nhân viên viết, nhà hàng, bác sĩ |
+| Đối chiếu bài gốc | Li 2014: khách sạn 800 turker + 280 nhân viên + 800 khách; nhà hàng 200 + 120 + 200; bác sĩ 200 + 32 + 200 → 1.632 Giả, 1.200 Thật (2.832). File có thêm 4 Giả. Bài Mohawesh ghi 3.032, Bảng 2 cộng ra 3.118: không khớp cả bài gốc |
+| Trùng lặp | 4 văn bản trùng, chính là 4 dòng trùng của OpSpam |
+| Độ dài (từ, trung vị) | Giả 108, Thật 116,5 |
+| Trích dẫn | Li, J., Ott, M., Cardie, C., & Hovy, E. (2014). Towards a general rule for identifying deceptive opinion spam. *ACL*, 1566–1576. |
+
+- Theo kế hoạch đổi dữ liệu: đo riêng, không gộp với OpSpam để học, không train trên bộ này rồi chấm trên OpSpam (1.600 dòng trùng). Thí nghiệm chéo lĩnh vực hợp lệ: train OpSpam, chấm trên 1.236 dòng không thuộc OpSpam.
+### Gán lại lĩnh vực, cực tính, người viết
+
+`participant_id` giữ đúng thứ tự gốc: các khối liền nhau, nhãn đổi đúng ở ranh giới khối. Gán theo khối, đối chiếu mô tả mục 3 và Table 2 của Li 2014; từ khoá và khớp OpSpam chỉ để xác nhận. Code: `src.data.raw.LI2014_BLOCKS`, `load_li2014`.
+
+| participant_id | Số dòng | Lĩnh vực | Cực tính | Nhãn | Người viết | Xác nhận |
+|---|---|---|---|---|---|---|
+| 1–140 | 140 | khách sạn | tích cực | Giả | nhân viên | Bài: 140 tích cực của khách sạn mình; từ tích cực/tiêu cực TB 1,48/0,15 |
+| 141–540 | 400 | khách sạn | tích cực | Giả | turker | Khớp OpSpam 400/400 |
+| 541–940 | 400 | khách sạn | tích cực | Thật | khách | Khớp OpSpam 400/400 |
+| 941–1080 | 140 | khách sạn | tiêu cực | Giả | nhân viên | Bài: 140 tiêu cực về đối thủ; từ tích cực/tiêu cực 0,29/0,62 |
+| 1081–1480 | 400 | khách sạn | tiêu cực | Giả | turker | Khớp OpSpam 400/400 |
+| 1481–1880 | 400 | khách sạn | tiêu cực | Thật | khách | Khớp OpSpam 400/400 |
+| 1881–2080 | 200 | bác sĩ | tích cực | Thật | khách | 96% có từ khoá y khoa |
+| 2081–2436 | 356 | bác sĩ | tích cực | Giả | turker hoặc nhân viên | 98% từ khoá y khoa |
+| 2437–2636 | 200 | nhà hàng | tích cực | Thật | khách | 91% từ khoá nhà hàng |
+| 2637–2836 | 200 | nhà hàng | tích cực | Giả | turker hoặc nhân viên | 94% từ khoá nhà hàng |
+
+- Không tách được turker/nhân viên ở hai khối Giả cuối: bài ghi bác sĩ 200 + 32 = 232 nhưng file có 356; nhà hàng 200 + 120 = 320 nhưng file có 200. Số 356 và 200 khớp Bảng 2 của Mohawesh, tức hai bài báo dùng đúng bản này.
+- 280 review nhân viên khách sạn **không thuộc 20 khách sạn Chicago** của OpSpam (có review về Miami, NYC; bài ghi 14 khách sạn) và không có tên khách sạn.
+- Bài Li ghi nhà hàng có 200 review Thật tiêu cực; file không có.
 
 ## S1 (v0, không dùng cho Tầng 2 nữa) — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
 
