@@ -26,7 +26,7 @@ COLUMN_ROLES: dict[str, tuple[str, str]] = {
     "benchmark": ("cam", "Trùng nghĩa với nguồn"),
     "domain": ("cam", "hotel/product: lộ nguồn (s_leak AUC 1,0)"),
     "data_version": ("ky_thuat", "Phiên bản dữ liệu, hằng số"),
-    "writer_type": ("cam", "turker/... gắn trực tiếp với nhãn S1"),
+    "writer_type": ("cam", "Suy ra từ nhãn (turker = Giả, gpt2 = AI): trùng 100% với nhãn, như cột source MTurk/TripAdvisor/Web của OpSpam gốc"),
     "entity": ("cam", "Khách sạn/danh mục: lộ nguồn; chia tập theo khách sạn nên test là khách sạn chưa thấy"),
     "category_raw": ("cam", "Danh mục S2, S1 trống: lộ nguồn"),
     "rating": ("cam", "OpSpam không có rating: thiếu = S1"),

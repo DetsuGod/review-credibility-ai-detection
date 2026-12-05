@@ -70,7 +70,7 @@ DICT_META = {
     "category_raw": ("Danh mục sản phẩm Amazon", "structured", "S2"),
     "entity": ("Khách sạn (S1) hoặc danh mục (S2)", "structured", "S1, S2"),
     "polarity": ("Cực tính review OpSpam: pos / neg", "structured", "S1"),
-    "writer_type": ("Người viết: turker (Giả), web (Thật) với S1", "structured", "S1"),
+    "writer_type": ("Người viết, suy ra từ nhãn: turker/customer (S1), gpt2/customer (S2) — tương ứng cột source gốc MTurk/TripAdvisor/Web của OpSpam", "structured", "Dẫn xuất từ nhãn"),
     "ott_fold": ("Fold gốc của Ott 2011 (1–5, mỗi fold 4 khách sạn)", "structured", "S1"),
     "label_raw": ("Nhãn gốc: truthful/deceptive (S1), OR/CG (S2)", "structured", "S1, S2"),
     "y_t1": ("Nhãn Tầng 1: AI / Nguoi", "structured", "Dẫn xuất"),

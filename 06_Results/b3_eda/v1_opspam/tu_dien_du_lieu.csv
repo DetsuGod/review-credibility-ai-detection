@@ -9,7 +9,7 @@ rating,Int64,structured,Số sao 1–5,S2,1.0,0.0,theo nguồn (cấu trúc),5,c
 category_raw,object,structured,Danh mục sản phẩm Amazon,S2,1.0,0.0,theo nguồn (cấu trúc),Home_and_Kitchen_5,cam,"Danh mục S2, S1 trống: lộ nguồn"
 entity,object,structured,Khách sạn (S1) hoặc danh mục (S2),"S1, S2",0.0,0.0,không thiếu,affinia,cam,Khách sạn/danh mục: lộ nguồn; chia tập theo khách sạn nên test là khách sạn chưa thấy
 polarity,object,structured,Cực tính review OpSpam: pos / neg,S1,0.0,1.0,có chủ đích (chỉ một nguồn có),neg,phan_tich,"OpSpam có pos/neg, S2 trống: lộ nguồn; chỉ dùng để tách kết quả và bootstrap phân tầng"
-writer_type,object,structured,"Người viết: turker (Giả), web (Thật) với S1",S1,0.0,0.0,không thiếu,turker,cam,turker/... gắn trực tiếp với nhãn S1
+writer_type,object,structured,"Người viết, suy ra từ nhãn: turker/customer (S1), gpt2/customer (S2) — tương ứng cột source gốc MTurk/TripAdvisor/Web của OpSpam",Dẫn xuất từ nhãn,0.0,0.0,không thiếu,turker,cam,"Suy ra từ nhãn (turker = Giả, gpt2 = AI): trùng 100% với nhãn, như cột source MTurk/TripAdvisor/Web của OpSpam gốc"
 ott_fold,Int64,structured,"Fold gốc của Ott 2011 (1–5, mỗi fold 4 khách sạn)",S1,0.0,1.0,có chủ đích (chỉ một nguồn có),2,ky_thuat,"Fold gốc Ott 2011, dùng để chia tập"
 label_raw,object,structured,"Nhãn gốc: truthful/deceptive (S1), OR/CG (S2)","S1, S2",0.0,0.0,không thiếu,deceptive,nhan,"Nhãn gốc của nguồn (truthful/deceptive, CG/OR)"
 y_t1,object,structured,Nhãn Tầng 1: AI / Nguoi,Dẫn xuất,0.0,0.0,không thiếu,Nguoi,nhan,Nhãn Tầng 1 AI/Nguoi
