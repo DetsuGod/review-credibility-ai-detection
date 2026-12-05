@@ -39,6 +39,8 @@ tr = load_split("train")
 
 ## Bản v1-opspam (task 11, phương án B)
 
+> Tên `v1-opspam` / `v1_opspam` nghĩa là S1 OpSpam **+ S2**, không phải chỉ OpSpam. Chữ "opspam" cho biết benchmark Tầng 2 ghép với S2 (khi có Deception sẽ có bản `deception` riêng, theo kế hoạch đổi dữ liệu T2).
+
 Thư mục `04_Data/processed/v1_opspam/`. Tải từ cùng thư mục Drive ở trên (tải lên 05/12/2026, Lên), đổi tên rồi lưu vào `v1_opspam/`:
 
 | Tên trên Drive | Đổi tên thành | Kích thước (byte) |
