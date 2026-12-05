@@ -1,0 +1,21 @@
+{
+  "seed": 317,
+  "model": "LGBMClassifier(n_estimators=300, lr=0.05, num_leaves=31, subsample=0.8, colsample=0.8)",
+  "raw_t1": [
+    "txt_score"
+  ],
+  "raw_t2": [
+    "txt_score",
+    "text_wc_log",
+    "title_wc_log",
+    "title_missing",
+    "helpful_log",
+    "photos_log",
+    "helpful_missing"
+  ],
+  "n_dong_sinh": {
+    "eda": 6694,
+    "bt": 5880
+  },
+  "bootstrap": "run_contexts: B=2000, seed=317, ghép cặp"
+}
