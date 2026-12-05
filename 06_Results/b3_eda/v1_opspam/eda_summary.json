@@ -1,0 +1,453 @@
+{
+  "meta": {
+    "task": 12,
+    "nguoi_tao": "Lên",
+    "train_sha256": "6211af39f0e0df82083f68430678705a9f1fb92b445a073502f85e78495b620b",
+    "thu_vien": "Python 3.12.10, pandas 2.3.3, scikit-learn 1.6.1, matplotlib 3.11.2, nltk 3.10.3 (VADER)"
+  },
+  "eda_01": {
+    "hinh": "eda_01_label_distribution.png",
+    "dem": {
+      "Human_Authentic": {
+        "train": 479,
+        "val": 159,
+        "test": 158
+      },
+      "Human_Fake": {
+        "train": 480,
+        "val": 160,
+        "test": 160
+      },
+      "AI_Generated": {
+        "train": 14109,
+        "val": 3024,
+        "test": 3024
+      },
+      "S2_OR": {
+        "train": 14150,
+        "val": 3033,
+        "test": 3032
+      }
+    },
+    "tong": {
+      "train": 29218,
+      "val": 6376,
+      "test": 6374
+    },
+    "s1_theo_split": {
+      "train": 959,
+      "val": 319,
+      "test": 318
+    },
+    "khach_san_theo_split": {
+      "test": 4,
+      "train": 12,
+      "val": 4
+    },
+    "ty_le_s1_train": 0.032822232870148536
+  },
+  "eda_02": {
+    "hinh": "eda_02_length_s1.png",
+    "theo_o": {
+      "That_pos": {
+        "median": 106.5,
+        "p25": 77.75,
+        "p75": 147.5,
+        "p95": 237.5999999999998,
+        "max": 391,
+        "mean": 120.18
+      },
+      "Gia_pos": {
+        "median": 104.5,
+        "p25": 73.0,
+        "p75": 140.0,
+        "p95": 234.09999999999997,
+        "max": 407,
+        "mean": 115.15
+      },
+      "That_neg": {
+        "median": 161.0,
+        "p25": 115.5,
+        "p75": 218.5,
+        "p95": 380.59999999999997,
+        "max": 749,
+        "mean": 183.15
+      },
+      "Gia_neg": {
+        "median": 162.0,
+        "p25": 112.75,
+        "p75": 226.25,
+        "p95": 345.09999999999997,
+        "max": 555,
+        "mean": 177.76
+      }
+    },
+    "auc_do_dai_y_t2": 0.5103,
+    "chieu": "Thật dài hơn"
+  },
+  "eda_03": {
+    "hinh": "eda_03_length_sources.png",
+    "theo_tang": {
+      "Human_Authentic": {
+        "median": 130.0,
+        "p25": 89.0,
+        "p75": 182.0,
+        "p95": 315.69999999999976,
+        "max": 749,
+        "mean": 151.6
+      },
+      "Human_Fake": {
+        "median": 128.0,
+        "p25": 88.75,
+        "p75": 183.25,
+        "p95": 292.1999999999998,
+        "max": 555,
+        "mean": 146.46
+      },
+      "AI_Generated": {
+        "median": 35.0,
+        "p25": 19.0,
+        "p75": 76.0,
+        "p95": 210.59999999999854,
+        "max": 318,
+        "mean": 60.99
+      },
+      "S2_OR": {
+        "median": 43.0,
+        "p25": 23.0,
+        "p75": 93.0,
+        "p95": 261.0,
+        "max": 373,
+        "mean": 73.87
+      }
+    },
+    "tren_256": 0.03757957423506058,
+    "tren_512": 0.0001711273872270518,
+    "s1_tren_256": 0.09906152241918666
+  },
+  "eda_04": {
+    "hinh": "eda_04_log_odds.png",
+    "top_gia": [
+      {
+        "tu": "my",
+        "z": 12.0
+      },
+      {
+        "tu": "chicago",
+        "z": 9.79
+      },
+      {
+        "tu": "luxury",
+        "z": 5.28
+      },
+      {
+        "tu": "hotel",
+        "z": 4.97
+      },
+      {
+        "tu": "seemed",
+        "z": 4.96
+      },
+      {
+        "tu": "to",
+        "z": 4.81
+      },
+      {
+        "tu": "staying",
+        "z": 4.76
+      },
+      {
+        "tu": "wanted",
+        "z": 4.72
+      },
+      {
+        "tu": "their",
+        "z": 4.54
+      },
+      {
+        "tu": "luxurious",
+        "z": 4.38
+      },
+      {
+        "tu": "hilton",
+        "z": 4.3
+      },
+      {
+        "tu": "was",
+        "z": 4.25
+      },
+      {
+        "tu": "food",
+        "z": 4.2
+      },
+      {
+        "tu": "service",
+        "z": 4.13
+      },
+      {
+        "tu": "website",
+        "z": 4.06
+      }
+    ],
+    "top_that": [
+      {
+        "tu": "is",
+        "z": 7.64
+      },
+      {
+        "tu": "location",
+        "z": 6.88
+      },
+      {
+        "tu": "floor",
+        "z": 6.35
+      },
+      {
+        "tu": "small",
+        "z": 5.83
+      },
+      {
+        "tu": "great",
+        "z": 5.8
+      },
+      {
+        "tu": "michigan",
+        "z": 5.78
+      },
+      {
+        "tu": "on",
+        "z": 5.62
+      },
+      {
+        "tu": "no",
+        "z": 5.22
+      },
+      {
+        "tu": "walk",
+        "z": 5.2
+      },
+      {
+        "tu": "street",
+        "z": 4.89
+      },
+      {
+        "tu": "construction",
+        "z": 4.79
+      },
+      {
+        "tu": "quiet",
+        "z": 4.47
+      },
+      {
+        "tu": "old",
+        "z": 4.37
+      },
+      {
+        "tu": "line",
+        "z": 4.36
+      },
+      {
+        "tu": "elevators",
+        "z": 4.29
+      }
+    ],
+    "so_tu_z_tren_1_96": {
+      "Gia": 158,
+      "That": 179
+    },
+    "so_tu_xet": 1971,
+    "ten_rieng_trong_top_gia": [
+      "chicago",
+      "hilton"
+    ],
+    "ten_rieng_trong_top_that": []
+  },
+  "eda_05": {
+    "hinh": "eda_05_ott_signals.png",
+    "tin_hieu": {
+      "Ngôi 1 số ít": {
+        "Gia": 1.684,
+        "That": 0.922,
+        "p_mannwhitney": 1.394103472739987e-18
+      },
+      "Từ không gian": {
+        "Gia": 2.36,
+        "That": 3.75,
+        "p_mannwhitney": 3.3487950138820684e-22
+      },
+      "Ngữ cảnh ngoài lề": {
+        "Gia": 0.969,
+        "That": 0.617,
+        "p_mannwhitney": 0.0008828787985861394
+      },
+      "Từ cảm thán/tột bậc": {
+        "Gia": 1.009,
+        "That": 0.727,
+        "p_mannwhitney": 0.00012716128742674794
+      },
+      "Chữ số (chi tiết cụ thể)": {
+        "Gia": 0.754,
+        "That": 2.386,
+        "p_mannwhitney": 4.0259489373839645e-28
+      }
+    }
+  },
+  "eda_06": {
+    "hinh": "eda_06_hotels.png",
+    "so_khach_san": 12,
+    "khach_san_gia_dai_hon": 4,
+    "nhac_ten": {
+      "That": 0.4426,
+      "Gia": 0.6917
+    },
+    "median_min_max": [
+      107.0,
+      148.5
+    ]
+  },
+  "eda_07": {
+    "hinh": "eda_07_sentiment.png",
+    "theo_o": {
+      "That_pos": {
+        "median": 0.973,
+        "mean": 0.943
+      },
+      "Gia_pos": {
+        "median": 0.976,
+        "mean": 0.953
+      },
+      "That_neg": {
+        "median": 0.213,
+        "mean": 0.079
+      },
+      "Gia_neg": {
+        "median": -0.14,
+        "mean": -0.02
+      }
+    }
+  },
+  "eda_08": {
+    "hinh": "eda_08_similarity.png",
+    "median_cung_lop": 0.1559,
+    "median_khac_lop": 0.1394,
+    "max_toan_bo": 0.8373,
+    "so_cap_tren_0_9": 0,
+    "ty_le_lang_gieng_cung_lop": 0.6997
+  },
+  "eda_09": {
+    "hinh": "eda_09_missing.png",
+    "cot_thieu_theo_nguon": [
+      "rating",
+      "category_raw",
+      "polarity",
+      "ott_fold",
+      "y_t2",
+      "cluster_dup_id"
+    ],
+    "lech_trong_nguon_max": 0.0,
+    "bang": {
+      "source": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "benchmark": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "data_version": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "domain": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "rating": {
+        "Human_Authentic": 1.0,
+        "Human_Fake": 1.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "category_raw": {
+        "Human_Authentic": 1.0,
+        "Human_Fake": 1.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "entity": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "polarity": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 1.0,
+        "S2_OR": 1.0
+      },
+      "writer_type": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "ott_fold": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 1.0,
+        "S2_OR": 1.0
+      },
+      "label_raw": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "y_t1": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "y_t2": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 1.0,
+        "S2_OR": 1.0
+      },
+      "y_3lop": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 1.0
+      },
+      "cluster_dup_id": {
+        "Human_Authentic": 1.0,
+        "Human_Fake": 1.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "group_id": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      },
+      "fold": {
+        "Human_Authentic": 0.0,
+        "Human_Fake": 0.0,
+        "AI_Generated": 0.0,
+        "S2_OR": 0.0
+      }
+    }
+  }
+}
