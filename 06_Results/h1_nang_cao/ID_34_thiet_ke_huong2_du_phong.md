@@ -1,5 +1,7 @@
 # Ghi chú thiết kế Hướng 2 dự phòng — Task `[34]` (Mục 9.4)
 
+> **Lưu ý phạm vi:** Tài liệu và số liệu trong file này là kết quả **`pilot / khung dự phòng`** của Task `[34]` (chạy thử 2 epoch, `seed = 317`), **chưa phải kết quả Hướng 2 chính thức** và **không đưa vào `so_lieu_chot.json`**.
+
 - **Mã công việc:** `[34]` (Tuần **T3**, Kế hoạch tổng thể: Mục `9.4`)
 - **Người phụ trách:** Vũ Đình Hải
 - **Phụ thuộc:** Task `23` (kiến trúc Transformer Tầng 2 đã chốt), Task `12` (EDA `tien_xu_ly.csv`, `tu_dien_du_lieu.csv`), Task `14` (`ID_14_baseline_t2.md`)
