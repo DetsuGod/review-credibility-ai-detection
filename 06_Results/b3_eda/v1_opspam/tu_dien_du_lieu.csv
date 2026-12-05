@@ -2,7 +2,7 @@ cot,kieu,loai,y_nghia,nguon,thieu_S1,thieu_S2,loai_thieu,vi_du,vai_tro_mo_hinh,l
 review_id,object,structured,"Khoá dòng; S1_<cực tính>_<d/t>_<khách sạn>_<số>, S2_...",Dẫn xuất,0.0,0.0,không thiếu,S1_neg_d_affinia_1,ky_thuat,Khoá dòng
 source,object,structured,"Nguồn: S1 = OpSpam, S2 = AI vs Human (Salminen)",Dẫn xuất,0.0,0.0,không thiếu,S1,cam,"S1/S2: lớp AI chỉ ở S2 nên dùng là học nguồn (s_leak AUC 1,0)"
 benchmark,object,structured,Tên benchmark: opspam / s2,Dẫn xuất,0.0,0.0,không thiếu,opspam,cam,Trùng nghĩa với nguồn
-data_version,object,structured,Phiên bản dữ liệu (v1-opspam),Dẫn xuất,0.0,0.0,không thiếu,v1-opspam,ky_thuat,"Phiên bản dữ liệu, hằng số"
+data_version,object,structured,Phiên bản dữ liệu: v1-opspam = S1 OpSpam + S2 (không phải chỉ OpSpam; 'opspam' là benchmark Tầng 2 ghép với S2),Dẫn xuất,0.0,0.0,không thiếu,v1-opspam,ky_thuat,"Phiên bản dữ liệu, hằng số"
 domain,object,structured,Lĩnh vực: hotel (S1) / product (S2),Dẫn xuất,0.0,0.0,không thiếu,hotel,cam,"hotel/product: lộ nguồn (s_leak AUC 1,0)"
 text,object,unstructured,Nội dung review,"S1, S2",0.0,0.0,không thiếu,Affinia Chicago is one of the worst hotels I have ever staye,dau_vao,"Nội dung review, đầu vào duy nhất của cả hai tầng"
 rating,Int64,structured,Số sao 1–5,S2,1.0,0.0,theo nguồn (cấu trúc),5,cam,OpSpam không có rating: thiếu = S1

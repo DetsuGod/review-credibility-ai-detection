@@ -63,7 +63,7 @@ DICT_META = {
     "review_id": ("Khoá dòng; S1_<cực tính>_<d/t>_<khách sạn>_<số>, S2_...", "structured", "Dẫn xuất"),
     "source": ("Nguồn: S1 = OpSpam, S2 = AI vs Human (Salminen)", "structured", "Dẫn xuất"),
     "benchmark": ("Tên benchmark: opspam / s2", "structured", "Dẫn xuất"),
-    "data_version": ("Phiên bản dữ liệu (v1-opspam)", "structured", "Dẫn xuất"),
+    "data_version": ("Phiên bản dữ liệu: v1-opspam = S1 OpSpam + S2 (không phải chỉ OpSpam; 'opspam' là benchmark Tầng 2 ghép với S2)", "structured", "Dẫn xuất"),
     "domain": ("Lĩnh vực: hotel (S1) / product (S2)", "structured", "Dẫn xuất"),
     "text": ("Nội dung review", "unstructured", "S1, S2"),
     "rating": ("Số sao 1–5", "structured", "S2"),
