@@ -2,6 +2,11 @@
 
 > Tài liệu nội bộ. Quy tắc chung đầy đủ ở `README.md`. ID khớp 1–1 với sheet **Công việc theo tuần** trong `08_QuanLyNhom/PhanCong/PhanCong_DS317_Nhom4.xlsx` và với plan `KE_HOACH_DO_AN_DS317.md`. Khi đổi task, sửa plan + bảng phân công rồi sinh lại file này; không sửa tay riêng file này.
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Ngày 05/12/2026 Lên đề xuất thay S1 (Hollenbeck/He et al.) bằng **OpSpam v1.4** (Ott et al. 2011, 2013; 1.600 review khách sạn, nhãn vàng ở mức từng review); thay bằng **Deception** (Li et al. 2014) nếu nhận được trước khi khoá split. S2 (Salminen 2022) và Tầng 1 giữ nguyên.
+> - Các khối có nhãn trên trong file này **thay thế** phần tương ứng của task. Phần gốc giữ lại để đối chiếu.
+> - Kế hoạch tổng: `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`. Quy định: `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu".
+> - **Chưa đồng bộ:** plan `KE_HOACH_DO_AN_DS317.md` (mục 3, 5, 7, 8, 10, 12, 16) và sheet `PhanCong_DS317_Nhom4.xlsx`. Khi Kiệt duyệt, Kiệt sửa hai file đó rồi bỏ nhãn "chờ duyệt" ở đây.
+
 ## Cách dùng
 
 - Tìm việc của mình ở **mục 1** (theo người), rồi đọc chi tiết ở **mục 3** (theo tuần).
@@ -12,7 +17,7 @@
 
 ## Quy tắc chung (áp dụng cho mọi ID, xem plan mục 16)
 
-1. Đọc dữ liệu chỉ qua `load_split(name)`; **không chia lại tập** sau task 11.
+1. Đọc dữ liệu chỉ qua `load_split(name)`; **không chia lại tập** sau task 11. Ngoại lệ duy nhất: đổi bộ dữ liệu đã được Kiệt duyệt theo `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu" (chia lại đúng 1 lần, khoá hash mới).
 2. Mọi đặc trưng hoặc mô hình có học tham số chỉ fit trên train (OOF theo cột `fold`). Chọn mô hình, siêu tham số, τ trên OOF/val.
 3. **Không ai mở test**, trừ Lâm ở task 51, đúng 1 lần.
 4. Mỗi con số và mỗi lượt huấn luyện có **notebook chạy hết, giữ nguyên output**; huấn luyện lưu checkpoint định kỳ + tốt nhất, khoá SHA-256 vào `05_Model/checkpoint_lock.json`.
@@ -68,6 +73,14 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 
 #### [2] Tải 2 nguồn thô (S1 Amazon labelled, S2 Salminen 2022); kiểm tra giấy phép và nguồn gốc nhãn Giả của S1; đếm lại số dòng/cột
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1–4 như sau.
+> 1. **S1 mới = OpSpam v1.4.** Tải `op_spam_v1.4.zip` từ bản lưu Internet Archive của trang tác giả (`myleott.com`, trang gốc đã 404). Đã tải: `04_Data/raw/ott_opspam_v1.4/`, SHA-256 `e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa`, giấy phép CC BY-NC-SA 3.0 (file `LICENSE` trong zip). Bản Kaggle `deceptive-opinion.csv` chỉ dùng đối chiếu (1.600/1.600 dòng khớp sau chuẩn hoá chữ–số), không làm nguồn chính.
+> 2. **Deception (Li et al. 2014)** chỉ cấp theo yêu cầu: Lên gửi email xin tác giả đầu (Jiwei Li). Nhận được trước task 11 thì thay OpSpam. **Không** dùng cả hai làm hai nguồn vì phần khách sạn của Deception chính là OpSpam.
+> 3. **S2 giữ nguyên**: link, giấy phép, SHA-256 như `NGUON.md` hiện tại.
+> 4. **Notebook `00_kiem_tra_du_lieu_tho.ipynb`** đếm: 2 cực tính × 2 lớp × 5 fold × 20 khách sạn (mỗi khách sạn đúng 20 review mỗi ô); 4 văn bản trùng chính xác (đều ở ô tiêu cực–thật, cùng khách sạn: monaco 17/20, affinia 14/19, omni 10/13, omni 5/9).
+> 5. **Đoạn kết luận về nhãn** (thay bước 4 cũ về VP): Giả = review do người trên Amazon Mechanical Turk viết theo yêu cầu; Thật = review 5 sao trên TripAdvisor (tích cực, Ott 2011) và review 1–2 sao từ nhiều trang đặt phòng (tiêu cực, Ott 2013). Nhãn ở mức từng review, đúng bài toán. Ghi giới hạn: dữ liệu dàn dựng, chỉ khách sạn Chicago, tỷ lệ 50/50 khác thực tế.
+> - **Xong khi:** `NGUON.md` mới có SHA-256 và giấy phép của OpSpam và S2; notebook 00 có output; có đoạn kết luận nhãn; đã gửi email xin Deception.
+
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 04_Data/raw/NGUON.md + SHA-256 file thô
 - **Mục plan:** 3.1
@@ -93,6 +106,8 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 - **Lưu ý:** Nếu nhãn S1 suy ra từ VP: báo cả nhóm ngay, vì Tầng 2 phải luôn báo cáo bản chỉ văn bản (mục 3.1).
 
 #### [3] Tạo repo GitHub riêng tư và thư mục Drive; đẩy cây thư mục; dựng khung src/ (paths, config, logger), requirements.txt, .gitignore; mời cả nhóm
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Kiệt quyết định giữ repo và Drive hiện tại hay tạo mới (xem kế hoạch mục 3). Nếu giữ: gắn tag `v0-s1-hollenbeck` ở `main` trước khi dọn, mở PR dọn artifact S1 cũ theo quy tắc đổi tên (mục 13 của CONTRIBUTION). Trên Drive: thêm `04_Data/raw/ott_opspam_v1.4/`, chuyển dữ liệu S1 cũ vào thư mục `_v0_s1_hollenbeck/`, không xoá.
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** Repo GitHub; Drive; 03_SourceCode/src/
@@ -121,6 +136,8 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 - **Xong khi:** Cả nhóm clone được; cài `requirements.txt` không lỗi; lệnh import `src.paths` in đúng đường dẫn.
 
 #### [4] Điền ≥ 3 bài vào Plan.xlsx (nguồn dữ liệu S1/S2, CLDL)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bài nguồn S1 cũ bằng Ott et al. (2011, ACL), Ott et al. (2013, NAACL) và Li et al. (2014, ACL). Giữ Salminen et al. (2022) và bài CLDL.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** BaiTap/01_KhaoSatTongQuan/Plan.xlsx
@@ -188,6 +205,8 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 
 #### [9] Khung Thuyết minh 13 mục; chốt ngày báo cáo chính thức
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Phần dữ liệu của Thuyết minh: S1 = OpSpam (khách sạn, nhãn vàng từng review); bỏ VP, rating, ngày, sản phẩm khỏi mô tả S1; nêu giới hạn lệch lĩnh vực (lớp AI là sản phẩm Amazon).
+
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 08_QuanLyNhom/ThuyetMinh/ (bản khung)
 - **Mục plan:** 2, 13 (BT 4)
@@ -208,6 +227,15 @@ Mốc nghiệm thu: *Cây thư mục và repo; dữ liệu thô có hash*
 Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val*
 
 #### [10] build_dataset: lược đồ hợp nhất, khử trùng (chính xác + gần trùng), audit rò lối tắt (s_leak)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1, 2, 4, 5:
+> 1. **Đọc**: duyệt 1.600 file `.txt` (cấu trúc `<cực tính>/<lớp>/fold<k>/<d|t>_<khách sạn>_<số>.txt`), kiểm SHA-256 file zip khớp `NGUON.md`.
+> 2. **Lược đồ hợp nhất mới**: `review_id`, `text`, `source` (S1/S2), `domain` (hotel/product), `polarity` (pos/neg, chỉ S1), `entity` (tên khách sạn cho S1; category cho S2), `writer_type` (turker/customer cho S1; nhân viên nếu dùng Deception), `ott_fold` (1–5, chỉ S1), các cột S2 giữ nguyên. S1 để trống rating, VP, ngày, sản phẩm.
+> 3. **Hợp lệ**: đủ 1.600 file, mỗi ô khách sạn × cực tính × lớp đúng 20; văn bản UTF-8 không rỗng.
+> 4. **Khử trùng**: bỏ bản sau trong 4 cặp trùng chính xác (còn 1.596 dòng S1); gần trùng MinHash như cũ, trong S1 và giữa S1–S2.
+> 5. **Nhãn**: `y_t2` = Giả (MTurk) / Thật (customer) cho S1; `y_t1` = Người cho S1; `y_3lop` cho S1 và S2-CG như cũ.
+> 6. **`s_leak` mới**: thêm `domain`, `polarity`, `entity`, độ dài, dấu câu cuối, xuống dòng, số câu. Đo cả đoán `y_t1`, `source` (lường trước `domain` ≈ 1, tức lối tắt lĩnh vực ở tập 3 lớp) và đoán `y_t2` trong S1.
+> - **Xong khi:** chạy 2 lần cùng hash; `dataset_t10.parquet` mới; log hợp lệ, log trùng, `s_leak.csv` mới.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** scripts/00_build_dataset.py; bảng s_leak
@@ -240,6 +268,16 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [11] Chia tập 1 lần (70/15/15, nhóm theo sản phẩm / cụm gần trùng, seed 317) và khoá hash
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1–4:
+> 1. **Phần S1**: nhóm theo `entity` (20 khách sạn), phân tầng theo `y_t2` × `polarity`. Mỗi khách sạn có đúng 20 review mỗi ô nên mọi cách chia theo khách sạn đều cân bằng nhãn (PSI nhãn = 0, trừ 4 dòng đã khử trùng).
+>    - Phương án A (đúng plan): 70/15/15 = 14/3/3 khách sạn, khoảng 1.120/240/240 dòng.
+>    - Phương án B: 60/20/20 = 12/4/4 khách sạn, val và test mỗi tập đúng 1 fold Ott (320 dòng), so được trực tiếp với cách chia của Ott. **Kiệt chốt A hay B.**
+> 2. **Phần S2**: giữ nguyên `split` và `fold` hiện có theo `review_id` (lấy từ `04_Data/processed/` bản cũ) để không phải làm lại các task Tầng 1 chỉ dùng S2. Nếu Kiệt muốn chia lại cả S2 thì ghi rõ trong nhật ký thay đổi.
+> 3. **Fold OOF trong train (S1)**: 5 fold theo khách sạn; giữ cột `ott_fold` để đối chiếu.
+> 4. **Kiểm tra**: 0 khách sạn nằm ở 2 tập; 0 văn bản trùng giữa các tập; PSI độ dài < 0,1.
+> 5. **Khoá hash**: `HASHES.json` cũ chuyển thành `HASHES__v0-s1-hollenbeck.json`; file split cũ đổi tên theo quy tắc mục 13, **không mở** `test.parquet` cũ hay mới.
+> - **Xong khi:** split mới có hash; `load_split` đọc được; `pytest` xanh. Từ đây không đổi bộ dữ liệu nữa.
+
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 04_Data/processed/ + HASHES.json
 - **Mục plan:** 3.5
@@ -268,6 +306,18 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [12] Từ điển dữ liệu; EDA ≥ 8 hình, mỗi hình có câu hỏi, số liệu, nhận định nghiệp vụ, hành động
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Danh sách hình mới (≥ 8, chỉ train trừ hình 1):
+> 1. Nhãn theo split × nguồn.
+> 2. Độ dài theo `y_t2` × `polarity`.
+> 3. Độ dài S1 so với S2 (minh hoạ lệch lĩnh vực).
+> 4. Từ phân biệt Thật/Giả (log-odds có tiên nghiệm).
+> 5. Đại từ ngôi 1, từ chỉ không gian và chi tiết cụ thể theo nhãn (tín hiệu Ott 2011 nêu).
+> 6. Theo khách sạn: độ dài và từ đặc trưng.
+> 7. Cảm xúc (lexicon) theo `polarity` × nhãn.
+> 8. Phân bố độ giống gần trùng trong và giữa lớp.
+> 9. Tỷ lệ thiếu theo cột × tầng (lược đồ mới).
+> - Từ điển dữ liệu theo lược đồ mới. Bảng tiền xử lý bỏ các dòng về VP, rating, ngày của S1 cũ.
+
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 06_Results/b3_eda/
 - **Mục plan:** 3.7, 3 (PDF Bước 3)
@@ -288,6 +338,8 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 - **Xong khi:** `06_Results/b3_eda/` có từ điển, 8 hình kèm nhận định, bảng tiền xử lý.
 
 #### [13] Harness đánh giá dùng chung, xong đầu tuần (độ đo, bootstrap theo nhóm, nhật ký); baseline Tầng 1 trên val
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Harness giữ nguyên. Bootstrap theo nhóm: S1 nhóm theo `entity` (khách sạn). Baseline Tầng 1 chạy lại trên split mới (lớp Người lấy theo quyết định ở kế hoạch mục 1.1: mặc định chỉ S2-OR).
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** src/eval/; nhật ký thực nghiệm
@@ -311,6 +363,11 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 - **Xong khi:** Khánh gọi được harness; baseline Tầng 1 có số val, file OOF và 1 dòng nhật ký.
 
 #### [14] Chạy 2 baseline Tầng 2 trên val (quy tắc hiện trạng, mô hình đơn giản)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1–2:
+> 1. **Baseline nghiệp vụ** (VP không còn): DummyClassifier (đa số và ngẫu nhiên phân tầng) và một quy tắc một đặc trưng chọn ngưỡng trên train (ví dụ độ dài hoặc tỷ lệ đại từ ngôi 1).
+> 2. **Mô hình đơn giản**: TF-IDF + LR (a) chỉ văn bản; (b) văn bản + `polarity`. Bản "văn bản + rating + VP" bỏ.
+> - **Xong khi:** 3 kết quả val (quy tắc, LR a, LR b) trong nhật ký, có file OOF.
 
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Số val trong nhật ký thực nghiệm
@@ -389,6 +446,8 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [18] Đề xuất ngưỡng chấp nhận từ số val của baseline 2 tầng; ghi vào PRE_REGISTRATION
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Đặt lại KPI-01…04 và α theo số baseline mới (task 13, 14 chạy lại). Mức tham khảo đã công bố trên OpSpam: Accuracy 94–96%, F1 94–95% (Mohawesh et al. 2024, chia 80/20). Ngưỡng phải ghi vào PRE_REGISTRATION trước khi chạy mô hình chính.
+
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/PRE_REGISTRATION.md (ngưỡng)
 - **Mục plan:** 10.2
@@ -407,6 +466,8 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [19] Khảo sát toàn bộ phương pháp làm giàu trong slide (2 chiều ngang/dọc) và ≥ 12 công trình khoa học; lập bảng ngữ cảnh, rủi ro rò rỉ
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Cột "dùng được với S1/S2 mới" đánh giá lại: loại các ứng viên cần sản phẩm, người viết, ngày, rating ở S1.
+
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** `06_Results/h1_nang_cao/khao_sat_lam_giau.md`
 - **Mục plan:** 9.2
@@ -423,6 +484,8 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 - **Xong khi:** Đủ 2 phần (khung phương pháp slide theo 2 chiều + ≥ 12 công trình), mỗi dòng có đánh giá dùng được với S1/S2 và tác động Tầng 1.
 
 #### [20] Thuyết minh v1 (cả nhóm góp); duyệt ngưỡng chấp nhận do Lâm đề xuất; nộp cô
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thuyết minh v1 dùng mô tả dữ liệu mới và ngưỡng mới (task 18 làm lại).
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 08_QuanLyNhom/ThuyetMinh/ (v1)
@@ -445,6 +508,13 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi tầng có số val*
 
 #### [21] Bước 4: bộ rule, 6 khía cạnh ở mức hạt (Accuracy = 1 − tỷ lệ nghi sai nhãn, confident learning trên OOF baseline), 4 cách cải thiện, đo trước/sau, AccTEMPO
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1, 3, 4:
+> 1. **Bộ quy tắc**: bỏ các quy tắc gắn S1 cũ (5 sao, ngày, VP, thiếu tiêu đề sản phẩm). Thêm: độ dài ≥ 150 ký tự (tiêu chí chọn của Ott), cân bằng 20/ô khách sạn, trùng chính xác và gần trùng, ký tự lạ.
+> 2. **Timeliness**: S1 không có ngày review; dùng năm thu thập (2011, 2013) ở mức nguồn và ghi rõ giới hạn.
+> 3. **Accuracy**: confident learning trên OOF baseline Tầng 2 mới (task 14).
+> 4. **4 cải thiện**: chuẩn hoá văn bản; khử trùng chính xác; khử gần trùng; điền khuyết cột S2 (thay cho điền khuyết VP).
+> 5. **AccTEMPO**: giữ phương án tiền tố văn bản 25/50/75/100%.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 06_Results/b4_cldl/
@@ -477,6 +547,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 
 #### [22] Chốt danh sách phương pháp Tầng 2 nhánh ML/DL (bảng 6.2); bắt đầu tái lập; viết phiếu tái lập
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Phần tái lập trên Ott đã làm ở task 22 dùng lại được và nay trùng dữ liệu chính của đồ án. Chạy lại trên split mới để có số val.
+
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Bảng 6.2; phieu_tai_lap/
 - **Mục plan:** 6.1, 6.2
@@ -492,6 +564,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 - **Xong khi:** Bảng 6.2 phần ML/DL đã chốt; mỗi phương pháp có phiếu tái lập.
 
 #### [23] Chốt danh sách phương pháp Tầng 2 nhánh Transformer/LLM (bảng 6.2); bắt đầu tái lập; viết phiếu tái lập
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Như task 22: đối chiếu bài gốc trên OpSpam là thí nghiệm chính.
 
 - **Người phụ trách:** Hải
 - **Sản phẩm / minh chứng:** Bảng 6.2; phieu_tai_lap/
@@ -510,6 +584,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 
 #### [24] Chốt danh sách Tầng 1 (bảng 6.3); chạy lại bản giữ họ cổ điển/ML trên split mới; bổ sung họ còn thiếu
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Lớp Người của Tầng 1 theo kế hoạch mục 1.1 (mặc định chỉ S2-OR). Nếu phần S2 của split giữ nguyên (task 11 bước 2) thì chỉ chạy lại những mô hình từng dùng S1 cũ trong lớp Người.
+
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** Bảng 6.3; phieu_tai_lap/
 - **Mục plan:** 6.3
@@ -527,6 +603,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 - **Lưu ý:** Nếu dùng detector zero-shot bằng GPT-2 thì ghi rõ là chấm "hộp trắng", vì lớp AI do GPT-2 sinh.
 
 #### [25] Chạy lại các bản tái lập Tầng 1 họ Transformer (DeBERTa, DistilBERT, CoCoDet) trên split mới; bổ sung họ LLM nếu Lâm chốt
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Như task 24.
 
 - **Người phụ trách:** Hải
 - **Sản phẩm / minh chứng:** phieu_tai_lap/; nhật ký thực nghiệm
@@ -548,6 +626,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 
 #### [26] Pipeline 2 tầng v0
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Tầng 2 bản chỉ văn bản trở thành bản chính (S1 mới không có metadata). Báo Macro-F1 3 lớp kèm cảnh báo lệch lĩnh vực.
+
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** src/pipeline/
 - **Mục plan:** 2.3, 4
@@ -565,6 +645,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 - **Xong khi:** Pipeline v0 chạy end-to-end trên val, ra nhãn 3 lớp, có 1 dòng nhật ký.
 
 #### [27] Bước 2: sơ đồ 7 thành phần + bảng công nghệ, chọn Delta, star schema, KPI
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Star schema: `dim_product` đổi thành `dim_entity` (khách sạn hoặc sản phẩm), thêm `dim_domain`, `dim_polarity`; `dim_time` chỉ là thời điểm chấm. KPI theo baseline mới.
 
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** 06_Results/b2_kien_truc_bi/
@@ -588,6 +670,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 
 #### [28] Shortlist ứng viên làm giàu kèm lập luận; thiết kế cổng G1–G4 và các đối chứng; viết vào PRE_REGISTRATION
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Bỏ ứng viên dựa trên sản phẩm, hành vi người viết, ngày, rating. Giữ ứng viên văn bản.
+
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 06_Results/PRE_REGISTRATION.md (phần Hướng 1)
 - **Mục plan:** 9.1–9.3
@@ -610,6 +694,8 @@ Mốc nghiệm thu: *Báo cáo CLDL trước/sau; ≥ 3 phương pháp mỗi t�
 Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng so sánh val*
 
 #### [29] Gom cụm và ngoại lai (≥ 3 thuật toán mỗi loại), khung 5 tiêu chí, đánh giá 4 góc; bàn giao kết quả cụm (OOF) cho Kiệt
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chạy lại trên split mới. IQR trên độ dài thay cho độ lệch rating. Đánh giá bên ngoài thêm theo khách sạn và cực tính. Bàn giao `cluster_oof.parquet` mới; file cũ đổi tên theo quy tắc mục 13.
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 06_Results/b5_phan_tich_lam_giau/
@@ -641,6 +727,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 
 #### [30] Đặc trưng làm giàu E_Nhóm và E_HQ (tính OOF)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** E_Nhóm làm lại từ cụm mới. E_HQ (hồi quy rating) không làm được trên S1 vì không có rating: bỏ, hoặc thay bằng hồi quy cực tính (p̂ dự đoán `polarity` từ văn bản, phần dư |polarity − p̂|, tính OOF). **Kiệt chốt.**
+
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 04_Data/enriched/
 - **Mục plan:** 8.2
@@ -665,6 +753,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 
 #### [31] Thử nhanh các ứng viên làm giàu do Kiệt đề xuất; sinh dữ liệu dọc qua cổng G2
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chỉ còn ứng viên dựa trên văn bản. Thử nhanh lại trên split mới sau khi task 28 sửa shortlist.
+
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/
 - **Mục plan:** 9.2, 9.3, 9.5
@@ -686,6 +776,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 
 #### [32] Tái lập xong phương pháp Tầng 2 nhánh ML/DL; tinh chỉnh (Optuna)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chạy lại trên split mới. Thêm bảng đối chiếu bài báo: 5-fold theo `ott_fold` **chỉ trong train + val** (không dùng khách sạn của test), ghi rõ khác thiết lập 80/20 của bài báo.
+
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Phiếu tái lập; nhật ký thực nghiệm
 - **Mục plan:** 6.1, 10.4
@@ -704,6 +796,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 - **Xong khi:** Phiếu tái lập hoàn chỉnh; số val, OOF, mô hình khoá hash.
 
 #### [33] Tái lập xong phương pháp Tầng 2 nhánh Transformer/LLM; tinh chỉnh
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Như task 32.
 
 - **Người phụ trách:** Hải
 - **Sản phẩm / minh chứng:** Phiếu tái lập; nhật ký thực nghiệm
@@ -724,6 +818,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 
 #### [34] Dựng khung Hướng 2 dự phòng
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Khung Hướng 2 giữ nguyên; chạy lại trên S1 mới. Ý tưởng "tiên nghiệm theo ô VP × rating" không còn dùng được.
+
 - **Người phụ trách:** Hải
 - **Sản phẩm / minh chứng:** Ghi chú thiết kế Hướng 2
 - **Mục plan:** 9.4
@@ -738,6 +834,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 - **Xong khi:** Ghi chú thiết kế + 1 lượt chạy thử có notebook.
 
 #### [35] Xong các phương pháp Tầng 1 bổ sung; chọn τ trên OOF; so sánh phẳng và 2 tầng
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chọn τ trên OOF mới. So sánh phẳng và 2 tầng kèm cảnh báo lệch lĩnh vực.
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/b6_mo_hinh/
@@ -757,6 +855,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 - **Xong khi:** Bảng so sánh val mỗi tầng ≥ 4 họ phương pháp (mốc M-SOTA); τ đã chọn; 2 bảng so sánh.
 
 #### [36] Chốt E1, E2 kèm giả thuyết cơ chế, ghi vào PRE_REGISTRATION trước khi chạy
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chốt lại E1, E2 sau task 31 mới. Giả thuyết theo ô VP × rating đổi sang ô `polarity` × độ dài.
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** PRE_REGISTRATION.md
@@ -778,6 +878,8 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
 Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 
 #### [37] 4 ngữ cảnh phần Cơ bản D0–D3 (5 seed, val); kết luận làm giàu có ích hay không
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Làm lại D0–D3 với E_Nhóm mới và E_HQ theo quyết định ở task 30. Metadata Tầng 2 chỉ còn `polarity`.
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** b5_phan_tich_lam_giau/raw_vs_enriched
@@ -801,6 +903,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 - **Xong khi:** `b5_phan_tich_lam_giau/raw_vs_enriched` có bảng 4 ngữ cảnh × 2 mô hình và đoạn kết luận.
 
 #### [38] Tăng cường không cổng; H0–H3 (5 seed, val) qua cổng G1–G4; đối chứng xáo trộn và nhân bản
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Chạy lại sau khi Kiệt chốt lại E1, E2 (task 36). Nếu vẫn không chốt được thì giữ khung thu gọn đã làm (nhánh có cổng = H0 Raw).
 
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/
@@ -826,6 +930,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 
 #### [39] 5 seed cho ứng viên top-2 Tầng 2 thuộc nhánh ML/DL
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Như task 32: chạy lại 5 seed trên split mới.
+
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Bảng ổn định 5 seed
 - **Mục plan:** 10.4
@@ -843,6 +949,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 
 #### [40] 5 seed cho ứng viên top-2 Tầng 2 thuộc nhánh Transformer/LLM
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Như task 39.
+
 - **Người phụ trách:** Hải
 - **Sản phẩm / minh chứng:** Bảng ổn định 5 seed
 - **Mục plan:** 10.4
@@ -855,6 +963,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 - **Xong khi:** Bảng ổn định 5 seed cho top-2 nhánh Transformer/LLM.
 
 #### [41] 5 seed cho top-2 Tầng 1; pipeline cuối v1
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Pipeline cuối v1 dùng Tầng 2 chỉ văn bản (+ `polarity` nếu task 14 cho thấy có ích).
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** Bảng ổn định 5 seed; pipeline v1
@@ -873,6 +983,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 - **Xong khi:** Bảng ổn định Tầng 1; pipeline v1 chạy được trên val, checkpoint đã khoá.
 
 #### [42] Demo Giai đoạn A: chức năng A1–A6
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** A1 nhập văn bản (+ cực tính tuỳ chọn); bỏ rating, VP, tiêu đề, sản phẩm. Dữ liệu mẫu lấy từ val mới.
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 03_SourceCode/demo/
@@ -896,6 +1008,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 
 #### [43] Dashboard BI v1 (KPI + trang BI CLDL, dùng hàm tính CLDL của Lên)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Trang BI theo các chiều mới (lĩnh vực, khách sạn, cực tính, nguồn, nhãn).
+
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** Trang BI trong demo
 - **Mục plan:** 12.4, 7, 11.3
@@ -911,6 +1025,8 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 - **Xong khi:** Trang BI v1 hiển thị KPI và CLDL từ dữ liệu thật.
 
 #### [44] Viết Ch.2 (công trình liên quan, lý thuyết làm giàu); chuẩn bị khung phân tích vì sao
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Ch.2 thêm Ott 2011, Ott 2013, Li 2014 và các bài dùng OpSpam/Deception (Mohawesh et al. 2021, 2024).
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 01_BaoCao/chuong/C2
@@ -932,6 +1048,8 @@ Mốc nghiệm thu: *PRE_REGISTRATION có hash; demo A7*
 
 #### [45] Phân tích lỗi trên val và giải thích mô hình (mỗi người phần mình)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Phân tích lỗi theo `polarity`, khách sạn, độ dài thay cho ô VP × rating và category.
+
 - **Người phụ trách:** Cả nhóm
 - **Sản phẩm / minh chứng:** 06_Results/b7_danh_gia/
 - **Mục plan:** 10.4
@@ -950,6 +1068,8 @@ Mốc nghiệm thu: *PRE_REGISTRATION có hash; demo A7*
 - **Xong khi:** `b7_danh_gia/` có phân tích lỗi cho Tầng 1, Tầng 2 và pipeline.
 
 #### [46] Bước 8: kế hoạch giám sát mô hình, ≥ 4 chế độ lỗi kèm hành động khắc phục, cơ chế huấn luyện lại; trang Giám sát trên demo (PSI, cảnh báo)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Bỏ PSI theo thời gian (S1 không có ngày); dùng PSI theo lô giả lập và theo khách sạn. Thêm chế độ lỗi "lệch lĩnh vực" (review ngoài khách sạn).
 
 - **Người phụ trách:** Khánh
 - **Sản phẩm / minh chứng:** 06_Results/b8_giam_sat/; trang Giám sát
@@ -970,6 +1090,8 @@ Mốc nghiệm thu: *PRE_REGISTRATION có hash; demo A7*
 - **Xong khi:** `b8_giam_sat/` đủ 3 phần; trang Giám sát chạy trên lô tải lên.
 
 #### [47] Giá trị nghiệp vụ: quy đổi kết quả ra chi phí kiểm duyệt, số review giả bắt được, tỷ lệ buộc tội oan
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Tỷ lệ Giả 50% của OpSpam khác thực tế: quy đổi theo tỷ lệ giả định (ví dụ 5%, 10%, 15%) và ghi rõ giả định. Bỏ quy tắc VP = N làm mốc so sánh; dùng baseline mới của task 14.
 
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/b7_danh_gia/
@@ -1003,6 +1125,8 @@ Mốc nghiệm thu: *PRE_REGISTRATION có hash; demo A7*
 - **Xong khi:** A7 đạt: tải CSV lên là thấy điểm CLDL, PSI, trước/sau.
 
 #### [49] Kiểm chứng giả thuyết cơ chế trên kết quả của Lên (lợi ở đâu, vì sao)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Tách Δ theo `polarity`, độ dài, loại lỗi thay cho ô VP × rating.
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/phan_tich_vi_sao
@@ -1046,6 +1170,8 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 
 #### [51] Chạy 90_final_test.py đúng 1 lần; tạo so_lieu_chot.json; ghi TEST_ACCESS_LOG
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Test là split mới (task 11 làm lại). Test cũ đã nghỉ hưu, không mở.
+
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 06_Results/so_lieu_chot.json
 - **Mục plan:** 10.5
@@ -1065,6 +1191,8 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 
 #### [52] Demo A5 khớp 100% số liệu chốt; đạt A1–A9; Giai đoạn B (giao diện)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Số liệu chốt lấy từ lần chạy trên dữ liệu mới.
+
 - **Người phụ trách:** Lâm
 - **Sản phẩm / minh chứng:** 03_SourceCode/demo/
 - **Mục plan:** 11.3
@@ -1082,6 +1210,8 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 
 #### [53] Trang Làm giàu trên demo, cả Bước 5 (4 ngữ cảnh) và Hướng 1 (Raw và có làm giàu, trạng thái cổng)
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Đổi nguồn số liệu sang kết quả task 37, 38 chạy lại trên S1 mới.
+
 - **Người phụ trách:** Lên
 - **Sản phẩm / minh chứng:** 03_SourceCode/demo/
 - **Mục plan:** 11.3, 8.2, 9.4
@@ -1098,6 +1228,8 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 
 #### [54] Bàn giao bảng kết quả Bước 5 cho Lên đưa lên trang Làm giàu; viết nội dung diễn giải
 
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Bảng Bước 5 lấy từ task 37 chạy lại.
+
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** Bảng kết quả Bước 5; văn bản diễn giải
 - **Mục plan:** 8.2
@@ -1111,6 +1243,8 @@ Mốc nghiệm thu: *Số liệu chốt; demo A1–A9 đạt*
 - **Xong khi:** Lên nhận được bảng và văn bản, dán thẳng vào trang.
 
 #### [55] Sinh bảng/hình từ số liệu chốt; viết chương báo cáo phần mình (xem sheet Báo cáo & Slide)
+
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Không trộn số của S1 cũ với S1 mới. Nếu nhắc kết quả cũ thì đặt trong mục riêng "bản S1 cũ (Hollenbeck)" và ghi rõ lý do đổi.
 
 - **Người phụ trách:** Cả nhóm
 - **Sản phẩm / minh chứng:** 01_BaoCao/chuong/
