@@ -19,6 +19,13 @@ import pandas as pd
 
 from src.paths import RAW_DATA
 
+# S1a mới (task 2, đổi dữ liệu T2 — chờ Kiệt duyệt): OpSpam v1.4 (Ott et al. 2011, 2013),
+# CC BY-NC-SA 3.0. Thư mục giải nén từ op_spam_v1.4.zip.
+OPSPAM_DIR = "ott_opspam_v1.4/op_spam_v1.4"
+OPSPAM_ZIP = "ott_opspam_v1.4/op_spam_v1.4.zip"
+OPSPAM_ZIP_SHA256 = "e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa"
+OPSPAM_N = 1600
+
 RAW_FILES = {
     "S1": "public_reviews_dataset_cleaned.csv",
     "S2": "fake reviews dataset.csv",
@@ -99,3 +106,34 @@ def s1_direct_label(df: pd.DataFrame, strict_real: bool = False) -> pd.Series:
     out[fake] = "Gia"
     out[real] = "That"
     return out
+
+
+def load_opspam(root: Path | None = None) -> pd.DataFrame:
+    """Đọc OpSpam v1.4 nguyên trạng: mỗi file .txt là một review (task 2).
+
+    Cột: polarity (positive/negative), label (deceptive/truthful), source (tên thư mục
+    nguồn), fold (1..5, fold của Ott), hotel, file_idx, file (đường dẫn tương đối), text.
+    Văn bản giữ nguyên, chỉ bỏ khoảng trắng hai đầu. Không khử trùng (task 10 làm).
+    """
+    base = Path(root) if root is not None else RAW_DATA / OPSPAM_DIR
+    rows = []
+    for f in sorted(base.glob("*_polarity/*/fold*/*.txt")):
+        cls, hotel, idx = f.stem.split("_")
+        source = f.parent.parent.name
+        label = {"d": "deceptive", "t": "truthful"}[cls]
+        if not source.startswith(label):
+            raise ValueError(f"Nhãn trong tên file lệch thư mục: {f}")
+        rows.append({
+            "polarity": f.parent.parent.parent.name.split("_")[0],
+            "label": label,
+            "source": source,
+            "fold": int(f.parent.name.removeprefix("fold")),
+            "hotel": hotel,
+            "file_idx": int(idx),
+            "file": f.relative_to(base).as_posix(),
+            "text": f.read_text(encoding="utf-8").strip(),
+        })
+    df = pd.DataFrame(rows)
+    if len(df) != OPSPAM_N:
+        raise ValueError(f"OpSpam phải có {OPSPAM_N} review, đọc được {len(df)}")
+    return df

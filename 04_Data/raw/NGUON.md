@@ -4,7 +4,33 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 > **Thay đổi so với Thuyết minh:** S1 cũ (Kaggle `lievgarcia/amazon-reviews`, `amazon_reviews.txt`) bị **thay** vì không có giấy phép (Kaggle ghi `unknown`, không tìm thấy nguồn nào khác khai báo) và không rõ nguồn gốc nhãn. S1 mới là bộ của He, Hollenbeck, Proserpio et al. (MIT). Xem mục "S1 cũ" cuối file và `08_QuanLyNhom/nhat_ky_thay_doi.md`. Cần Kiệt và cô chấp thuận.
 
-## S1 — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt] 05/12/2026:** benchmark Tầng 2 đổi từ S1 Hollenbeck sang **S1a = OpSpam v1.4** (benchmark chính), thêm **S1b = Deception** (Li et al. 2014) khi tác giả gửi; hai bộ đo riêng, không gộp để huấn luyện. Mục S1 Hollenbeck bên dưới giữ lại làm hồ sơ (`data_version = v0_s1_hollenbeck`), file thô chưa xoá; dọn hay chuyển thư mục do Kiệt quyết (task 3). Xem `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`.
+
+## S1a — OpSpam v1.4 (Ott et al. 2011, 2013)
+
+| Mục | Nội dung |
+|---|---|
+| Tên | Deceptive Opinion Spam Corpus v1.4 |
+| Link | Trang tác giả `myleott.com/op-spam.html` đã 404; tải `op_spam_v1.4.zip` từ bản lưu Internet Archive của trang đó (Lên, 05/12/2026). Lưu tại `04_Data/raw/ott_opspam_v1.4/` (zip + thư mục giải nén) |
+| Giấy phép | **CC BY-NC-SA 3.0** (file `LICENSE` trong zip) — dùng phi thương mại, phải trích dẫn, bản phái sinh cùng giấy phép |
+| Đối chiếu | Bản Kaggle `deceptive-opinion.csv` khớp 1.600/1.600 dòng sau chuẩn hoá chữ–số; chỉ dùng đối chiếu, không làm nguồn chính |
+| Quy mô (đếm bằng code) | 1.600 review (mỗi file `.txt` một review) = 2 cực tính × 2 nhãn × 400; 20 khách sạn Chicago, mỗi khách sạn đúng 20 review ở mỗi ô cực tính × nhãn; 5 fold của Ott, mỗi fold đúng 4 khách sạn trọn vẹn |
+| Trùng lặp | 4 văn bản trùng chính xác, đều ở ô tiêu cực–thật, cùng khách sạn (monaco 17/20, affinia 14/19, omni 10/13, omni 5/9) → còn 1.596 dòng sau khi bỏ (task 10 làm) |
+| Độ dài (từ, trung vị) | tiêu cực: Giả 160, Thật 157; tích cực: Giả 103, Thật 107,5 — độ dài lệch theo cực tính, gần như không lệch theo nhãn |
+| Trích dẫn | Ott, M., Choi, Y., Cardie, C., & Hancock, J. T. (2011). Finding deceptive opinion spam by any stretch of the imagination. *ACL-HLT*, 309–319. — Ott, M., Cardie, C., & Hancock, J. T. (2013). Negative deceptive opinion spam. *NAACL-HLT*, 497–501. |
+
+### Nguồn gốc nhãn
+
+- **Giả (deceptive):** review do người trên Amazon Mechanical Turk viết theo yêu cầu, đóng vai nhân viên marketing của khách sạn (tích cực) hoặc đối thủ (tiêu cực).
+- **Thật (truthful):** tích cực = review 5 sao trên TripAdvisor (Ott 2011); tiêu cực = review 1–2 sao từ Expedia, Hotels.com, Orbitz, Priceline, TripAdvisor, Yelp (Ott 2013).
+- Nhãn gán theo cách thu thập, ở **mức từng review**, đúng bài toán Thật/Giả; không có cột metadata nào suy ra nhãn (chỉ có văn bản, khách sạn, cực tính, fold) nên không có rủi ro rò nhãn kiểu VP của S1 cũ.
+- **Giới hạn:** dữ liệu dàn dựng (Giả viết theo đơn đặt hàng, không phải review giả ngoài thực tế); chỉ khách sạn Chicago; tỷ lệ 50/50 khác thực tế; lệch lĩnh vực với S2 (sản phẩm Amazon) nên đánh giá 3 lớp có nguy cơ lối tắt theo lĩnh vực.
+
+## S1b — Deception (Li et al. 2014)
+
+Chưa có: chỉ cấp theo yêu cầu từ tác giả đầu (Jiwei Li). Khi nhận: ghi link, ngày, SHA-256, điều kiện dùng; kiểm bằng hash văn bản rằng phần Hotel-Turker và Hotel-Customer trùng đúng 1.600 dòng OpSpam.
+
+## S1 (v0, không dùng cho Tầng 2 nữa) — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
 
 | Mục | Nội dung |
 |---|---|
@@ -65,6 +91,7 @@ Sau khử trùng (task 10, `06_Results/b3_eda/build_summary.json`): Giả **35.9
 |---|---|---|
 | `public_reviews_dataset_cleaned.csv` (S1) | 279.920.660 | `b8f332513a5573b54a545b3fce4a32f79eba8bac321799de46cde91b6f7d3b11` |
 | `hollenbeck_public_reviews_dataset_cleaned.csv.zip` (S1, file tải về) | 64.369.322 | `d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8` |
+| `ott_opspam_v1.4/op_spam_v1.4.zip` (S1a OpSpam) | 1.172.634 | `e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa` |
 | `fake reviews dataset.csv` (S2) | 15.324.616 | `ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a` (khớp SHA-256 OSF công bố) |
 
 ## Bản lưu trên Drive và đối chiếu tên
