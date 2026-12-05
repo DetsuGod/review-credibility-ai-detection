@@ -31,3 +31,14 @@ def test_moi_cot_v1_co_vai_tro():
     cols = pd.read_parquet(p).columns
     assert unknown_columns(pd.DataFrame(columns=cols)) == []
     assert set(COLUMN_ROLES) >= set(cols)
+
+
+def test_cot_deception_deu_co_vai_tro():
+    from src.data.columns import unknown_columns
+    from src.paths import ROOT
+    p = ROOT / "04_Data/processed/v1_deception/train.parquet"
+    if not p.exists():
+        import pytest
+        pytest.skip("chưa có split Deception")
+    import pandas as pd
+    assert unknown_columns(pd.read_parquet(p)) == []

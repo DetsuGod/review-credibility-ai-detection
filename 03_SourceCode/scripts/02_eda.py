@@ -27,6 +27,7 @@ import sklearn  # noqa: E402
 from src.data import load_split  # noqa: E402
 from src.data.split import HASHES_FILE  # noqa: E402
 from src.eda.eda import run_eda  # noqa: E402
+from src.eda.eda_deception import run_eda_deception  # noqa: E402
 from src.eda.eda_v1 import run_eda_v1  # noqa: E402
 from src.paths import PROCESSED_DATA, RESULTS  # noqa: E402
 
@@ -50,10 +51,22 @@ def main_v1() -> dict:
     return s
 
 
+def main_deception() -> dict:
+    proc, out = PROCESSED_DATA / "v1_deception", OUT / "v1_deception"
+    train = load_split("train", processed_dir=proc)
+    summ = json.loads((out / "split_summary.json").read_text(encoding="utf-8"))
+    s = run_eda_deception(train, summ, out)
+    print(f"Đã ghi {len(s)} hình và báo cáo vào {out}")
+    return s
+
+
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-version", choices=["v1", "v0"], default="v1")
-    if ap.parse_args(argv).data_version == "v1":
+    ap.add_argument("--data-version", choices=["v1", "v0", "deception"], default="v1")
+    dv = ap.parse_args(argv).data_version
+    if dv == "deception":
+        return main_deception()
+    if dv == "v1":
         return main_v1()
     train = load_split("train")
     hashes = json.loads((PROCESSED_DATA / HASHES_FILE).read_text(encoding="utf-8"))
