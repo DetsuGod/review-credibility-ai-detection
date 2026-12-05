@@ -93,11 +93,8 @@ def atomic_torch_save(obj: Any, target: Path) -> None:
 
 def locate_data_dir() -> Path:
     if IS_KAGGLE:
-        for p in sorted(Path("/kaggle/input").glob("*")):
-            if (p / "HASHES.json").exists():
-                return p
-            if (p / "04_Data" / "processed" / "HASHES.json").exists():
-                return p / "04_Data" / "processed"
+        for h in sorted(Path("/kaggle/input").rglob("HASHES.json")):
+            return h.parent
     if SRC_AVAILABLE and (PROCESSED_DATA / "HASHES.json").exists():
         return PROCESSED_DATA
     raise FileNotFoundError("Không tìm thấy thư mục chứa HASHES.json + train/val parquet.")
