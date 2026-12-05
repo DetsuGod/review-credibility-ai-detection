@@ -31,9 +31,9 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 | Mục | Nội dung |
 |---|---|
 | Tên | Deception dataset (Li, Ott, Cardie, Hovy 2014), gồm khách sạn, nhà hàng, bác sĩ |
-| Nguồn | Lên cung cấp ngày 06/12/2026, tên gốc `lol-bulk-li-2014.csv` (bản gom của một bộ sưu tập corpus lừa dối, cột `dataset_id = li-2014`). **Cần ghi link gốc.** Đổi tên thành `04_Data/raw/li2014_deception/li2014_deception.csv` |
+| Nguồn | Deception Archive, trang `https://deception-archive.net/datasets/li-2014`, nút "Download standardized CSV (2,836 rows)" (Lên tải, 06/12/2026). Tên gốc `lol-bulk-li-2014.csv`, đổi tên thành `04_Data/raw/li2014_deception/li2014_deception.csv`. Archive là kho chuẩn hoá các bộ dữ liệu lừa dối từ một tổng quan hệ thống, giữ nguyên văn bản và nhãn gốc, thêm metadata chung (các cột hằng số) |
 | SHA-256 | `92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960` |
-| Giấy phép | Chưa rõ (bài gốc ghi cấp theo yêu cầu tác giả); phần OpSpam bên trong theo CC BY-NC-SA 3.0. Chỉ dùng học thuật, phải trích dẫn |
+| Giấy phép | Archive ghi "publicly available", không nêu giấy phép riêng (bài gốc ghi cấp theo yêu cầu tác giả); phần OpSpam bên trong theo CC BY-NC-SA 3.0. Chỉ dùng học thuật, phải trích dẫn |
 | Cột | `dataset_id, participant_id, text, original_label, standardized_label` + 9 cột mô tả hằng số cho cả bộ (ngôn ngữ, thiết kế, loại lừa dối…). **Không có cột lĩnh vực, không có cột nguồn người viết** |
 | Quy mô (đếm bằng code) | 2.836 review: Giả 1.636, Thật 1.200 |
 | Phần trùng OpSpam | Khớp đủ **1.600/1.600** review OpSpam v1.4 (so sau chuẩn hoá chữ–số), gồm cả hai cực tính, 400 mỗi ô. Còn 1.236 review không thuộc OpSpam: khách sạn do nhân viên viết, nhà hàng, bác sĩ |
@@ -136,6 +136,7 @@ Thư mục Drive: `DoAnFinal/04_Data/raw/` — https://drive.google.com/drive/fo
 |---|---|---|
 | `S1_hollenbeck_public_reviews_dataset_cleaned_Len_20261203_task02_v1.csv` | `public_reviews_dataset_cleaned.csv` | 279.920.660 |
 | `S1a_ott_opspam_v1.4_Len_20261205_task02_v1.zip` (tải lên 05/12/2026; https://drive.google.com/file/d/1fsi-1190bqXX06SRME8BaTXhZr4lMwrT/view) | `ott_opspam_v1.4/op_spam_v1.4.zip` (giải nén tại chỗ thành `ott_opspam_v1.4/op_spam_v1.4/`) | 1.172.634 |
+| `S1b_li2014_deception_Len_20261206_task02_v1.csv` (tải lên 06/12/2026; https://drive.google.com/file/d/1VAxoY4q_qUB4O5c7STbsU3WWSZw5MxS1/view) | `li2014_deception/li2014_deception.csv` | 2.446.270 |
 | `S2_salminen2022_fake_reviews_dataset_Len_20261203_task02_v1.csv` | `fake reviews dataset.csv` | 15.324.616 |
 | `NGUON_Len_20261203_task02_v1.md` | `NGUON.md` (bản trên Drive là bản lúc tải lên; bản mới nhất ở repo) | — |
 
