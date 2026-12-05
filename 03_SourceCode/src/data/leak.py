@@ -49,6 +49,29 @@ def leak_features(df: pd.DataFrame) -> dict[str, pd.Series]:
     }
 
 
+def leak_features_v1(df: pd.DataFrame) -> dict[str, pd.Series]:
+    """Đặc điểm cho v1-opspam (task 10): OpSpam không có metadata nên chỉ còn đặc điểm
+    văn bản và các cột mô tả nguồn (lĩnh vực, cực tính, khách sạn/danh mục)."""
+    text = df["text"].astype(str)
+    n_words = text.str.split().str.len()
+    n_sent = text.str.count(r"[.!?]+(?:\s|$)").clip(lower=1)
+    return {
+        "domain": df["domain"].astype(str),
+        "polarity": df["polarity"].fillna("(trong)").astype(str),
+        "entity": df["entity"].fillna("(trong)").astype(str),
+        "do_dai_tu_log": np.log1p(n_words),
+        "so_cau_log": np.log1p(n_sent),
+        "tu_moi_cau": n_words / n_sent,
+        "dau_cau_cuoi": text.str.strip().str[-1:].isin(list(".!?")).astype(int),
+        "xuong_dong": text.str.contains("\n", regex=False).astype(int),
+        "hai_khoang_trang": text.str.contains("  ", regex=False).astype(int),
+        "html_entity": text.str.contains(HTML_ENTITY).astype(int),
+        "nhay_cong": text.str.contains(CURLY).astype(int),
+        "ty_le_chu_hoa": text.str.count(r"[A-Z]") / text.str.len().clip(lower=1),
+        "dau_cham_than": text.str.count("!") / n_sent,
+    }
+
+
 def _is_categorical(x: pd.Series) -> bool:
     """Chuỗi -> one-hot. Không so ``dtype == object``: pandas 3 mặc định dtype ``str``."""
     return not pd.api.types.is_numeric_dtype(x)
@@ -77,13 +100,15 @@ TARGETS = {
 }
 
 
-def s_leak_table(df: pd.DataFrame, folds: int = 5, seed: int = 317) -> pd.DataFrame:
+def s_leak_table(df: pd.DataFrame, folds: int = 5, seed: int = 317, features=None) -> pd.DataFrame:
+    """``features``: hàm sinh đặc điểm (mặc định ``leak_features`` của v0; v1 dùng ``leak_features_v1``)."""
+    features = features or leak_features
     rows = []
     for target, (desc, only_source, col, pos) in TARGETS.items():
         d = df if only_source is None else df[df["source"] == only_source]
         d = d[d[col].notna()]
         y = (d[col] == pos).astype(int).reset_index(drop=True)
-        feats = leak_features(d.reset_index(drop=True))
+        feats = features(d.reset_index(drop=True))
         for name, x in feats.items():
             auc_raw = univariate_auc(x, y, folds, seed)
             auc = max(auc_raw, 1 - auc_raw)

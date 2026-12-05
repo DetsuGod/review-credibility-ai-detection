@@ -11,6 +11,15 @@ s1_label:
   # Tầng 2 nặng hơn (AUC quý đăng 0,70 -> 0,77; độ dài 0,64 -> 0,70). Xem PR #6.
   strict_real: false
 
+# Task 10 làm lại cho v1-opspam (đổi dữ liệu T2 — chờ Kiệt duyệt). Các mục dedup, grouping,
+# leak_audit bên dưới dùng chung. Mục raw_sha256/s1_label phía trên là của v0 (S1 Hollenbeck).
+v1_opspam:
+  raw_sha256:
+    S1a_zip: e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa
+    S2: ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a
+  output: 04_Data/interim/dataset_t10_opspam.parquet
+  results_dir: 06_Results/b3_eda/v1_opspam
+
 dedup:
   shingle_words: 5        # shingle theo từ
   jaccard: 0.9            # ngưỡng gần trùng (xác nhận lại bằng Jaccard thật sau LSH)
