@@ -264,7 +264,7 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     log_file = tmp_path / "nhat_ky.csv"
     df_log = log_run(
         run_id="test_001",
-        nguoi="Lam",
+        nguoi="Khanh",
         buoc="13",
         tang="T1",
         mo_hinh="UnitTest",
@@ -282,7 +282,7 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     # Kiểm tra upsert không nhân đôi dòng trùng run_id
     df_up = log_run(
         run_id="test_001",
-        nguoi="Lam",
+        nguoi="Khanh",
         buoc="13",
         tang="T1",
         mo_hinh="UnitTest",
@@ -315,14 +315,15 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
         sieu_tham_so={},
         log_path=log_file,
     )
+    # Kiểm tra upsert giữ nguyên 100% trích dẫn ở dòng cũ có dấu chấm phẩy (VD: dòng Task 23)
     raw_lines = log_file.read_text(encoding="utf-8").splitlines()
-    # Thay dòng mới về seed="" để giả lập dòng EDA không seed giống file thật trên main
-    parts = raw_lines[-1].split(",")
     raw_lines[-1] = raw_lines[-1].replace(",317,", ",,", 1)
+    quoted_row = 'T23-sample,04/12/2026,Hai,B6,T2,"DeBERTa; RoBERTa",split_t11,abc,317,{},val,0.8,{},nb,,note,art'
+    raw_lines.append(quoted_row)
     log_file.write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
     log_run(
         run_id="test_001",
-        nguoi="Lam",
+        nguoi="Khanh",
         buoc="13",
         tang="T1",
         mo_hinh="UnitTest2",
@@ -338,11 +339,12 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     )
     txt_after = log_file.read_text(encoding="utf-8")
     assert "317.0" not in txt_after, f"log_run turned seed into float: {txt_after}"
+    assert quoted_row in txt_after, f"log_run mutated existing quoted line: {txt_after}"
 
     with pytest.raises(ValueError):
         log_run(
             run_id="bad",
-            nguoi="Lam",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="X",

@@ -9,6 +9,8 @@ Cung cấp 3 API chính cho toàn nhóm:
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 from collections.abc import Sequence
 from datetime import datetime
@@ -820,21 +822,33 @@ def log_run(
 
     target = Path(log_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    new_df = pd.DataFrame([{k: str(v) if k == "seed" else v for k, v in row.items()}], columns=LOG_COLUMNS)
+    row_str = [str(row[col]) for col in LOG_COLUMNS]
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerow(row_str)
+    serialized_line = buf.getvalue().rstrip("\r\n")
+
     if target.exists() and target.stat().st_size > 0:
         existing = pd.read_csv(target, dtype=str, keep_default_na=False)
         if list(existing.columns) != LOG_COLUMNS:
             raise ValueError(f"Header CSV hiện tại không khớp 17 cột chuẩn §16: {list(existing.columns)}")
         if upsert and (existing["run_id"].astype(str) == str(run_id)).any():
-            updated = existing[existing["run_id"].astype(str) != str(run_id)].copy()
-            updated = pd.concat([updated, new_df], ignore_index=True)
-            updated.to_csv(target, mode="w", header=True, index=False, encoding="utf-8", lineterminator="\n")
+            raw_lines = target.read_text(encoding="utf-8").splitlines()
+            kept_lines = [raw_lines[0]]
+            for ln in raw_lines[1:]:
+                if not ln.strip():
+                    continue
+                rid = next(csv.reader([ln]))[0]
+                if rid != str(run_id):
+                    kept_lines.append(ln)
+            kept_lines.append(serialized_line)
+            target.write_text("\n".join(kept_lines) + "\n", encoding="utf-8", newline="\n")
         else:
             needs_nl = target.read_bytes()[-1:] not in (b"\n", b"\r")
-            with open(target, "a", encoding="utf-8", newline="") as f:
+            with open(target, "a", encoding="utf-8", newline="\n") as f:
                 if needs_nl:
                     f.write("\n")
-                new_df.to_csv(f, header=False, index=False, lineterminator="\n")
+                f.write(serialized_line + "\n")
     else:
-        new_df.to_csv(target, mode="w", header=True, index=False, encoding="utf-8", lineterminator="\n")
+        header_line = ",".join(LOG_COLUMNS)
+        target.write_text(f"{header_line}\n{serialized_line}\n", encoding="utf-8", newline="\n")
     return pd.read_csv(target)

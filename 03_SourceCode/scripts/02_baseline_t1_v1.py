@@ -299,7 +299,7 @@ def run_task13_v1(write_log: bool = True) -> dict[str, Any]:
 
     dom_map = _domain_fpr_breakdown(val_dec_df, "domain")
     fpr_labels = [
-        "S2-OR val",
+        "S2 val",
         "OpSpam S1 val",
         "Deception val",
         "Dec: hotel",
@@ -392,7 +392,7 @@ def run_task13_v1(write_log: bool = True) -> dict[str, Any]:
         hp = {"C": 1.0, "max_iter": 1000, "min_df": 2, "ngram_range": [1, 2], "preprocess": "normalize_text", "solver": "lbfgs", "sublinear_tf": True}
         log_run(
             run_id="T13_t1_tfidf_lr_oof_v1_opspam_s2",
-            nguoi="Lam/Khanh",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="TF-IDF(1-2gram,min_df=2)+LogReg(C=1.0,clean)",
@@ -411,7 +411,7 @@ def run_task13_v1(write_log: bool = True) -> dict[str, Any]:
         )
         log_run(
             run_id="T13_t1_tfidf_lr_val_v1_opspam_s2",
-            nguoi="Lam/Khanh",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="TF-IDF(1-2gram,min_df=2)+LogReg(C=1.0,clean)",
@@ -430,7 +430,7 @@ def run_task13_v1(write_log: bool = True) -> dict[str, Any]:
         )
         log_run(
             run_id="T13_t1_tfidf_lr_val_v1_opspam_all",
-            nguoi="Lam/Khanh",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="TF-IDF(1-2gram,min_df=2)+LogReg(C=1.0,clean)",
@@ -449,7 +449,7 @@ def run_task13_v1(write_log: bool = True) -> dict[str, Any]:
         )
         log_run(
             run_id="T13_t1_tfidf_lr_val_v1_deception_fpr",
-            nguoi="Lam/Khanh",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="TF-IDF(1-2gram,min_df=2)+LogReg(C=1.0,clean) [cross-domain FPR]",
