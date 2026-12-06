@@ -1,7 +1,8 @@
-"""Task 31: tính ứng viên làm giàu U3, U4 (ngang) và U5 (dọc), cùng các cổng G1, G2, G4 (phần PSI).
+"""Task 31 (bản v1): ứng viên làm giàu thuần văn bản U2 (tạm), U3, U4 (ngang), U5 (dọc) và các cổng G1, G2, G4 (PSI).
 
-U1 (E_Nhóm) và U2 (E_HQ) do Kiệt làm ở task 30, không nằm ở đây.
-Mọi hàm nhận DataFrame theo schema ``04_Data/processed`` và không mở test; dùng lại được để chấm test sau.
+Theo PRE_REGISTRATION §3.1 bản v1: không dùng ``rating``, ``review_title``, ``product_id``/``asin``, metadata.
+U1 (E_Nhóm) đọc thẳng ``cluster_oof.parquet`` của task 29; U2 ở đây là bản tạm, bản chính thức do Kiệt làm ở task 30.
+Mọi hàm nhận DataFrame theo schema ``04_Data/processed/v1_*`` và không mở test; dùng lại được để chấm test sau.
 """
 from __future__ import annotations
 
@@ -93,14 +94,27 @@ def gltr_features(texts: pd.Series, model, tok, device: str, batch_size: int = 3
                         columns=["lm_top10", "lm_top100", "lm_top1000", "lm_rest", "lm_log_ppl"])
 
 
+def strip_final_punct(texts: pd.Series) -> pd.Series:
+    """Ablation U3 (PRE_REG §3.1): bỏ chuỗi dấu câu và khoảng trắng ở cuối văn bản."""
+    return texts.fillna("").astype(str).str.replace(r"[\s.!?,;:'\"\)\]]+$", "", regex=True)
+
+
 # ----------------------------------------------------------------------------- U4: ngữ nghĩa, ngữ cảnh S1
-def max_sim_other_product(q_emb: np.ndarray, q_prod: np.ndarray, q_fold: np.ndarray | None,
-                          p_emb: np.ndarray, p_prod: np.ndarray, p_fold: np.ndarray,
-                          chunk: int = 2048) -> np.ndarray:
-    """Cosine lớn nhất tới review train khác sản phẩm (vector đã chuẩn hoá L2).
+def entity_key(entity: pd.Series, fallback: pd.Series) -> np.ndarray:
+    """Khoá thực thể để loại láng giềng cùng thực thể; ``entity`` thiếu (bác sĩ, nhà hàng của Deception)
+    thay bằng khoá riêng từng dòng, để các dòng thiếu không bị coi là cùng một thực thể."""
+    e = entity.astype("string")
+    fb = "__row__" + fallback.astype(str)
+    return e.where(e.notna() & (e.str.strip() != ""), fb).astype(str).to_numpy()
+
+
+def max_sim_other_entity(q_emb: np.ndarray, q_prod: np.ndarray, q_fold: np.ndarray | None,
+                         p_emb: np.ndarray, p_prod: np.ndarray, p_fold: np.ndarray,
+                         chunk: int = 2048) -> np.ndarray:
+    """Cosine lớn nhất tới review train khác thực thể (vector đã chuẩn hoá L2).
 
     ``q_fold`` khác None (dòng train): láng giềng chỉ lấy từ fold khác, giống chấm val bằng toàn train;
-    group_id nằm trọn trong một fold nên loại fold cũng loại cùng group.
+    group_id nằm trọn trong một fold nên loại fold cũng loại cùng group. Truyền khoá từ ``entity_key``.
     """
     import torch
 
@@ -121,6 +135,24 @@ def max_sim_other_product(q_emb: np.ndarray, q_prod: np.ndarray, q_fold: np.ndar
         sim[bad] = -2.0
         res[s:s + chunk] = sim.max(1).values.cpu().numpy()
     return res
+
+
+max_sim_other_product = max_sim_other_entity  # tên cũ (v0), giữ để notebook v0 còn chạy được
+
+
+# ----------------------------------------------------------------------------- U2 (tạm): hồi quy cực tính
+def polarity_regression(fit_text: pd.Series, fit_pol: pd.Series, pred_text: pd.Series, seed: int = 317) -> pd.DataFrame:
+    """U2 theo PRE_REG §3.1: TF-IDF + LR dự đoán ``polarity`` (đích, không làm đầu vào) từ văn bản đã chuẩn hoá.
+
+    Trả ``pol_hat`` = P(pos) và ``pol_bat_dinh`` = 1 - |2·pol_hat - 1| (gần 1 khi mô hình không chắc cực tính).
+    """
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    m = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+                      LogisticRegression(C=1.0, max_iter=1000, random_state=seed))
+    m.fit(fit_text, (fit_pol.astype(str) == "pos").astype(int))
+    p = m.predict_proba(pred_text)[:, 1]
+    return pd.DataFrame({"pol_hat": p, "pol_bat_dinh": 1 - np.abs(2 * p - 1)}, index=pred_text.index)
 
 
 def psycholinguistic(texts: pd.Series, vader=None) -> pd.DataFrame:
@@ -242,3 +274,20 @@ def probe_auc(X: pd.DataFrame, y: np.ndarray, folds: np.ndarray, seed: int = 317
         m.fit(Xv[tr], y[tr])
         score[te] = m.predict_proba(Xv[te])[:, 1]
     return float(roc_auc_score(y, score))
+
+
+def probe_auc_multiclass(X: pd.DataFrame, y: np.ndarray, n_splits: int = 5, seed: int = 317) -> float:
+    """G1 cho đích nhiều lớp (``entity``): LR OOF, chia ``StratifiedKFold`` theo dòng (không theo ``fold``,
+    vì mỗi khách sạn OpSpam nằm trọn một fold nên probe chia theo fold không bao giờ thấy lớp cần đoán).
+    Trả AUC một-chọi-phần-còn-lại trung bình macro."""
+    from sklearn.model_selection import StratifiedKFold
+
+    Xv = X.astype(float).fillna(0.0).to_numpy()
+    y = np.asarray(y).astype(str)
+    classes = np.unique(y)
+    score = np.zeros((len(y), len(classes)))
+    for tr, te in StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(Xv, y):
+        m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, random_state=seed))
+        m.fit(Xv[tr], y[tr])
+        score[np.ix_(te, np.searchsorted(classes, m.classes_))] = m.predict_proba(Xv[te])
+    return float(roc_auc_score(y, score, multi_class="ovr", average="macro", labels=classes))
