@@ -4,10 +4,11 @@ Chạy: $env:PYTHONPATH="03_SourceCode"; python 03_SourceCode/scripts/05_thu_nha
 Sau đó chạy 06_thu_nhanh_g3.py để có Δ Macro-F1 trên val.
 
 Shortlist theo PRE_REGISTRATION §3.1 bản v1 (task 28):
-- U1 E_Nhóm: đọc ``04_Data/enriched/cluster_oof.parquet`` (task 29), chỉ cột liên tục
-  ``km_dist, gmm_maxprob, if_score, lof_score`` (id cụm KMeans không ổn định qua fold trên OpSpam). Bản tạm.
-- U2 E_Hồi_quy (tạm, chỉ Tầng 2): TF-IDF + LR dự đoán ``polarity`` từ văn bản, OOF theo fold.
-  Bản chính thức do Kiệt làm ở task 30.
+- U1 E_Nhóm: ``04_Data/enriched/e_nhom.parquet`` của task 30 (Kiệt, chạy ``scripts/05_enrich_b5.py``), các cột
+  ``CLUSTER_CONTINUOUS_COLS`` (bỏ id cụm vì KMeans không ổn định qua fold trên OpSpam); Tầng 2 thêm tỷ lệ Giả theo cụm
+  OOF ``cluster_fake_rate_km/gmm`` (Tầng 1 cấm các cột này theo ``TIER1_FORBIDDEN_ENRICH_COLS``).
+- U2 E_Hồi_quy (chỉ Tầng 2): ``e_hq.parquet`` của task 30, cột ``E_HQ_POLARITY_COLS``. Kèm "U2 tạm" do script này tự tính
+  (TF-IDF + LR dự đoán ``polarity``, OOF theo fold) để đối chiếu.
 - U3 E_LM_Style (chỉ Tầng 1, chỉ S2): GLTR + log-perplexity GPT-2 nhỏ + phong cách; kèm ablation bỏ dấu câu cuối.
 - U4 E_Sem_Style (chỉ Tầng 2): cosine lớn nhất tới review train khác thực thể (MiniLM), tâm lý-ngôn ngữ Ott 2011, VADER.
 - U5 E_Aug_Text (dọc, chỉ train OpSpam 959 dòng, cả 2 lớp): EDA alpha=0,1 và dịch ngược en->de->en, lọc qua G2.
@@ -34,6 +35,7 @@ from src.data.split import content_sha256, load_split, psi  # noqa: E402
 from src.enrich.candidates import (back_translate, eda_augment, entity_key, g2_gate, gltr_features,  # noqa: E402
                                    max_sim_other_entity, polarity_regression, probe_auc, probe_auc_multiclass,
                                    psycholinguistic, strip_final_punct, stylometry)
+from src.enrich.features import CLUSTER_CONTINUOUS_COLS, E_HQ_POLARITY_COLS  # noqa: E402
 from src.eval.baseline_t2 import build_tfidf_lr_text  # noqa: E402
 from src.paths import ENRICHED_DATA, PROCESSED_DATA, RESULTS  # noqa: E402
 from src.serve.preprocess import preprocess_text_series  # noqa: E402
@@ -44,7 +46,9 @@ CACHE = ENRICHED_DATA / "_cache_t31_v1"
 CACHE.mkdir(parents=True, exist_ok=True)
 SBERT = "sentence-transformers/all-MiniLM-L6-v2"
 SIM_MIN, DELTA, EDA_ALPHA, MAX_FILTER, MAX_FLIP = 0.85, 0.05, 0.1, 0.30, 0.05
-U1_COLS = ["km_dist", "gmm_maxprob", "if_score", "lof_score"]
+U1_T1 = list(CLUSTER_CONTINUOUS_COLS)
+U1_T2 = U1_T1 + ["cluster_fake_rate_km", "cluster_fake_rate_gmm"]
+U2_COLS = list(E_HQ_POLARITY_COLS)
 VERSIONS = {"v1_opspam": "T2_v1_opspam", "v1_deception": "T2_v1_deception"}
 t0 = time.time()
 
@@ -220,14 +224,22 @@ free_gpu()
 log("U4 + SBERT U5 xong")
 
 # ============================================================================ U1, U2, G1/G4 Tầng 2
-cl = pd.read_parquet(ENRICHED_DATA / "cluster_oof.parquet")
+e_nhom = pd.read_parquet(ENRICHED_DATA / "e_nhom.parquet")
+e_hq = pd.read_parquet(ENRICHED_DATA / "e_hq.parquet")
+
+
+def take(tab, pham_vi, ids, cols):
+    t = tab[tab["pham_vi"] == pham_vi].set_index("review_id").reindex(ids)[cols].reset_index(drop=True)
+    assert t.notna().all().all(), f"{pham_vi} thiếu dòng"
+    return t.astype(float)
+
+
 for v, d in t2.items():
     o = out[v]
     tr = (d["split"] == "train").to_numpy()
     # U1
-    c = cl[cl["pham_vi"] == VERSIONS[v]].set_index("review_id")
-    u1 = c.reindex(d["review_id"])[U1_COLS].reset_index(drop=True)
-    assert u1.notna().all().all(), f"cluster_oof thiếu dòng cho {v}"
+    u1 = take(e_nhom, VERSIONS[v], d["review_id"], U1_T2)
+    u2_kiet = take(e_hq, VERSIONS[v], d["review_id"], U2_COLS)
     # U2 (OOF theo fold trên train; val từ mô hình fit toàn train)
     txt = t2_text[v]
     u2 = pd.DataFrame(index=d.index, columns=["pol_hat", "pol_bat_dinh"], dtype=float)
@@ -236,18 +248,18 @@ for v, d in t2.items():
         u2.loc[rows] = polarity_regression(txt[fit], d.loc[fit, "polarity"], txt[rows], SEED).to_numpy()
     u2.loc[~tr] = polarity_regression(txt[tr], d.loc[tr, "polarity"], txt[~tr], SEED).to_numpy()
     u2 = u2.astype(float)
-    for name, feats in [("U1", u1), ("U2", u2), ("U4", u4[v])]:
+    for name, feats in [("U1", u1), ("U2", u2_kiet), ("U2 tạm", u2), ("U4", u4[v])]:
         o["g1"] += t2_probes(name, feats, d)
         o["psi"] += psi_rows(name, feats, tr)
-    o["g1"].append({"ung_vien": "U2", "probe": "polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",
+    o["g1"].append({"ung_vien": "U2 tạm", "probe": "polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",
                     "n": int(tr.sum()), "auc": probe_auc(u2[tr], (d.loc[tr, "polarity"] == "pos").to_numpy(), d.loc[tr, "fold"].to_numpy())})
     ids = d[["review_id", "split"]]
-    o["summary"]["u2_file"] = save(pd.concat([ids, u2], axis=1), f"u2_hoi_quy_cuc_tinh_{v}.parquet")
+    o["summary"]["u2_tam_file"] = save(pd.concat([ids, u2], axis=1), f"u2_hoi_quy_cuc_tinh_{v}.parquet")
     o["summary"]["u4_file"] = save(pd.concat([ids, u4[v]], axis=1), f"u4_sem_style_{v}.parquet")
-    o["summary"]["u1_nguon"] = {"file": "04_Data/enriched/cluster_oof.parquet", "pham_vi": VERSIONS[v], "cot": U1_COLS}
+    o["summary"]["u1_nguon"] = {"file": "04_Data/enriched/e_nhom.parquet (task 30)", "pham_vi": VERSIONS[v], "cot": U1_T2}
+    o["summary"]["u2_nguon"] = {"file": "04_Data/enriched/e_hq.parquet (task 30)", "pham_vi": VERSIONS[v], "cot": U2_COLS}
 o = out["v1_opspam"]
-u1_t1 = cl[cl["pham_vi"] == "T1_S2_v1_opspam"].set_index("review_id").reindex(s2["review_id"])[U1_COLS].reset_index(drop=True)
-assert u1_t1.notna().all().all()
+u1_t1 = take(e_nhom, "T1_S2_v1_opspam", s2["review_id"], U1_T1)
 o["g1"].append({"ung_vien": "U1 (Tầng 1)", "probe": "y_t1 (AI/Người) trên S2", "n": int(s2_tr.sum()),
                 "auc": probe_auc(u1_t1[s2_tr], y_ai, f_s2)})
 o["psi"] += psi_rows("U1 (Tầng 1)", u1_t1, s2_tr)

@@ -11,8 +11,10 @@ Tầng 1: chỉ S2 (train S2, chấm val S2). Tầng 2: OpSpam và Deception, đ
 
 Đối chứng chạy kèm (PRE_REG §3.3): xáo trộn cột mới giữa các dòng (ngang) và nhân bản dòng gốc (dọc).
 CI95: bootstrap ghép cặp theo dòng phân tầng (Tầng 2: entity × y_t2 × polarity cho OpSpam, domain × y_t2 × polarity
-cho Deception; Tầng 1: category_raw × y_t1), B = 2000, seed 317, tính lại ngoài ``run_contexts`` vì runner chưa nhận
-tham số phân tầng. Đây là thử nhanh 1 seed; G3 chính thức (5 seed 2026–2030) thuộc task 38.
+cho Deception; Tầng 1: category_raw × y_t1), B = 2000, seed 317, truyền ``strata_col`` vào ``run_contexts`` (task 30 v1).
+Script fit lại đúng cấu hình đó để giữ dự đoán val (so U5 với nhân bản), có ``assert`` Macro-F1 và CI khớp runner.
+U1, U2 lấy từ ``e_nhom.parquet``, ``e_hq.parquet`` của task 30; "U2 tạm" là bản script 05 tự tính, để đối chiếu.
+Đây là thử nhanh 1 seed; G3 chính thức (5 seed 2026–2030) thuộc task 38.
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ from src.config import seed  # noqa: E402
 from src.data.columns import model_input  # noqa: E402
 from src.data.split import load_split  # noqa: E402
 from src.enrich import run_contexts  # noqa: E402
+from src.enrich.features import CLUSTER_CONTINUOUS_COLS, E_HQ_POLARITY_COLS  # noqa: E402
 from src.enrich.runner import _align_features, _predict_pos_proba  # noqa: E402
 from src.eval import bootstrap_ci, evaluate  # noqa: E402
 from src.eval.baseline_t2 import build_tfidf_lr_text  # noqa: E402
@@ -42,7 +45,9 @@ from src.serve.preprocess import preprocess_text_series  # noqa: E402
 SEED = seed()
 OUT = RESULTS / "h1_nang_cao" / "thu_nhanh"
 E = ENRICHED_DATA
-U1_COLS = ["km_dist", "gmm_maxprob", "if_score", "lof_score"]
+U1_T1 = list(CLUSTER_CONTINUOUS_COLS)
+U1_T2 = U1_T1 + ["cluster_fake_rate_km", "cluster_fake_rate_gmm"]
+U2_COLS = list(E_HQ_POLARITY_COLS)
 STRATA = {"T1": ("category_raw", "y_t1"), "v1_opspam": ("entity", "y_t2", "polarity"),
           "v1_deception": ("domain", "y_t2", "polarity")}
 t0 = time.time()
@@ -123,7 +128,7 @@ def stratified_ci(base, ctx, tang, strata_cols, pos, neg):
     return pd.DataFrame(rows), preds
 
 
-cl = pd.read_parquet(E / "cluster_oof.parquet")
+e_nhom, e_hq = pd.read_parquet(E / "e_nhom.parquet"), pd.read_parquet(E / "e_hq.parquet")
 tables, meta = {}, {"seed": SEED, "model": "LGBMClassifier(n_estimators=300, lr=0.05, num_leaves=31, subsample=0.8, colsample=0.8, n_jobs=1)",
                     "bootstrap": "ghép cặp, theo dòng phân tầng, B=2000, seed=317", "raw": "txt_score (TF-IDF + LR OOF), không metadata"}
 
@@ -134,9 +139,11 @@ for v in ["v1_opspam", "v1_deception"]:
         d["split"] = s
     res = []
 
-    def u1_of(pham_vi, d):
-        c = cl[cl["pham_vi"] == pham_vi][["review_id", "split", *U1_COLS]]
-        return c[c["review_id"].isin(d["review_id"])].reset_index(drop=True)
+    def take(tab, pham_vi, d, cols):
+        c = tab[tab["pham_vi"] == pham_vi][["review_id", "split", *cols]]
+        c = c[c["review_id"].isin(d["review_id"])].reset_index(drop=True)
+        assert len(c) == len(d), f"{pham_vi} thiếu dòng"
+        return c
 
     # -------------------------------------------------------------- Tầng 1 (chỉ S2, chỉ bộ opspam)
     if v == "v1_opspam":
@@ -145,10 +152,12 @@ for v in ["v1_opspam", "v1_deception"]:
         tr1["txt_score"], va1["txt_score"], _ = txt_score(tr1, va1, {}, "y_t1", "AI", t1_lr)
         u3 = pd.read_parquet(E / "u3_lm_style_v1_opspam.parquet")
         U3 = [c for c in u3.columns if c not in ("review_id", "split")]
-        u1 = u1_of("T1_S2_v1_opspam", pd.concat([tr1, va1]))
-        ctx1 = {"Raw": None, "+U1 E_Nhóm (tạm)": spec(u1, U1_COLS), "U1 xáo trộn (đối chứng)": spec(shuffled(u1, U1_COLS), U1_COLS),
+        u1 = take(e_nhom, "T1_S2_v1_opspam", pd.concat([tr1, va1]), U1_T1)
+        U1_KHONG_DO_DAI = [c for c in U1_T1 if c not in ("len_log", "iqr_len_flag")]
+        ctx1 = {"Raw": None, "+U1 E_Nhóm": spec(u1, U1_T1), "U1 xáo trộn (đối chứng)": spec(shuffled(u1, U1_T1), U1_T1),
+                "U1 bỏ 2 cột độ dài (tách nguồn lợi)": spec(u1, U1_KHONG_DO_DAI),
                 "+U3 E_LM_Style": spec(u3, U3), "U3 xáo trộn (đối chứng)": spec(shuffled(u3, U3), U3)}
-        base1 = {"train_df": tr1, "val_df": va1, "base_cols": ["txt_score"], "target_col": "y_t1"}
+        base1 = {"train_df": tr1, "val_df": va1, "base_cols": ["txt_score"], "target_col": "y_t1", "strata_col": list(STRATA["T1"])}
         r1 = run_contexts(base1, ctx1, lgbm, seeds=[SEED], tang="T1", nguoi="Lên", buoc="H1 - thử nhanh (task 31)")
         ci1, _ = stratified_ci(base1, ctx1, "T1 (S2)", STRATA["T1"], "AI", "Nguoi")
         res.append((r1["summary"], ci1))
@@ -160,15 +169,18 @@ for v in ["v1_opspam", "v1_deception"]:
     aug = {k: pd.read_parquet(E / f"u5_aug_{k}_v1_opspam.parquet") for k in ("eda", "bt")} if v == "v1_opspam" else {}
     oof, vs, ex = txt_score(tr2, va2, aug, "y_t2", "Gia", lambda: build_tfidf_lr_text(seed_val=SEED))
     tr2["txt_score"], va2["txt_score"] = oof, vs
-    u1 = u1_of(f"T2_{v}", pd.concat([tr2, va2]))
+    both2 = pd.concat([tr2, va2])
+    u1 = take(e_nhom, f"T2_{v}", both2, U1_T2)
+    u2k = take(e_hq, f"T2_{v}", both2, U2_COLS)
     u2 = pd.read_parquet(E / f"u2_hoi_quy_cuc_tinh_{v}.parquet")
     u4 = pd.read_parquet(E / f"u4_sem_style_{v}.parquet")
     U2 = [c for c in u2.columns if c not in ("review_id", "split")]
     U4 = [c for c in u4.columns if c not in ("review_id", "split")]
     ctx2 = {"Raw": None}
-    for name, df, cols in [("U1 E_Nhóm (tạm)", u1, U1_COLS), ("U2 E_Hồi_quy (tạm)", u2, U2), ("U4 E_Sem_Style", u4, U4)]:
+    for name, short, df, cols in [("U1 E_Nhóm", "U1", u1, U1_T2), ("U2 E_HQ", "U2", u2k, U2_COLS),
+                                  ("U2 tạm", "U2 tạm", u2, U2), ("U4 E_Sem_Style", "U4", u4, U4)]:
         ctx2[f"+{name}"] = spec(df, cols)
-        ctx2[f"{name.split()[0]} xáo trộn (đối chứng)"] = spec(shuffled(df, cols), cols)
+        ctx2[f"{short} xáo trộn (đối chứng)"] = spec(shuffled(df, cols), cols)
     meta[f"n_dong_sinh_{v}"] = {}
     for k, a in aug.items():
         a = a.copy()
@@ -178,7 +190,7 @@ for v in ["v1_opspam", "v1_deception"]:
         ctx2[f"+U5 {k} (dọc)"] = {"train": None, "val": None, "cols": [], "extra_train_df": a}
         ctx2[f"Nhân bản {k} (đối chứng)"] = {"train": None, "val": None, "cols": [], "extra_train_df": dup}
         meta[f"n_dong_sinh_{v}"][k] = len(a)
-    base2 = {"train_df": tr2, "val_df": va2, "base_cols": ["txt_score"], "target_col": "y_t2"}
+    base2 = {"train_df": tr2, "val_df": va2, "base_cols": ["txt_score"], "target_col": "y_t2", "strata_col": list(STRATA[v])}
     r2 = run_contexts(base2, ctx2, lgbm, seeds=[SEED], tang="T2", nguoi="Lên", buoc="H1 - thử nhanh (task 31)")
     ci2, preds2 = stratified_ci(base2, ctx2, f"T2 ({v})", STRATA[v], "Gia", "That")
     for k in aug:  # U5 so với nhân bản, ghép cặp
@@ -191,9 +203,11 @@ for v in ["v1_opspam", "v1_deception"]:
 
     rows = []
     for summ, ci in res:
-        m = ci.merge(summ[["context", "macro_f1_mean", "delta_vs_ref", "fpr_mean"]], on="context")
+        m = ci.merge(summ[["context", "macro_f1_mean", "delta_vs_ref", "ci_low", "ci_high", "fpr_mean"]], on="context", suffixes=("", "_runner"))
         assert np.allclose(m["macro_f1"], m["macro_f1_mean"]), "fit lại lệch run_contexts"
-        rows.append(m.drop(columns=["macro_f1_mean", "delta_vs_ref"]))
+        k = m["delta_vs_raw"].notna()
+        assert np.allclose(m.loc[k, "ci_low"], m.loc[k, "ci_low_runner"]) and np.allclose(m.loc[k, "ci_high"], m.loc[k, "ci_high_runner"]), "CI lệch run_contexts"
+        rows.append(m.drop(columns=["macro_f1_mean", "delta_vs_ref", "ci_low_runner", "ci_high_runner"]))
     tab = pd.concat(rows, ignore_index=True)
     (OUT / v).mkdir(parents=True, exist_ok=True)
     tab.to_csv(OUT / v / "g3_thu_nhanh_seed317.csv", index=False, encoding="utf-8")
@@ -203,10 +217,11 @@ for v in ["v1_opspam", "v1_deception"]:
 
 # ------------------------------------------------------------------ Bảng thử nhanh (G1, G2, G4 từ script 05 + G3 thử nhanh)
 CAND = {  # mã -> (tầng, context G3, context xáo trộn/nhân bản, tên ứng viên ở G1/G4)
-    "U1 (Tầng 1)": ("T1 (S2)", "+U1 E_Nhóm (tạm)", "U1 xáo trộn (đối chứng)", "U1 (Tầng 1)"),
+    "U1 (Tầng 1)": ("T1 (S2)", "+U1 E_Nhóm", "U1 xáo trộn (đối chứng)", "U1 (Tầng 1)"),
     "U3": ("T1 (S2)", "+U3 E_LM_Style", "U3 xáo trộn (đối chứng)", "U3"),
-    "U1": ("T2", "+U1 E_Nhóm (tạm)", "U1 xáo trộn (đối chứng)", "U1"),
-    "U2": ("T2", "+U2 E_Hồi_quy (tạm)", "U2 xáo trộn (đối chứng)", "U2"),
+    "U1": ("T2", "+U1 E_Nhóm", "U1 xáo trộn (đối chứng)", "U1"),
+    "U2": ("T2", "+U2 E_HQ", "U2 xáo trộn (đối chứng)", "U2"),
+    "U2 tạm": ("T2", "+U2 tạm", "U2 tạm xáo trộn (đối chứng)", "U2 tạm"),
     "U4": ("T2", "+U4 E_Sem_Style", "U4 xáo trộn (đối chứng)", "U4"),
     "U5-eda": ("T2", "+U5 eda (dọc)", "Nhân bản eda (đối chứng)", "U5-eda"),
     "U5-bt": ("T2", "+U5 bt (dọc)", "Nhân bản bt (đối chứng)", "U5-bt"),
