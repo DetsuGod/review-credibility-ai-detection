@@ -1,0 +1,49 @@
+﻿phien_ban,quy_tac,n_ap_dung,n_vi_pham,ty_le_dat
+V0,Q-10 rating 1..5,40432,0,1.0
+V0,Q-11 nhãn hợp lệ theo nguồn,42032,0,1.0
+V0,Q-12 UTF-8 sạch,42032,0,1.0
+V0,Q-13 không HTML entity,42032,167,0.9960268366958508
+V0,Q-14 ≥ 3 từ,42032,2,0.9999524172059383
+V0,Q-15 khoảng trắng/nháy chuẩn,42032,21180,0.4960982108869433
+V0,Q-21 OpSpam ≥ 150 ký tự,1600,1,0.999375
+V0,Q-22 không ký tự lạ,42032,4,0.9999048344118767
+V0,Q-17 rating số nguyên,40432,0,1.0
+V0,Q-18 category thuộc từ vựng chung,40432,40432,0.0
+V0,Q-23 ô OpSpam đủ 20,1600,0,1.0
+V0,Q-24 người viết khớp nhãn,42032,0,1.0
+V0,Q-08 không mâu thuẫn nhãn,42032,0,1.0
+V0,cờ trùng: trung_chinh_xac,42032,31,0.9992624666920441
+V0,cờ trùng: gan_trung,42032,33,0.9992148838979825
+V0,cờ trùng: mau_thuan,42032,0,1.0
+V1,Q-10 rating 1..5,40432,0,1.0
+V1,Q-11 nhãn hợp lệ theo nguồn,42032,0,1.0
+V1,Q-12 UTF-8 sạch,42032,0,1.0
+V1,Q-13 không HTML entity,42032,0,1.0
+V1,Q-14 ≥ 3 từ,42032,2,0.9999524172059383
+V1,Q-15 khoảng trắng/nháy chuẩn,42032,0,1.0
+V1,Q-21 OpSpam ≥ 150 ký tự,1600,1,0.999375
+V1,Q-22 không ký tự lạ,42032,14,0.9996669204415684
+V1,Q-17 rating số nguyên,40432,0,1.0
+V1,Q-18 category thuộc từ vựng chung,40432,0,1.0
+V1,Q-23 ô OpSpam đủ 20,1600,0,1.0
+V1,Q-24 người viết khớp nhãn,42032,0,1.0
+V1,Q-08 không mâu thuẫn nhãn,42032,0,1.0
+V1,cờ trùng: trung_chinh_xac,42032,31,0.9992624666920441
+V1,cờ trùng: gan_trung,42032,33,0.9992148838979825
+V1,cờ trùng: mau_thuan,42032,0,1.0
+V2,Q-10 rating 1..5,40372,0,1.0
+V2,Q-11 nhãn hợp lệ theo nguồn,41968,0,1.0
+V2,Q-12 UTF-8 sạch,41968,0,1.0
+V2,Q-13 không HTML entity,41968,0,1.0
+V2,Q-14 ≥ 3 từ,41968,2,0.9999523446435379
+V2,Q-15 khoảng trắng/nháy chuẩn,41968,0,1.0
+V2,Q-21 OpSpam ≥ 150 ký tự,1596,1,0.9993734335839599
+V2,Q-22 không ký tự lạ,41968,14,0.9996664125047655
+V2,Q-17 rating số nguyên,40372,0,1.0
+V2,Q-18 category thuộc từ vựng chung,40372,0,1.0
+V2,Q-23 ô OpSpam đủ 20,1596,56,0.9649122807017544
+V2,Q-24 người viết khớp nhãn,41968,0,1.0
+V2,Q-08 không mâu thuẫn nhãn,41968,0,1.0
+V2,cờ trùng: trung_chinh_xac,41968,0,1.0
+V2,cờ trùng: gan_trung,41968,0,1.0
+V2,cờ trùng: mau_thuan,41968,0,1.0

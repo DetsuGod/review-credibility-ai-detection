@@ -27,7 +27,7 @@ from src.quality.dq import (
 from src.quality import psi
 
 B2_DIR = RESULTS / "b2_kien_truc_bi"
-B4_DIR = RESULTS / "b4_cldl"
+B4_DIR = RESULTS / "b4_cldl" / "v1_opspam"  # task 21 v1 (bản v0 ở b4_cldl/_v0_s1_hollenbeck/)
 B6_DIR = RESULTS / "b6_mo_hinh"
 
 REQUIRED_BATCH_COLS = ("review_id", "source", "text", "rating", "label_raw")
