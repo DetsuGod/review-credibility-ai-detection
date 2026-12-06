@@ -1,65 +1,99 @@
-# [Task 39] Kiểm định ổn định 5 seed (`2026–2030`) cho ứng viên Top-2 Tầng 2 thuộc nhánh ML/DL
+# [ID 39] Kiểm tra ổn định 5 seed Top-2 T2 ML/DL (`v1_opspam` & `v1_deception`)
 
-- **Mã công việc:** `[39]` (Tuần T4: 28/12–03/01/2027 — Mục `10.4` Kế hoạch & `06_Results/PRE_REGISTRATION.md`)
-- **Người phụ trách:** Khánh
-- **Phụ thuộc:** Task 32 (`06_Results/b6_mo_hinh/ID_32_t2_tai_lap_va_optuna.md`)
-- **Phục vụ trực tiếp cho:** Task 45 (phân tích lỗi & giải thích mô hình trên `val`), Task 50 (chọn mô hình & tổng hợp), Task 35/41 (ghép Pipeline v1 với fallback `text_only`).
-- **Mã nguồn & Notebook tái lập:**
-  - Script chạy `5 seed`: `03_SourceCode/scripts/05_t2_mldl_5seed.py`
-  - Notebook giữ đủ output: `03_SourceCode/notebooks/ID_39_t2_mldl_5seed.ipynb`
-  - Bảng số liệu & biểu đồ: `06_Results/b6_mo_hinh/id39_outputs/` (`t39_per_seed_metrics.csv`, `t39_stability_summary.csv`, `t39_5seed_stability.png`)
-  - Khoá SHA-256 20 checkpoint (`05_Model/tier2/stability_5seed_lock.json`) & nhật ký `06_Results/nhat_ky_thuc_nghiem.csv` (`4` dòng `T39_*`).
+> **Trạng thái:** Hoàn thành tái lập & kiểm định ổn định **5 seed (`2026–2030`)** cho Top-2 ứng viên từ Task 32 trên **2 tập dữ liệu độc lập `v1_opspam` & `v1_deception`**, **thuần văn bản 100% (`text_only`)**, dùng cấu hình đã khóa từ `checkpoint_lock.json` và không đọc `test.parquet`.
+> Bản báo cáo & dữ liệu `v0` cũ (`S1`) đã được lưu trữ tách biệt tại `06_Results/b6_mo_hinh/id39_outputs/_v0_s1_hollenbeck/` theo Quy tắc #12 (`CONTRIBUTION.md`).
 
 ---
 
-## 1. Quy tắc chọn Top-2 & Thiết lập thử nghiệm (`PRE_REGISTRATION.md`)
+## 1. Bối cảnh, mục tiêu & phạm vi chuẩn hóa
 
-Theo luật chọn trên `val` từ Task 32 (`split_t11`: `34.275` train -> `7.345` val, tuyệt đối không mở `test`), 2 phương pháp Tầng 2 nhánh ML/DL tốt nhất được đưa vào đánh giá ổn định qua đúng **5 seed `[2026, 2027, 2028, 2029, 2030]`** (`src.config.stability_seeds()`) cho **cả hai biến thể `text_meta` (chính) và `text_only` (dự phòng cho `TwoTierPipeline`)**:
-
-1. **Top-1:** **PP `#6 Inductive Attr-Attn DL`** (`InductiveAttrClassifier` — `lex_svd_dim=64, hidden_dim=96, dropout=0.35, lr=1e-3, batch_size=256, epochs=14, focal_gamma=1.0, pos_weight=0.45`; đơn lượt Task 32 đạt `0,65506` trên `text_meta` & `0,63871` trên `text_only`).
-2. **Top-2:** **PP `#2b Hybrid LightGBM Optuna#50`** (`HybridLGBMClassifier` — cấu hình Trial `#5` cho `text_meta` & Trial `#30` cho `text_only`, `svd_word_k=64, svd_char_k=32`; đơn lượt Task 32 đạt `0,64786` & `0,64174`).
-
-*(Ghi chú: PP `#4 Multi-View Stacking` đạt `0,64681` đứng thứ 3 sát nút Top-2 và là ứng viên bổ trợ đáng cân nhắc nếu chạy full `8-view RoBERTa-large` trên Kaggle T4 GPU.)*
-
----
-
-## 2. Bảng ổn định 5 seed (`2026–2030`) trên `S1 val` (Trung bình ± Độ lệch chuẩn, `[Min, Max]`)
-
-Nguồn số liệu: `06_Results/b6_mo_hinh/id39_outputs/t39_stability_summary.csv` & `t39_5seed_stability.png`.
-
-| Ứng viên & Biến thể | Macro-F1 (TB ± Std `[Min, Max]`) | F1 lớp `Thật` (TB ± Std `[Min, Max]`) | F1 lớp `Giả` (TB ± Std `[Min, Max]`) | BalAcc TB | PR-AUC TB | ROC-AUC TB | FPR tố oan TB | ECE TB |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Top-1: PP `#6` Inductive Attr-Attn DL (`text_meta`)** | **`0,65102 ± 0,00296`** `[0,64739, 0,65413]` | **`0,50369 ± 0,00612`** `[0,49615, 0,50900]` | **`0,79836 ± 0,00304`** `[0,79421, 0,80138]` | **`0,66001`** | **`0,86401`** | **`0,72242`** | **`45,40% ± 1,44%`** | 0,15896 |
-| **Top-2: PP `#2b` Hybrid LGBM Optuna#50 (`text_meta`)** | `0,64773 ± 0,00215` `[0,64506, 0,65104]` | `0,49898 ± 0,00456` `[0,49371, 0,50628]` | `0,79648 ± 0,00064` `[0,79580, 0,79748]` | `0,65651` | `0,86312` | `0,71927` | `45,92% ± 0,91%` | 0,16109 |
-| **Top-1: PP `#6` Inductive Attr-Attn DL (`text_only`)** | **`0,64137 ± 0,00343`** `[0,63784, 0,64651]` | **`0,49201 ± 0,00896`** `[0,48196, 0,50102]` | `0,79074 ± 0,00919` `[0,77723, 0,79746]` | **`0,65122`** | `0,85303` | `0,70764` | **`46,13% ± 3,07%`** | 0,16899 |
-| **Top-2: PP `#2b` Hybrid LGBM Optuna#50 (`text_only`)** | `0,64090 ± 0,00471` `[0,63678, 0,64899]` | `0,48925 ± 0,00656` `[0,48402, 0,50071]` | **`0,79255 ± 0,00311`** `[0,78953, 0,79728]` | `0,64931` | **`0,85429`** | **`0,70907`** | `46,99% ± 0,75%` | **0,14851** |
-
-### 2.1 Đối chiếu Ensemble trung bình xác suất 5 seed vs Baseline Task 14 (`bootstrap_ci`, `B=2000`, `seed=317`)
-
-| Mô hình (Trung bình xác suất 5 seed) | Ensemble Macro-F1 | Ensemble PR-AUC | Ensemble FPR | Δ Macro-F1 vs T14 (`CI95%`) | Sig (`CI > 0`)? | Δ FPR vs T14 | Seed đại diện (median) |
-|---|---:|---:|---:|---|---|---:|---|
-| **PP `#6` (`text_meta`)** | **0,65491** | **0,86739** | **45,61%** | **`+0,04590`** `[+0,0003, +0,0848]` | **True** | `-26,30%` | `2028` (`0,65131`) |
-| **PP `#2b` (`text_meta`)** | 0,65291 | 0,86556 | 45,91% | `+0,04390` `[-0,0007, +0,0826]` | False | `-26,00%` | `2027` (`0,64767`) |
-| **PP `#6` (`text_only`)** | 0,64389 | 0,85658 | **46,48%** | **`+0,07466`** `[+0,0155, +0,1258]` | **True** | **`-33,45%`** | `2030` (`0,63977`) |
-| **PP `#2b` (`text_only`)** | **0,64816** | **0,85787** | 47,14% | **`+0,07892`** `[+0,0248, +0,1269]` | **True** | `-32,79%` | `2030` (`0,63995`) |
+- **Task ID:** `39` (`feature/task-39-t2-mldl-5seed-v1`)
+- **Phụ thuộc:** Task 32 (`ID_32_t2_tai_lap_va_optuna.md` — Top-2 ứng viên T2 ML/DL trên `v1`), Task 14 (`v1` baseline `TF-IDF+LR`: `v1_opspam = 0.8527`, `v1_deception = 0.7508`), `src/serve/preprocess.py`.
+- **Thiết lập dữ liệu (`load_split`, hoàn toàn tách biệt từng benchmark):**
+  - `v1_opspam`: `train = 959`, `val = 319` (`N_test` giữ niêm phong, tuyệt đối không mở).
+  - `v1_deception`: `train = 1,701`, `val = 566` (`N_test` giữ niêm phong, tuyệt đối không mở).
+- **Quy tắc chống rò rỉ & tính hợp lệ `v1`:**
+  1. Thuần văn bản 100% (`feature_mode="text_only"`, tiền xử lý chuẩn `src.serve.preprocess.preprocess`); loại bỏ toàn bộ metadata (`vp`, `rating`, `product_id`, `review_date`, `review_title`) và **không** đưa `polarity` làm đặc trưng đầu vào (`polarity` & `domain` chỉ dùng để phân tích slice sau dự đoán).
+  2. Mỗi cặp `(dataset, candidate, seed)` (`2 × 2 × 5 = 20` checkpoint) được fit độc lập trên `train` với đúng bộ siêu tham số tối ưu + ngưỡng `t*_oof` từ Task 32, khóa hash SHA-256 trong `05_Model/tier2/stability_5seed_lock.json` (tổng cộng 20 khóa), và không đụng tới `test.parquet`.
+  3. Toàn bộ `.joblib` (`05_Model/tier2/stability_5seed/`) và `.parquet` trung gian (`06_Results/b6_mo_hinh/id39_outputs/local_parquets/`) chỉ lưu cục bộ (`.gitignore` / ngoài staging Git) để tránh phình repository.
 
 ---
 
-## 3. Chi tiết từng seed (`2026–2030`) & Khoá checkpoint đại diện
+## 2. Top-2 ứng viên kế thừa từ Task 32
 
-Nguồn: `06_Results/b6_mo_hinh/id39_outputs/t39_per_seed_metrics.csv` & `05_Model/tier2/stability_5seed_lock.json`.
+Trên cả 2 tập benchmark `v1_opspam` và `v1_deception`, hai ứng viên dẫn đầu (Top-2) giữ nguyên thứ hạng:
 
-| Ứng viên | Seed 2026 | Seed 2027 | Seed 2028 | Seed 2029 | Seed 2030 | SHA-256 Checkpoint đại diện (`median seed`) |
-|---|---:|---:|---:|---:|---:|---|
-| **`PP #6` (`text_meta`)** | 0,64868 | 0,65360 | **0,65131** *(rep)* | 0,64739 | 0,65413 | `c00e249d4dd4d26999ed623dcd172c69942e1c7b5cc970c534ed982008976c9f` |
-| **`PP #2b` (`text_meta`)** | 0,64710 | **0,64767** *(rep)* | 0,64506 | 0,65104 | 0,64779 | `8086abdbb8be9c92b73804ef417a83ed8be7595ad6aa05e76a666856c60b421d` |
-| **`PP #6` (`text_only`)** | 0,63971 | 0,64651 | 0,64303 | 0,63784 | **0,63977** *(rep)* | `398d4c75e259e7fb548ceba3f7784e224e2bad23dbb2316a5a44c7ae984abee6` |
-| **`PP #2b` (`text_only`)** | 0,64899 | 0,63678 | 0,63997 | 0,63880 | **0,63995** *(rep)* | `3f2cb5903108e6b1d4dcf341a68eeddf9ee463574720615904b968768842eb9d` |
+1. **Top-1 — `PP #2a Hybrid CalibLinearSVC`** (`pp2a_hybrid_svc`): mô hình tuyến tính chuẩn hóa hiệu chỉnh xác suất (Calibrated LinearSVC) kết hợp biểu diễn đặc trưng lai thuần văn bản.
+2. **Top-2 — `PP #6 Inductive Attr-Attn`** (`pp6_inductive_attr`): mạng neural PyTorch học sâu dựa trên cơ chế attention quy nạp theo thuộc tính văn bản (`text_only`), trước đó được tinh chỉnh Optuna tại `seed=317`.
+
+Năm seed kiểm định độc lập: **`[2026, 2027, 2028, 2029, 2030]`**.
 
 ---
 
-## 4. Kết luận ổn định & Kiến nghị
+## 3. Tổng hợp ổn định 5 seed (`mean ± std [min, max]`)
 
-1. **Cả hai ứng viên Top-2 đều cực kỳ ổn định giữa 5 seed (`2026–2030`):** Độ lệch chuẩn `Macro-F1` rất nhỏ chỉ **`0,00215–0,00471`**, không có hiện tượng rớt hiệu năng cục bộ (`min Macro-F1` trên `text_meta` vẫn đạt `0,64506–0,64739`, vượt xa Baseline T14 `0,60900`).
-2. **Giải toả nút thắt ý nghĩa thống kê ở Task 32 nhờ chạy 5 seed:** Ở đơn lượt `seed=317`, `PP #6 (text_meta)` có `CI95 = [-0,0106, +0,0984]` chạm nhẹ `0`. Khi hợp nhất trung bình xác suất 5 seed trong Task 39, **`PP #6 (text_meta)` vượt Task 14 có ý nghĩa thống kê (`Macro-F1 = 0,65491`, `Δ = +0,04590`, `CI95 = [+0,0003, +0,0848]`, `Sig = True`, giảm `FPR tố oan -26,30%`)** và đứng đầu cả `Macro-F1` lẫn `PR-AUC` (`0,86739`).
-3. **Vai trò bổ sung của Top-2 `PP #2b Hybrid LGBM`:** Có `std` trên `text_meta` thấp nhất (`0,00215`) và bản `5-seed ensemble` trên `text_only` đạt `0,64816` (`+0,07892` vs T14, `Sig = True`), lại hỗ trợ chạy `TreeSHAP` cực nhanh ở Task 45 và phục vụ fallback `text_only` cho `TwoTierPipeline`.
+### 3.1. Bộ dữ liệu `v1_opspam` (`N_train = 959`, `N_val = 319`, Baseline `T14 = 0.8527`)
+
+| Ứng viên | Macro-F1 (5 seed) | F1-Thật (`0`) | F1-Giả (`1`) | BalAcc | PR-AUC | ROC-AUC | FPR (%) | ECE | Seed đại diện (SHA-256) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Top-1: PP #2a Hybrid CalibLinearSVC** | **0.8679 ± 0.0000** `[0.8679, 0.8679]` | **0.8600 ± 0.0000** | **0.8757 ± 0.0000** | **0.8682** | **0.9222** | **0.9232** | 18.87% | **0.0685** | `2028` (`ec9d64ac...1733`) |
+| **Top-2: PP #6 Inductive Attr-Attn** | 0.8131 ± 0.0170 `[0.7867, 0.8338]` | 0.8163 ± 0.0159 `[0.7914, 0.8349]` | 0.8099 ± 0.0182 `[0.7821, 0.8328]` | 0.8132 ± 0.0170 | 0.8987 ± 0.0086 | 0.9058 ± 0.0092 | **16.73% ± 1.51%** `[15.09%, 18.87%]` | 0.0995 ± 0.0108 | `2028` (`15c5c862...f6dc`) |
+
+- **Biến động từng seed `Macro-F1` (`2026 / 2027 / 2028 / 2029 / 2030`):**
+  - `PP #2a Hybrid CalibLinearSVC`: `0.8679 / 0.8679 / 0.8679 / 0.8679 / 0.8679` (độ lệch chuẩn `0.0000`).
+  - `PP #6 Inductive Attr-Attn`: `0.8338 / 0.8119 / 0.8149 / 0.7867 / 0.8181` (dao động `4.71` điểm % giữa min `0.7867` và max `0.8338`).
+
+### 3.2. Bộ dữ liệu `v1_deception` (`N_train = 1,701`, `N_val = 566`, Baseline `T14 = 0.7508`)
+
+| Ứng viên | Macro-F1 (5 seed) | F1-Thật (`0`) | F1-Giả (`1`) | BalAcc | PR-AUC | ROC-AUC | FPR (%) | ECE | Seed đại diện (SHA-256) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Top-1: PP #2a Hybrid CalibLinearSVC** | **0.8328 ± 0.0000** `[0.8328, 0.8328]` | **0.8000 ± 0.0000** | **0.8656 ± 0.0000** | **0.8288** | **0.9336** | **0.9070** | 23.85% | **0.0581** | `2028` (`11899a16...8ead`) |
+| **Top-2: PP #6 Inductive Attr-Attn** | 0.7861 ± 0.0102 `[0.7726, 0.7970]` | 0.7585 ± 0.0138 `[0.7397, 0.7708]` | 0.8138 ± 0.0084 `[0.8056, 0.8232]` | 0.7888 ± 0.0112 | 0.8847 ± 0.0098 | 0.8702 ± 0.0086 | **21.76% ± 2.91%** `[17.99%, 25.10%]` | 0.0781 ± 0.0074 | `2027` (`3a2dadbd...5bf3`) |
+
+- **Biến động từng seed `Macro-F1` (`2026 / 2027 / 2028 / 2029 / 2030`):**
+  - `PP #2a Hybrid CalibLinearSVC`: `0.8328 / 0.8328 / 0.8328 / 0.8328 / 0.8328` (độ lệch chuẩn `0.0000`).
+  - `PP #6 Inductive Attr-Attn`: `0.7970 / 0.7860 / 0.7726 / 0.7951 / 0.7798` (dao động `2.44` điểm % giữa min `0.7726` và max `0.7970`).
+
+---
+
+## 4. Đánh giá 5-Seed Ensemble, Bootstrap CI95 so với T14 & Phân rã Slice
+
+Cơ chế tổng hợp xác suất trung bình qua 5 seed (`5-seed ensemble`) được đối chiếu với baseline Task 14 `v1` bằng bootstrap CI95 phân tầng:
+
+| Tập dữ liệu | Mô hình (5-Seed Ensemble) | Macro-F1 (CI95) | Δ vs T14 (`CI95_diff`) | Ý nghĩa (`Sig`) | PR-AUC / ROC-AUC | FPR / ECE | Phân rã Slice (`domain` / `polarity`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v1_opspam` | `PP #2a` Ensemble | **0.8679** `[0.8301, 0.9025]` | `+0.0152` `[-0.0163, +0.0463]` | `False` | `0.9222` / `0.9232` | `18.87%` / **0.0685** | `hotel=0.8679`, `neg=0.8477`, `pos=0.8874` |
+| `v1_opspam` | `PP #6` Ensemble | 0.8213 `[0.7774, 0.8589]` | `-0.0313` `[-0.0628, -0.0001]` | `True` | `0.9072` / `0.9152` | **16.98%** / 0.0856 | `hotel=0.8213`, `neg=0.8236`, `pos=0.8182` |
+| `v1_deception` | `PP #2a` Ensemble | **0.8328** `[0.8005, 0.8617]` | **`+0.0820`** `[+0.0481, +0.1149]` | **`True`** | **0.9336** / **0.9070** | `23.85%` (`ΔFPR=-23.85%`) / `0.0581` | `doctor=0.8469`, `hotel=0.8149`, `restaurant=0.8873`; `neg=0.7994`, `pos=0.8492` |
+| `v1_deception` | `PP #6` Ensemble | 0.7883 `[0.7543, 0.8207]` | `+0.0375` `[-0.0019, +0.0778]` | `False` | `0.8951` / `0.8836` | **20.92%** (`ΔFPR=-26.78%`) / **0.0542** | `doctor=0.7850`, `hotel=0.7622`, `restaurant=0.8997`; `neg=0.7439`, `pos=0.8099` |
+
+---
+
+## 5. Phân tích khoa học: Tuyến tính tất định (`#2a`) vs Học sâu ngẫu nhiên (`#6`)
+
+1. **Tính bất biến hoàn toàn của `PP #2a Hybrid CalibLinearSVC` (`std = 0.0000`):**
+   - Vì bài toán tối ưu bậc hai của `LinearSVC` là **bài toán lồi (convex)** kết hợp phân tách fold hiệu chỉnh cố định, toàn bộ 5 seed `2026–2030` hội tụ về cùng một biên quyết định (`Macro-F1 = 0.8679` trên `v1_opspam` và `0.8328` trên `v1_deception`, độ lệch chuẩn bằng `0`, PR-AUC chỉ dao động rất nhẹ ở chữ số thập phân thứ 5).
+   - Trên tập đa miền khó hơn là `v1_deception`, `PP #2a` vượt chuẩn Task 14 **`+0.0820`** có ý nghĩa thống kê chặt (`CI95_diff = [+0.0481, +0.1149]`, `Sig = True`), đồng thời giảm mạnh `FPR` (`ΔFPR = -23.85%`) và đạt `ECE = 0.0581`.
+
+2. **Độ nhạy seed & vai trò của Ensemble ở `PP #6 Inductive Attr-Attn`:**
+   - Khi chuyển từ `seed=317` (dùng trong Optuna Task 32: `0.8432` trên `v1_opspam`, `0.8192` trên `v1_deception`) sang 5 seed kiểm định độc lập `2026–2030`, mạng PyTorch `PP #6` sụt trung bình **~2–3 điểm Macro-F1** (`0.8131 ± 0.0170` và `0.7861 ± 0.0102`), cho thấy siêu tham số tìm được ở `seed=317` có phần nhạy với khởi tạo trọng số ngẫu nhiên & thứ tự mini-batch SGD/AdamW trên tập cỡ vừa (`N_train = 959 / 1,701`).
+   - Cộng trung bình xác suất 5 seed (`5-seed ensemble`) kéo hiệu năng trở lại sát ngưỡng trên (`0.8213` trên `v1_opspam`, `0.7883` trên `v1_deception`), nâng `PR-AUC`/`ROC-AUC` vượt mọi seed đơn lẻ, đồng thời hạ `FPR` thấp nhất (`16.98%` / `20.92%`) và đạt độ hiệu chỉnh xác suất tốt nhất trên `v1_deception` (`ECE = 0.0542`).
+   - Tuy nhiên, trên `v1_opspam`, ngay cả ensemble 5 seed của `PP #6` vẫn thấp hơn `TF-IDF+LR` (`Δ = -0.0313`, `Sig = True`), khẳng định **`PP #2a Hybrid CalibLinearSVC` là ứng viên T2 ML/DL ổn định và mạnh nhất trên cả hai benchmark `v1`**.
+
+---
+
+## 6. Artifact, nhật ký & khóa kiểm định
+
+- **Mã nguồn & kiểm thử:**
+  - `03_SourceCode/scripts/05_t2_mldl_5seed.py`
+  - `03_SourceCode/scripts/build_task39_notebook.py`
+  - `03_SourceCode/notebooks/ID_39_t2_mldl_5seed.ipynb` (đã thực thi đầy đủ `7` cell từ đầu đến cuối)
+  - `03_SourceCode/tests/test_task39_5seed_v1.py`
+- **Khóa checkpoint (20 model `v1`):** `05_Model/tier2/stability_5seed_lock.json` (các file `.joblib` lưu cục bộ tại `05_Model/tier2/stability_5seed/`, bị `.gitignore` bỏ qua).
+- **Bảng số liệu & biểu đồ (`06_Results/b6_mo_hinh/id39_outputs/`):**
+  - `t39_v1_per_seed_metrics.csv`, `t39_per_seed_metrics.csv`
+  - `t39_v1_stability_summary.csv`, `t39_stability_summary.csv`
+  - `t39_v1_summary.json`
+  - `t39_v1_5seed_stability.png`
+  - Thư mục lưu trữ `v0` cũ: `06_Results/b6_mo_hinh/id39_outputs/_v0_s1_hollenbeck/`
+- **Nhật ký thực nghiệm (`06_Results/nhat_ky_thuc_nghiem.csv`):** đã nối thêm **4 dòng** `T39_v1_*` (không chỉnh sửa bất kỳ dòng cũ nào).
