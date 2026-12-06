@@ -1,0 +1,195 @@
+{
+  "task": 21,
+  "nguoi_tao": "Lên",
+  "data_version": "v1-opspam",
+  "train_sha256": "6211af39f0e0df82083f68430678705a9f1fb92b445a073502f85e78495b620b",
+  "val_sha256": "bf061ad1f0c898f096ec7a085724e716015bc334ffd3dbfe62cae37a87343033",
+  "so_dong": {
+    "V0": 42032,
+    "V1": 42032,
+    "V2": 41968
+  },
+  "oof_baseline": {
+    "T1": {
+      "file": "06_Results/b6_mo_hinh/id13_outputs/oof_tier1_baseline_v1_opspam_s2.parquet",
+      "file_sha256": "aaa110d1f9ae932d1374ce88ead9e1e1e8e6d7ee4279d490c169c6f046c31927",
+      "n": 28259,
+      "macro_f1_oof": 0.925224,
+      "n_nghi_sai": 339
+    },
+    "T2": {
+      "file": "06_Results/b6_mo_hinh/id14_outputs/oof_v1_opspam_tfidf_text.parquet",
+      "file_sha256": "2d8b7f7079e8236227f98eda83c7d9f1e46d74244f7bb69778a7896656826140",
+      "n": 959,
+      "macro_f1_oof": 0.872698,
+      "n_nghi_sai": 23
+    }
+  },
+  "diem_theo_phien_ban": {
+    "V0": {
+      "so_dong": 42032,
+      "Completeness": 0.8397,
+      "Uniqueness": 0.9985,
+      "Timeliness": 0.0,
+      "Validity": 0.9274,
+      "Accuracy": 0.9914,
+      "Consistency": 0.7595
+    },
+    "V1": {
+      "so_dong": 42032,
+      "Completeness": 0.8397,
+      "Uniqueness": 0.9985,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 1.0
+    },
+    "V2": {
+      "so_dong": 41968,
+      "Completeness": 0.8397,
+      "Uniqueness": 1.0,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 0.9996
+    }
+  },
+  "truoc_sau": {
+    "V0 (thô)": {
+      "so_dong": 42032,
+      "Completeness": 0.8397,
+      "Uniqueness": 0.9985,
+      "Timeliness": 0.0,
+      "Validity": 0.9274,
+      "Accuracy": 0.9914,
+      "Consistency": 0.7595
+    },
+    "+ (1) chuẩn hoá văn bản, danh mục": {
+      "so_dong": 42032,
+      "Completeness": 0.8397,
+      "Uniqueness": 0.9985,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 1.0
+    },
+    "+ (2) khử trùng chính xác (+ bỏ nhóm mâu thuẫn)": {
+      "so_dong": 42001,
+      "Completeness": 0.8397,
+      "Uniqueness": 0.9992,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 0.9996
+    },
+    "+ (3) khử gần trùng": {
+      "so_dong": 41968,
+      "Completeness": 0.8397,
+      "Uniqueness": 1.0,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 0.9996
+    },
+    "+ (4) điền khuyết polarity S2 từ rating": {
+      "so_dong": 41968,
+      "Completeness": 1.0,
+      "Uniqueness": 1.0,
+      "Timeliness": 0.0,
+      "Validity": 0.9999,
+      "Accuracy": 0.9914,
+      "Consistency": 0.9996
+    }
+  },
+  "dien_khuyet": [
+    {
+      "cach": "không điền (thô)",
+      "Completeness": 0.8388,
+      "auc_probe_nguon": 1.0,
+      "s_leak_nguon": 0.0,
+      "auc_probe_y_t1": 0.5314,
+      "s_leak_y_t1": 0.4686,
+      "ty_le_pos_S2": 0.0
+    },
+    {
+      "cach": "mode",
+      "Completeness": 1.0,
+      "auc_probe_nguon": 0.741,
+      "s_leak_nguon": 0.259,
+      "auc_probe_y_t1": 0.5152,
+      "s_leak_y_t1": 0.4848,
+      "ty_le_pos_S2": 1.0
+    },
+    {
+      "cach": "hang_so",
+      "Completeness": 1.0,
+      "auc_probe_nguon": 1.0,
+      "s_leak_nguon": 0.0,
+      "auc_probe_y_t1": 0.5314,
+      "s_leak_y_t1": 0.4686,
+      "ty_le_pos_S2": 0.0
+    },
+    {
+      "cach": "phan_phoi_nguon_co",
+      "Completeness": 1.0,
+      "auc_probe_nguon": 0.4813,
+      "s_leak_nguon": 0.5187,
+      "auc_probe_y_t1": 0.4929,
+      "s_leak_y_t1": 0.5071,
+      "ty_le_pos_S2": 0.5005
+    },
+    {
+      "cach": "tu_rating",
+      "Completeness": 1.0,
+      "auc_probe_nguon": 0.6671,
+      "s_leak_nguon": 0.3329,
+      "auc_probe_y_t1": 0.5073,
+      "s_leak_y_t1": 0.4927,
+      "ty_le_pos_S2": 0.8524
+    },
+    {
+      "cach": "chặn ở đầu vào mô hình (columns.py: polarity vai trò phan_tich)",
+      "Completeness": NaN,
+      "auc_probe_nguon": 0.5,
+      "s_leak_nguon": 0.5,
+      "auc_probe_y_t1": 0.5,
+      "s_leak_y_t1": 0.5,
+      "ty_le_pos_S2": NaN
+    }
+  ],
+  "acctempo_tang": "T2 (That/Gia, dòng S1)",
+  "acctempo_M1": {
+    "V0": 0.0,
+    "V1": 0.0,
+    "V2": 0.7105
+  },
+  "acctempo_s_leak": {
+    "V0": 0.0,
+    "V1": 0.0,
+    "V2": 0.5
+  },
+  "acctempo_s_eff": {
+    "V0": 1.0,
+    "V1": 1.0,
+    "V2": 1.0
+  },
+  "acctempo_macro_f1_P4": {
+    "V0": {
+      "LR": 1.0,
+      "LightGBM": 1.0,
+      "NB-SVM": 1.0
+    },
+    "V1": {
+      "LR": 1.0,
+      "LightGBM": 1.0,
+      "NB-SVM": 1.0
+    },
+    "V2": {
+      "LR": 0.8527,
+      "LightGBM": 0.7862,
+      "NB-SVM": 0.8056
+    }
+  },
+  "seed": 317,
+  "thoi_gian_giay": 239
+}

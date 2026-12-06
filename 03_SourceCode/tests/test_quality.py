@@ -3,48 +3,49 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.quality import (completeness, harmonize_category, impute_column, normalize_text, psi,
-                         score_quality, simulated_batches, summarize, timeliness, validity)
+from src.quality import (completeness, harmonize_category, impute_column, normalize_text, polarity_from_rating,
+                         psi, score_quality, simulated_batches, timeliness, validity)
 from src.quality import acctempo as at
 
 
 def _toy():
+    """2 dòng OpSpam (S1), 2 dòng S2 theo lược đồ v1-opspam."""
     return pd.DataFrame({
-        "review_id": ["S1_a", "S1_b", "S2_00000", "S2_00001"],
+        "review_id": ["S1_neg_d_a_1", "S1_pos_t_a_1", "S2_00000", "S2_00001"],
         "source": ["S1", "S1", "S2", "S2"],
-        "text": ["Great  product, works well", "ok", "I love it &amp; more words", "Nice item for the price"],
-        "review_title": ["Great", None, None, None],
-        "rating": [5, 5, 4, 7],
-        "vp": [None] * 4,
+        "benchmark": ["opspam", "opspam", "s2", "s2"],
+        "domain": ["hotel", "hotel", "product", "product"],
+        "text": ["Great  hotel, " + "x " * 80, "ok", "I love it &amp; more words", "Nice item for the price"],
+        "rating": pd.array([pd.NA, pd.NA, 4, 7], dtype="Int64"),
         "category_raw": [None, None, "Books_5", "Books"],
-        "product_id": ["B1", "B1", None, None],
-        "product_title": ["Tool", None, None, None],
-        "review_date": ["2020-01-01", "2020-01-02", None, None],
-        "n_helpful": [0.0, 1.0, np.nan, np.nan],
-        "n_photos": [0.0, np.nan, np.nan, np.nan],
-        "label_raw": ["That", "Gia", "CG", "OR"],
+        "entity": ["a", None, "Books_5", "Books"],
+        "polarity": ["neg", "pos", None, None],
+        "writer_type": ["turker", "customer", "gpt2", "gpt2"],
+        "ott_fold": pd.array([1, 1, pd.NA, pd.NA], dtype="Int64"),
+        "label_raw": ["deceptive", "truthful", "CG", "OR"],
     })
 
 
 def test_completeness_by_source():
     c = completeness(_toy())
     assert c.iloc[0] == 1.0
-    assert c.iloc[1] == pytest.approx(6 / 9)          # thiếu tiêu đề, tên sản phẩm, số ảnh
-    assert c.iloc[2] == c.iloc[3] == 1.0              # S2 chỉ bắt buộc text, rating, category, nhãn
+    assert c.iloc[1] == pytest.approx(5 / 6)          # OpSpam thiếu entity
+    assert c.iloc[2] == c.iloc[3] == pytest.approx(5 / 6)   # S2 thiếu polarity của lược đồ chung
 
 
 def test_validity_rules():
     v = validity(_toy())
-    assert v.iloc[0] == pytest.approx(5 / 6)          # 2 khoảng trắng liền
-    assert v.iloc[1] == pytest.approx(5 / 6)          # < 3 từ
-    assert v.iloc[2] == pytest.approx(5 / 6)          # HTML entity
-    assert v.iloc[3] == pytest.approx(5 / 6)          # rating 7
+    assert v.iloc[0] == pytest.approx(6 / 7)          # 2 khoảng trắng liền (Q-10 không áp dụng cho S1)
+    assert v.iloc[1] == pytest.approx(5 / 7)          # < 3 từ và < 150 ký tự (Q-21)
+    assert v.iloc[2] == pytest.approx(6 / 7)          # HTML entity
+    assert v.iloc[3] == pytest.approx(6 / 7)          # rating 7
 
 
-def test_timeliness_only_ai_rows():
+def test_timeliness_source_level():
     t = timeliness(_toy())
-    assert t.isna().tolist() == [True, True, False, True]
-    assert t.iloc[2] == 0.0                           # GPT-2 (2019) quá 1 chu kỳ 2 năm
+    assert t.notna().all()
+    assert t.eq(0).all()                              # mọi nguồn thu trước một chu kỳ LLM 2 năm
+    assert timeliness(_toy(), reference_year=2019.6).iloc[2] == pytest.approx(0.75)
 
 
 def test_normalize_and_harmonize():
@@ -56,8 +57,19 @@ def test_score_quality_shape_and_summary():
     s = score_quality(_toy(), near_dup=False)
     assert list(s.columns[2:]) == ["Completeness", "Uniqueness", "Timeliness", "Validity", "Accuracy", "Consistency"]
     assert s["Uniqueness"].eq(1).all()
-    assert summarize(s)["Timeliness"] == 0.0          # chỉ 1 dòng áp dụng
+    assert s["Accuracy"].eq(1).all()
     assert s.loc[2, "Consistency"] < 1                # category còn hậu tố _5
+    assert s.loc[3, "Consistency"] < 1                # S2-OR mà writer_type gpt2 (Q-24)
+
+
+def test_cell_balance_and_writer():
+    from src.quality.dq import cell_balance, writer_ok
+    d = pd.DataFrame({"review_id": [f"r{i}" for i in range(21)], "benchmark": "opspam", "entity": "a",
+                      "polarity": "pos", "label_raw": ["deceptive"] * 20 + ["truthful"],
+                      "writer_type": ["turker"] * 20 + ["turker"]})
+    cb = cell_balance(d)
+    assert cb[:20].eq(1).all() and cb[20] == 0        # ô deceptive đủ 20, ô truthful chỉ 1
+    assert writer_ok(d)[20] == 0
 
 
 def test_exact_duplicate_conflict():
@@ -69,8 +81,9 @@ def test_exact_duplicate_conflict():
 
 def test_impute_methods():
     d = _toy()
-    assert impute_column(d, "review_title", "hang_so").isna().sum() == 0
-    assert impute_column(d, "review_title", "mode").tolist() == ["Great"] * 4
+    assert impute_column(d, "polarity", "hang_so").isna().sum() == 0
+    assert impute_column(d, "polarity", "tu_rating").tolist()[2] == "pos"   # 4 sao
+    assert polarity_from_rating(pd.Series([1, 2, 4, 5])).tolist() == ["neg", "neg", "pos", "pos"]
 
 
 def test_batches_and_psi():
