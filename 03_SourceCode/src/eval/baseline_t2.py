@@ -1,12 +1,14 @@
 """Task 14 (ban v1): Baseline Tang 2 (That vs Gia) tren `v1_opspam` (S1a) va `v1_deception` (S1b).
 
-Tuan thu quyet dinh 06/12/2026 (`KE_HOACH_DOI_DU_LIEU_T2.md` & `CHI_TIET_CONG_VIEC_THEO_ID.md`):
+Tuan thu quyet dinh 05-06/12/2026 (`KE_HOACH_DOI_DU_LIEU_T2.md` & `CHI_TIET_CONG_VIEC_THEO_ID.md`):
 - Bo metadata S1 cu (`vp`, `rating`, `product_id`, `review_title`), chuan hoa van ban qua
   `src.serve.preprocess.preprocess_text_series`.
+- Khong dung `polarity` lam dac trung dau vao (`KE_HOACH_DOI_DU_LIEU_T2.md` Quyet dinh #2);
+  `polarity` chi dung de phan tang bootstrap va tach loi.
 - Do rieng 2 benchmark (`v1_opspam` va `v1_deception`, tuyet doi khong gop de train, khong mo `test`):
   1. DummyClassifier (`most_frequent` & `stratified`)
-  2. Quy tac 1 dac trung chon nguong tren `train` (ty le dai tu ngoi 1 so it vs so tu)
-  3. `TF-IDF (1-2 gram) + LogisticRegression`: (a) chi van ban; (b) van ban + `polarity`
+  2. Quy tac 1 dac trung chon nguong tren `train`
+  3. `TF-IDF (1-2 gram) + LogisticRegression(text_only)` & doi chung `class_weight='balanced'`
   4. Kiem chung cheo linh vuc (`train v1_opspam -> val v1_deception` phan ngoai OpSpam)
   5. Doi chieu 4-fold leave-one-ott-fold-out tren `v1_opspam` (`train + val`, khong dung `test` fold 3)
 """
@@ -26,12 +28,10 @@ import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn import metrics as skm
-from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -55,7 +55,7 @@ from src.serve.preprocess import preprocess_text_series  # noqa: E402
 
 SEED = cfg_seed()
 EVAL_DIR = Path(__file__).resolve().parent
-OUT_DIR = EVAL_DIR / "task14_outputs"
+OUT_DIR = REPO_ROOT / "06_Results" / "b6_mo_hinh" / "id14_outputs"
 V1_OPSPAM_DIR = PROCESSED_DATA / "v1_opspam"
 V1_DECEPTION_DIR = PROCESSED_DATA / "v1_deception"
 NB_PATH = "03_SourceCode/notebooks/ID_14_baseline_t2.ipynb"
@@ -133,21 +133,6 @@ def build_tfidf_lr_text(class_weight: str | None = None, seed_val: int = SEED) -
     return Pipeline(
         [
             ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)),
-            ("clf", LogisticRegression(C=1.0, max_iter=1000, solver="lbfgs", class_weight=class_weight, random_state=seed_val)),
-        ]
-    )
-
-
-def build_tfidf_lr_text_polarity(class_weight: str | None = None, seed_val: int = SEED) -> Pipeline:
-    prep = ColumnTransformer(
-        [
-            ("text", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True), "text_clean"),
-            ("pol", OneHotEncoder(handle_unknown="ignore"), ["polarity"]),
-        ]
-    )
-    return Pipeline(
-        [
-            ("prep", prep),
             ("clf", LogisticRegression(C=1.0, max_iter=1000, solver="lbfgs", class_weight=class_weight, random_state=seed_val)),
         ]
     )
@@ -332,10 +317,9 @@ def _run_benchmark(
     df_rule_va = _make_pred_df(va, p_rule_va, yp_rule_va)
     df_rule_va.to_parquet(OUT_DIR / f"val_{bench_name}_rule.parquet", index=False)
 
-    # 3. TF-IDF + LR: (a) text_only, (b) text + polarity, (a-bal) text_only balanced
+    # 3. TF-IDF + LR: chi dung van ban (`text_only` + doi chung `class_weight='balanced'`)
     variants = [
         ("tfidf_text", "TF-IDF+LR(text_only)", build_tfidf_lr_text(None, SEED), "text_clean"),
-        ("tfidf_text_polarity", "TF-IDF+LR(text+polarity)", build_tfidf_lr_text_polarity(None, SEED), ["text_clean", "polarity"]),
         ("tfidf_text_balanced", "TF-IDF+LR(text_only,balanced)", build_tfidf_lr_text("balanced", SEED), "text_clean"),
     ]
 
@@ -355,11 +339,7 @@ def _run_benchmark(
         for k in sorted(np.unique(folds)):
             tr_m = folds != k
             va_m = folds == k
-            p_fold = (
-                build_tfidf_lr_text("balanced" if "balanced" in key else None, SEED)
-                if key != "tfidf_text_polarity"
-                else build_tfidf_lr_text_polarity(None, SEED)
-            )
+            p_fold = build_tfidf_lr_text("balanced" if "balanced" in key else None, SEED)
             X_tr_k = tr.loc[tr_m, x_cols]
             X_va_k = tr.loc[va_m, x_cols]
             p_fold.fit(X_tr_k, y_tr[tr_m])
@@ -389,13 +369,18 @@ def _run_benchmark(
     # Stratified row bootstrap CI95 (B=2000, seed=317)
     ci_single_text = stratified_bootstrap_ci(pred_frames_val["tfidf_text"], None, strata_cols, "macro_f1", 2000, SEED)
     ci_text_vs_rule = stratified_bootstrap_ci(pred_frames_val["tfidf_text"], pred_frames_val["rule"], strata_cols, "macro_f1", 2000, SEED)
-    ci_pol_vs_text = stratified_bootstrap_ci(pred_frames_val["tfidf_text_polarity"], pred_frames_val["tfidf_text"], strata_cols, "macro_f1", 2000, SEED)
+    ci_bal_vs_text = stratified_bootstrap_ci(pred_frames_val["tfidf_text_balanced"], pred_frames_val["tfidf_text"], strata_cols, "macro_f1", 2000, SEED)
 
-    # Subgroup breakdown on val (polarity, and domain on v1_deception)
+    # Subgroup breakdown on val (polarity, and domain on v1_deception) — tach loi theo polarity
     by_pol = {}
     for pol, sub in pred_frames_val["tfidf_text"].groupby("polarity"):
         ev_sub = evaluate(sub, pos_label="Gia", neg_label="That")
         by_pol[str(pol)] = {"n": int(len(sub)), "Macro-F1": float(ev_sub["Macro-F1"]), "FPR": float(ev_sub["FPR_to_oan"])}
+
+    by_pol_bal = {}
+    for pol, sub in pred_frames_val["tfidf_text_balanced"].groupby("polarity"):
+        ev_sub = evaluate(sub, pos_label="Gia", neg_label="That")
+        by_pol_bal[str(pol)] = {"n": int(len(sub)), "Macro-F1": float(ev_sub["Macro-F1"]), "FPR": float(ev_sub["FPR_to_oan"])}
 
     by_domain = {}
     if "domain" in pred_frames_val["tfidf_text"].columns:
@@ -416,13 +401,14 @@ def _run_benchmark(
         "ci95": {
             "text_single": ci_single_text,
             "text_vs_rule": ci_text_vs_rule,
-            "text_polarity_vs_text": ci_pol_vs_text,
+            "balanced_vs_text": ci_bal_vs_text,
         },
         "by_polarity_val_tfidf_text": by_pol,
+        "by_polarity_val_tfidf_text_balanced": by_pol_bal,
         "by_domain_val_tfidf_text": by_domain,
         "checkpoint_sha256": ckpt_shas,
         "_val_frame_text": pred_frames_val["tfidf_text"],
-        "_val_frame_pol": pred_frames_val["tfidf_text_polarity"],
+        "_val_frame_bal": pred_frames_val["tfidf_text_balanced"],
         "_fitted_text": fitted_pipes["tfidf_text"],
     }
 
@@ -509,22 +495,22 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
     ott_cv = _ott_4fold_cv_opspam_trainval()
     cross_dom = _cross_domain_opspam_to_deception_non_opspam(res_op["_fitted_text"])
 
-    # Diagnostic 2x2 plot for BOTH benchmarks
+    # Diagnostic 2x2 plot for BOTH benchmarks (overwrites v0 tier2_baseline_val_diagnostics.png cleanly)
     fig, axes = plt.subplots(2, 2, figsize=(12.5, 9.5), dpi=140)
-    names = ["Dummy(Maj)", "Dummy(Strat)", "Rule(Train)", "LR(Text)", "LR(Text+Pol)"]
+    names = ["Dummy(Maj)", "Dummy(Strat)", "Rule(Train)", "LR(Text)", "LR(Text,Bal)"]
     op_f1 = [
         res_op["models"]["dummy_majority_val"]["Macro-F1"],
         res_op["models"]["dummy_stratified_val"]["Macro-F1"],
         res_op["models"]["rule_val"]["Macro-F1"],
         res_op["models"]["tfidf_text_val"]["Macro-F1"],
-        res_op["models"]["tfidf_text_polarity_val"]["Macro-F1"],
+        res_op["models"]["tfidf_text_balanced_val"]["Macro-F1"],
     ]
     dec_f1 = [
         res_dec["models"]["dummy_majority_val"]["Macro-F1"],
         res_dec["models"]["dummy_stratified_val"]["Macro-F1"],
         res_dec["models"]["rule_val"]["Macro-F1"],
         res_dec["models"]["tfidf_text_val"]["Macro-F1"],
-        res_dec["models"]["tfidf_text_polarity_val"]["Macro-F1"],
+        res_dec["models"]["tfidf_text_balanced_val"]["Macro-F1"],
     ]
 
     x = np.arange(len(names))
@@ -545,9 +531,8 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
     ax1 = axes[0, 1]
     for title_lbl, df_v, col in [
         ("v1-opspam LR(Text)", res_op["_val_frame_text"], "#1E40AF"),
-        ("v1-opspam LR(Text+Pol)", res_op["_val_frame_pol"], "#3B82F6"),
         ("v1-deception LR(Text)", res_dec["_val_frame_text"], "#D97706"),
-        ("v1-deception LR(Text+Pol)", res_dec["_val_frame_pol"], "#059669"),
+        ("v1-deception LR(Text,Bal)", res_dec["_val_frame_bal"], "#059669"),
     ]:
         yt01 = (df_v["y_true"] == "Gia").astype(int).to_numpy()
         p = df_v["p"].to_numpy(dtype=float)
@@ -566,14 +551,14 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
         res_op["models"]["dummy_stratified_val"]["FPR_to_oan"] * 100,
         res_op["models"]["rule_val"]["FPR_to_oan"] * 100,
         res_op["models"]["tfidf_text_val"]["FPR_to_oan"] * 100,
-        res_op["models"]["tfidf_text_polarity_val"]["FPR_to_oan"] * 100,
+        res_op["models"]["tfidf_text_balanced_val"]["FPR_to_oan"] * 100,
     ]
     dec_fpr = [
         res_dec["models"]["dummy_majority_val"]["FPR_to_oan"] * 100,
         res_dec["models"]["dummy_stratified_val"]["FPR_to_oan"] * 100,
         res_dec["models"]["rule_val"]["FPR_to_oan"] * 100,
         res_dec["models"]["tfidf_text_val"]["FPR_to_oan"] * 100,
-        res_dec["models"]["tfidf_text_polarity_val"]["FPR_to_oan"] * 100,
+        res_dec["models"]["tfidf_text_balanced_val"]["FPR_to_oan"] * 100,
     ]
     ax2 = axes[1, 0]
     ax2.bar(x - w / 2, op_fpr, width=w, color="#1E40AF", label="v1-opspam FPR")
@@ -600,7 +585,7 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
     ax3.legend(fontsize=8.5)
 
     plt.tight_layout()
-    fig_path = OUT_DIR / "task14_baseline_val_diagnostics.png"
+    fig_path = OUT_DIR / "tier2_baseline_val_diagnostics.png"
     fig.savefig(fig_path, dpi=140)
     plt.close(fig)
 
@@ -616,18 +601,18 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
         "ott_4fold_trainval_cv": ott_cv,
         "cross_domain_opspam_to_deception_non_opspam": cross_dom,
     }
-    sum_path = OUT_DIR / "task14_baseline_v1_summary.json"
+    sum_path = OUT_DIR / "tier2_baseline_v1_summary.json"
     sum_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
 
     if write_log:
         log_rows: list[dict[str, Any]] = []
         now = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
         hp_lr = {"C": 1.0, "max_iter": 1000, "min_df": 2, "ngram_range": [1, 2], "preprocess": "normalize_text", "solver": "lbfgs", "sublinear_tf": True}
+        hp_lr_bal = {**hp_lr, "class_weight": "balanced"}
 
         for r in (res_op, res_dec):
             b = r["benchmark"]
             pb = r["phien_ban_du_lieu"]
-            # Rule val
             rm = r["models"]["rule_val"]
             log_rows.append(
                 {
@@ -647,12 +632,15 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
                     "notebook": NB_PATH,
                     "checkpoint_sha256": "",
                     "ghi_chu": f"Single-feature rule selected strictly on train; FPR={rm['FPR_to_oan']:.4f}; PR_AUC={rm['PR-AUC']:.4f}",
-                    "duong_dan_artifact": f"03_SourceCode/src/eval/task14_outputs/val_{b}_rule.parquet",
+                    "duong_dan_artifact": "06_Results/b6_mo_hinh/id14_outputs/tier2_baseline_v1_summary.json",
                 }
             )
-            # LR (a) text_only & (b) text+polarity OOF & Val
-            for mkey, mname in [("tfidf_text", "TF-IDF+LR(text_only)"), ("tfidf_text_polarity", "TF-IDF+LR(text+polarity)")]:
-                for split_k, h_sha in [("oof", r["train_sha256"]), ("val", r["val_sha256"])]:
+            for mkey, mname, hp_dict, splits in [
+                ("tfidf_text", "TF-IDF+LR(text_only)", hp_lr, ["oof", "val"]),
+                ("tfidf_text_balanced", "TF-IDF+LR(text_only,balanced)", hp_lr_bal, ["val"]),
+            ]:
+                for split_k in splits:
+                    h_sha = r["train_sha256"] if split_k == "oof" else r["val_sha256"]
                     mm = r["models"][f"{mkey}_{split_k}"]
                     log_rows.append(
                         {
@@ -665,14 +653,14 @@ def run_task14_v1(write_log: bool = True) -> dict[str, Any]:
                             "phien_ban_du_lieu": pb,
                             "hash_du_lieu": h_sha,
                             "seed": str(SEED),
-                            "sieu_tham_so": json.dumps(hp_lr, ensure_ascii=False, sort_keys=True),
+                            "sieu_tham_so": json.dumps(hp_dict, ensure_ascii=False, sort_keys=True),
                             "tap_danh_gia": split_k,
                             "macro_f1": round(mm["Macro-F1"], 6),
                             "f1_tung_lop": json.dumps({"Gia": round(mm["F1_Gia"], 6), "That": round(mm["F1_That"], 6)}, sort_keys=True),
                             "notebook": NB_PATH,
                             "checkpoint_sha256": r["checkpoint_sha256"][mkey],
                             "ghi_chu": f"N={r['n_train'] if split_k=='oof' else r['n_val']}; FPR={mm['FPR_to_oan']:.4f}; PR_AUC={mm['PR-AUC']:.4f}; ECE={mm['ECE']:.4f}",
-                            "duong_dan_artifact": f"03_SourceCode/src/eval/task14_outputs/{split_k}_{b}_{mkey}.parquet",
+                            "duong_dan_artifact": "06_Results/b6_mo_hinh/id14_outputs/tier2_baseline_v1_summary.json; 06_Results/b6_mo_hinh/id14_outputs/tier2_baseline_val_diagnostics.png",
                         }
                     )
         _append_log_rows_safely(log_rows)

@@ -159,52 +159,6 @@
           135
         ]
       },
-      "tfidf_text_polarity_oof": {
-        "Accuracy": 0.872784150156413,
-        "Precision": 0.8960176991150443,
-        "Recall": 0.84375,
-        "F1_Gia": 0.8690987124463521,
-        "F1_That": 0.8762677484787019,
-        "Macro-F1": 0.8726832304625269,
-        "Balanced Acc": 0.8728144572025052,
-        "MCC": 0.7468577970482817,
-        "Kappa": 0.7455835152695993,
-        "ROC-AUC": 0.9484603340292276,
-        "PR-AUC": 0.9504906677788195,
-        "FPR_to_oan": 0.09812108559498957,
-        "Brier": 0.17753409361207118,
-        "ECE": 0.2782327334034522,
-        "S_perf": 0.872929536957927,
-        "tp_fp_fn_tn": [
-          405,
-          47,
-          75,
-          432
-        ]
-      },
-      "tfidf_text_polarity_val": {
-        "Accuracy": 0.8557993730407524,
-        "Precision": 0.8518518518518519,
-        "Recall": 0.8625,
-        "F1_Gia": 0.8571428571428572,
-        "F1_That": 0.8544303797468354,
-        "Macro-F1": 0.8557866184448464,
-        "Balanced Acc": 0.8557783018867925,
-        "MCC": 0.7116405285959294,
-        "Kappa": 0.7115845748653642,
-        "ROC-AUC": 0.9152122641509434,
-        "PR-AUC": 0.9141279391866677,
-        "FPR_to_oan": 0.1509433962264151,
-        "Brier": 0.17870090555693358,
-        "ECE": 0.25315545144461804,
-        "S_perf": 0.8557943678705142,
-        "tp_fp_fn_tn": [
-          138,
-          24,
-          22,
-          135
-        ]
-      },
       "tfidf_text_balanced_oof": {
         "Accuracy": 0.8738269030239834,
         "Precision": 0.8962472406181016,
@@ -275,12 +229,12 @@
         "n_rows": 319,
         "seed": 317
       },
-      "text_polarity_vs_text": {
+      "balanced_vs_text": {
         "metric": "macro_f1",
-        "point": 0.0031278332998440073,
+        "point": 0.0,
         "ci_low": 0.0,
-        "ci_high": 0.009460848916121239,
-        "se": 0.003117411071692697,
+        "ci_high": 0.0,
+        "se": 0.0,
         "significant": false,
         "n_strata": 16,
         "n_rows": 319,
@@ -288,6 +242,18 @@
       }
     },
     "by_polarity_val_tfidf_text": {
+      "neg": {
+        "n": 159,
+        "Macro-F1": 0.84236824364516,
+        "FPR": 0.20253164556962025
+      },
+      "pos": {
+        "n": 160,
+        "Macro-F1": 0.8623063683304647,
+        "FPR": 0.1
+      }
+    },
+    "by_polarity_val_tfidf_text_balanced": {
       "neg": {
         "n": 159,
         "Macro-F1": 0.84236824364516,
@@ -307,9 +273,8 @@
       }
     },
     "checkpoint_sha256": {
-      "tfidf_text": "0a4a7dcab39e9ce8eff8ff70460250b51f2c9dacceb76f6118eaa1a613c0f840",
-      "tfidf_text_polarity": "c0a4f5de0dd6d12b3c03a568d65b73863c055c8c73b173f0da06351e8403b5ad",
-      "tfidf_text_balanced": "ffc9937863f1f64f338b3684e66ca55d770ad9075bbaf4216239b4c82df62b74"
+      "tfidf_text": "44ee44124d59894987b82aa17cae063db277fea226792c816c25355099a5fc51",
+      "tfidf_text_balanced": "2a683654c1fb213fbc5a02444f881aeef9a544ff4c533ed054f70b4385a3bad6"
     }
   },
   "v1_deception": {
@@ -472,52 +437,6 @@
           125
         ]
       },
-      "tfidf_text_polarity_oof": {
-        "Accuracy": 0.7948265726043504,
-        "Precision": 0.7529976019184652,
-        "Recall": 0.9592668024439919,
-        "F1_Gia": 0.8437080161218092,
-        "F1_That": 0.7014542343883661,
-        "Macro-F1": 0.7725811252550876,
-        "Balanced Acc": 0.7647516209716483,
-        "MCC": 0.59299891783371,
-        "Kappa": 0.557430505699774,
-        "ROC-AUC": 0.9128881763254577,
-        "PR-AUC": 0.9314461576853719,
-        "FPR_to_oan": 0.4297635605006954,
-        "Brier": 0.17575904325549666,
-        "ECE": 0.2085799603878643,
-        "S_perf": 0.778049390114615,
-        "tp_fp_fn_tn": [
-          942,
-          309,
-          40,
-          410
-        ]
-      },
-      "tfidf_text_polarity_val": {
-        "Accuracy": 0.7862190812720848,
-        "Precision": 0.7429245283018868,
-        "Recall": 0.963302752293578,
-        "F1_Gia": 0.8388814913448736,
-        "F1_That": 0.6824146981627296,
-        "Macro-F1": 0.7606480947538016,
-        "Balanced Acc": 0.7536179033434417,
-        "MCC": 0.577903906088627,
-        "Kappa": 0.5365365094403466,
-        "ROC-AUC": 0.8867094033498394,
-        "PR-AUC": 0.9124128980152473,
-        "FPR_to_oan": 0.4560669456066946,
-        "Brier": 0.1764039991583118,
-        "ECE": 0.17157175161543356,
-        "S_perf": 0.7677584556744885,
-        "tp_fp_fn_tn": [
-          315,
-          109,
-          12,
-          130
-        ]
-      },
       "tfidf_text_balanced_oof": {
         "Accuracy": 0.8430335097001763,
         "Precision": 0.8592964824120602,
@@ -588,13 +507,13 @@
         "n_rows": 566,
         "seed": 317
       },
-      "text_polarity_vs_text": {
+      "balanced_vs_text": {
         "metric": "macro_f1",
-        "point": 0.009877509108711435,
-        "ci_low": -0.003951134380453691,
-        "ci_high": 0.025436777602365557,
-        "se": 0.007552579675383287,
-        "significant": false,
+        "point": 0.04354162833349784,
+        "ci_low": 0.012823026178544772,
+        "ci_high": 0.07914249777059257,
+        "se": 0.017370443602201534,
+        "significant": true,
         "n_strata": 8,
         "n_rows": 566,
         "seed": 317
@@ -610,6 +529,18 @@
         "n": 378,
         "Macro-F1": 0.7789353025116381,
         "FPR": 0.43125
+      }
+    },
+    "by_polarity_val_tfidf_text_balanced": {
+      "neg": {
+        "n": 188,
+        "Macro-F1": 0.7261072261072261,
+        "FPR": 0.3291139240506329
+      },
+      "pos": {
+        "n": 378,
+        "Macro-F1": 0.8282549275560909,
+        "FPR": 0.21875
       }
     },
     "by_domain_val_tfidf_text": {
@@ -630,9 +561,8 @@
       }
     },
     "checkpoint_sha256": {
-      "tfidf_text": "6ceffdf7066e98eb43ce1b4bb5ed2e0920c7dd41d2bea9660edecabd82c66e4a",
-      "tfidf_text_polarity": "78ad7240060c6f2211bbd4653b3f2e50db29a4a2cd37a106c0f6956562a7e744",
-      "tfidf_text_balanced": "c0e5f464bd5bcebe8b55b60c0efa5726a92118d456cbe277485a6cdf86facc37"
+      "tfidf_text": "062a8668f4c8537e5537e789638f87f4668ef85001fbf2b191eb8cb6bda8c240",
+      "tfidf_text_balanced": "ba176e1b1ea9640ff160c2717fd9e2cc5ddc889d81e10d99b75c9236d0b63af1"
     }
   },
   "ott_4fold_trainval_cv": {

@@ -55,18 +55,13 @@ def test_stratified_bootstrap_v1_preserves_strata() -> None:
     assert 0.99 <= ci["point"] <= 1.0
 
 
-def test_task14_outputs_saved_in_src_eval_dir() -> None:
+def test_task14_outputs_saved_in_results_dir() -> None:
     import json
 
-    summary_path = OUT_DIR / "task14_baseline_v1_summary.json"
+    assert OUT_DIR.parts[-3:] == ("06_Results", "b6_mo_hinh", "id14_outputs")
+    summary_path = OUT_DIR / "tier2_baseline_v1_summary.json"
     assert summary_path.exists()
-    assert (OUT_DIR / "task14_baseline_val_diagnostics.png").exists()
-    for b in ("v1_opspam", "v1_deception"):
-        assert (OUT_DIR / f"oof_{b}_tfidf_text.parquet").exists()
-        assert (OUT_DIR / f"oof_{b}_tfidf_text_polarity.parquet").exists()
-        assert (OUT_DIR / f"val_{b}_tfidf_text.parquet").exists()
-        assert (OUT_DIR / f"val_{b}_tfidf_text_polarity.parquet").exists()
-        assert (OUT_DIR / f"val_{b}_rule.parquet").exists()
+    assert (OUT_DIR / "tier2_baseline_val_diagnostics.png").exists()
 
     def _reject_nan(val: str) -> None:
         raise ValueError(f"Non-standard JSON constant: {val}")
@@ -76,3 +71,8 @@ def test_task14_outputs_saved_in_src_eval_dir() -> None:
     assert summary["cross_domain_opspam_to_deception_non_opspam"]["n_non_opspam_val"] == 247
     assert summary["v1_opspam"]["n_train"] == 959 and summary["v1_opspam"]["n_val"] == 319
     assert summary["v1_deception"]["n_train"] == 1701 and summary["v1_deception"]["n_val"] == 566
+    for b in ("v1_opspam", "v1_deception"):
+        models = summary[b]["models"]
+        assert "tfidf_text_val" in models
+        assert "tfidf_text_balanced_val" in models
+        assert not any("polarity" in k for k in models)
