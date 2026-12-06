@@ -295,21 +295,22 @@ class MultiViewStackingClassifier:
 
     def _build_meta_clf(self) -> Any:
         if self.meta_type == "lr":
-            return LogisticRegression(random_state=self.seed, max_iter=1000, **self.meta_params)
+            params = {"random_state": self.seed, "max_iter": 1000, **self.meta_params}
+            return LogisticRegression(**params)
         if self.meta_type == "rf":
-            return RandomForestClassifier(
-                n_estimators=200, max_depth=6, random_state=self.seed, n_jobs=-1, **self.meta_params
-            )
-        return lgb.LGBMClassifier(
-            n_estimators=200,
-            learning_rate=0.04,
-            num_leaves=15,
-            min_child_samples=50,
-            random_state=self.seed,
-            n_jobs=-1,
-            verbose=-1,
+            params = {"n_estimators": 200, "max_depth": 6, "random_state": self.seed, "n_jobs": -1, **self.meta_params}
+            return RandomForestClassifier(**params)
+        params = {
+            "n_estimators": 200,
+            "learning_rate": 0.04,
+            "num_leaves": 15,
+            "min_child_samples": 50,
+            "random_state": self.seed,
+            "n_jobs": -1,
+            "verbose": -1,
             **self.meta_params,
-        )
+        }
+        return lgb.LGBMClassifier(**params)
 
     def extract_meta_features(self, X: pd.DataFrame | pd.Series) -> np.ndarray:
         assert self.extractor is not None and self.mlp_model_ is not None and self.cnn_model_ is not None

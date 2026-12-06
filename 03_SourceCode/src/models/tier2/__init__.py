@@ -4,6 +4,7 @@ from .attr_temporal_inductive import (
     FocalBCEWithLogitsLoss,
     InductiveAttrAttentionNet,
     InductiveAttrClassifier,
+    run_optuna_inductive_attr,
 )
 from .data_utils import (
     coerce_tier2_inputs,
@@ -25,6 +26,7 @@ from .ml_hybrid import (
     HybridFeatureEncoder,
     HybridLGBMClassifier,
     run_optuna_hybrid_lgbm,
+    run_optuna_hybrid_svc,
 )
 from .multiview_stacking import (
     MultiViewCNN1D,
@@ -58,6 +60,7 @@ __all__ = [
     "HybridCalibratedSVCClassifier",
     "HybridLGBMClassifier",
     "run_optuna_hybrid_lgbm",
+    "run_optuna_hybrid_svc",
     "WordVocabulary",
     "NonNegativeSinusoidalPE",
     "HybridAttentionHAM",
@@ -75,4 +78,5 @@ __all__ = [
     "FocalBCEWithLogitsLoss",
     "InductiveAttrAttentionNet",
     "InductiveAttrClassifier",
+    "run_optuna_inductive_attr",
 ]

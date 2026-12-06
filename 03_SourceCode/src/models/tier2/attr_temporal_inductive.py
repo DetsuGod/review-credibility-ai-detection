@@ -115,6 +115,7 @@ class InductiveAttrClassifier:
         epochs: int = 18,
         focal_gamma: float = 0.0,
         pos_weight: float | None = None,
+        weight_decay: float = 1e-4,
         seed: int = 317,
         device: str | None = None,
     ) -> None:
@@ -127,6 +128,7 @@ class InductiveAttrClassifier:
         self.epochs = int(epochs)
         self.focal_gamma = float(focal_gamma)
         self.pos_weight = pos_weight
+        self.weight_decay = float(weight_decay)
         self.seed = int(seed)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
 
@@ -196,7 +198,7 @@ class InductiveAttrClassifier:
             pw = torch.tensor([float(self.pos_weight)], dtype=torch.float32, device=self.device) if self.pos_weight is not None else None
             crit = nn.BCEWithLogitsLoss(pos_weight=pw)
 
-        opt = torch.optim.AdamW(self.model.parameters(), lr=self.lr, weight_decay=1e-4)
+        opt = torch.optim.AdamW(self.model.parameters(), lr=self.lr, weight_decay=self.weight_decay)
         gen = torch.Generator().manual_seed(self.seed)
         if z_meta is not None:
             ds = TensorDataset(torch.from_numpy(z_lex), torch.from_numpy(z_psy), torch.from_numpy(z_meta), torch.from_numpy(y_bin))
@@ -229,3 +231,122 @@ class InductiveAttrClassifier:
             tm = torch.from_numpy(z_meta).to(self.device) if z_meta is not None else None
             p_gia = torch.sigmoid(self.model(tl, tp, tm)).cpu().numpy().astype(float)
         return np.column_stack([1.0 - p_gia, p_gia])
+
+
+def run_optuna_inductive_attr(
+    X_train_texts: pd.Series,
+    y_train_bin: np.ndarray,
+    X_val_texts: pd.Series,
+    y_val_bin: np.ndarray,
+    n_trials: int = 50,
+    seed: int = 317,
+    min_pos_weight: float = 0.55,
+    max_pos_weight: float = 1.45,
+) -> tuple[Any, pd.DataFrame]:
+    """Run deterministic Optuna TPE search (`seed=317`) for Inductive Attr-Attn DL (`text_only`)."""
+    import optuna
+    from sklearn import metrics as skm
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    cache: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+    rows: list[dict[str, Any]] = []
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    def _get_branches(lex_dim: int):
+        if lex_dim not in cache:
+            probe = InductiveAttrClassifier(feature_mode="text_only", lex_svd_dim=lex_dim, seed=seed)
+            zl_tr, zp_tr, _ = probe._prep_branches(X_train_texts, fit=True)
+            zl_va, zp_va, _ = probe._prep_branches(X_val_texts, fit=False)
+            cache[lex_dim] = (zl_tr, zp_tr, zl_va, zp_va)
+        return cache[lex_dim]
+
+    def _ece_10bin(yt: np.ndarray, p: np.ndarray) -> float:
+        bins = np.linspace(0.0, 1.0, 11)
+        ece = 0.0
+        for lo, hi in zip(bins[:-1], bins[1:]):
+            mask = (p >= lo) & (p < hi if hi < 1.0 else p <= hi)
+            if mask.any():
+                ece += (mask.sum() / len(yt)) * abs(float(yt[mask].mean()) - float(p[mask].mean()))
+        return float(ece)
+
+    def objective(trial: optuna.Trial) -> float:
+        lex_svd_dim = trial.suggest_categorical("lex_svd_dim", [48, 64, 96])
+        hidden_dim = trial.suggest_categorical("hidden_dim", [48, 64, 96, 128])
+        dropout = trial.suggest_float("dropout", 0.15, 0.50)
+        lr = trial.suggest_float("lr", 5e-4, 4e-3, log=True)
+        weight_decay = trial.suggest_float("weight_decay", 1e-5, 1e-2, log=True)
+        epochs = trial.suggest_int("epochs", 10, 22, step=2)
+        focal_gamma = trial.suggest_categorical("focal_gamma", [0.0, 1.0, 1.5, 2.0])
+        pos_weight = trial.suggest_float("pos_weight", min_pos_weight, max_pos_weight)
+        batch_size = trial.suggest_categorical("batch_size", [64, 128, 256])
+
+        zl_tr, zp_tr, zl_va, zp_va = _get_branches(lex_svd_dim)
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+
+        net = InductiveAttrAttentionNet(
+            lex_dim=zl_tr.shape[1],
+            psy_dim=zp_tr.shape[1],
+            meta_dim=0,
+            hidden_dim=hidden_dim,
+            dropout=dropout,
+        ).to(device)
+        if focal_gamma > 0:
+            crit: nn.Module = FocalBCEWithLogitsLoss(gamma=focal_gamma, pos_weight=pos_weight)
+        else:
+            crit = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([float(pos_weight)], dtype=torch.float32, device=device))
+
+        opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)
+        gen = torch.Generator().manual_seed(seed)
+        ds = TensorDataset(
+            torch.from_numpy(zl_tr),
+            torch.from_numpy(zp_tr),
+            torch.from_numpy(y_train_bin.astype(np.float32)),
+        )
+        loader = DataLoader(ds, batch_size=batch_size, shuffle=True, generator=gen)
+        for _ in range(epochs):
+            net.train()
+            for bl, bp, by in loader:
+                opt.zero_grad()
+                loss = crit(net(bl.to(device), bp.to(device)), by.to(device))
+                loss.backward()
+                opt.step()
+
+        net.eval()
+        with torch.no_grad():
+            p_val = torch.sigmoid(net(torch.from_numpy(zl_va).to(device), torch.from_numpy(zp_va).to(device))).cpu().numpy().astype(float)
+        y_pred = (p_val >= 0.5).astype(int)
+        macro_f1 = float(skm.f1_score(y_val_bin, y_pred, average="macro", zero_division=0))
+        bal_acc = float(skm.balanced_accuracy_score(y_val_bin, y_pred))
+        roc_auc = float(skm.roc_auc_score(y_val_bin, p_val))
+        pr_auc = float(skm.average_precision_score(y_val_bin, p_val))
+        tn, fp, _, _ = skm.confusion_matrix(y_val_bin, y_pred).ravel()
+        fpr = float(fp / max(fp + tn, 1))
+        ece = _ece_10bin(y_val_bin, p_val)
+
+        rows.append(
+            {
+                "trial": int(trial.number),
+                "macro_f1": macro_f1,
+                "balanced_acc": bal_acc,
+                "roc_auc": roc_auc,
+                "pr_auc": pr_auc,
+                "fpr_to_oan": fpr,
+                "ece": ece,
+                "lex_svd_dim": lex_svd_dim,
+                "hidden_dim": hidden_dim,
+                "dropout": dropout,
+                "lr": lr,
+                "weight_decay": weight_decay,
+                "epochs": epochs,
+                "focal_gamma": focal_gamma,
+                "pos_weight": pos_weight,
+                "batch_size": batch_size,
+            }
+        )
+        return macro_f1
+
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed))
+    study.optimize(objective, n_trials=n_trials)
+    return study, pd.DataFrame(rows).sort_values("trial").reset_index(drop=True)
