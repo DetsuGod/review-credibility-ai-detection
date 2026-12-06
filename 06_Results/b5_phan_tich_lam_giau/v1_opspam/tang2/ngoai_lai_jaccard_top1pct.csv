@@ -1,0 +1,5 @@
+,IsolationForest,LOF (novelty),Khoảng cách tâm KMeans,IQR độ dài
+IsolationForest,1.0,0.0,0.1111111111111111,0.0
+LOF (novelty),0.0,1.0,0.05263157894736842,0.0
+Khoảng cách tâm KMeans,0.1111111111111111,0.05263157894736842,1.0,0.11764705882352941
+IQR độ dài,0.0,0.0,0.11764705882352941,1.0

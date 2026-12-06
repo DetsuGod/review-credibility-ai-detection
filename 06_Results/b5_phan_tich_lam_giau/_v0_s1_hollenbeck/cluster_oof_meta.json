@@ -1,0 +1,86 @@
+{
+  "task": 29,
+  "nguoi_tao": "Lên",
+  "file": "04_Data/enriched/cluster_oof.parquet",
+  "content_sha256": "9f5f13711f71a63fa4857f21fe3436c323d92b855e94864a31d6c36978355e8c",
+  "file_sha256": "b9dee58a7b2e997d2b7c73c66350dd4b08e478871bdde97380a569ae8bb45740",
+  "n_train": 62534,
+  "n_val": 13402,
+  "k_kmeans": 5,
+  "k_gmm": 5,
+  "seed": 317,
+  "giay": 194.09974360466003,
+  "cot": [
+    "km_cluster",
+    "km_dist",
+    "gmm_cluster",
+    "gmm_maxprob",
+    "gmm_p0",
+    "gmm_p1",
+    "gmm_p2",
+    "gmm_p3",
+    "gmm_p4",
+    "if_score",
+    "lof_score",
+    "len_log",
+    "iqr_len_flag",
+    "rating_dev",
+    "iqr_rating_flag"
+  ],
+  "cach_tinh": "train: OOF theo cột fold (fit 4 fold, gán fold còn lại), id cụm ánh xạ về mô hình toàn train bằng Hungarian; val: mô hình fit trên toàn train. Test chưa chấm: dùng 04_Data/enriched/cluster_pipeline.joblib (.transform(df_test)) đúng 1 lần ở T6.",
+  "dong_y_nghia_cot": {
+    "km_cluster": "id cụm KMeans",
+    "km_dist": "khoảng cách Euclid (trên vector L2) tới tâm gần nhất",
+    "gmm_cluster": "id thành phần GMM",
+    "gmm_maxprob": "xác suất thành phần lớn nhất",
+    "gmm_p{j}": "xác suất từng thành phần",
+    "if_score": "-score_samples IsolationForest (lớn = bất thường)",
+    "lof_score": "-score_samples LOF novelty (≈1 bình thường, lớn = bất thường)",
+    "len_log": "log(1+số ký tự)",
+    "iqr_len_flag": "ngoài rào Tukey 1,5·IQR của len_log",
+    "rating_dev": "rating − rating TB của sản phẩm (dòng thiếu product_id gom 1 nhóm)",
+    "iqr_rating_flag": "ngoài rào Tukey của rating_dev"
+  },
+  "luu_y": [
+    "Không có cột tỷ lệ Giả theo cụm: đó là đặc trưng E_Nhóm của task 30, cần tính OOF riêng.",
+    "rating_dev: S1 luôn 5 sao nên = 0 trên mọi dòng S1; chỉ có thông tin trên S2.",
+    "rating_dev, iqr_rating_flag dùng metadata: không đưa vào Tầng 1 (chỉ văn bản)."
+  ],
+  "can_chinh": [
+    {
+      "fold": 0,
+      "n_fit": 50027,
+      "n_gan": 12507,
+      "km_trung_id": 0.9865072860655246,
+      "gmm_trung_id": 0.5812661162971995
+    },
+    {
+      "fold": 1,
+      "n_fit": 50027,
+      "n_gan": 12507,
+      "km_trung_id": 0.9852279768924781,
+      "gmm_trung_id": 0.8533791752453675
+    },
+    {
+      "fold": 2,
+      "n_fit": 50027,
+      "n_gan": 12507,
+      "km_trung_id": 0.9879065304735443,
+      "gmm_trung_id": 0.8679513062946009
+    },
+    {
+      "fold": 3,
+      "n_fit": 50027,
+      "n_gan": 12507,
+      "km_trung_id": 0.9865672536830111,
+      "gmm_trung_id": 0.6766346173066544
+    },
+    {
+      "fold": 4,
+      "n_fit": 50028,
+      "n_gan": 12506,
+      "km_trung_id": 0.9875069960821939,
+      "gmm_trung_id": 0.8375709602622531
+    }
+  ]
+}
