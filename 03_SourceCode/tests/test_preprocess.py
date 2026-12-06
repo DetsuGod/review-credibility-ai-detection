@@ -87,15 +87,16 @@ def test_preprocess_accepts_dict_and_missing_optional_columns() -> None:
 
 
 def test_preprocess_batch_matches_single_row_serve_500_rows() -> None:
-    train_path = PROCESSED_DATA / "train.parquet"
+    v1_path = PROCESSED_DATA / "v1_opspam" / "train.parquet"
+    train_path = v1_path if v1_path.exists() else (PROCESSED_DATA / "train.parquet")
     if not train_path.exists():
         pytest.skip("train.parquet not present locally")
 
     df = pd.read_parquet(train_path).head(500).reset_index(drop=True)
     batch_out = preprocess(df)
 
-    # Simulate serving: iterate row by row using only non-leaky serving columns.
-    serve_cols = ["review_id", "text", "review_title", "n_helpful", "n_photos"]
+    # Simulate serving: iterate row by row using only non-leaky serving columns present in dataset.
+    serve_cols = [c for c in ("review_id", "text", "review_title", "n_helpful", "n_photos") if c in df.columns]
     serve_out = pd.concat(
         [preprocess(df.loc[i, serve_cols].to_dict()) for i in range(len(df))],
         ignore_index=True,

@@ -105,3 +105,24 @@ def test_predict_for_eval_drops_s2_or_and_integrates_with_harness() -> None:
     assert res["task_type"] == "multiclass"
     assert res["Macro-F1"] == 1.0
     assert res["FPR_to_oan"] == 0.0
+
+
+def test_predict_for_eval_v1_text_only_preserves_strata_cols() -> None:
+    df = pd.DataFrame(
+        [
+            {"review_id": "S2_CG_1", "source": "S2", "text": "AI gen", "y_3lop": "AI_Generated", "group_id": "C_1", "entity": "amazon", "polarity": "none", "domain": "product"},
+            {"review_id": "S1_F_1", "source": "S1", "text": "Fake hum", "y_3lop": "Human_Fake", "group_id": "H_1", "entity": "hilton", "polarity": "pos", "domain": "hotel"},
+            {"review_id": "S1_A_1", "source": "S1", "text": "Real hum", "y_3lop": "Human_Authentic", "group_id": "H_1", "entity": "hilton", "polarity": "neg", "domain": "hotel"},
+        ]
+    )
+    g1 = _StubModel(["Nguoi", "AI"], probs_map={"AI gen": 0.92, "Fake hum": 0.08, "Real hum": 0.04})
+    g2_text = _StubModel(["That", "Gia"], probs_map={"AI gen": 0.50, "Fake hum": 0.88, "Real hum": 0.12})
+
+    pipe = TwoTierPipeline(g1=g1, g2_meta=None, g2_text=g2_text)
+    pred_df = pipe.predict_for_eval(df)
+    assert list(pred_df["t2_branch"]) == ["skipped_ai", "fallback_text", "fallback_text"]
+    assert not pred_df["has_t2_meta"].any()
+    for col in ("entity", "polarity", "domain"):
+        assert col in pred_df.columns
+    res = evaluate(pred_df, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
+    assert res["Macro-F1"] == 1.0

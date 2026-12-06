@@ -1,11 +1,14 @@
-"""Task 26 — Run and log Two-Tier Pipeline v0 with baseline models on val split.
+"""Task 26 (v1) — Run and log Two-Tier Pipeline with v1 text-only baselines.
 
 Usage (from repository root):
     py 03_SourceCode/scripts/04_pipeline_v0.py
 
-Reads locked `train` and `val` via `load_split()` (never touches `test`).
-Outputs summary artifacts to `06_Results/b6_mo_hinh/id26_outputs/` and
-appends/upserts the Task 26 entry in `06_Results/nhat_ky_thuc_nghiem.csv`.
+Reads locked `v1_opspam` (train/val) and `v1_deception` (val) via `load_split()`
+(never opens `test.parquet`). Fits Tier-1 ONLY on `S2` (matching Task 13 v1)
+and Tier-2 text-only on `v1_opspam` `S1` (matching Task 14 v1). Evaluates
+end-to-end 3-class Macro-F1 on `v1_opspam` `val` + domain-shift warnings on
+`v1_deception`, writes summary to `06_Results/b6_mo_hinh/id26_outputs/`, and
+upserts `T26_pipeline_v1_val` in `06_Results/nhat_ky_thuc_nghiem.csv`.
 """
 from __future__ import annotations
 
@@ -18,11 +21,9 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 SOURCE_CODE = Path(__file__).resolve().parents[1]
 if str(SOURCE_CODE) not in sys.path:
@@ -30,24 +31,21 @@ if str(SOURCE_CODE) not in sys.path:
 
 from src.config import seed  # noqa: E402
 from src.data.split import load_split  # noqa: E402
-from src.eval import bootstrap_ci, evaluate, log_run  # noqa: E402
+from src.eval import bootstrap_ci, evaluate, log_run, make_strata_key  # noqa: E402
 from src.logger import get_logger  # noqa: E402
 from src.paths import INTERIM_DATA, MODEL, PROCESSED_DATA, RESULTS, ROOT  # noqa: E402
 from src.pipeline import PROB_COLS, TwoTierPipeline  # noqa: E402
-from src.serve.preprocess import (  # noqa: E402
-    TIER2_META_NUM_COLS,
-    preprocess,
-    tier1_features,
-    tier2_features,
-)
+from src.serve.preprocess import preprocess, tier1_features  # noqa: E402
 
 SEED = seed()
 SCRIPT_REL = "03_SourceCode/scripts/04_pipeline_v0.py"
+V1_OPSPAM_DIR = PROCESSED_DATA / "v1_opspam"
+V1_DECEPTION_DIR = PROCESSED_DATA / "v1_deception"
 OUT_DIR = RESULTS / "b6_mo_hinh" / "id26_outputs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_PATH = RESULTS / "b6_mo_hinh" / "ID_26_pipeline_v0.md"
-CKPT_PATH = MODEL / "pipeline_v0_baselines.joblib"
-logger = get_logger("task26_pipeline_v0")
+CKPT_PATH = MODEL / "pipeline_v1_baselines.joblib"
+logger = get_logger("task26_pipeline_v1")
 
 
 def _sha256_file(path: Path) -> str:
@@ -67,150 +65,203 @@ def _make_text_lr(random_state: int = SEED) -> Pipeline:
     )
 
 
-def _make_t2_meta_lr(random_state: int = SEED) -> Pipeline:
-    ct = ColumnTransformer(
-        [
-            ("text_tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True), "text_clean"),
-            ("title_tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True), "title_clean"),
-            ("num", StandardScaler(), TIER2_META_NUM_COLS),
-        ]
-    )
-    return Pipeline(
-        [
-            ("feat", ct),
-            ("clf", LogisticRegression(C=1.0, max_iter=1000, random_state=random_state)),
-        ]
-    )
+def _domain_shift_report(pipe: TwoTierPipeline, dec_val: pd.DataFrame) -> dict[str, object]:
+    """Measure domain-shift warnings on `v1_deception` val (all human, no AI rows)."""
+    dec_eval_df = dec_val.copy()
+    dec_eval_df["y_3lop"] = np.where(dec_eval_df["y_t2"] == "Gia", "Human_Fake", "Human_Authentic")
+    pred_all = pipe.predict_for_eval(dec_eval_df)
+    ev_all = evaluate(pred_all, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
+
+    non_op_mask = dec_val["opspam_review_id"].isna().to_numpy()
+    pred_non_op = pred_all.loc[non_op_mask].reset_index(drop=True)
+    ev_non_op = evaluate(pred_non_op, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
+
+    # T1 human -> AI false positive rate on Deception
+    t1_fp_all = int((pred_all["p_ai"] >= pipe.tau1).sum())
+    t1_fp_non_op = int((pred_non_op["p_ai"] >= pipe.tau1).sum())
+
+    by_domain = {}
+    for dom, grp in pred_all.groupby("domain", sort=True):
+        ev_d = evaluate(grp.reset_index(drop=True), authentic_label="Human_Authentic", prob_cols=PROB_COLS)
+        by_domain[str(dom)] = {
+            "n": int(len(grp)),
+            "t1_fp_ai": int((grp["p_ai"] >= pipe.tau1).sum()),
+            "t1_fpr_ai": round(float((grp["p_ai"] >= pipe.tau1).mean()), 6),
+            "Macro-F1_end2end": round(float(ev_d["Macro-F1"]), 6),
+            "FPR_to_oan": round(float(ev_d["FPR_to_oan"]), 6),
+            "F1_Fake": round(float(ev_d["f1_tung_lop"].get("Human_Fake", 0.0)), 6),
+            "F1_Authentic": round(float(ev_d["f1_tung_lop"].get("Human_Authentic", 0.0)), 6),
+        }
+
+    return {
+        "all_n": int(len(pred_all)),
+        "all_t1_fp_ai": t1_fp_all,
+        "all_t1_fpr_ai": round(t1_fp_all / len(pred_all), 6),
+        "all_Macro-F1_3class": round(float(ev_all["Macro-F1"]), 6),
+        "all_Macro-F1_2class": round(
+            0.5 * (float(ev_all["f1_tung_lop"].get("Human_Authentic", 0.0)) + float(ev_all["f1_tung_lop"].get("Human_Fake", 0.0))),
+            6,
+        ),
+        "all_FPR_to_oan": round(float(ev_all["FPR_to_oan"]), 6),
+        "all_F1_Authentic": round(float(ev_all["f1_tung_lop"].get("Human_Authentic", 0.0)), 6),
+        "all_F1_Fake": round(float(ev_all["f1_tung_lop"].get("Human_Fake", 0.0)), 6),
+        "non_opspam_n": int(len(pred_non_op)),
+        "non_opspam_t1_fp_ai": t1_fp_non_op,
+        "non_opspam_t1_fpr_ai": round(t1_fp_non_op / len(pred_non_op), 6),
+        "non_opspam_Macro-F1_3class": round(float(ev_non_op["Macro-F1"]), 6),
+        "non_opspam_Macro-F1_2class": round(
+            0.5 * (float(ev_non_op["f1_tung_lop"].get("Human_Authentic", 0.0)) + float(ev_non_op["f1_tung_lop"].get("Human_Fake", 0.0))),
+            6,
+        ),
+        "non_opspam_F1_Authentic": round(float(ev_non_op["f1_tung_lop"].get("Human_Authentic", 0.0)), 6),
+        "non_opspam_F1_Fake": round(float(ev_non_op["f1_tung_lop"].get("Human_Fake", 0.0)), 6),
+        "non_opspam_FPR_to_oan": round(float(ev_non_op["FPR_to_oan"]), 6),
+        "by_domain": by_domain,
+    }
 
 
 def main() -> None:
     t0 = time.perf_counter()
-    logger.info("Loading locked train and val splits (never opening test)...")
-    train_df = load_split("train")
-    val_df = load_split("val")
-    hashes_doc = json.loads((PROCESSED_DATA / "HASHES.json").read_text(encoding="utf-8"))
-    val_sha = hashes_doc["splits"]["val"]["file_sha256"]
+    logger.info("Loading locked v1_opspam & v1_deception train/val splits (never opening test)...")
+    op_train = load_split("train", processed_dir=V1_OPSPAM_DIR)
+    op_val = load_split("val", processed_dir=V1_OPSPAM_DIR)
+    dec_val = load_split("val", processed_dir=V1_DECEPTION_DIR)
 
-    # Shared train/serve preprocessing (Task 26 step 1).
-    pre_train_all = preprocess(train_df)
-    s1_mask_tr = (train_df["source"] == "S1").to_numpy()
-    pre_train_s1 = pre_train_all.loc[s1_mask_tr].reset_index(drop=True)
-    y_train_s1 = train_df.loc[s1_mask_tr, "y_t2"].reset_index(drop=True)
+    op_hashes = json.loads((V1_OPSPAM_DIR / "HASHES.json").read_text(encoding="utf-8"))
+    dec_hashes = json.loads((V1_DECEPTION_DIR / "HASHES.json").read_text(encoding="utf-8"))
+    op_val_sha = op_hashes["splits"]["val"]["file_sha256"]
+    dec_val_sha = dec_hashes["splits"]["val"]["file_sha256"]
 
-    logger.info("Fitting baseline g1 (T1), g2_text (T2 fallback), and g2_meta (T2)...")
-    g1 = _make_text_lr(SEED).fit(tier1_features(pre_train_all), train_df["y_t1"])
-    g2_text = _make_text_lr(SEED).fit(pre_train_s1["text_clean"], y_train_s1)
-    g2_meta = _make_t2_meta_lr(SEED).fit(tier2_features(pre_train_s1), y_train_s1)
+    # Shared train/serve preprocessing check: confirm zero S1 metadata on v1 datasets.
+    pre_op_tr = preprocess(op_train)
+    pre_op_va = preprocess(op_val)
+    assert int(pre_op_tr["has_t2_meta"].sum()) == 0
+    assert int(pre_op_va["has_t2_meta"].sum()) == 0
+
+    # Tier 1 fits ONLY on S2 (`AI_Generated` vs `S2_OR`, Decision 05/12/2026);
+    # Tier 2 fits text-only on `v1_opspam` S1 (Decision 06/12/2026).
+    s2_mask_tr = (op_train["source"] == "S2") & op_train["y_t1"].notna()
+    s1_mask_tr = (op_train["source"] == "S1") & op_train["y_t2"].notna()
+
+    pre_s2_tr = pre_op_tr.loc[s2_mask_tr].reset_index(drop=True)
+    y_s2_tr = op_train.loc[s2_mask_tr, "y_t1"].reset_index(drop=True)
+    pre_s1_tr = pre_op_tr.loc[s1_mask_tr].reset_index(drop=True)
+    y_s1_tr = op_train.loc[s1_mask_tr, "y_t2"].reset_index(drop=True)
+
+    logger.info("Fitting g1 (T1 on S2 n=%d) and g2_text (T2 on OpSpam S1 n=%d)...", len(pre_s2_tr), len(pre_s1_tr))
+    g1 = _make_text_lr(SEED).fit(tier1_features(pre_s2_tr), y_s2_tr)
+    g2_text = _make_text_lr(SEED).fit(pre_s1_tr["text_clean"], y_s1_tr)
 
     CKPT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"g1": g1, "g2_text": g2_text, "g2_meta": g2_meta, "seed": SEED}, CKPT_PATH)
+    joblib.dump({"g1": g1, "g2_text": g2_text, "seed": SEED, "data_version": "v1-opspam"}, CKPT_PATH)
     ckpt_sha = _sha256_file(CKPT_PATH)
 
-    # Evaluate Pipeline v0 (g1 + g2_meta with g2_text fallback) and pure text-only fallback on val.
-    pipe_v0 = TwoTierPipeline(g1=g1, g2_meta=g2_meta, g2_text=g2_text, tau1=0.5, tau2=0.5)
-    pipe_text_only = TwoTierPipeline(g1=g1, g2_meta=None, g2_text=g2_text, tau1=0.5, tau2=0.5)
+    # Primary v1 pipeline: text-only T2 (`g2_meta=None, g2_text=g2_text`), tau1=0.5, tau2=0.5.
+    pipe_v1 = TwoTierPipeline(g1=g1, g2_meta=None, g2_text=g2_text, tau1=0.5, tau2=0.5)
 
-    val_pred_meta = pipe_v0.predict_for_eval(val_df)
-    val_pred_text = pipe_text_only.predict_for_eval(val_df)
+    # Single-row serve parity check on first 20 val rows.
+    serve_cols = ["review_id", "text"]
+    batch_20 = pipe_v1.predict(op_val.head(20))
+    single_20 = pd.concat([pipe_v1.predict(op_val.loc[i, serve_cols].to_dict()) for i in range(20)], ignore_index=True)
+    pd.testing.assert_frame_equal(batch_20.reset_index(drop=True), single_20, check_dtype=True)
 
-    # Explicit runtime test: strip metadata columns on val -> verify automatic fallback matches text-only.
-    val_nometa = val_df.drop(columns=["review_title", "n_helpful", "n_photos"])
-    val_pred_fallback = pipe_v0.predict_for_eval(val_nometa)
-    non_ai_fb = val_pred_fallback["y_pred"] != "AI_Generated"
-    assert (val_pred_fallback.loc[non_ai_fb, "t2_branch"] == "fallback_text").all()
-    assert np.allclose(val_pred_fallback["p_gia"], val_pred_text["p_gia"])
-    assert (val_pred_fallback["y_pred"].to_numpy() == val_pred_text["y_pred"].to_numpy()).all()
+    val_pred_3class = pipe_v1.predict_for_eval(op_val)
+    ev_3class = evaluate(val_pred_3class, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
 
-    ev_meta = evaluate(val_pred_meta, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
-    ev_text = evaluate(val_pred_text, authentic_label="Human_Authentic", prob_cols=PROB_COLS)
-    boot_diff = bootstrap_ci(val_pred_meta, val_pred_text, metric="macro_f1", n_boot=2000, seed=SEED)
+    strata_3c = make_strata_key(val_pred_3class, ("source", "y_true", "polarity"))
+    ci_macro = bootstrap_ci(val_pred_3class, metric="macro_f1", strata=strata_3c, n_boot=2000, seed=SEED)
+    ci_fpr = bootstrap_ci(
+        val_pred_3class.assign(p=(val_pred_3class["y_pred"] != "Human_Authentic").astype(float)),
+        metric=lambda yt, p: float(p[yt == "Human_Authentic"].mean()),
+        strata=strata_3c,
+        n_boot=2000,
+        seed=SEED,
+    )
 
-    # Also verify moderation queue summary (full val including S2-OR routed by inference).
-    full_inference = pipe_v0.predict(val_df)
+    # Verify full-val inference routing (N = 6,376 including S2-OR rows) and S1 T1 false positive count.
+    full_inference = pipe_v1.predict(op_val)
     branch_counts = full_inference["t2_branch"].value_counts().to_dict()
     action_counts = full_inference["action"].value_counts().to_dict()
+    s1_val_mask = (op_val["source"] == "S1").to_numpy()
+    s1_t1_fp = int((full_inference.loc[s1_val_mask, "p_ai"] >= 0.5).sum())
 
-    pred_dir = INTERIM_DATA / "id26"
+    dec_warning = _domain_shift_report(pipe_v1, dec_val)
+
+    pred_dir = INTERIM_DATA / "id26_v1"
     pred_dir.mkdir(parents=True, exist_ok=True)
-    val_meta_path = pred_dir / "val_pipeline_v0_meta.parquet"
-    val_text_path = pred_dir / "val_pipeline_v0_text.parquet"
-    val_pred_meta.to_parquet(val_meta_path, index=False)
-    val_pred_text.to_parquet(val_text_path, index=False)
+    val_3c_path = pred_dir / "val_pipeline_v1_opspam_3class.parquet"
+    val_pred_3class.to_parquet(val_3c_path, index=False)
 
     summary = {
+        "data_version": "v1-opspam + v1-deception",
         "seed": SEED,
         "tau1": 0.5,
         "tau2": 0.5,
-        "n_val_total": int(len(val_df)),
-        "n_val_3class": int(ev_meta["n_samples"]),
+        "t1_train_rows_s2": int(len(pre_s2_tr)),
+        "t2_train_rows_s1": int(len(pre_s1_tr)),
+        "n_val_opspam_all": int(len(op_val)),
+        "n_val_opspam_3class": int(ev_3class["n_samples"]),
         "checkpoint_sha256": ckpt_sha,
+        "opspam_s1_t1_fp_ai": s1_t1_fp,
+        "opspam_s1_t1_n": int(s1_val_mask.sum()),
+        "opspam_s1_t1_fpr_ai": round(s1_t1_fp / int(s1_val_mask.sum()), 6),
         "val_branch_counts_all": {str(k): int(v) for k, v in branch_counts.items()},
         "val_action_counts_all": {str(k): int(v) for k, v in action_counts.items()},
-        "pipeline_v0_meta": {
-            "Macro-F1": round(ev_meta["Macro-F1"], 6),
-            "Balanced Acc": round(ev_meta["Balanced Acc"], 6),
-            "Accuracy": round(ev_meta["Accuracy"], 6),
-            "FPR_to_oan": round(ev_meta["FPR_to_oan"], 6),
-            "Recall_Fake": round(float(ev_meta["ovr_table"].loc["Human_Fake", "Recall"]), 6),
-            "ROC-AUC": round(ev_meta["ROC-AUC"], 6),
-            "PR-AUC": round(ev_meta["PR-AUC"], 6),
-            "Brier": round(ev_meta["Brier"], 6),
-            "ECE": round(ev_meta["ECE"], 6),
-            "f1_tung_lop": {k: round(float(v), 6) for k, v in ev_meta["f1_tung_lop"].items()},
-            "confusion_matrix": ev_meta["confusion_matrix"].to_dict(),
+        "pipeline_v1_opspam_3class": {
+            "Macro-F1": round(ev_3class["Macro-F1"], 6),
+            "Macro-F1_CI95": [round(ci_macro["ci_low"], 6), round(ci_macro["ci_high"], 6)],
+            "Balanced Acc": round(ev_3class["Balanced Acc"], 6),
+            "Accuracy": round(ev_3class["Accuracy"], 6),
+            "FPR_to_oan": round(ev_3class["FPR_to_oan"], 6),
+            "FPR_to_oan_CI95": [round(ci_fpr["ci_low"], 6), round(ci_fpr["ci_high"], 6)],
+            "Recall_Fake": round(float(ev_3class["ovr_table"].loc["Human_Fake", "Recall"]), 6),
+            "ROC-AUC": round(ev_3class["ROC-AUC"], 6),
+            "PR-AUC": round(ev_3class["PR-AUC"], 6),
+            "Brier": round(ev_3class["Brier"], 6),
+            "ECE": round(ev_3class["ECE"], 6),
+            "f1_tung_lop": {k: round(float(v), 6) for k, v in ev_3class["f1_tung_lop"].items()},
+            "confusion_matrix": ev_3class["confusion_matrix"].to_dict(),
         },
-        "pipeline_v0_text_fallback": {
-            "Macro-F1": round(ev_text["Macro-F1"], 6),
-            "Balanced Acc": round(ev_text["Balanced Acc"], 6),
-            "Accuracy": round(ev_text["Accuracy"], 6),
-            "FPR_to_oan": round(ev_text["FPR_to_oan"], 6),
-            "Recall_Fake": round(float(ev_text["ovr_table"].loc["Human_Fake", "Recall"]), 6),
-            "ROC-AUC": round(ev_text["ROC-AUC"], 6),
-            "PR-AUC": round(ev_text["PR-AUC"], 6),
-            "Brier": round(ev_text["Brier"], 6),
-            "ECE": round(ev_text["ECE"], 6),
-            "f1_tung_lop": {k: round(float(v), 6) for k, v in ev_text["f1_tung_lop"].items()},
-            "confusion_matrix": ev_text["confusion_matrix"].to_dict(),
-        },
-        "bootstrap_meta_minus_text": {k: (round(float(v), 6) if isinstance(v, float) else v) for k, v in boot_diff.items()},
+        "domain_shift_v1_deception": dec_warning,
+        "deception_val_sha256": dec_val_sha,
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
     summary_path = OUT_DIR / "pipeline_v0_summary.json"
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Log 1 primary run into 06_Results/nhat_ky_thuc_nghiem.csv (Plan §16, Task 26).
     log_run(
-        run_id="T26_pipeline_v0_val",
+        run_id="T26_pipeline_v1_val",
         nguoi="Lam",
         buoc="26",
         tang="T1+T2",
-        mo_hinh="Pipeline_v0(T1_LR + T2_LR_Meta, fallback=T2_LR_Text)",
-        phien_ban_du_lieu="split_t11/val",
-        hash_du_lieu=val_sha,
+        mo_hinh="Pipeline_v1(T1_LR_S2 + T2_LR_OpSpam_TextOnly)",
+        phien_ban_du_lieu="v1-opspam",
+        hash_du_lieu=op_val_sha,
         tap_danh_gia="val",
-        macro_f1=ev_meta["Macro-F1"],
-        f1_tung_lop=ev_meta["f1_tung_lop"],
+        macro_f1=round(ev_3class["Macro-F1"], 6),
+        f1_tung_lop=ev_3class["f1_tung_lop"],
         notebook=SCRIPT_REL,
-        sieu_tham_so={"tau1": 0.5, "tau2": 0.5, "fallback": "text_only", "margin_t1": 0.0, "margin_t2": 0.0},
+        sieu_tham_so={"tau1": 0.5, "tau2": 0.5, "t2_mode": "text_only", "margin_t1": 0.0, "margin_t2": 0.0},
         seed_val=SEED,
         checkpoint_sha256=ckpt_sha,
         ghi_chu=(
-            f"End-to-end 3-class val (N={ev_meta['n_samples']}); "
-            f"FPR_to_oan={ev_meta['FPR_to_oan']:.4f}; "
-            f"Recall_Fake={ev_meta['ovr_table'].loc['Human_Fake', 'Recall']:.4f}; "
-            f"Text_fallback_MacroF1={ev_text['Macro-F1']:.4f} "
-            f"(diff={boot_diff['diff']:+.4f}, CI95=[{boot_diff['ci_low']:+.4f}, {boot_diff['ci_high']:+.4f}])"
+            f"v1 3-class val (N={ev_3class['n_samples']}: AI=3024, Fake=160, Auth=159); "
+            f"FPR_to_oan={ev_3class['FPR_to_oan']:.4f}; "
+            f"Recall_Fake={ev_3class['ovr_table'].loc['Human_Fake', 'Recall']:.4f}; "
+            f"Warn_Deception(non_opspam N={dec_warning['non_opspam_n']}): "
+            f"MacroF1_2c={dec_warning['non_opspam_Macro-F1_2class']:.4f}, FPR={dec_warning['non_opspam_FPR_to_oan']:.4f}"
         ),
         duong_dan_artifact=f"{REPORT_PATH.relative_to(ROOT).as_posix()}; {summary_path.relative_to(ROOT).as_posix()}",
         upsert=True,
     )
 
     logger.info(
-        "Done in %.2fs | v0_meta Macro-F1=%.6f | v0_text Macro-F1=%.6f | FPR_to_oan=%.4f",
+        "Done in %.2fs | v1 OpSpam 3-class Macro-F1=%.6f | FPR_to_oan=%.4f | Deception non-OpSpam Macro-F1=%.4f (FPR=%.4f)",
         summary["elapsed_sec"],
-        ev_meta["Macro-F1"],
-        ev_text["Macro-F1"],
-        ev_meta["FPR_to_oan"],
+        ev_3class["Macro-F1"],
+        ev_3class["FPR_to_oan"],
+        dec_warning["non_opspam_Macro-F1_2class"],
+        dec_warning["non_opspam_FPR_to_oan"],
     )
 
 

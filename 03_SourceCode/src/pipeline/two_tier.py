@@ -199,7 +199,7 @@ class TwoTierPipeline:
         out["p_Human_Authentic"] = p_auth
         out["p_Human_Fake"] = p_fake
         out["p_AI_Generated"] = p_ai
-        for col in ("group_id", "product_id", "source"):
+        for col in ("group_id", "product_id", "source", "entity", "polarity", "domain"):
             if col in eval_df.columns:
                 out[col] = eval_df[col].to_numpy()
         return out
