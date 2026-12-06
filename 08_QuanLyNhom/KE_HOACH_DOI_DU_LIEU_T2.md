@@ -1,6 +1,6 @@
 # Kế hoạch đổi dữ liệu Tầng 2 sang hai benchmark OpSpam và Deception (đo riêng) và làm lại từ task 02
 
-Người lập: Lên. Ngày: 05/12/2026. Trạng thái: **bản nháp, cần Kiệt và cả nhóm đồng ý** trước khi làm, vì kế hoạch chạm vào task của mọi người và vào repo, Drive chung.
+Người lập: Lên. Ngày: 05/12/2026. Trạng thái: **đã chốt 05/12/2026** — Kiệt ủy quyền cho Lên chốt; quyết định ở mục 1 "Quyết định". Merge vẫn do Kiệt.
 
 Tài liệu đi kèm:
 - Chi tiết từng task: `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`, các khối **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** dưới từng task.
@@ -75,6 +75,41 @@ Hệ quả:
    - **Kiệt chốt A hay B.**
 4. **Phần S2 của split.** Đề xuất giữ nguyên `split` và `fold` của các dòng S2 theo `review_id`, để các task Tầng 1 chỉ dùng S2 (13, 24, 25, 35) không phải làm lại từ đầu.
 
+### Quyết định (05/12/2026, Lên chốt theo ủy quyền của Kiệt)
+
+Căn cứ: rà soát bằng subagent, đối chiếu lại số liệu trên `dataset_t10_opspam.parquet` (task 10, PR #40).
+
+**Sửa một nhận định cũ.** Hai khoảng trắng liên tiếp (41%) và xuống dòng (19%) chỉ có ở **S2**; OpSpam không có dòng nào. Mô tả trong PR #40 bị ngược chiều. Ở tập 3 lớp, hai đặc điểm này báo hiệu nguồn S2 (lớp AI và S2-OR).
+
+1. **Lệch lĩnh vực → chọn (a).** Tầng 1 chỉ train trên S2; không thêm bộ AI khách sạn (plan mục 0 chỉ dùng 2 nguồn; thêm bộ mới buộc làm lại toàn bộ Tầng 1 trong 7 tuần).
+   - Biến giới hạn thành số: báo FPR Tầng 1 (Người bị đoán là AI) trên review người của test OpSpam, đặt cạnh KPI-04 đo trên S2.
+   - **Bắt buộc chuẩn hoá khoảng trắng:** gộp mọi `\s+` thành một dấu cách rồi `strip`, trong **một** hàm `preprocess()` (task 26) dùng chung cho mọi tầng, đánh giá 3 lớp và demo. Parquet giữ văn bản thô. Task 10 chạy lại `s_leak` trên văn bản đã chuẩn hoá; xong khi AUC hai đặc điểm này về khoảng 0,5.
+   - `dau_cau_cuoi` (có dấu câu ở cuối) là lối tắt thứ hai mà chuẩn hoá không gỡ được: AI 35%, S2-OR 90%, OpSpam 94% (AUC `y_t1` 0,77). Ghi vào Giới hạn và thêm một ablation bỏ dấu câu cuối.
+   - `s_leak` đích `y_t1` chỉ tính trên S2 (đúng với phương án (a)).
+2. **Không có metadata → bỏ bản "văn bản + metadata" của Tầng 2.**
+   - `polarity` không làm đặc trưng (cân bằng tuyệt đối với nhãn); chỉ dùng để phân tầng và tách lỗi.
+   - E_HQ theo rating không làm được nhưng **không bỏ ngữ cảnh Hồi quy** (plan mục 0 cần đủ Raw/Nhóm/Hồi quy/Nhóm+Hồi quy): thay bằng hồi quy cực tính OOF (task 30). E_Nhóm làm được.
+   - Star schema: `dim_review` (gồm `domain`, `polarity`), `dim_entity`, `dim_model`, `dim_time`, `dim_data_version`; bỏ `dim_product`.
+   - Các chỗ còn ngầm cần metadata, người phụ trách sửa khi làm lại: plan §2.3 (m = (r, v, h, p) → g₂(t)), §4 và task 35 bước 3 (so "chỉ văn bản vs có metadata" → so OpSpam vs Deception và theo cực tính), §10.4 (bootstrap theo sản phẩm, ô VP × rating), §12.3 (`dim_product`), task 26 (mô hình dự phòng khi thiếu metadata), task 34 (gating văn bản + metadata), task 37 (TF-IDF-SVD + metadata), task 15 (từ khoá hành vi).
+3. **Chia tập → chọn B: 12/4/4 khách sạn, val và test mỗi tập đúng một fold Ott.**
+   - Quy tắc tất định: `np.random.default_rng(317).permutation([1, 2, 3, 4, 5])` = `[3, 1, 2, 5, 4]` → **test = fold Ott 3** (conrad, fairmont, hyatt, omni), **val = fold Ott 1** (hilton, james, monaco, sofitel), train = fold 2, 4, 5. Ghi quy tắc và kết quả vào `data.yaml`.
+   - Fold OOF trong train: 12 khách sạn sắp theo tên, xáo bằng seed 317, chia 5 fold gồm 3/3/2/2/2 khách sạn.
+   - Lý do: val 320 dòng ổn định hơn cho Optuna; CI95 ±3,6 điểm so với ±4,1; với A thì 3 khách sạn test cắt ngang các fold Ott nên không làm được bảng đối chiếu theo fold Ott.
+   - Bảng đối chiếu bài báo: "4-fold, mỗi lần bỏ ra một fold Ott" trên train + val; thêm một lượt đăng ký trước: fit trên train + val, chấm fold test (đúng 80/20 tách theo khách sạn).
+   - PSI độ dài của S1 vượt 0,1 thì chỉ báo cáo, không rút lại. Lệch 70/15/15 của plan ghi vào nhật ký thay đổi.
+4. **Phần S2 → giữ nguyên `split` và `fold` theo `review_id`** (task 10 xác nhận 40.372 `review_id` S2 trùng khớp v0).
+   - Lấy `split` từ `row_hashes.csv.gz`, `fold` từ `train.parquet` cũ; **không mở `test.parquet`**.
+   - Thêm pytest: không `group_id` S2 nào của v1 nằm ở hai split v0.
+   - `data.yaml`: kiểm theo từng nguồn. S2 giữ `stratum_share_tol: 0.02`; S1 kiểm số khách sạn mỗi tập, 0 khách sạn trùng giữa các tập, các ô nhãn × cực tính bằng nhau; `psi_max` tính riêng từng nguồn.
+   - Giữ S2 **không** tránh được việc train lại Tầng 1, vì lớp Người ở val cũ có 7.345 dòng S1 cũ. Lợi ích là phần S2 so được với số cũ.
+
+**Chốt thêm.**
+- **Bootstrap:** 4 khách sạn test quá ít cho bootstrap theo cụm. Dùng bootstrap theo dòng, phân tầng theo khách sạn × nhãn × cực tính; độ phân tán giữa các fold Ott là bằng chứng biến động theo khách sạn. Sửa task 13 và PRE_REGISTRATION ("ghép cặp theo `group_id`").
+- **Task 22:** CV đã chạy trên cả 1.600 dòng nên có chạm khách sạn của test mới (fold 3). Số này chỉ dùng để tái lập bài báo, không dùng chọn mô hình. Mức của task 22 đổi từ "G phần lớn" sang "S".
+- **Test 3 lớp:** khoảng 3.000 dòng AI so với 320 dòng OpSpam; đăng ký trước đúng thành phần này và báo F1 từng lớp.
+- **Mốc tham khảo 94–96%** (Mohawesh 2024) chia 80/20 không tách theo khách sạn nên không so trực tiếp; mốc tách theo khách sạn là task 22, Macro-F1 0,887.
+- **Repo và Drive:** dọn trong repo cũ (mục 3). Kiệt gắn tag `v0-s1-hollenbeck` và thực hiện dọn.
+
 ## 2. Làm lại từng task
 
 Bảng dưới là tóm tắt. Bước làm cụ thể của từng task nằm trong `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`.
@@ -106,7 +141,7 @@ Ký hiệu: **LL** = làm lại hoàn toàn; **S** = sửa một phần; **G** =
 | 14 | Khánh | **LL** | Baseline Tầng 2 trên OpSpam. Không còn bản metadata |
 | 18 | Lâm | **LL** | Ngưỡng chấp nhận mới. KPI-02 và KPI-03 đặt lại theo số baseline mới |
 | 19, 28 | Kiệt | S | Bỏ ứng viên dựa trên sản phẩm, hành vi người viết |
-| 22, 23 | Khánh, Hải | **G phần lớn** | Bảng 6.2 và việc tái lập trên Ott dùng lại được (task 22 đã chạy Ott) |
+| 22, 23 | Khánh, Hải | **S** (22: CV cũ chạm khách sạn test mới, chỉ dùng tái lập bài báo) / **G** (23) | Bảng 6.2 và việc tái lập trên Ott dùng lại được (task 22 đã chạy Ott) |
 | 24, 25, 35, 41 | Lâm, Hải | S | Tầng 1: lớp Người không còn S1 cũ, nên chạy lại trên split mới |
 | 26 | Lâm | S | Pipeline v0 chạy lại |
 | 27, 43 | Khánh | S | Star schema, KPI, BI theo các chiều mới |
@@ -130,7 +165,7 @@ Ký hiệu: **LL** = làm lại hoàn toàn; **S** = sửa một phần; **G** =
 
 ## 4. Thứ tự thực hiện
 
-1. Kiệt duyệt kế hoạch này, bốn vấn đề thiết kế ở mục 1 và quy định đổi bộ dữ liệu. Lên gửi email xin Deception.
+1. ~~Kiệt duyệt kế hoạch này, bốn vấn đề thiết kế ở mục 1 và quy định đổi bộ dữ liệu.~~ Đã chốt 05/12/2026 (Lên, theo ủy quyền của Kiệt). Lên đã gửi email xin Deception.
 2. Kiệt gắn tag `v0-s1-hollenbeck` (nếu dọn trong repo cũ), sửa plan và sheet phân công.
 3. Task 2 → 10 → 11 → 12 (Lên). Đây là mốc chặn: mọi task khác cần split mới. Sau khi khoá split mới thì không đổi bộ dữ liệu nữa. Deception đến sau thì thêm làm benchmark riêng (split riêng, không chạm split OpSpam), miễn là trước task 32, 33.
 4. Song song sau khi có split: 13, 14, 18, 21, 24, 29.
