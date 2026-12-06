@@ -4,7 +4,7 @@ Chạy từ thư mục gốc DoAnFinal (sau 01_split_dataset.py hoặc sau khi t
 
     $env:PYTHONPATH = "03_SourceCode"
     python 03_SourceCode/scripts/02_eda.py                    # v1-opspam (mặc định) -> 06_Results/b3_eda/v1_opspam/
-    python 03_SourceCode/scripts/02_eda.py --data-version v0  # bản S1 Hollenbeck cũ
+    python 03_SourceCode/scripts/02_eda.py --data-version v0  # bản S1 Hollenbeck cũ -> 06_Results/b3_eda/_v0_s1_hollenbeck/
 
 Chỉ đọc train (qua load_split, có kiểm hash). Hình 1 dùng split_strata.csv của task 11.
 Đầu ra trong 06_Results/b3_eda/: eda_01..09_*.png, eda_08_ngram_contrast.csv,
@@ -32,6 +32,7 @@ from src.eda.eda_v1 import run_eda_v1  # noqa: E402
 from src.paths import PROCESSED_DATA, RESULTS  # noqa: E402
 
 OUT = RESULTS / "b3_eda"
+OUT_V0 = OUT / "_v0_s1_hollenbeck"  # artifact v0 chuyển vào đây (CONTRIBUTION.md, quy tắc đổi dữ liệu mục 6)
 
 
 def _meta(proc, extra: str = "") -> dict:
@@ -74,8 +75,8 @@ def main(argv: list[str] | None = None) -> dict:
             "train_sha256": hashes["splits"]["train"]["file_sha256"],
             "thu_vien": f"Python {platform.python_version()}, pandas {pd.__version__}, "
                         f"scikit-learn {sklearn.__version__}, matplotlib {matplotlib.__version__}"}
-    s = run_eda(train, OUT, OUT / "split_strata.csv", meta, s_leak_csv=OUT / "s_leak.csv")
-    print(f"Đã ghi {len([k for k in s if k.startswith('eda_')])} hình và báo cáo vào {OUT}")
+    s = run_eda(train, OUT_V0, OUT / "split_strata.csv", meta, s_leak_csv=OUT_V0 / "s_leak.csv")
+    print(f"Đã ghi {len([k for k in s if k.startswith('eda_')])} hình và báo cáo vào {OUT_V0}")
     return s
 
 
