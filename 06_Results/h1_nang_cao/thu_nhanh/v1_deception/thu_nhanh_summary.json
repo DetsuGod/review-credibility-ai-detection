@@ -1,0 +1,108 @@
+{
+  "seed": 317,
+  "khong_dung_llm": true,
+  "data_version": "v1_deception",
+  "u2_file": {
+    "file": "04_Data/enriched/u2_hoi_quy_cuc_tinh_v1_deception.parquet",
+    "rows": 2267,
+    "bytes": 60122,
+    "file_sha256": "f49cc65a7493950694777647590aa561947d3cdca08b7d9f3c8f69f22be3f244",
+    "content_sha256": "d8251df2a26833925fd8289a549429dfb068c661eff42aad623f29bcc77b1110"
+  },
+  "u4_file": {
+    "file": "04_Data/enriched/u4_sem_style_v1_deception.parquet",
+    "rows": 2267,
+    "bytes": 72674,
+    "file_sha256": "d2f2d6a1ba9f31ab1da2e9223290df0e5a8745b25d4fdfdba64e016c3bc10992",
+    "content_sha256": "3af53519c7661d3abab73ceb8c7e002601dcb7b5bf984da16cb4e712caa8dcf8"
+  },
+  "u1_nguon": {
+    "file": "04_Data/enriched/cluster_oof.parquet",
+    "pham_vi": "T2_v1_deception",
+    "cot": [
+      "km_dist",
+      "gmm_maxprob",
+      "if_score",
+      "lof_score"
+    ]
+  },
+  "g1": [
+    {
+      "ung_vien": "U1",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.530416707305046,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U1",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 1701,
+      "auc": 0.6040056199349062,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U1",
+      "probe": "domain (lĩnh vực, như probe nguồn)",
+      "n": 1701,
+      "auc": 0.7428347743113454,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.4836873058903722,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 1701,
+      "auc": 0.5867039251732861,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "domain (lĩnh vực, như probe nguồn)",
+      "n": 1701,
+      "auc": 0.8549324875249492,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.5051036595051478,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 1701,
+      "auc": 0.6585124734795158,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "domain (lĩnh vực, như probe nguồn)",
+      "n": 1701,
+      "auc": 0.7170185067865679,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",
+      "n": 1701,
+      "auc": 0.9879960596678862,
+      "ket_luan_g1": "tham khảo"
+    }
+  ],
+  "g2": [],
+  "psi_max": {
+    "U1": 0.06441153674025452,
+    "U2": 0.05655329074915856,
+    "U4": 0.049799040727824616
+  },
+  "thoi_gian_giay": 53
+}

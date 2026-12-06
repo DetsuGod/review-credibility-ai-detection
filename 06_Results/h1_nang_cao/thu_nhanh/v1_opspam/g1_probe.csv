@@ -1,0 +1,18 @@
+ung_vien,probe,n,auc,ket_luan_g1
+U3,y_t1 (AI/Người) trên S2,28259,0.9375003199471454,"CHẶN (≥ 0,90)"
+U3 (ablation bỏ dấu câu cuối),y_t1 (AI/Người) trên S2,28259,0.9381840726679485,"CHẶN (≥ 0,90)"
+U3 [lm_top10],"y_t1 trên S2, chỉ 1 cột",28259,0.9077787127831345,"CHẶN (≥ 0,90)"
+U3 [lm_log_ppl],"y_t1 trên S2, chỉ 1 cột",28259,0.8887218217978299,"cần giải thích (0,70–0,90)"
+U3 [sty_flesch],"y_t1 trên S2, chỉ 1 cột",28259,0.7167860125870087,"cần giải thích (0,70–0,90)"
+U3 [sty_ttr],"y_t1 trên S2, chỉ 1 cột",28259,0.6226666160761982,"ĐẠT (< 0,70)"
+U3 [sty_sent_len],"y_t1 trên S2, chỉ 1 cột",28259,0.6236038019989245,"ĐẠT (< 0,70)"
+U1,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.5943839750815276,"ĐẠT (< 0,70)"
+U1,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",959,0.55660664578984,tham khảo
+U2,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.4779506681713231,"ĐẠT (< 0,70)"
+U2,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",959,0.5849947807933193,tham khảo
+U4,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.5101700544347,"ĐẠT (< 0,70)"
+U4,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",959,0.6693502087682672,tham khảo
+U2,"polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",959,0.9868128044537231,tham khảo
+U1 (Tầng 1),y_t1 (AI/Người) trên S2,28259,0.6542268712024277,"ĐẠT (< 0,70)"
+U5-eda,dòng sinh vs dòng gốc (phong cách),1726,0.5452630278650159,"ĐẠT (< 0,70)"
+U5-bt,dòng sinh vs dòng gốc (phong cách),1590,0.5397966852577034,"ĐẠT (< 0,70)"

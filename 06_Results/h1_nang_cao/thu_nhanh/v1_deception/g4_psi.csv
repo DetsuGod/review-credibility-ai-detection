@@ -1,0 +1,14 @@
+ung_vien,dac_trung,psi_train_val,dat_psi_0_10
+U1,km_dist,0.015739213594443118,True
+U1,gmm_maxprob,0.06441153674025452,True
+U1,if_score,0.0374644493085687,True
+U1,lof_score,0.03153672994383224,True
+U2,pol_hat,0.04404157714500434,True
+U2,pol_bat_dinh,0.05655329074915856,True
+U4,sem_max_sim_other_entity,0.049799040727824616,True
+U4,psy_first_person,0.010349864971646548,True
+U4,psy_exclaim,0.025535641148429808,True
+U4,psy_superlative,0.023466544700310555,True
+U4,vader_compound,0.02829567799873438,True
+U4,vader_pos,0.023967377834368857,True
+U4,vader_neg,0.017712004402895803,True

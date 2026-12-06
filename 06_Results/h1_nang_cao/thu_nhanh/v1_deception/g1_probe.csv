@@ -1,0 +1,11 @@
+ung_vien,probe,n,auc,ket_luan_g1
+U1,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.530416707305046,"ĐẠT (< 0,70)"
+U1,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",1701,0.6040056199349062,tham khảo
+U1,"domain (lĩnh vực, như probe nguồn)",1701,0.7428347743113454,"cần giải thích (0,70–0,90)"
+U2,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.4836873058903722,"ĐẠT (< 0,70)"
+U2,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",1701,0.5867039251732861,tham khảo
+U2,"domain (lĩnh vực, như probe nguồn)",1701,0.8549324875249492,"cần giải thích (0,70–0,90)"
+U4,"entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",959,0.5051036595051478,"ĐẠT (< 0,70)"
+U4,"y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",1701,0.6585124734795158,tham khảo
+U4,"domain (lĩnh vực, như probe nguồn)",1701,0.7170185067865679,"cần giải thích (0,70–0,90)"
+U2,"polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",1701,0.9879960596678862,tham khảo
