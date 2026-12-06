@@ -109,6 +109,56 @@ def load_locked_s1_split(name: str, allow_test: bool = False) -> tuple[pd.DataFr
     return s1_raw, pre_s1, meta
 
 
+def load_v1_tier2_split(
+    benchmark: str,
+    split_name: str,
+    allow_test: bool = False,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """Load `train` or `val` split from locked `v1_opspam` or `v1_deception` with SHA-256 verification.
+
+    Hard-blocks `"test"` unless `allow_test=True`.
+    Strictly keeps ONLY text-clean input + safe evaluation/grouping columns (NO `polarity` feature, NO forbidden metadata).
+    """
+    if benchmark not in {"v1_opspam", "v1_deception"}:
+        raise ValueError(f"Unsupported benchmark={benchmark!r}; expected 'v1_opspam' or 'v1_deception'.")
+    if split_name == "test" and not allow_test:
+        raise PermissionError("Refusing to open 'test' split outside final one-shot evaluation (Task 51).")
+    if split_name not in {"train", "val", "test"}:
+        raise ValueError(f"Unsupported split_name: {split_name!r}")
+
+    ensure_repo_imports()
+    from src.data.split import load_split
+    from src.paths import PROCESSED_DATA
+    from src.serve.preprocess import preprocess
+
+    bench_dir = PROCESSED_DATA / benchmark
+    hashes_doc = json.loads((bench_dir / "HASHES.json").read_text(encoding="utf-8"))
+    ref = hashes_doc["splits"][split_name]
+
+    df = load_split(split_name, verify=True, processed_dir=bench_dir)
+    if benchmark == "v1_opspam" and "source" in df.columns:
+        raw_t2 = df[df["source"] == "S1"].reset_index(drop=True)
+    else:
+        raw_t2 = df.reset_index(drop=True)
+
+    pre_t2 = preprocess(raw_t2, require_text=True)
+    for col in ("fold", "group_id", "entity", "domain", "polarity", "writer_type", "ott_fold", "opspam_review_id", "y_t2"):
+        if col in raw_t2.columns:
+            pre_t2[col] = raw_t2[col].to_numpy()
+    pre_t2["y_bin"] = (raw_t2["y_t2"] == "Gia").astype(int).to_numpy()
+
+    meta = {
+        "benchmark": benchmark,
+        "split": split_name,
+        "file": f"{split_name}.parquet",
+        "version": hashes_doc.get("data_version", benchmark),
+        "sha256": ref["file_sha256"],
+        "n_rows_total": int(len(df)),
+        "n_rows_t2": int(len(raw_t2)),
+    }
+    return raw_t2, pre_t2, meta
+
+
 def coerce_tier2_inputs(X: pd.DataFrame | pd.Series, feature_mode: str) -> pd.DataFrame:
     """Normalize input into preprocessed Tier-2 feature DataFrame while blocking forbidden columns.
 

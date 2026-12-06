@@ -10,6 +10,7 @@ from .data_utils import (
     ensure_repo_imports,
     find_repo_root,
     load_locked_s1_split,
+    load_v1_tier2_split,
     make_prediction_frame,
     sha256_file,
 )
@@ -50,6 +51,7 @@ __all__ = [
     "extract_psyling_splite_text",
     "find_repo_root",
     "load_locked_s1_split",
+    "load_v1_tier2_split",
     "make_prediction_frame",
     "sha256_file",
     "HybridFeatureEncoder",
