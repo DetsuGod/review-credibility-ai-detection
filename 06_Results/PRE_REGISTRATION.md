@@ -4,23 +4,29 @@
 
 ---
 
-## 1. Thông tin nền & Mốc tham chiếu (H0 Raw)
+## 1. Thông tin nền & Mốc tham chiếu (H0 Raw — bản `v1`, cập nhật 06/12/2026)
 
-- **Dữ liệu khoá (`04_Data/processed/HASHES.json`):**
-  - `train`: `62.534` dòng (`7c77d1e0f744d984a4228710c341304214ce3afbd5f8cac2647d88af1bdc4cf7`)
-  - `val`: `13.402` dòng (`46701431ce31d07c9be9220542fdee47d559c88f7ceb750e60c6e047e4cfb780`)
-  - `test`: `13.401` dòng (`b7fbc540ac23befd880f13b324acc7acd0a8b91bb0af5cd710c39e8038fe7db1`) — **chưa mở**, chỉ đọc 1 lần ở T6 (Task 51).
+- **Dữ liệu khoá `v1-opspam` (benchmark chính — `04_Data/processed/v1_opspam/HASHES.json`):**
+  - `train`: `29.218` dòng (`file_sha256`: `6211af39f0e0df82083f68430678705a9f1fb92b445a073502f85e78495b620b`; S1 OpSpam `959` dòng / 12 khách sạn + S2 `28.259` dòng)
+  - `val`: `6.376` dòng (`file_sha256`: `bf061ad1f0c898f096ec7a085724e716015bc334ffd3dbfe62cae37a87343033`; S1 OpSpam `319` dòng / fold Ott 1 + S2 `6.057` dòng)
+  - `test`: `6.374` dòng (`file_sha256`: `eb315cdc2ebf72dd4ba2d4c1dc62a3e0ff2bbc7070b7b5e57d413b0df4313c39`; S1 OpSpam `318` dòng / fold Ott 3 + S2 `6.056` dòng) — **chưa mở**, chỉ đọc 1 lần ở T6 (Task 51).
+- **Dữ liệu khoá `v1-deception` (benchmark đa lĩnh vực đo riêng — `04_Data/processed/v1_deception/HASHES.json`):**
+  - `train`: `1.701` dòng (`file_sha256`: `41afa5eb5e9a2c985efcc4726b3f1f88d3624230642cbb120be5cb1afe94fd2f`)
+  - `val`: `566` dòng (`file_sha256`: `31021d0cef2836a0e105a4feac3fe1441ad0dda43808ab73f7ab619b8085f2e1`)
+  - `test`: `565` dòng (`file_sha256`: `95ff1f01dbd176b871c44d6673d0e8b3857b20fd4e0115ca1a6dc8f6236f7294`) — **chưa mở**, chỉ đọc 1 lần ở T6 (Task 51).
 - **Seed cố định (`03_SourceCode/configs/seeds.yaml`):**
   - Mặc định: `317`.
   - Chạy ổn định 5 seed: `[2026, 2027, 2028, 2029, 2030]`.
-- **Mốc baseline `H0 Raw` trên `val` (`06_Results/nhat_ky_thuc_nghiem.csv`):**
-  - **Tầng 1 (`TF-IDF + LR`, chỉ văn bản, Task 13):** `Macro-F1 = 0.937329` (`F1_AI = 0.901215`, `FPR = 0.0093`, `PR-AUC = 0.9711`).
-  - **Tầng 2 (`TF-IDF + LR`, chỉ văn bản, Task 14):** `Macro-F1 = 0.569235` (`FPR = 0.7993`, `PR-AUC = 0.8470`).
-  - **Tầng 2 (`TF-IDF + LR`, văn bản + metadata S1, Task 14):** `Macro-F1 = 0.609003` (`FPR = 0.7191`, `PR-AUC = 0.8609`; bản `class_weight="balanced"`: `Macro-F1 = 0.649279`, `FPR = 0.4336`).
+- **Mốc baseline `H0 Raw` trên `val` (`v1-opspam` & `v1-deception`):**
+  - **Tầng 1 (`TF-IDF + LR`, chỉ văn bản trên S2, Task 13 `v1`):** *(Chờ Lâm chạy lại trên split `v1` và điền số thực từ `06_Results/nhat_ky_thuc_nghiem.csv`)*
+  - **Tầng 2 (`TF-IDF + LR`, thuần văn bản trên OpSpam & Deception, Task 14 `v1`):** *(Chờ Khánh chạy lại trên split `v1` và điền số thực từ `06_Results/nhat_ky_thuc_nghiem.csv`; bỏ hoàn toàn bản `text+meta`)*
+  - *(Bản cũ `v0-s1-hollenbeck` đã nghỉ hưu và lưu dấu vết tại Git tag `v0-s1-hollenbeck`; không trộn số `v0` với `v1`.)*
 
 ---
 
-## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Task 18 — Lâm đề xuất; chờ Kiệt chốt ở Task 20)*
+## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Task 18 — Lâm làm lại trên `v1`; Kiệt duyệt ở Task 20)*
+
+> **[ĐÃ NGHỈ HƯU — số liệu bên dưới thuộc bản `v0-s1-hollenbeck`]** Lâm sẽ thay toàn bộ bảng baseline và ngưỡng `KPI-01..04` bên dưới sau khi chạy lại Task 13 & Task 14 trên `v1_opspam` & `v1_deception` (lưu ý: bootstrap đổi sang **phân tầng theo dòng `khách sạn × nhãn × cực tính`** theo quyết định 05/12/2026).
 
 - **Luật chọn mô hình chính (Plan §10.1–10.3):**
   - Chọn trên `val` theo **trung bình 5 seed** (`2026–2030`) của `Macro-F1` 3 lớp (kèm ràng buộc cứng `FPR tố oan <= alpha`), kiểm tra ý nghĩa thống kê bằng `bootstrap_ci` ghép cặp theo `group_id` (`B = 2000`, `seed = 317`).
@@ -53,31 +59,31 @@
 
 ---
 
-## 3. Hướng 1 — Shortlist ứng viên, Cổng kiểm định G1–G4 & Đối chứng *(Task 28 — ĐÃ CHỐT)*
+## 3. Hướng 1 — Shortlist ứng viên thuần văn bản, Cổng kiểm định G1–G4 & Đối chứng *(Task 28 — ĐÃ CHỐT bản `v1`, 06/12/2026)*
 
 - **Người đăng ký:** Kiệt (nhóm trưởng).
-- **Cơ sở khảo sát:** `06_Results/h1_nang_cao/khao_sat_lam_giau.md` (Task 19 — đã gộp Task 8).
-- **Đầu vào thực thi cho:** Task 31 (Lên chạy thử nhanh trên `val`), Task 36 (chốt E1/E2 + giả thuyết cơ chế), Task 37 (thực nghiệm 2×2), Task 44 (kiểm chứng cơ chế).
+- **Cơ sở khảo sát:** `06_Results/h1_nang_cao/khao_sat_lam_giau.md` (Task 19 bản `v1` — đã loại toàn bộ ứng viên phụ thuộc `product_id`/`asin`, `VP`, `rating`, `review_date`, `review_title`, `n_helpful`, `n_photos`, hành vi người viết).
+- **Đầu vào thực thi cho:** Task 30 (Kiệt làm lại `E_Nhóm` & `E_Hồi_quy`), Task 31 (Lên chạy thử nhanh trên `val` của `v1_opspam`), Task 36 (chốt E1/E2 + giả thuyết cơ chế), Task 37 (4 ngữ cảnh Cơ bản D0–D3), Task 38 (H0–H3), Task 44 (Chương 2).
 
-### 3.1 Shortlist 5 ứng viên đưa vào thử nhanh (Task 31)
+### 3.1 Shortlist 5 ứng viên thuần văn bản đưa vào thử nhanh (Task 31 bản `v1`)
 
-| Mã | Tên ứng viên | Loại | Ngữ cảnh khai thác | Cách tính chi tiết (tương thích S1/S2 mới) | Rủi ro rò rỉ & Biện pháp chặn | Lý do chọn |
+| Mã | Tên ứng viên | Loại | Ngữ cảnh khai thác | Cách tính chi tiết (tương thích `v1-opspam` & `v1-deception`) | Rủi ro rò rỉ & Biện pháp chặn | Lý do chọn |
 |---|---|---|---|---|---|---|
-| **U1** | **`E_Nhóm` (Clustering & Outlier Features)** | **Ngang** | Nhóm & ngoại lai (Slide 8, Bước 5) | Fit K-means/GMM + LOF (`novelty=True`)/IsolationForest hoàn toàn trên vector đặc trưng của `train` (tách riêng: không gian văn bản cho Tầng 1; văn bản+meta cho Tầng 2). Trích: `cluster_id` (one-hot/distance), khoảng cách tới tâm cụm gần nhất, điểm ngoại lai. | Không dùng nhãn đích hay `asin` khi gom cụm; chuẩn hoá trước khi gom cụm; giữ nguyên nhãn cụm qua fold bằng Hungarian nếu cần. | Bắt buộc ở Bước 5 [BT3] và giúp kiểm chứng xem điểm ngoại lai/khoảng cách cụm có giúp tách các ca biên hay không. |
-| **U2** | **`E_Hồi_quy` (Regression Residual Features)** | **Ngang** | Giá trị hồi quy (Slide 10, Bước 5) | Huấn luyện mô hình hồi quy (Ridge/LightGBM Regressor) trên `train` OOF để dự đoán đại lượng liên tục phi nhãn (vd. độ dài kỳ vọng hoặc `log1p(n_helpful)` từ cấu trúc văn bản ở S1), trích `y_hat` và phần dư `residual = y_actual - y_hat` làm đặc trưng cho **Tầng 2**. | Không hồi quy trên nhãn đích `y_t1`/`y_t2` hoặc ngày đăng `review_date`; chỉ fit trên 4 fold train cho từng fold OOF; **không dùng cho Tầng 1**. | Bắt buộc ở Bước 5 [BT3]; phần dư phản ánh mức độ "bất thường cấu trúc/tương tác" của review so với kỳ vọng. |
-| **U3** | **`E_LM_Style` (GLTR Token Ranks + Perplexity + Stylometry)** | **Ngang** | Mô hình ngôn ngữ & Phong cách (Tầng 1) | Thuần văn bản (`text_clean`): (a) Thống kê phân bố hạng token (top-10, top-100, top-1000) & perplexity từ GPT-2 nhỏ (cache theo `review_id`); (b) Chỉ số phong cách & đọc hiểu (Flesch, type-token ratio, tỷ lệ từ dừng, độ dài câu TB). | Không dùng metadata nguồn, không dùng `rating`, `category`, hay dấu câu cuối nếu kiểm ablation. Bắt buộc qua G1 (`s_leak`) để tránh học độ dài làm lối tắt. | Phù hợp đặc thù S2-CG (GPT-2) ở Tầng 1 và cung cấp bằng chứng định lượng giải thích cho kiểm duyệt viên (Demo A4). |
-| **U4** | **`E_Sem_Context` (Cross-Product Semantic Neighbor + Title-Body & Psycholinguistics)** | **Ngang** | Ngữ nghĩa & Ngữ cảnh S1 (Tầng 2) | (a) Độ tương đồng cosine lớn nhất (`max_sim_other_asin`) với các review khác trong `train` **loại trừ cùng `asin`** (chống rò nhãn qua sản phẩm); (b) Độ tương đồng SBERT giữa `review_title` và `review_text` (`0` nếu thiếu title, không tạo cờ thiếu); (c) Đặc trưng tâm lý-ngôn ngữ (đại từ ngôi 1, từ cảm thán/so sánh nhất, cảm xúc VADER). | Tuyệt đối không lấy tỷ lệ nhãn của láng giềng cùng `asin` (vì `asin` S1 thuần 1 nhãn); không dùng cờ thiếu `product_title` hay `review_date`; chỉ dùng cho **Tầng 2**. | Khai thác tín hiệu "review thuê lặp mẫu/khen chung chung" phát hiện trong EDA (`eda_08`) mà không rò rỉ `asin`. |
-| **U5** | **`E_Aug_HumanAuth` (Targeted Text Augmentation: EDA / Back-Translation)** | **Dọc** | Tăng cường giữ nhãn cho lớp thiểu số S1 (`Human_Authentic`) | Chỉ áp dụng trên tập `train` của S1 (nơi `Human_Authentic` chiếm 26,7% vs `Human_Fake` 73,3%). Sinh tối đa `1` bản biến đổi cho mỗi dòng `Human_Authentic` bằng **EDA** (Wei & Zou 2019, `alpha=0.1`) hoặc **Back-Translation** (`en -> de -> en`, MarianMT). | **Cấm** đưa vào `val`/`test`; **cấm** dùng LLM để tránh biến câu người thành giống AI; bắt buộc qua cổng G2 (SBERT `>= 0,85` và `p_AI` không tăng quá `delta`). | Giải quyết trực tiếp mất cân bằng lớp 0,36 của S1 mà không làm méo xác suất như `class_weight="balanced"` (`ECE` tăng từ `0,03` lên `0,14` ở Task 14). |
+| **U1** | **`E_Nhóm` (Clustering & Outlier Features — thuần văn bản)** | **Ngang** | Nhóm & ngoại lai (Slide 8, Bước 5) | Fit K-means/GMM + LOF (`novelty=True`)/IsolationForest hoàn toàn trên vector đặc trưng **văn bản** (`preprocess()`) của `train` OOF (tách riêng cho Tầng 1 trên S2 và Tầng 2 trên OpSpam/Deception). Trích: `cluster_id`, khoảng cách tới tâm cụm gần nhất, điểm ngoại lai. | Không dùng nhãn đích hay `entity` (tên khách sạn) khi gom cụm; chuẩn hoá trước khi gom cụm; giữ nguyên nhãn cụm qua fold bằng Hungarian nếu cần. | Bắt buộc ở Bước 5 [BT3] và giúp kiểm chứng xem điểm ngoại lai/khoảng cách cụm trên không gian văn bản có giúp tách các ca biên hay không. |
+| **U2** | **`E_Hồi_quy` (OOF Polarity Regression Features)** | **Ngang** | Giá trị hồi quy (Slide 10, Bước 5) | Huấn luyện mô hình hồi quy (Ridge / Logistic-probability Regressor) trên `train` OOF để dự đoán **điểm cực tính (`polarity`)** từ văn bản thuần túy, trích giá trị dự đoán liên tục `y_hat` và độ lệch/bất định cảm xúc làm đặc trưng cho **Tầng 2** (thay cho hồi quy `rating`/`n_helpful` không tồn tại trên OpSpam/Deception). | Không dùng nhãn đích `y_t2` hay cột `polarity` thô làm đặc trưng đầu vào (chỉ dùng `polarity` làm đích hồi quy trên 4 fold train của từng fold OOF); **không dùng cho Tầng 1**. | Bắt buộc ở Bước 5 [BT3] để giữ đủ 4 ngữ cảnh Cơ bản `Raw / Nhóm / Hồi quy / Nhóm+Hồi quy` theo quyết định 05/12/2026. |
+| **U3** | **`E_LM_Style` (GLTR Token Ranks + Perplexity + Stylometry)** | **Ngang** | Mô hình ngôn ngữ & Phong cách (Tầng 1) | Thuần văn bản (`preprocess()`): (a) Thống kê phân bố hạng token (top-10, top-100, top-1000) & perplexity từ GPT-2 nhỏ (cache theo `review_id`); (b) Chỉ số phong cách & đọc hiểu (Flesch, type-token ratio, tỷ lệ từ dừng, độ dài câu TB). | Chỉ huấn luyện/đánh giá trên S2; không dùng metadata nguồn, không dùng `rating`, `category`; kiểm ablation bỏ dấu câu cuối. Bắt buộc qua G1 (`s_leak` trên S2). | Phù hợp đặc thù S2-CG (GPT-2) ở Tầng 1 và cung cấp bằng chứng định lượng giải thích cho kiểm duyệt viên (Demo A4). |
+| **U4** | **`E_Sem_Style` (Cross-Entity Semantic Neighbor + Ott Psycholinguistics)** | **Ngang** | Ngữ nghĩa & Tâm lý-ngôn ngữ thuần văn bản (Tầng 2) | (a) Độ tương đồng cosine lớn nhất (`max_sim_other_entity`) với các review khác trong `train` **loại trừ cùng khách sạn (`entity`)**; (b) Đặc trưng tâm lý-ngôn ngữ thuần văn bản theo Ott et al. (2011): tỷ lệ đại từ ngôi 1, từ cảm xúc/so sánh nhất, tính cụ thể không gian (từ chỉ vị trí/tiện nghi), cảm xúc VADER. **Bỏ hoàn toàn `asin` và `review_title`.** | Tuyệt đối không lấy tỷ lệ nhãn của láng giềng cùng `entity`; không dùng cột `entity` hay `polarity` thô làm feature; chỉ dùng cho **Tầng 2**. | Khai thác trực tiếp cơ chế tâm lý-ngôn ngữ đã chứng minh trên chính OpSpam (Ott 2011) và phát hiện review thuê lặp mẫu mà không rò rỉ khách sạn. |
+| **U5** | **`E_Aug_Text` (Targeted Text Augmentation: EDA / Back-Translation)** | **Dọc** | Tăng cường giữ nhãn cho cỡ mẫu nhỏ `train` OpSpam (`N = 959`) | Chỉ áp dụng trên tập `train` của OpSpam (áp dụng cân bằng cho cả 2 lớp `Thật` và `Giả`). Sinh tối đa `1` bản biến đổi cho mỗi dòng bằng **EDA** (Wei & Zou 2019, `alpha = 0,1`) hoặc **Back-Translation** (`en -> de -> en`, MarianMT). | **Cấm** đưa vào `val`/`test`; **cấm** dùng LLM cho Tầng 1; bắt buộc qua cổng G2 (`SBERT >= 0,85` và `p_AI` không tăng quá `delta = 0,05`) và đối chứng nhân bản. | Giải quyết bài toán cỡ mẫu nhỏ (`959` dòng `train` OpSpam) bằng tăng cường văn bản giữ nghĩa. |
 
-### 3.2 Ngưỡng 4 cổng kiểm định G1–G4 (chốt trước — Plan §9.3)
+### 3.2 Ngưỡng 4 cổng kiểm định G1–G4 (chốt trước — Plan §9.3, cập nhật `v1`)
 
 Mỗi ứng viên làm giàu **chỉ được chấp nhận** vào dữ liệu chính thức khi vượt qua **đồng thời tất cả** các cổng áp dụng:
 
 | Cổng | Áp dụng | Định nghĩa & Cách đo | Ngưỡng ĐẠT (Pass) | Hành động nếu TRƯỢT (Fail) |
 |---|---|---|---|---|
-| **G1 – Rò rỉ** | Ngang & Dọc | Huấn luyện Logistic Regression 5-fold (OOF) **chỉ trên các đặc trưng mới** để đoán `source` (`S1/S2`) và đoán `y_t1` (`AI/Người`), tính `s_leak = 1 - AUC_probe`. Với chiều Dọc: probe phân biệt "dòng sinh thêm vs dòng gốc". | - `AUC_probe < 0,90` (chặn cứng nếu `>= 0,90`).<br>- Nếu `0,70 <= AUC_probe < 0,90`: bắt buộc giải thích bằng cơ chế nội dung hợp lệ.<br>- Dòng sinh thêm: probe "sinh vs gốc" không mang thông tin nhãn (`AUC < 0,70`). | **Loại bỏ** đặc trưng/biến đổi gây rò nguồn hoặc rò nhãn. |
+| **G1 – Rò rỉ** | Ngang & Dọc | Huấn luyện Logistic Regression 5-fold (OOF) **chỉ trên các đặc trưng mới** để đoán `source` (`S1/S2`) hoặc `entity` (trên S1) và đoán `y_t1` (`AI/Người`, **chỉ tính trên S2** theo quyết định 05/12/2026), tính `s_leak = 1 - AUC_probe`. Với chiều Dọc: probe phân biệt "dòng sinh thêm vs dòng gốc". | - `AUC_probe < 0,90` (chặn cứng nếu `>= 0,90`).<br>- Nếu `0,70 <= AUC_probe < 0,90`: bắt buộc giải thích bằng cơ chế nội dung hợp lệ.<br>- Dòng sinh thêm: probe "sinh vs gốc" không mang thông tin nhãn (`AUC < 0,70`). | **Loại bỏ** đặc trưng/biến đổi gây rò nguồn, rò khách sạn hoặc rò nhãn. |
 | **G2 – Trung thực nhãn** | **Dọc** | Đo trên mọi cặp `(x_gốc, x_tăng_cường)` thuộc `train`: (1) Độ tương đồng cosine SBERT (`all-MiniLM-L6-v2`); (2) Dự đoán của mô hình baseline Tầng 2 (`val_tier2` fit trên `train`); (3) Điểm `p_AI` từ mô hình Tầng 1. | - `SBERT_sim(x, x') >= 0,85`.<br>- Mô hình gốc giữ nguyên nhãn dự đoán (hoặc tỷ lệ lật nhãn `< 5%`).<br>- **`p_AI(x') - p_AI(x) <= 0,05`** (`delta = 0,05` chốt trước). | Lọc bỏ các dòng sinh không qua G2; nếu tỷ lệ bị lọc `> 30%`, loại bỏ phương pháp tăng cường đó. |
-| **G3 – Hữu ích** | Ngang & Dọc | Chạy mô hình trên `val` với **5 seed** (`2026–2030`), đo `Delta Macro-F1 = Macro-F1(Raw + E) - Macro-F1(Raw)` và `CI95` bằng `bootstrap_ci` ghép cặp theo `group_id` (`B = 2000`, `seed = 317`). | - `mean(Delta Macro-F1) > 0`.<br>- **`CI95` không chứa 0** (cận dưới `CI95 > 0`). | Không đưa vào tổ hợp chính; ghi nhận kết quả âm trung thực. |
+| **G3 – Hữu ích** | Ngang & Dọc | Chạy mô hình trên `val` với **5 seed** (`2026–2030`), đo `Delta Macro-F1 = Macro-F1(Raw + E) - Macro-F1(Raw)` và `CI95` bằng **bootstrap theo dòng phân tầng theo `khách sạn × nhãn × cực tính`** (`B = 2000`, `seed = 317`; đối chiếu thêm độ phân tán giữa các fold Ott). | - `mean(Delta Macro-F1) > 0`.<br>- **`CI95` không chứa 0** (cận dưới `CI95 > 0`). | Không đưa vào tổ hợp chính; ghi nhận kết quả âm trung thực. |
 | **G4 – Ổn định** | Ngang & Dọc | Đo độ trôi phân phối `PSI(train -> val)` trên từng đặc trưng mới và chỉ số `S_san+` (tổng hợp CLDL theo Bước 4) trước và sau khi làm giàu. | - Mọi đặc trưng mới có `PSI(train -> val) < 0,10`.<br>- `S_san+(Raw + E) >= S_san+(Raw)`. | Loại đặc trưng có `PSI >= 0,10` hoặc làm giảm `S_san+`. |
 
 ### 3.3 Thiết kế các đối chứng bắt buộc (chống may mắn — Plan §9.1)
@@ -96,9 +102,9 @@ Mỗi ứng viên làm giàu **chỉ được chấp nhận** vào dữ liệu c
 
 ---
 
-## 4. Kết luận Task 36 — Hướng 1 chưa chốt E1/E2; đăng ký protocol Hướng 2
+## 4. Kết luận Task 36 — Hướng 1 chưa chốt E1/E2; đăng ký protocol Hướng 2 *(Bản `v0-s1-hollenbeck` — ĐÃ NGHỈ HƯU, chờ làm lại trên `v1`)*
 
-> Cập nhật theo kết quả Task 31, ngày 05/12/2026. Task 31 là thử nhanh seed 317, không phải kết quả G3 chính thức 5 seed. Không ứng viên nào được tuyên bố đạt đầy đủ G1–G4.
+> **[ĐÃ NGHỈ HƯU — bản `v0-s1-hollenbeck`]** Toàn bộ mục 4 dưới đây ghi nhận kết quả Task 31 và protocol Hướng 2 (Gated Text–Metadata Fusion) trên bộ S1 cũ ngày 05/12/2026. Trên bộ `v1-opspam` & `v1-deception` (thuần văn bản, bỏ nhánh metadata), Kiệt sẽ làm lại Task 36 sau khi Lên hoàn thành Task 31 trên `v1`. Không trộn kết quả dưới đây với `v1`.
 
 ### 4.1 Kết luận Hướng 1 sau thử nhanh
 
@@ -147,12 +153,10 @@ Hướng 2 cải tiến mô hình, không dùng khái niệm E1/E2. Khi được
 
 ---
 
----
-
 ## 5. Đóng băng cuối T5 *(Chờ cuối T5 trước khi mở `test`)*
 
 - **Hệ thống chọn cho Tầng 1:** *(Chờ T5)*
-- **Hệ thống chọn cho Tầng 2 (chỉ văn bản & văn bản+metadata):** *(Chờ T5)*
+- **Hệ thống chọn cho Tầng 2 (thuần văn bản — `v1_opspam` & `v1_deception`):** *(Chờ T5)*
 - **Ngưỡng ghép `tau1`, `tau2` tối ưu trên OOF:** *(Chờ T5)*
 - **Quyết định nhánh nâng cao:** `[ ] Hướng 1 Đạt` / `[ ] Chuyển Hướng 2` *(Chờ T5)*
 - **SHA-256 của `PRE_REGISTRATION.md` khi đóng băng:** *(Điền cuối T5)*
