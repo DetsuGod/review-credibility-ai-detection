@@ -1,0 +1,6 @@
+buoc,can_cu_eda,cach_lam
+Chỉ đưa `text` vào mô hình,"Mọi cột khác (domain, polarity, writer_type, entity, opspam_review_id…) cấm làm đặc trưng",`model_input()` ở `src/data/columns.py`
+Đánh giá tách theo lĩnh vực,Tỉ lệ Giả/Thật khác nhau theo lĩnh vực (bác sĩ 356/200); khách sạn chiếm phần lớn,"Báo cáo kết quả theo từng lĩnh vực, không chỉ tổng"
+max_len theo khách sạn,"Khách sạn p95 ~274–316 từ; nhà hàng, bác sĩ ngắn hơn",max_len 256–320 token đủ cho phần lớn
+Không chuẩn hoá văn bản mạnh,"Ngôi 1, chữ số, từ không gian là tín hiệu","Giữ dấu câu, chữ số; chỉ gộp khoảng trắng"
+Loại phần trùng OpSpam khi đánh giá chéo,1.596 dòng trùng v1-opspam,Lọc theo `opspam_review_id`

@@ -1,0 +1,17 @@
+cot,kieu,so_thieu,ty_le_thieu,so_gia_tri_khac,vi_du,vai_tro_mo_hinh,ly_do
+review_id,object,0,0.0,1701,S1b_0001,ky_thuat,Khoá dòng
+source,object,0,0.0,1,S1,cam,"S1/S2: lớp AI chỉ ở S2 nên dùng là học nguồn (s_leak AUC 1,0)"
+benchmark,object,0,0.0,1,deception,cam,Trùng nghĩa với nguồn
+data_version,object,0,0.0,1,v1-deception,ky_thuat,"Phiên bản dữ liệu, hằng số"
+domain,object,0,0.0,3,hotel,cam,"hotel/product: lộ nguồn (s_leak AUC 1,0). Deception: hotel/restaurant/doctor, dùng để tách kết quả theo lĩnh vực, không làm đặc trưng"
+text,object,0,0.0,1701,"We live in Miami and frequent The Setai for dinner, brunch a",dau_vao,"Nội dung review, đầu vào duy nhất của cả hai tầng"
+entity,object,742,0.4362,12,intercontinental,cam,Khách sạn/danh mục: lộ nguồn; chia tập theo khách sạn nên test là khách sạn chưa thấy. Deception: chỉ có ở dòng OpSpam
+polarity,object,0,0.0,2,pos,phan_tich,"OpSpam có pos/neg, S2 trống: lộ nguồn; chỉ dùng để tách kết quả và bootstrap phân tầng"
+writer_type,object,0,0.0,4,employee,cam,"Suy ra từ nhãn (turker/employee = Giả, gpt2 = AI): trùng 100% với nhãn, như cột source MTurk/TripAdvisor/Web của OpSpam gốc"
+ott_fold,Int64,742,0.4362,3,5,ky_thuat,"Fold gốc Ott 2011, dùng để chia tập"
+opspam_review_id,object,742,0.4362,959,S1_pos_d_intercontinental_19,ky_thuat,"Chỉ ở Deception: review_id bên v1-opspam của dòng trùng OpSpam, để loại phần trùng khi đánh giá chéo"
+label_raw,object,0,0.0,2,deceptive,nhan,"Nhãn gốc của nguồn (truthful/deceptive, CG/OR)"
+y_t2,object,0,0.0,2,Gia,nhan,Nhãn Tầng 2 That/Gia (chỉ S1)
+cluster_dup_id,object,0,0.0,1701,S1b_0001,ky_thuat,"Cụm gần trùng S2, dùng để gom nhóm"
+group_id,object,0,0.0,754,HE_S1b_0001,ky_thuat,Nhóm chia tập và bootstrap
+fold,int64,0,0.0,5,2,ky_thuat,"Fold OOF, chỉ trong train"

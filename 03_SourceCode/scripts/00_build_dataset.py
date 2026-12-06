@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import load_config, seed  # noqa: E402
 from src.data.build import build_dataset  # noqa: E402
+from src.data.build_deception import build_deception  # noqa: E402
 from src.data.build_v1 import build_dataset_v1  # noqa: E402
 from src.data.leak import leak_features_v1, s_leak_table  # noqa: E402
 from src.data.raw import sha256_file  # noqa: E402
@@ -39,12 +40,14 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--strict-real", action="store_true", default=None,
                     help="lớp Thật loại thêm sản phẩm fake_review_product=True")
     ap.add_argument("--no-leak", action="store_true", help="bỏ qua audit s_leak")
-    ap.add_argument("--data-version", choices=["v1", "v0"], default="v1",
-                    help="v1 = OpSpam + S2 (mặc định); v0 = S1 Hollenbeck + S2 (bản cũ)")
+    ap.add_argument("--data-version", choices=["v1", "v0", "deception"], default="v1",
+                    help="v1 = OpSpam + S2 (mặc định); deception = S1b Li 2014 (file riêng); v0 = S1 Hollenbeck + S2 (bản cũ)")
     args = ap.parse_args(argv)
 
     log = get_logger("build_dataset").info
     cfg = load_config("data")
+    if args.data_version == "deception":
+        return main_deception(cfg, log)
     if args.data_version == "v1":
         return main_v1(cfg, args, log)
     res = build_dataset(cfg, strict_real=args.strict_real, log=log)
@@ -98,6 +101,27 @@ def main_v1(cfg: dict, args, log) -> dict:
         s_leak.to_csv(out_res / "s_leak.csv", index=False, encoding="utf-8")
         top = s_leak[s_leak["muc_rui_ro"] != "thap"][["dich", "dac_diem", "auc"]]
         log("[s_leak] đặc điểm AUC >= 0.65:\n" + top.to_string(index=False))
+    with open(out_res / "build_summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    return summary
+
+
+
+def main_deception(cfg: dict, log) -> dict:
+    """S1b Deception: file riêng, không gộp với v1-opspam. Không chạy s_leak (một nguồn, một lớp người viết)."""
+    vc = cfg["v1_deception"]
+    out_data, out_res = ROOT / vc["output"], ROOT / vc["results_dir"]
+    res = build_deception(cfg, log=log)
+    out_data.parent.mkdir(parents=True, exist_ok=True)
+    out_res.mkdir(parents=True, exist_ok=True)
+    res.data.to_parquet(out_data, index=False)
+    res.duplicates.to_csv(out_res / "log_duplicates.csv", index=False, encoding="utf-8")
+    res.near_pairs.to_csv(out_res / "near_pairs.csv", index=False, encoding="utf-8")
+    res.invalid.to_csv(out_res / "log_invalid.csv", index=False, encoding="utf-8")
+    res.conflicts.to_csv(out_res / "log_conflict.csv", index=False, encoding="utf-8")
+    summary = res.summary
+    summary["output"] = {"file": vc["output"], "sha256": sha256_file(out_data)}
+    log(f"[out] {summary['output']}")
     with open(out_res / "build_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     return summary

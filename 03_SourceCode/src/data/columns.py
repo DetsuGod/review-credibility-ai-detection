@@ -1,4 +1,4 @@
-"""Vai trò từng cột của lược đồ v1-opspam và cổng chặn rò rỉ ở đầu vào mô hình (task 12).
+"""Vai trò từng cột của lược đồ v1-opspam và v1-deception và cổng chặn rò rỉ ở đầu vào mô hình (task 12).
 
 File split (``04_Data/processed/v1_opspam/*.parquet``) giữ đủ cột vì code cần chúng để lọc nguồn,
 chia nhóm, lấy nhãn. Mô hình thì chỉ được thấy cột có vai trò ``dau_vao``. Mọi chỗ đưa dữ liệu vào
@@ -24,10 +24,10 @@ COLUMN_ROLES: dict[str, tuple[str, str]] = {
     "label_raw": ("nhan", "Nhãn gốc của nguồn (truthful/deceptive, CG/OR)"),
     "source": ("cam", "S1/S2: lớp AI chỉ ở S2 nên dùng là học nguồn (s_leak AUC 1,0)"),
     "benchmark": ("cam", "Trùng nghĩa với nguồn"),
-    "domain": ("cam", "hotel/product: lộ nguồn (s_leak AUC 1,0)"),
+    "domain": ("cam", "hotel/product: lộ nguồn (s_leak AUC 1,0). Deception: hotel/restaurant/doctor, dùng để tách kết quả theo lĩnh vực, không làm đặc trưng"),
     "data_version": ("ky_thuat", "Phiên bản dữ liệu, hằng số"),
-    "writer_type": ("cam", "Suy ra từ nhãn (turker = Giả, gpt2 = AI): trùng 100% với nhãn, như cột source MTurk/TripAdvisor/Web của OpSpam gốc"),
-    "entity": ("cam", "Khách sạn/danh mục: lộ nguồn; chia tập theo khách sạn nên test là khách sạn chưa thấy"),
+    "writer_type": ("cam", "Suy ra từ nhãn (turker/employee = Giả, gpt2 = AI): trùng 100% với nhãn, như cột source MTurk/TripAdvisor/Web của OpSpam gốc"),
+    "entity": ("cam", "Khách sạn/danh mục: lộ nguồn; chia tập theo khách sạn nên test là khách sạn chưa thấy. Deception: chỉ có ở dòng OpSpam"),
     "category_raw": ("cam", "Danh mục S2, S1 trống: lộ nguồn"),
     "rating": ("cam", "OpSpam không có rating: thiếu = S1"),
     "polarity": ("phan_tich", "OpSpam có pos/neg, S2 trống: lộ nguồn; chỉ dùng để tách kết quả và bootstrap phân tầng"),
@@ -36,6 +36,7 @@ COLUMN_ROLES: dict[str, tuple[str, str]] = {
     "group_id": ("ky_thuat", "Nhóm chia tập và bootstrap"),
     "fold": ("ky_thuat", "Fold OOF, chỉ trong train"),
     "review_id": ("ky_thuat", "Khoá dòng"),
+    "opspam_review_id": ("ky_thuat", "Chỉ ở Deception: review_id bên v1-opspam của dòng trùng OpSpam, để loại phần trùng khi đánh giá chéo"),
 }
 
 MODEL_INPUT_COLS: tuple[str, ...] = tuple(c for c, (r, _) in COLUMN_ROLES.items() if r == "dau_vao")

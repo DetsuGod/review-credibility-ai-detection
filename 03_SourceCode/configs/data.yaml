@@ -20,6 +20,12 @@ v1_opspam:
   output: 04_Data/interim/dataset_t10_opspam.parquet
   results_dir: 06_Results/b3_eda/v1_opspam
 
+# S1b Deception (Li 2014): file riêng, đo riêng (task 10, đổi dữ liệu T2)
+v1_deception:
+  raw_sha256: 92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960
+  output: 04_Data/interim/dataset_t10_deception.parquet
+  results_dir: 06_Results/b3_eda/v1_deception
+
 dedup:
   shingle_words: 5        # shingle theo từ
   jaccard: 0.9            # ngưỡng gần trùng (xác nhận lại bằng Jaccard thật sau LSH)
@@ -65,3 +71,14 @@ split_v1:
   out_dir: 04_Data/processed/v1_opspam
   results_dir: 06_Results/b3_eda/v1_opspam
   psi_bins: 10
+
+split_deception:
+  # Task 11 Deception (S1b) — Lên chốt 06/12/2026. OpSpam giữ tập v1-opspam; phần còn lại phân tầng lĩnh vực × nhãn.
+  input: 04_Data/interim/dataset_t10_deception.parquet
+  input_sha256: 97df6fa0e14ee5da8c4a1f07763da28fb7f2f6751f9b400f886b62a93951664f
+  opspam_split_ledger: 04_Data/processed/v1_opspam/row_hashes.csv.gz
+  opspam_fold_source: 04_Data/processed/v1_opspam/train.parquet
+  ratios: [0.6, 0.2, 0.2]
+  n_folds: 5
+  out_dir: 04_Data/processed/v1_deception
+  results_dir: 06_Results/b3_eda/v1_deception
