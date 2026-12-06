@@ -1,8 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from src.enrich.candidates import (eda_augment, g2_gate, max_sim_other_product, probe_auc, psycholinguistic,
-                                   split_sentences, stylometry)
+from src.enrich.candidates import (eda_augment, entity_key, g2_gate, max_sim_other_entity, max_sim_other_product,
+                                   polarity_regression, probe_auc, probe_auc_multiclass, psycholinguistic,
+                                   split_sentences, strip_final_punct, stylometry)
 
 
 def test_stylometry_tinh_tay():
@@ -53,3 +54,34 @@ def test_probe_auc_tin_hieu_va_nhieu():
     folds = np.tile(np.arange(5), 80)
     assert probe_auc(pd.DataFrame({"x": y + rng.normal(0, 0.1, 400)}), y, folds) > 0.99
     assert abs(probe_auc(pd.DataFrame({"x": rng.normal(size=400)}), y, folds) - 0.5) < 0.1
+
+
+def test_entity_key_thieu_entity_khong_gop_chung():
+    k = entity_key(pd.Series(["a", None, None, "a"]), pd.Series(["r0", "r1", "r2", "r3"]))
+    assert k[0] == k[3] and k[1] != k[2]
+    # hai dòng thiếu entity giống hệt nhau vẫn là láng giềng hợp lệ của nhau
+    E = np.array([[1.0, 0.0], [1.0, 0.0]], dtype=np.float32)
+    kk = entity_key(pd.Series([None, None]), pd.Series(["x", "y"]))
+    assert np.isclose(max_sim_other_entity(E, kk, None, E, kk, np.array([0, 1]))[0], 1.0)
+    assert max_sim_other_product is max_sim_other_entity
+
+
+def test_strip_final_punct():
+    assert strip_final_punct(pd.Series(["Great hotel!! ", "ok.\"", "no"])).tolist() == ["Great hotel", "ok", "no"]
+
+
+def test_probe_auc_multiclass_thay_lop_dung():
+    rng = np.random.default_rng(0)
+    y = np.repeat(["h1", "h2", "h3"], 60)
+    X = pd.DataFrame({"x": np.repeat([0.0, 5.0, 10.0], 60) + rng.normal(0, 0.5, 180)})
+    assert probe_auc_multiclass(X, y) > 0.99
+    assert abs(probe_auc_multiclass(pd.DataFrame({"x": rng.normal(size=180)}), y) - 0.5) < 0.15
+
+
+def test_polarity_regression_chi_doc_van_ban():
+    txt = pd.Series(["great lovely room", "awful dirty room", "great staff", "dirty awful bed"] * 5)
+    pol = pd.Series(["pos", "neg", "pos", "neg"] * 5)
+    r = polarity_regression(txt, pol, pd.Series(["great lovely", "awful dirty"]))
+    assert list(r.columns) == ["pol_hat", "pol_bat_dinh"]
+    assert r.loc[0, "pol_hat"] > 0.5 > r.loc[1, "pol_hat"]
+    assert ((r["pol_bat_dinh"] >= 0) & (r["pol_bat_dinh"] <= 1)).all()
