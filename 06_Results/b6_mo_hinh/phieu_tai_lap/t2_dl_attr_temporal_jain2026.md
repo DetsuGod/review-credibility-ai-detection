@@ -1,14 +1,14 @@
-# Phiếu tái lập Tầng 2 — Phương pháp #6 (Metadata S1 Inductive): `Inductive Attribute–Attention DL + Focal BCE` (rút gọn từ Jain & Jain, RRRAI 2026)
+# Phiếu tái lập Tầng 2 — Phương pháp #6 (Inductive Thuần Văn Bản): `Inductive Attribute–Attention DL + Focal BCE` (rút gọn từ Jain & Jain, RRRAI 2026)
 
-- **Mã phương pháp (Bảng 6.2):** `#6` (Phương án mở rộng/dự phòng cho Bản (b) Văn bản + Metadata `S1` ở dạng **Inductive thuần túy**)
-- **Người phụ trách:** Khánh (Chốt quy chuẩn chống rò ở Task 22 → **cài hoàn chỉnh & chạy đủ 100% trên `S1` ở Task 32**)
+- **Mã phương pháp (Bảng 6.2):** `#6` (Biến thể rút gọn **Inductive 100% thuần văn bản** từ Jain & Jain 2026)
+- **Người phụ trách:** Khánh (Chạy đầy đủ trên `v1_opspam` & `v1_deception` trong Task 22 bản `v1` → mở rộng Optuna ở Task 32)
 - **Bài báo gốc:** Jain, R., & Jain, A. K. (2026). *Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection*. Proceedings of RRRAI 2026, AISR vol. 210, tr. 163–174. DOI: `https://doi.org/10.2991/978-94-6239-723-1_15` (`Burst-Aware Hybrid Temporal–Graph Model for Yelp Fraud Detection.pdf`).
 
 ---
 
 ## 1. Nguồn code
 - **Trạng thái nguồn:** **Tự cài biến thể rút gọn Inductive an toàn theo bài bằng PyTorch** (bài báo dùng DGL trên `FraudYelpDataset` và không công bố link GitHub).
-- **Module hoàn chỉnh (Task 32):** `03_SourceCode/src/models/tier2/attr_temporal_inductive.py` (`InductiveAttrAttnNet`, `InductiveAttrAttnClassifier`, `FocalBCELoss`), chạy đầy đủ `5-fold OOF` + full-train + `val` trong `03_SourceCode/notebooks/ID_32_t2_ml_dl_optuna.ipynb`.
+- **Module chuẩn hóa & chạy bản `v1`:** [attr_temporal_inductive.py](../../../03_SourceCode/src/models/tier2/attr_temporal_inductive.py) & [repro_v1.py](../../../03_SourceCode/src/models/tier2/repro_v1.py) (`InductiveAttrAttnNet`, `InductiveAttrClassifier`, `FocalBCELoss`), kiểm chứng trong [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](../../../03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb).
 
 ---
 
@@ -22,21 +22,23 @@
 
 ## 3. Điểm khác bài gốc khi áp dụng vào đồ án & Lý do (QUAN TRỌNG VỀ CHỐNG RÒ RỈ)
 
-| Điểm khác biệt bắt buộc | Lý do kỹ thuật & Tuân thủ quy tắc chống rò rỉ |
+| Điểm khác biệt bắt buộc | Lý do kỹ thuật & Tuân thủ quy tắc chống rò rỉ (`06/12/2026`) |
 |---|---|
-| **CẤM dùng cạnh đồ thị `R-S-R` / `R-T-R` nối các review cùng `asin` xuyên tập hoặc theo thời gian chiến dịch S1** | `S1` gán nhãn Giả/Thật **ở mức sản phẩm (`asin`)** (`0/1.898` sản phẩm có cả 2 nhãn) và không có `asin` giao nhau giữa `train / val / test`. Đồng thời `review_date` thô có AUC `0,70` theo luật lấy mẫu chiến dịch (`NGUON.md`). Do đó bắt buộc cắt bỏ nhánh RelGNN và chuỗi timestamp xuyên mẫu để tránh rò rỉ split. |
-| **Cài kiến trúc `InductiveAttrAttnNet` 3 nhánh + Soft Attention Gate + `FocalBCELoss`** | Giữ đúng tinh thần **Attribute Encoder + Attention Fusion + Weighted/Focal BCE** của Jain & Jain (2026) trên các đặc trưng review-level **hoàn toàn inductive**: (1) Nhánh `Lexical` (`SVD-96`), (2) Nhánh `PsyLing` (`22` đặc trưng tâm lý-ngôn ngữ + SpLite), và (3) Nhánh `MetaS1` (`review_title`, `n_helpful`, `n_photos`, độ dài, cờ khuyết thiếu cho bản `text_meta` — bỏ nhánh này ở bản `text_only`). |
-| **Đảo `pos_weight` cho phù hợp lệch lớp ngược của `S1` (`pos_weight = 0.45`, `focal_gamma = 1.0`, `16 epoch`)** | Trên YelpChi của bài gốc lớp giả là thiểu số (`1:5.9` → `pos_weight=5.9`), còn trên `S1` lớp Giả chiếm đa số `73,3%` (`26,7% Thật`). Vì vậy đặt `pos_weight = 0.45` với `gamma = 1.0` giúp mô hình không bị kéo về đoán toàn Giả (`FPR` giảm mạnh từ `~72–80%` xuống `43,72%`). |
-| **Kiểm thử bất biến không rò rỉ (`test_tier2_models.py`)** | Bộ kiểm thử hoán đổi/bẩn hóa các cột cấm `vp`, `rating`, `product_id`, `review_date` xác nhận đầu ra xác suất không thay đổi quá `1e-6`. |
+| **CẤM dùng cạnh đồ thị `R-S-R / R-T-R` & bỏ toàn bộ metadata/`polarity` (`feature_mode="text_only"`)** | Trong `v1_opspam` & `v1_deception`, mọi cột metadata (`vp`, `rating`, `review_date`, `product_id`, `review_title`) và `polarity` đều bị loại khỏi đầu vào theo `KE_HOACH_DOI_DU_LIEU_T2.md`. Cắt bỏ đồ thị & chuỗi timestamp giúp mô hình hoàn toàn inductive theo từng review độc lập. |
+| **Cài kiến trúc `InductiveAttrAttnNet` 2 nhánh thuần văn bản + Soft Attention Gate + `FocalBCELoss`** | Giữ nguyên cơ chế **Attribute Encoder + Attention Fusion + Weighted Focal BCE** của Jain & Jain (2026) trên 2 nhánh văn bản từ `src.serve.preprocess.preprocess`: (1) Nhánh `Lexical` (`SVD lex_svd_dim=64`) và (2) Nhánh `PsyLing` (`22` đặc trưng tâm lý-ngôn ngữ + SpLite), `hidden_dim=64, dropout=0.3, lr=1.5e-3, epochs=16, focal_gamma=1.0`. |
+| **Tự động chỉnh `pos_weight` theo phân phối lớp từng benchmark** | Giữ `pos_weight=None` trên `v1_opspam` (cân bằng `480/479`) và đặt `pos_weight = n_that/n_gia = 719/982 ≈ 0,732` trên `v1_deception` (lệch lớp `57,7% Giả / 42,3% Thật`), giúp kiểm soát `FPR tố oan` và hiệu chuẩn xác suất (`ECE`). |
+| **Kiểm thử bất biến không rò rỉ (`test_tier2_models.py` & `test_task22_repro_v1.py`)** | Hoán đổi/làm bẩn cột ngoài văn bản xác nhận xác suất đầu ra bất biến (`max |Δp| ≤ 1e-6`), đồng thời chặn mở `test.parquet`. |
 
 ---
 
-## 4. Bảng đối chiếu kết quả (Bài báo vs Task 32 S1)
+## 4. Bảng đối chiếu kết quả (`v1` Task 22 — Bản mới 06/12/2026)
 
-| Bộ dữ liệu & Thiết lập | Độ đo | Kết quả bài báo gốc | Kết quả nhóm (đã chạy thật 100% `S1`) | Ghi chú & Giải thích |
+| Bộ dữ liệu & Thiết lập | Độ đo | Kết quả bài báo gốc / Baseline | Kết quả nhóm (đã chạy thật, `seed=317`) | Ghi chú & Giải thích |
 |---|---|---|---|---|
-| **YelpChi (`DGL FraudYelpDataset`, `45.954` review)** — Full `Attr + RelGNN + Temporal GRU` | Acc / Prec / Recall / F1 | **Acc `95,2%` \| Prec `0,973` \| Recall `0,798` \| F1 `0,832`** | *(Không chạy lại dạng transductive trên S1 do đồ thị `R-S-R` vi phạm phân tách `asin`)* | Tham khảo trực tiếp cơ chế **Attention Fusion** & **Weighted Focal BCE**. |
-| **S1 `val` (Task 32 — PP `#6` Inductive Attr-Attn DL, Bản a `text_only`)** | Macro-F1 / BalAcc / FPR / PR-AUC / ECE | *Tham chiếu T14 `text_only`: `0,56923 / 0,57112 / 79,93% / 0,84696`* | **OOF `0,67230` \| Val `0,63871` \| BalAcc `0,64261` \| FPR `50,20%` \| PR-AUC `0,85730` \| ROC-AUC `0,71247` \| ECE `0,16046`** | Chạy OOF `184,9s`, Val `53,0s` CPU; **vượt T14 có ý nghĩa thống kê (`Δ=+0,06947`, `CI95=[+0,0205, +0,1112]`, `Sig=True`, `ΔFPR=-29,72%`)**. |
-| **S1 `val` (Task 32 — PP `#6` Inductive Attr-Attn DL, Bản b `text_meta`)** | Macro-F1 / BalAcc / FPR / PR-AUC / ECE | *Tham chiếu T14 `text_meta`: `0,60900 / 0,60054 / 71,91% / 0,86095`* | **OOF `0,68120` \| Val `0,65506` \| BalAcc `0,66604` \| FPR `43,72%` \| PR-AUC `0,86931` \| ROC-AUC `0,73157` \| ECE `0,16213`** | Chạy OOF `238,0s`, Val `26,8s` CPU. **Đạt điểm #1 toàn bộ Task 32 trên `S1 val`** (`Val@t*=0,65615`, giảm `FPR -28,19%`); trọng số attention trung bình: `Lexical=0,531`, `MetaS1=0,274`, `PsyLing=0,194`. Chênh so với bài gốc `0,832` phản ánh đúng ranh giới bài toán inductive thuần túy trên 100% review `5 sao` không có đồ thị người dùng/sản phẩm. **Khuyến nghị Top-1 sang Task 39 (`5 seed`)**. |
+| **YelpChi (`DGL FraudYelpDataset`, `45.954` review)** — Full `Attr + RelGNN + Temporal GRU` | Acc / Prec / Recall / F1 | **Acc `95,2%` \| Prec `0,973` \| Recall `0,798` \| F1 `0,832`** | *(Không dùng phần đồ thị `R-S-R` trên `v1` vì dữ liệu chỉ xét từng review độc lập)* | Kế thừa cơ chế **Attention Fusion** & **Weighted Focal BCE**. |
+| **`v1_opspam` OTT 4-fold sạch (`folds [1,2,4,5]`, `N=1.278`)** | Mean Macro-F1 ± std | *Kiểm tra 4-fold không chạm `fold 3`* | **`0,8488 ± 0,0350`** *(Acc TB `0,8489`)* | Ổn định gần sát `PP #4` trên 4-fold sạch. |
+| **`v1_opspam` (`N=959 train / 319 val`, `text_only`, CPU `20,24s`)** | Macro-F1 / AUC / PR-AUC / FPR / ECE | *Mốc T14 `text_only`: Val F1 `0,8527` \| FPR `15,09%` \| ECE `0,2499`* | **OOF `0,8422` \| Val `0,8025` (`CI95 [0,7642, 0,8432]`) \| BalAcc `0,8025` \| AUC `0,9051` \| PR-AUC `0,9107` \| FPR `18,87%` \| ECE `0,0903`** | Đạt **`FPR = 18,87%` thấp nhất cả nhóm trên `v1_opspam`**, giảm `ECE` từ `0,2499 → 0,0903`; nhưng Macro-F1 thấp hơn T14 (`Δ=-0,0502`, `sig=True`). Neg/Pos F1: `0,8176 / 0,7874`. |
+| **`v1_deception` (`N=1.701 train / 566 val`, `text_only`, CPU `26,97s`)** | Macro-F1 / AUC / PR-AUC / FPR / ECE | *Mốc T14 `text_only`: Val F1 `0,7508` \| FPR `47,70%` \| ECE `0,1876`* | **OOF `0,8119` \| Val `0,7839` (`CI95 [0,7486, 0,8170]`) \| BalAcc `0,7855` \| AUC `0,8649` \| PR-AUC `0,8915` \| FPR `23,01%` \| ECE `0,0590`** | Giảm hơn một nửa tỷ lệ tố oan so với T14 (`47,70% → 23,01%`) và giữ `ECE = 0,0590` rất tốt (`Δ=+0,0331`, `CI95=[-0,0035, +0,0717]`). Domain: `hotel 0,7673` / `rest 0,8375` / `doctor 0,7912`. |
+| **Cross-Domain (`Train v1_opspam → Non-OpSpam v1_deception val, N=247`)** | Macro-F1 / AUC / FPR | *Kiểm tra tổng quát chéo miền* | **`0,6401` \| `AUC 0,7299` \| `FPR 22,50%`** (`Rest+Doc 0,6803`, `Rest 0,8122`, `Doc 0,5853`, `Hotel Emp 0,3488`) | Giữ được `FPR = 22,50%` khá kiềm chế khi sang miền mới, nhưng giảm recall/F1 ở miền `doctor`. |
 
-- **Artifact Task 32:** Checkpoints `t2_inductive_attr_attn_{text,meta}.joblib`; xác suất `oof_t2_inductive_attr_attn_*.parquet` & `val_t2_inductive_attr_attn_*.parquet`.
+- **Artifact Task 22 (`v1`):** `tier2_task22_v1_summary.json`, `t22_v1_benchmark_summary.csv`, `t22_v1_diagnostics.png`; `.joblib` lưu cục bộ (`SHA-256` `6f7ceeceaeca` / `ecbfd6a830ac`). Sẵn sàng tối ưu `lex_svd_dim`, `focal_gamma` và ngưỡng quyết định ở Task 32 trên `v1`.
