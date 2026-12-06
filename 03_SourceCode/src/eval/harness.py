@@ -9,7 +9,10 @@ Cung cấp 3 API chính cho toàn nhóm:
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -107,6 +110,22 @@ def _normalize_group_ids(df: pd.DataFrame, group_col: str | None = None) -> np.n
         s = s.copy()
         s.loc[na_mask] = fallback
     return s.astype(str).to_numpy()
+
+
+def make_strata_key(
+    df: pd.DataFrame,
+    cols: Sequence[str] = ("entity", "y_t2", "polarity"),
+) -> np.ndarray:
+    """Tạo nhãn phân tầng ``cột_1|cột_2|...`` (mặc định ``entity|y_t2|polarity`` cho bootstrap v1)."""
+    col_list = [cols] if isinstance(cols, str) else list(cols)
+    missing = [c for c in col_list if c not in df.columns]
+    if missing:
+        raise KeyError(f"Thiếu cột phân tầng {missing} trong DataFrame.")
+    parts = [df[c].astype("string").fillna("__NA") for c in col_list]
+    joined = parts[0]
+    for nxt in parts[1:]:
+        joined = joined.str.cat(nxt, sep="|")
+    return joined.to_numpy(dtype=object)
 
 
 def evaluate(
@@ -290,11 +309,35 @@ def _cluster_members(n: int, groups: Any) -> list[np.ndarray] | None:
 
 
 def _resample_index(n: int, members: list[np.ndarray] | None, rng_b: np.random.Generator) -> np.ndarray:
-    """Lấy mẫu có hoàn lại theo dòng hoặc theo cụm. Nguồn: Notebook GV C7 §4.7."""
+    """Lấy mẫu có hoàn lại theo dòng, theo cụm hoặc phân tầng theo dòng. Nguồn: Notebook GV C7 §4.7."""
     if members is None:
         return rng_b.integers(0, n, n)
     pick = rng_b.integers(0, len(members), len(members))
     return np.concatenate([members[g] for g in pick])
+
+
+def _stratum_members(strata: Any) -> list[np.ndarray]:
+    """Nhóm chỉ số dòng theo từng tầng (không gộp NaN)."""
+    s = pd.Series(strata).astype("string").fillna("__NA")
+    codes = pd.factorize(s, sort=False)[0]
+    order = np.argsort(codes, kind="stable")
+    cuts = np.flatnonzero(np.diff(codes[order])) + 1
+    return np.split(order, cuts)
+
+
+def _resample_stratified_indices(stratum_members: list[np.ndarray], rng_b: np.random.Generator) -> np.ndarray:
+    """Lấy mẫu có hoàn lại độc lập trong từng tầng, giữ nguyên cỡ mẫu mỗi tầng."""
+    parts = [s_idx[rng_b.integers(0, len(s_idx), len(s_idx))] for s_idx in stratum_members]
+    return np.concatenate(parts)
+
+
+def _stratified_row_weights(n: int, stratum_members: list[np.ndarray], rng_b: np.random.Generator) -> np.ndarray:
+    """Vector trọng số dòng (cùng chuỗi RNG với ``_resample_stratified_indices``)."""
+    w = np.zeros(n, dtype=np.int64)
+    for s_idx in stratum_members:
+        pick = rng_b.integers(0, len(s_idx), len(s_idx))
+        w += np.bincount(s_idx[pick], minlength=n)
+    return w
 
 
 def _cluster_encoding(n: int, groups: Any) -> tuple[np.ndarray, int]:
@@ -402,18 +445,26 @@ def paired_bootstrap_diff(
     n_boot: int = 2000,
     alpha: float = 0.05,
     groups: Any = None,
+    strata: Any = None,
     seed: int = SEED,
     require_both_classes: bool = False,
 ) -> dict[str, Any]:
-    """Khoảng tin cậy (1 - alpha) của metric(s1) - metric(s2) theo cụm. Nguồn: Notebook GV C7 §4.7."""
+    """Khoảng tin cậy (1 - alpha) của metric(s1) - metric(s2) theo cụm hoặc phân tầng theo dòng. Nguồn: C7 §4.7."""
+    if groups is not None and strata is not None:
+        raise ValueError("Chỉ chọn 1 chế độ: bootstrap theo cụm (groups) hoặc phân tầng theo dòng (strata).")
     y_arr = np.asarray(y)
     s1_arr = np.asarray(s1)
     s2_arr = np.asarray(s2)
     rng_b = np.random.default_rng(seed)
-    members = _cluster_members(len(y_arr), groups)
+    stratum_members = _stratum_members(strata) if strata is not None else None
+    members = _cluster_members(len(y_arr), groups) if stratum_members is None else None
     diffs: list[float] = []
     for _ in range(n_boot):
-        idx = _resample_index(len(y_arr), members, rng_b)
+        idx = (
+            _resample_stratified_indices(stratum_members, rng_b)
+            if stratum_members is not None
+            else _resample_index(len(y_arr), members, rng_b)
+        )
         yi = y_arr[idx]
         if require_both_classes and len(np.unique(yi)) < 2:
             continue
@@ -423,7 +474,7 @@ def paired_bootstrap_diff(
     d_arr = np.asarray(diffs, dtype=float)
     point = float(metric(y_arr, s1_arr) - metric(y_arr, s2_arr))
     lo, hi = np.quantile(d_arr, [alpha / 2.0, 1.0 - alpha / 2.0])
-    return {
+    out = {
         "diff": point,
         "ci_low": float(lo),
         "ci_high": float(hi),
@@ -435,6 +486,10 @@ def paired_bootstrap_diff(
         "n_rows": int(len(y_arr)),
         "seed": int(seed),
     }
+    if stratum_members is not None:
+        out["bootstrap_type"] = "stratified_row"
+        out["n_strata"] = int(len(stratum_members))
+    return out
 
 
 def _make_metric_fn(
@@ -485,21 +540,38 @@ def bootstrap_ci(
     alpha: float = 0.05,
     groups: Any = None,
     group_col: str | None = None,
+    strata: Any = None,
+    strata_col: str | Sequence[str] | None = None,
     pos_label: Any | None = None,
     threshold: float = 0.5,
     seed: int = SEED,
 ) -> dict[str, Any]:
-    """Bootstrap CI95 theo cụm sản phẩm/nhóm (``B=2000, seed=317``).
+    """Bootstrap CI95 theo cụm sản phẩm/nhóm hoặc phân tầng theo dòng (``B=2000, seed=317``).
 
     - Nếu ``b is None``: CI95 đơn cho mô hình ``a``.
     - Nếu truyền ``a`` và ``b``: CI95 **ghép cặp** của ``metric(a) - metric(b)`` căn chỉnh theo ``review_id``.
+    - Khi truyền ``strata`` hoặc ``strata_col`` (ví dụ ``["entity", "y_t2", "polarity"]``),
+      thực hiện **bootstrap theo dòng phân tầng** độc lập trong từng tầng (chuẩn v1-opspam/deception).
     """
+    if (groups is not None or group_col is not None) and (strata is not None or strata_col is not None):
+        raise ValueError("Chỉ chọn 1 chế độ: groups/group_col hoặc strata/strata_col.")
+
     df_a = _read_prediction_frame(a)
     labels = sorted(pd.unique(df_a["y_true"]).tolist(), key=str)
     neg_lab, resolved_pos = _infer_binary_labels(labels, pos_label=pos_label) if len(labels) == 2 else (None, pos_label)
 
     if b is None:
-        grp = np.asarray(groups) if groups is not None else _normalize_group_ids(df_a, group_col=group_col)
+        resolved_strata = (
+            np.asarray(strata)
+            if strata is not None
+            else (make_strata_key(df_a, strata_col) if strata_col is not None else None)
+        )
+        stratum_members = _stratum_members(resolved_strata) if resolved_strata is not None else None
+        grp = (
+            None
+            if stratum_members is not None
+            else (np.asarray(groups) if groups is not None else _normalize_group_ids(df_a, group_col=group_col))
+        )
         yt = df_a["y_true"].to_numpy()
         metric_fn, needs_prob = _make_metric_fn(metric, labels=labels, pos_label=resolved_pos)
         arr = (
@@ -513,25 +585,37 @@ def bootstrap_ci(
         )
         rng_b = np.random.default_rng(seed)
         if isinstance(metric, str):
-            cluster_of_row, n_clusters = _cluster_encoding(len(yt), grp)
+            cluster_of_row, n_clusters = (
+                (np.arange(len(yt), dtype=np.int64), len(yt))
+                if stratum_members is not None
+                else _cluster_encoding(len(yt), grp)
+            )
             fast_eval = _build_fast_weighted_eval(metric, yt, arr, labels, resolved_pos, cluster_of_row)
             ones_c = np.ones(n_clusters, dtype=np.int64)
             ones_w = np.ones(len(yt), dtype=np.int64)
             point = fast_eval(ones_c, ones_w)
             vals = []
             for _ in range(n_boot):
-                pick = rng_b.integers(0, n_clusters, n_clusters)
-                counts = np.bincount(pick, minlength=n_clusters)
-                v = fast_eval(counts, counts[cluster_of_row])
+                if stratum_members is not None:
+                    w_row = _stratified_row_weights(len(yt), stratum_members, rng_b)
+                    v = fast_eval(w_row, w_row)
+                else:
+                    pick = rng_b.integers(0, n_clusters, n_clusters)
+                    counts = np.bincount(pick, minlength=n_clusters)
+                    v = fast_eval(counts, counts[cluster_of_row])
                 if not np.isnan(v):
                     vals.append(v)
         else:
-            members = _cluster_members(len(yt), grp)
-            n_clusters = len(members) if members is not None else len(yt)
+            members = None if stratum_members is not None else _cluster_members(len(yt), grp)
+            n_clusters = len(yt) if stratum_members is not None else (len(members) if members is not None else len(yt))
             point = float(metric_fn(yt, arr))
             vals = []
             for _ in range(n_boot):
-                idx = _resample_index(len(yt), members, rng_b)
+                idx = (
+                    _resample_stratified_indices(stratum_members, rng_b)
+                    if stratum_members is not None
+                    else _resample_index(len(yt), members, rng_b)
+                )
                 yi = yt[idx]
                 if len(np.unique(yi)) < 2:
                     continue
@@ -541,7 +625,7 @@ def bootstrap_ci(
 
         v_arr = np.asarray(vals, dtype=float)
         lo, hi = np.quantile(v_arr, [alpha / 2.0, 1.0 - alpha / 2.0])
-        return {
+        out = {
             "mode": "single",
             "metric": metric if isinstance(metric, str) else getattr(metric, "__name__", "custom"),
             "estimate": float(point),
@@ -552,7 +636,13 @@ def bootstrap_ci(
             "n_clusters": int(n_clusters),
             "n_rows": int(len(yt)),
             "seed": int(seed),
+            "bootstrap_type": (
+                "stratified_row" if stratum_members is not None else ("cluster" if grp is not None else "row")
+            ),
         }
+        if stratum_members is not None:
+            out["n_strata"] = int(len(stratum_members))
+        return out
 
     df_b = _read_prediction_frame(b)
     merged = df_a.merge(df_b, on="review_id", suffixes=("_a", "_b"), how="inner", validate="one_to_one")
@@ -564,7 +654,20 @@ def bootstrap_ci(
         raise ValueError("y_true giữa hai file a và b không đồng nhất sau khi merge theo review_id.")
 
     merged["y_true"] = merged["y_true_a"]
-    if groups is not None:
+    resolved_strata = None
+    if strata is not None:
+        resolved_strata = np.asarray(strata)
+    elif strata_col is not None:
+        s_cols = [strata_col] if isinstance(strata_col, str) else list(strata_col)
+        for c in s_cols:
+            if c not in merged.columns and f"{c}_a" in merged.columns:
+                merged[c] = merged[f"{c}_a"]
+        resolved_strata = make_strata_key(merged, s_cols)
+
+    stratum_members = _stratum_members(resolved_strata) if resolved_strata is not None else None
+    if stratum_members is not None:
+        grp = None
+    elif groups is not None:
         grp = np.asarray(groups)
     else:
         g_col = group_col
@@ -594,7 +697,11 @@ def bootstrap_ci(
         )
 
     if isinstance(metric, str):
-        cluster_of_row, n_clusters = _cluster_encoding(len(yt), grp)
+        cluster_of_row, n_clusters = (
+            (np.arange(len(yt), dtype=np.int64), len(yt))
+            if stratum_members is not None
+            else _cluster_encoding(len(yt), grp)
+        )
         eval_a = _build_fast_weighted_eval(metric, yt, s1, labels, resolved_pos, cluster_of_row)
         eval_b = _build_fast_weighted_eval(metric, yt, s2, labels, resolved_pos, cluster_of_row)
         ones_c = np.ones(n_clusters, dtype=np.int64)
@@ -603,15 +710,19 @@ def bootstrap_ci(
         rng_b = np.random.default_rng(seed)
         diffs: list[float] = []
         for _ in range(n_boot):
-            pick = rng_b.integers(0, n_clusters, n_clusters)
-            counts = np.bincount(pick, minlength=n_clusters)
-            w_row = counts[cluster_of_row]
-            d = eval_a(counts, w_row) - eval_b(counts, w_row)
+            if stratum_members is not None:
+                w_row = _stratified_row_weights(len(yt), stratum_members, rng_b)
+                d = eval_a(w_row, w_row) - eval_b(w_row, w_row)
+            else:
+                pick = rng_b.integers(0, n_clusters, n_clusters)
+                counts = np.bincount(pick, minlength=n_clusters)
+                w_row = counts[cluster_of_row]
+                d = eval_a(counts, w_row) - eval_b(counts, w_row)
             if not np.isnan(d):
                 diffs.append(float(d))
         d_arr = np.asarray(diffs, dtype=float)
         lo, hi = np.quantile(d_arr, [alpha / 2.0, 1.0 - alpha / 2.0])
-        return {
+        out = {
             "mode": "paired",
             "metric": metric,
             "estimate_a": float(est_a),
@@ -626,7 +737,13 @@ def bootstrap_ci(
             "n_clusters": int(n_clusters),
             "n_rows": int(len(yt)),
             "seed": int(seed),
+            "bootstrap_type": (
+                "stratified_row" if stratum_members is not None else ("cluster" if grp is not None else "row")
+            ),
         }
+        if stratum_members is not None:
+            out["n_strata"] = int(len(stratum_members))
+        return out
 
     res = paired_bootstrap_diff(
         yt,
@@ -636,6 +753,7 @@ def bootstrap_ci(
         n_boot=n_boot,
         alpha=alpha,
         groups=grp,
+        strata=resolved_strata,
         seed=seed,
         require_both_classes=needs_prob,
     )
@@ -643,6 +761,7 @@ def bootstrap_ci(
     res["metric"] = getattr(metric, "__name__", "custom")
     res["estimate_a"] = float(metric_fn(yt, s1))
     res["estimate_b"] = float(metric_fn(yt, s2))
+    res.setdefault("bootstrap_type", "cluster" if grp is not None else "row")
     return res
 
 
@@ -703,17 +822,33 @@ def log_run(
 
     target = Path(log_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    new_df = pd.DataFrame([row], columns=LOG_COLUMNS)
+    row_str = [str(row[col]) for col in LOG_COLUMNS]
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerow(row_str)
+    serialized_line = buf.getvalue().rstrip("\r\n")
+
     if target.exists() and target.stat().st_size > 0:
-        existing = pd.read_csv(target)
+        existing = pd.read_csv(target, dtype=str, keep_default_na=False)
         if list(existing.columns) != LOG_COLUMNS:
             raise ValueError(f"Header CSV hiện tại không khớp 17 cột chuẩn §16: {list(existing.columns)}")
         if upsert and (existing["run_id"].astype(str) == str(run_id)).any():
-            updated = existing[existing["run_id"].astype(str) != str(run_id)].copy()
-            updated = pd.concat([updated, new_df], ignore_index=True)
-            updated.to_csv(target, mode="w", header=True, index=False, encoding="utf-8")
+            raw_lines = target.read_text(encoding="utf-8").splitlines()
+            kept_lines = [raw_lines[0]]
+            for ln in raw_lines[1:]:
+                if not ln.strip():
+                    continue
+                rid = next(csv.reader([ln]))[0]
+                if rid != str(run_id):
+                    kept_lines.append(ln)
+            kept_lines.append(serialized_line)
+            target.write_text("\n".join(kept_lines) + "\n", encoding="utf-8", newline="\n")
         else:
-            new_df.to_csv(target, mode="a", header=False, index=False, encoding="utf-8")
+            needs_nl = target.read_bytes()[-1:] not in (b"\n", b"\r")
+            with open(target, "a", encoding="utf-8", newline="\n") as f:
+                if needs_nl:
+                    f.write("\n")
+                f.write(serialized_line + "\n")
     else:
-        new_df.to_csv(target, mode="w", header=True, index=False, encoding="utf-8")
+        header_line = ",".join(LOG_COLUMNS)
+        target.write_text(f"{header_line}\n{serialized_line}\n", encoding="utf-8", newline="\n")
     return pd.read_csv(target)

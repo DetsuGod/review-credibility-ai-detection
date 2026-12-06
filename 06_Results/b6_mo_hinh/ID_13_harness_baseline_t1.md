@@ -1,163 +1,61 @@
-# Báo cáo Task [13] — Harness đánh giá dùng chung & Baseline Tầng 1 (`TF-IDF 1–2 gram + LogisticRegression`)
+# Báo cáo Task [13] — Harness Đánh giá Dùng chung & Baseline Tầng 1 (`v1-opspam` & `v1-deception`)
 
-- **Mã công việc:** `[13]` (Kế hoạch tổng thể: Mục `10.1`, `10.3`, `6.1`, `16`)
-- **Người thực hiện:** Lâm *(triển khai trong `03_SourceCode/src/eval/`, `03_SourceCode/tests/`, `03_SourceCode/notebooks/` và `06_Results/b6_mo_hinh/`)*
-- **Notebook thực thi (đã chạy hết, giữ nguyên toàn bộ output):** `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb`
-- **Tài liệu chuẩn đối chiếu:** `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md` (dòng 300–321), `KeHoach/KE_HOACH_DO_AN_DS317.md` (mục 10.1, 10.3, 16), Notebook GV `DS317_C7_he_thong_phan_loai_van_dung_do_an.ipynb` (§3.7–3.13, §4.1–4.4, §4.7, §5.1–5.3).
-
----
-
-## 1. Tổng quan sản phẩm đã tạo
-
-Toàn bộ mã nguồn dùng chung, kiểm thử, artifact đầu ra và nhật ký được tổ chức đúng cấu trúc `ds317-nhom4` và tuyệt đối tuân thủ **Rule 3 (chỉ đọc `train` và `val`, không mở `test_Len_20261203_task11_v1.parquet`)**:
-
-| Thành phần | Đường dẫn (tương đối từ gốc repo) | Kích thước / Vai trò |
-|---|---|---|
-| Package harness dùng chung | `03_SourceCode/src/eval/` (`__init__.py`, `harness.py`, `metrics.py`) | Cung cấp `evaluate`, `bootstrap_ci`, `log_run`, các hàm độ đo nhị phân/đa lớp/hiệu chỉnh |
-| Kiểm thử tự động (`pytest`) | `03_SourceCode/tests/test_eval.py` | Kiểm chứng 6 nhóm hàm đối chiếu `sklearn.metrics` & Notebook GV C7 |
-| Notebook chính (code + test + train + hình) | `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb` | 21 cell (10 code, 11 markdown), đã chạy sạch từ đầu đến cuối |
-| Dự đoán OOF 5-fold Tầng 1 | `06_Results/b6_mo_hinh/id13_outputs/oof_tier1_baseline.parquet` | 1,701,974 bytes (`62,534` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source, fold`) |
-| Dự đoán Val Tầng 1 | `06_Results/b6_mo_hinh/id13_outputs/val_tier1_baseline.parquet` | 358,210 bytes (`13,402` dòng; cột `review_id, y_true, p, y_pred, group_id, product_id, source`) |
-| Dự đoán Val đối chứng (Majority Dummy) | `06_Results/b6_mo_hinh/id13_outputs/val_tier1_dummy.parquet` | 213,476 bytes (dùng để kiểm chứng `bootstrap_ci(a, b)` ghép cặp) |
-| Checkpoint Pipeline TF-IDF + LR | `06_Results/b6_mo_hinh/id13_outputs/tier1_baseline_tfidf_lr.joblib` | 7,668,516 bytes (`sha256`: `2ab6872a8510d170d2a721638a540c009404971c1871c65dc803c87045fa36a2`) |
-| Nhật ký thực nghiệm (17 cột §16) | `06_Results/nhat_ky_thuc_nghiem.csv` | Ghi đủ 2 dòng `oof` và `val` đúng 17 cột Kế hoạch §16 |
-| Biểu đồ chẩn đoán trên Val | `06_Results/b6_mo_hinh/id13_outputs/tier1_baseline_val_diagnostics.png` | 162,400 bytes (Confusion Matrix, ROC, Precision–Recall, Calibration 10-bin) |
+- **Mã công việc:** `[13]` (Cập nhật bản `v1` theo Quyết định 06/12/2026 tại `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md` & `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`)
+- **Người thực hiện:** Khánh (`03_SourceCode/src/eval/`, `03_SourceCode/scripts/02_baseline_t1_v1.py`, `03_SourceCode/tests/test_eval.py`)
+- **Notebook thực thi (đã chạy hết từ đầu đến cuối):** `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb`
+- **Tài liệu chuẩn đối chiếu:** `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md` (dòng 344–367), `KeHoach/KE_HOACH_DO_AN_DS317.md` (§0, §10.1, §10.3), `06_Results/PRE_REGISTRATION.md`.
 
 ---
 
-## 2. Thiết kế Harness đánh giá & Kết quả kiểm chứng
+## 1. Cập nhật Harness `03_SourceCode/src/eval/` theo bản `v1`
 
-### 2.1 Kiến trúc các hàm lõi (đối chiếu Notebook GV C7)
-
-1. **`load_split(name, allow_test=False)`**
-   - Tìm `{name}_*.parquet` trong `ds317-nhom4/04_Data/processed`, tính SHA-256 và đối chiếu `HASHES.json` (hiện tại `HASHES.json` trong repo là `{}` nên hàm ghi nhận trạng thái `unregistered_in_HASHES_json` và lưu lại hash thực tế).
-   - Khóa cứng `name == "test"` (ném `PermissionError` nếu không truyền cờ tường minh) để bảo đảm Rule 3.
-2. **Độ đo tự cài theo Notebook GV C7 (§4.1–4.4) + Hiệu chỉnh (§10.1)**
-   - Nhị phân: `_safe_div` (`0/0 -> 0`), `binary_counts`, `binary_metrics` (Accuracy, Precision, Recall, Specificity, FPR, NPV, F1, F2, Balanced Acc, MCC).
-   - Xếp hạng & đường cong: `_sorted_counts` (xử lý điểm trùng), `roc_points`, `auc_trapezoid`, `auc_rank` (Mann–Whitney U), `pr_points`, `average_precision` (**PR-AUC dùng công thức Average Precision** theo đúng chú thích C7 §5.2).
-   - Đa lớp: `confusion_matrix_k`, `ovr_table`, `multiclass_metrics` (Accuracy, Macro-P/R/F1, Weighted-F1, Micro-F1, Balanced Acc, MCC Gorodkin, Cohen's κ), `s_perf`.
-   - Hiệu chỉnh xác suất (§10.1): `brier_score` và `expected_calibration_error` (`ECE` với 10 bin đều trên `[0, 1]`).
-3. **`evaluate(pred_file, ...)`**
-   - Nhận `.parquet`, `.csv` hoặc `pd.DataFrame` có cột `review_id, y_true, p` (và `y_pred` nếu có; nếu thiếu `y_pred` tự suy ra từ `p >= threshold`). Hỗ trợ cả **nhị phân** (Tầng 1 `AI` vs `Nguoi`, Tầng 2 `Gia` vs `That`, `0/1`) lẫn **đa lớp 3 nhãn** (end-to-end `Human_Authentic`, `Human_Fake`, `AI_Generated`).
-   - Định nghĩa nhất quán **`FPR_to_oan`**:
-     - Tầng 1 (`pos_label='AI'`): `P(pred = AI | true = Nguoi)` (khớp KPI-04 `FPR (Người → AI) ≤ 1%`).
-     - Tầng 2 (`pos_label='Gia'`): `P(pred = Gia | true = That)`.
-     - End-to-end 3 lớp: `P(pred != Human_Authentic | true = Human_Authentic)` (khớp KPI-03).
-4. **`bootstrap_ci(a, b=None, metric="macro_f1", n_boot=2000, seed=317)`**
-   - Hỗ trợ cả **CI đơn** (khi chỉ truyền `a`) và **CI ghép cặp** `metric(a) - metric(b)` căn chỉnh 1–1 theo `review_id` (khi truyền cả `a` và `b`), dùng `seed = src.config.seed() = 317` từ `03_SourceCode/configs/seeds.yaml`.
-   - **Xử lý an toàn lỗi `NaN` của cột nhóm trong dữ liệu Task 11:** Kiểm tra thực tế cho thấy `product_id` thiếu 100% ở nguồn S2 (`28,259` dòng ở `train`, `6,057` dòng ở `val`), còn cột `group_id` đầy đủ 100% (`P_<product_id>` cho S1; `C_<cluster_dup_id>` cho S2). Nếu gọi `pd.factorize` trực tiếp trên `product_id` có `NaN`, toàn bộ các dòng `NaN` sẽ bị gộp sai thành một siêu cụm `-1`. Harness ưu tiên `group_id` trước và tự động thay các phần tử `NaN` (nếu có) thành ID đơn vị duy nhất (`__rev_<review_id>`).
-   - **Tối ưu tốc độ:** Áp dụng tái trọng số cụm vector hóa (`np.bincount` trên ma trận nhầm lẫn và trên thứ tự sắp điểm trước vòng lặp) cho kết quả tương đương toán học tuyệt đối (`< 1e-12`) so với tái lập chỉ số rời rạc C7 §4.7, giúp 5 phép đo `B = 2,000` cụm chạy xong chỉ trong vài giây.
-5. **`log_run(...)`**
-   - Kiểm tra `tap_danh_gia in {"oof", "val", "test"}`, tuần tự hóa `sieu_tham_so` và `f1_tung_lop` dạng JSON UTF-8, và ghi đúng 17 cột theo Kế hoạch §16 (`run_id, ngay, nguoi, buoc, tang, mo_hinh, phien_ban_du_lieu, hash_du_lieu, seed, sieu_tham_so, tap_danh_gia, macro_f1, f1_tung_lop, notebook, checkpoint_sha256, ghi_chu, duong_dan_artifact`).
-
-### 2.2 Kết quả chạy bộ kiểm thử tự động (`run_eval_test_suite`, Cell 9)
-
-Toàn bộ 6/6 nhóm kiểm thử đều **PASS**:
-
-| Nhóm kiểm thử | Nội dung kiểm chứng | Trạng thái |
-|---|---|---|
-| `test_1_binary_vs_sklearn` | Ví dụ gian lận 10.000 dòng + mô hình ngây thơ `0/0` (C7 §3.7–3.8, §5.1) so với 8 độ đo của `sklearn.metrics` | **PASS** (khớp tuyệt đối, `atol=1e-12`) |
-| `test_2_roc_pr_ties_vs_sklearn` | Ví dụ 10 mẫu (C7 §3.10) + 2.000 mẫu có điểm trùng làm tròn (C7 §5.2) so với `roc_curve`, `roc_auc_score`, `average_precision_score` | **PASS** (khớp tuyệt đối, `atol=1e-12`) |
-| `test_3_multiclass_vs_sklearn` | Ma trận 300 ticket (C7 §3.12, §5.3) so với 9 độ đo đa lớp của `sklearn.metrics` | **PASS** (khớp tuyệt đối, `atol=1e-12`) |
-| `test_4_evaluate_parquet_csv_3class` | Đọc `evaluate()` trên cả `.parquet` và `.csv`, kiểm tra nhãn chữ nhị phân + 3 lớp (`FPR_to_oan`, `Brier`, `ECE`) | **PASS** (khớp `sklearn.metrics`) |
-| `test_5_bootstrap_ci_paired_nan_guard` | Tái lập cùng `seed=317`, bảo vệ nhóm có `NaN` không sụp về cụm `-1`, đối chứng `< 1e-12` với brute-force C7 §4.7 trên `macro_f1`, `pr_auc`, `roc_auc` | **PASS** |
-| `test_6_log_run_17cols_validation` | Kiểm tra header 17 cột đúng thứ tự §16 và chặn ngoại lệ khi `tap_danh_gia` sai | **PASS** |
+1. **Bootstrap phân tầng theo dòng (`make_strata_key`, `strata`, `strata_col`):**
+   - Bổ sung vào `bootstrap_ci()` và `paired_bootstrap_diff()` chế độ **bootstrap theo dòng phân tầng** (`bootstrap_type="stratified_row"`, mặc định cột `["entity", "y_t2", "polarity"]`) bên cạnh chế độ theo cụm (`groups`) nhằm giải quyết việc tập `val` / `test` của `v1_opspam` chỉ có 4 khách sạn (quá ít cho cluster bootstrap).
+   - Cài đặt tái trọng số vector hóa giữ nguyên chuỗi RNG khớp `< 1e-12` với bản brute-force.
+2. **Bảo vệ dòng cũ & kiểu `seed` trong `log_run()`:**
+   - Khi append/upsert, đọc từng dòng gốc (`dtype=str, keep_default_na=False` + `csv.writer`) giữ nguyên 100% nguyên văn các dòng trước đó của `main` (tránh cả lỗi đổi `seed=317` thành `317.0` lẫn mất dấu ngoặc kép ở các dòng có dấu chấm phẩy như `T23-benchmark-100steps`).
+3. **Kiểm thử tự động (`03_SourceCode/tests/test_eval.py`):** kiểm chứng độ đo nhị phân/đa lớp với `sklearn`, bootstrap cụm, bootstrap phân tầng 16 tầng `entity × y_t2 × polarity` đạt `atol=1e-12`, và giữ nguyên nguyên văn các dòng cũ trong `log_run`.
 
 ---
 
-## 3. Kiểm tra dữ liệu Task 11 & Chống rò rỉ (trước khi huấn luyện)
+## 2. Kết quả Baseline Tầng 1 (`TF-IDF 1–2 gram + LogisticRegression`) trên `v1-opspam` & `v1-deception`
 
-- **`train_Len_20261203_task11_v1.parquet`** (`sha256`: `7c77d1e0f744d984a4228710c341304214ce3afbd5f8cac2647d88af1bdc4cf7`): `62,534` dòng (`Nguoi`: `48,425`, `AI`: `14,109`), chia thành 5 fold (`0..3`: `12,507` dòng/fold; `4`: `12,506` dòng), `29,616` cụm `group_id`.
-- **`val_Len_20261203_task11_v1.parquet`** (`sha256`: `46701431ce31d07c9be9220542fdee47d559c88f7ceb750e60c6e047e4cfb780`): `13,402` dòng (`Nguoi`: `10,378`, `AI`: `3,024`), `6,341` cụm `group_id`.
-- **Kiểm tra rò rỉ:**
-  - Giao `group_id` giữa `train` và `val` = **`0`**.
-  - Giao `group_id` giữa bất kỳ hai `fold` nào trong `train` = **`0`**.
-  - Số dòng khuyết `text` hoặc `group_id` trên cả `train` và `val` = **`0`**.
-  - Đặc trưng đầu vào của Baseline Tầng 1: **chỉ cột `text`** (loại bỏ hoàn toàn `vp`, `source`, `category_raw`, `rating`, `product_id`, `review_date`).
+Theo đúng quyết định **(a)** tại `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`:
+- Văn bản được chuẩn hóa qua `src.serve.preprocess.preprocess_text_series()` (gộp `\s+` về 1 khoảng trắng, `strip()`, giải mã HTML/nháy cong) để triệt tiêu lối tắt định dạng của `S2`.
+- **Chỉ huấn luyện trên toàn bộ `S2`** (`AI_Generated` / `S2-CG` vs `Nguoi` / `S2-OR`) thuộc `04_Data/processed/v1_opspam` (`train`: `28,259` dòng, 5 fold theo `group_id`; `val`: `6,057` dòng — **tuyệt đối không mở `test`**).
 
----
+### 2.1 Hiệu năng Tầng 1 trên `v1_opspam` (`S2` OOF, `S2` Val & Toàn bộ `val`)
 
-## 4. Kết quả Baseline Tầng 1 (`TF-IDF 1–2 gram + LogisticRegression`)
+| Tập đánh giá (`v1_opspam`) | N | Macro-F1 | F1 (`AI`) | F1 (`Nguoi`) | Accuracy | ROC-AUC | PR-AUC | **FPR (`Nguoi -> AI`)** | ECE | Ghi chú |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **OOF 5-fold (`S2 train`)** | `28,259` | `0.92522` | `0.92353` | `0.92692` | `0.92526` | `0.97789` | `0.97979` | `5.34%` | `0.0928` | Toàn bộ S2 (`AI` vs `Nguoi/S2-OR`) |
+| **Val (`S2 val`)** | `6,057` | **`0.93477`** | **`0.93382`** | `0.93572` | `0.93479` | `0.98206` | `0.98347` | **`5.21%`** (`158/3,033`) | `0.0924` | `TP=2,787, FP=158, FN=237, TN=2,875` |
+| *Val Dummy (`most_frequent`, S2)* | `6,057` | `0.33366` | `0.00000` | `0.66733` | `0.50074` | `0.50000` | `0.49926` | `0.00%` | — | `ΔMacro-F1 = +0.60111` `CI95=[0.5929, 0.6089]` |
+| **Val gộp (`S2 + S1`, toàn `v1_opspam val`)** | `6,376` | `0.93764` | `0.93367` | `0.94161` | — | `0.98352` | `0.98332` | `4.74%` (`159/3,352`) | — | `TP=2,787, FP=159, FN=237, TN=3,193` |
 
-**Cấu hình chuẩn:** `TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)` + `LogisticRegression(C=1.0, max_iter=1000, solver='lbfgs', random_state=317)`, ngưỡng mặc định `0.5`.
+- `CI95` đơn (`group_id`, `B=2000, seed=317`) trên `S2 val`: `Macro-F1 ∈ [0.92867, 0.94094]`, `FPR ∈ [4.42%, 6.02%]`.
+- **Nhận xét quan trọng:** Sau khi loại `S1` ra khỏi lớp `Nguoi` lúc train và chuẩn hóa khoảng trắng (`\s+ -> ' '`), `FPR` trên `S2 val` từ mức `0.93%` (bản `v0` cũ còn lẫn lối tắt nguồn) tăng lên **`5.21%`**, cho thấy rõ giới hạn của `TF-IDF + LR` so với mục tiêu `KPI-04` (`FPR <= 1.00%`, `F1_AI >= 0.95`) và là cơ sở đặt lại ngưỡng cho Task 18 & Task 24–25.
 
-### 4.1 Bảng kết quả OOF 5-fold, Val và Dummy đối chứng
+### 2.2 Kiểm chứng FPR lệch lĩnh vực (`Người -> AI`) trên `v1_opspam S1` và `v1_deception`
 
-| Độ đo (Mục 10.1) | OOF (5-fold train, `N = 62,534`) | Val (fit toàn train, `N = 13,402`) | Val Dummy (`most_frequent`) |
-|---|---:|---:|---:|
-| **Accuracy** | `0.95374` | `0.95814` | `0.77436` |
-| **Precision (`AI`)** | `0.96278` | `0.96384` | `0.00000` |
-| **Recall (`AI`)** | `0.82692` | `0.84623` | `0.00000` |
-| **F1 (`AI`)** | `0.88969` | `0.90122` | `0.00000` |
-| **F1 (`Nguoi`)** | `0.97073` | `0.97344` | `0.87283` |
-| **Macro-F1 (chính)** | **`0.93021`** | **`0.93733`** | `0.43642` |
-| **Weighted-F1** | `0.95245` | `0.95715` | `0.67589` |
-| **Balanced Accuracy** | `0.90880` | `0.91849` | `0.50000` |
-| **MCC** | `0.86462` | `0.87778` | `0.00000` |
-| **Cohen's κ** | `0.86064` | `0.87480` | `0.00000` |
-| **ROC-AUC** | `0.98596` | `0.98841` | `0.50000` |
-| **PR-AUC (Average Precision)** | `0.96585` | `0.97107` | `0.22564` |
-| **FPR tố oan (`Nguoi -> AI`)** | `0.00931` (`0.93%`) | **`0.00925` (`0.93%`)** | `0.00000` |
-| **Brier score** | `0.03811` | `0.03510` | `0.22564` |
-| **ECE (10 bin)** | `0.05477` | `0.05041` | `0.22564` |
-| **S_perf** | `0.92536` | `0.93299` | `0.48328` |
-
-### 4.2 Độ ổn định qua 5 fold (OOF)
-
-| Fold | `n_val` | Số từ vựng | Số vòng L-BFGS | Thời gian (s) | Macro-F1 | `F1_AI` | `FPR_to_oan` | ROC-AUC | PR-AUC |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 12,507 | 193,236 | 52 | 16.53 | 0.9323 | 0.8931 | 0.0096 | 0.9869 | 0.9673 |
-| 1 | 12,507 | 192,161 | 35 | 14.71 | 0.9291 | 0.8880 | 0.0099 | 0.9857 | 0.9638 |
-| 2 | 12,507 | 191,703 | 50 | 16.10 | 0.9285 | 0.8868 | 0.0081 | 0.9859 | 0.9670 |
-| 3 | 12,507 | 192,676 | 45 | 14.68 | 0.9311 | 0.8911 | 0.0087 | 0.9855 | 0.9656 |
-| 4 | 12,506 | 192,509 | 53 | 15.21 | 0.9301 | 0.8896 | 0.0103 | 0.9859 | 0.9658 |
-
-Fit toàn bộ `train` (`62,534` dòng) mất `19.26s`, từ điển `227,470` cụm 1–2 gram, hội tụ sau `41` vòng L-BFGS.
-
-### 4.3 Ma trận nhầm lẫn & Bootstrap CI95 theo cụm (`group_id`, `B = 2,000`, `seed = 317`, `6,341` cụm)
-
-- **Ma trận nhầm lẫn trên `val` (`N = 13,402`):**
-  - `Nguoi` (`10,378`): đúng `10,282` (`TN`), tố oan sang `AI` = **`96` (`FP`, `0.93%`)**.
-  - `AI` (`3,024`): bắt đúng `2,559` (`TP`), bỏ sót sang `Nguoi` = **`465` (`FN`)**.
-- **Khoảng tin cậy Bootstrap CI95 trên `val` (`B = 2,000`, `seed = 317`):**
-  - `Macro-F1`: `0.93733`, CI95 `[0.93192, 0.94254]` (`SE = 0.00275`)
-  - `F1_AI`: `0.90122`, CI95 `[0.89313, 0.90900]` (`SE = 0.00420`)
-  - `PR-AUC`: `0.97107`, CI95 `[0.96674, 0.97515]` (`SE = 0.00212`)
-  - `FPR_to_oan`: `0.00925`, CI95 `[0.00696, 0.01175]` (`SE = 0.00120`)
-  - **So sánh ghép cặp `LR - Dummy` (`Macro-F1`):** chênh lệch `+0.50091`, CI95 `[0.49161, 0.51129]` (`SE = 0.00501`).
-
-### 4.4 Nhận xét kỹ thuật & Đối chiếu KPI-04 (Mục 10.2)
-
-- **Đối chiếu KPI-04 (`FPR (Nguoi -> AI) ≤ 1%` và `F1_AI ≥ 0.95`):**
-  - Baseline đạt ngưỡng **FPR tố oan `0.93% ≤ 1%`** (`Precision_AI = 96.38%`), nhưng **`F1_AI = 0.9012 < 0.95`** do `Recall_AI` mới đạt `84.62%` (bỏ sót `465` mẫu AI trên val).
-  - **Rà soát ngưỡng trên OOF (Cell 19):** Hạ ngưỡng từ `0.50` xuống `0.35` chỉ nâng `F1_AI` từ `0.8897` lên `0.9072` nhưng đẩy `FPR` lên `2.43%` (vi phạm `≤ 1%`). Vì vậy cần mô hình biểu diễn ngữ nghĩa sâu hơn ở Tầng 1 (ví dụ Transformer/DeBERTa ở các bước tiếp theo) thay vì chỉ chỉnh ngưỡng trên TF-IDF+LR.
-- **Hiệu chỉnh xác suất (`ECE = 0.0504`):** Biểu đồ Reliability trên `val` cho thấy ở dải xác suất dự đoán `0.45–0.85`, tần suất AI thực tế cao hơn xác suất mô hình dự đoán (mô hình hơi bảo thủ về phía `Nguoi`), giải thích vì sao ngưỡng mặc định `0.5` có Recall thấp hơn Precision. Nếu sau này dùng xác suất Tầng 1 để gộp Tầng 1 + Tầng 2, nên cân nhắc hiệu chỉnh Platt/Temperature trên OOF.
-- **Kiểm tra từ/cụm trọng số lớn (Cell 17):** Các cụm n-gram đẩy mạnh về phía `AI` gồm `the only` (+9.289), `the` (+9.232), `will keep` (+7.286), `and the`, `and it`, `has the`, `wide`, `movie`; về phía `Nguoi` gồm `at` (-5.922), `so` (-5.124), `even`, `after`, `all`, `when`, `really`, `because`. Điều này cho thấy mô hình nắm bắt khá rõ văn phong cú pháp khuôn mẫu của AI so với văn viết tự nhiên của người dùng, nhưng vẫn nhạy với một số từ theo chủ đề (`movie`, `wide`) giữa hai nguồn S1/S2 — điểm cần chú ý trong đối chứng cross-domain.
+| Tập đánh giá `Human` (toàn bộ nhãn thật là `Người`) | N | Số bị đoán nhầm `AI` (`FP`) | **FPR (`Người -> AI`)** | `CI95` phân tầng (`B=2000`) | `mean p(AI)` |
+|---|---:|---:|---:|---|---:|
+| **`v1_opspam` S1 `val` (OpSpam hotel)** | `319` | `1` | **`0.31%`** | `[0.00%, 0.94%]` | `0.0723` |
+| — Theo cực tính `neg` / `pos` | `159` / `160` | `0` / `1` | `0.00%` / `0.63%` | — | `0.0480` / `0.0965` |
+| **`v1_deception` `val` (Toàn bộ 3 lĩnh vực)** | `566` | `2` | **`0.35%`** | `[0.00%, 0.88%]` | `0.0866` |
+| — `hotel` (`val`) | `375` | `1` | `0.27%` | — | `0.0779` |
+| — `restaurant` (`val`) | `80` | `0` | `0.00%` | — | `0.0882` |
+| — `doctor` (`val`) | `111` | `1` | `0.90%` | — | `0.1146` |
+| — Phần **ngoài OpSpam** (`non_opspam val`) | `247` | `1` | `0.40%` | — | — |
 
 ---
 
-## 5. Hướng dẫn 5 dòng cho Khánh / nhóm (Task 14, 18, 20, 21, 24, 26)
+## 3. Sản phẩm & Nhật ký thực nghiệm (`v1-opspam` & `v1-deception`)
 
-```python
-from src.eval import evaluate, bootstrap_ci, log_run
-
-metrics = evaluate("06_Results/b6_mo_hinh/val_tier2_baseline.parquet")
-ci = bootstrap_ci("06_Results/b6_mo_hinh/val_tier2_baseline.parquet", "06_Results/b6_mo_hinh/val_tier2_rule.parquet", metric="macro_f1")
-log_run(run_id="t2_lr_val_v1", nguoi="Khanh", buoc="14", tang="T2", mo_hinh="TFIDF+LR", phien_ban_du_lieu="task11_v1",
-        hash_du_lieu=val_hash, tap_danh_gia="val", macro_f1=metrics["Macro-F1"], f1_tung_lop=metrics["f1_tung_lop"],
-        notebook="03_SourceCode/notebooks/06_baseline_tier2.ipynb", duong_dan_artifact="06_Results/b6_mo_hinh/val_tier2_baseline.parquet",
-        ghi_chu=f"CI95_vs_rule=[{ci['ci_low']:.4f}, {ci['ci_high']:.4f}]")
-```
-
-> **Ghi chú tích hợp vào repo `ds317-nhom4`:** Các hàm đánh giá ở Mục 3 của `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb` đã được tách thành package dùng chung `03_SourceCode/src/eval/` (`__init__.py`, `harness.py`, `metrics.py`), bộ kiểm thử tương ứng nằm tại `03_SourceCode/tests/test_eval.py`, còn các file `.parquet` và nhật ký nằm tại `06_Results/b6_mo_hinh/id13_outputs/` và `06_Results/nhat_ky_thuc_nghiem.csv`.
-
----
-
-## 6. Danh mục nghiệm thu Task [13]
-
-- [x] `evaluate(pred_file)` nhận `review_id, y_true, p` (và `y_pred` nếu có), tính đủ bộ độ đo Mục 10.1 (`Accuracy, Precision, Recall, F1, Macro-F1, Balanced Acc, MCC, Cohen's κ, ROC-AUC, PR-AUC [Average Precision], FPR tố oan, Brier, ECE`).
-- [x] `bootstrap_ci(a, b)`: CI95 theo cụm sản phẩm/nhóm (`group_id`), `B = 2,000`, `seed = 317`, hỗ trợ cả đơn mô hình và ghép cặp, kèm cơ chế chống gộp cụm `NaN`.
-- [x] `log_run(...)`: ghi đủ 17 cột đúng chuẩn Kế hoạch §16 vào `nhat_ky_thuc_nghiem.csv`.
-- [x] Kiểm thử đối chiếu với C7 §3/§5 và `sklearn.metrics` (6/6 nhóm kiểm thử PASS).
-- [x] Baseline Tầng 1 (`TF-IDF 1–2 gram + LogisticRegression`, chỉ văn bản `text`) tạo OOF 5-fold trên `train` theo `fold` và chấm `val`, lưu `oof_tier1_baseline.parquet`, `val_tier1_baseline.parquet` và ghi nhật ký (`oof` + `val`), không chạm `test`.
-- [x] Có đoạn code mẫu 5 dòng cho Khánh / nhóm sử dụng ngay.
+- Mã nguồn: `03_SourceCode/src/eval/{__init__.py,harness.py,metrics.py}`, `03_SourceCode/scripts/02_baseline_t1_v1.py`, `03_SourceCode/tests/test_eval.py`.
+- Notebook: `03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb`.
+- Artifacts trong Git (`06_Results/b6_mo_hinh/id13_outputs/`):
+  - `tier1_baseline_v1_summary.json`, `tier1_baseline_val_diagnostics.png`
+  - Các file dự đoán `.parquet` (`oof_tier1_baseline_v1_opspam_s2.parquet`, `val_tier1_baseline_v1_opspam_s2.parquet`, `val_tier1_baseline_v1_opspam_all.parquet`, `val_tier1_dummy_v1_opspam_s2.parquet`, `val_tier1_fpr_v1_deception.parquet`) và checkpoint `.joblib` (`55b9247191b657b0eaa8296db4bab05e05441e98687cd7b63c441edb3472471b`) lưu local để đồng bộ lên Drive, **không commit vào Git** nhằm tránh phình repo.
+- Nhật ký `06_Results/nhat_ky_thuc_nghiem.csv`: Đã ghi 4 dòng mới (`T13_t1_tfidf_lr_oof_v1_opspam_s2`, `T13_t1_tfidf_lr_val_v1_opspam_s2`, `T13_t1_tfidf_lr_val_v1_opspam_all`, `T13_t1_tfidf_lr_val_v1_deception_fpr`, `nguoi=Khanh`), giữ nguyên 100% nguyên văn các dòng trước đó của `main`.
+- Khai báo AI: `08_QuanLyNhom/khai_bao_cong_cu_AI.md`.

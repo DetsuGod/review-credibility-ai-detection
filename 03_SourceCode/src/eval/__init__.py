@@ -1,5 +1,12 @@
 """Harness đánh giá dùng chung (Task 13): độ đo, bootstrap theo nhóm, nhật ký."""
-from .harness import LOG_COLUMNS, bootstrap_ci, evaluate, log_run, paired_bootstrap_diff
+from .harness import (
+    LOG_COLUMNS,
+    bootstrap_ci,
+    evaluate,
+    log_run,
+    make_strata_key,
+    paired_bootstrap_diff,
+)
 from .metrics import (
     _safe_div,
     auc_rank,
@@ -22,6 +29,7 @@ __all__ = [
     "evaluate",
     "bootstrap_ci",
     "paired_bootstrap_diff",
+    "make_strata_key",
     "log_run",
     "_safe_div",
     "binary_counts",

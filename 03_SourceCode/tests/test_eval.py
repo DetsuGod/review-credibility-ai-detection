@@ -24,6 +24,7 @@ from src.eval import (  # noqa: E402
     bootstrap_ci,
     evaluate,
     log_run,
+    make_strata_key,
     multiclass_metrics,
     paired_bootstrap_diff,
     roc_points,
@@ -197,11 +198,73 @@ def test_bootstrap_ci_paired_reproducible_and_nan_guard() -> None:
         assert np.isclose(fast_r["ci_high"], ref_r["ci_high"], atol=1e-12), m_name
 
 
+def test_stratified_row_bootstrap_matches_reference_and_preserves_strata() -> None:
+    rng = np.random.default_rng(seed())
+    hotels = ["hilton", "james", "monaco", "sofitel"]
+    rows = []
+    idx = 0
+    for h in hotels:
+        for y in ["That", "Gia"]:
+            for pol in ["pos", "neg"]:
+                for _ in range(20):
+                    p_b = float(np.clip((0.72 if y == "Gia" else 0.28) + rng.normal(0, 0.18), 0.02, 0.98))
+                    p_a = float(np.clip((0.88 if y == "Gia" else 0.14) + rng.normal(0, 0.14), 0.02, 0.98))
+                    rows.append(
+                        {
+                            "review_id": f"S1_{idx}",
+                            "entity": h,
+                            "y_t2": y,
+                            "y_true": y,
+                            "polarity": pol,
+                            "p_a": p_a,
+                            "p_b": p_b,
+                        }
+                    )
+                    idx += 1
+    df = pd.DataFrame(rows)
+    df_a = df[["review_id", "entity", "y_t2", "y_true", "polarity", "p_a"]].rename(columns={"p_a": "p"})
+    df_b = df[["review_id", "entity", "y_t2", "y_true", "polarity", "p_b"]].rename(columns={"p_b": "p"})
+
+    strata_vec = make_strata_key(df_a, ("entity", "y_t2", "polarity"))
+    assert len(np.unique(strata_vec)) == 16
+
+    s_single = bootstrap_ci(df_a, metric="macro_f1", n_boot=80, strata_col=["entity", "y_t2", "polarity"], seed=seed())
+    assert s_single["bootstrap_type"] == "stratified_row" and s_single["n_strata"] == 16
+
+    for m_name, m_fn, use_p in [
+        ("macro_f1", lambda yt, yp: float(skm.f1_score(yt, yp, average="macro", zero_division=0)), False),
+        ("pr_auc", lambda yt, s: average_precision((yt == "Gia").astype(int), s), True),
+        ("roc_auc", lambda yt, s: auc_rank((yt == "Gia").astype(int), s), True),
+        ("fpr_to_oan", lambda yt, yp: float(np.mean(yp[yt == "That"] == "Gia")), False),
+    ]:
+        fast_s = bootstrap_ci(
+            df_a,
+            df_b,
+            metric=m_name,
+            n_boot=80,
+            strata_col=["entity", "y_t2", "polarity"],
+            seed=seed(),
+        )
+        ref_s = paired_bootstrap_diff(
+            df_a["y_true"].to_numpy(),
+            df_a["p"].to_numpy() if use_p else np.where(df_a["p"] >= 0.5, "Gia", "That"),
+            df_b["p"].to_numpy() if use_p else np.where(df_b["p"] >= 0.5, "Gia", "That"),
+            m_fn,
+            n_boot=80,
+            strata=strata_vec,
+            seed=seed(),
+            require_both_classes=use_p,
+        )
+        assert fast_s["bootstrap_type"] == "stratified_row" and fast_s["n_strata"] == 16
+        assert np.isclose(fast_s["ci_low"], ref_s["ci_low"], atol=1e-12), m_name
+        assert np.isclose(fast_s["ci_high"], ref_s["ci_high"], atol=1e-12), m_name
+
+
 def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     log_file = tmp_path / "nhat_ky.csv"
     df_log = log_run(
         run_id="test_001",
-        nguoi="Lam",
+        nguoi="Khanh",
         buoc="13",
         tang="T1",
         mo_hinh="UnitTest",
@@ -219,7 +282,7 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     # Kiểm tra upsert không nhân đôi dòng trùng run_id
     df_up = log_run(
         run_id="test_001",
-        nguoi="Lam",
+        nguoi="Khanh",
         buoc="13",
         tang="T1",
         mo_hinh="UnitTest",
@@ -235,10 +298,53 @@ def test_log_run_17_columns_and_validation(tmp_path: Path) -> None:
     )
     assert len(df_up) == 1 and df_up.loc[0, "macro_f1"] == 0.96
 
+    # Kiểm tra log_run không làm biến đổi seed="317" thành "317.0" khi có dòng seed rỗng
+    log_run(
+        run_id="empty_seed_row",
+        nguoi="Len",
+        buoc="12",
+        tang="",
+        mo_hinh="EDA",
+        phien_ban_du_lieu="v1-opspam",
+        hash_du_lieu="abc",
+        tap_danh_gia="oof",
+        macro_f1=0.0,
+        f1_tung_lop={},
+        notebook="nb",
+        duong_dan_artifact="a",
+        sieu_tham_so={},
+        log_path=log_file,
+    )
+    # Kiểm tra upsert giữ nguyên 100% trích dẫn ở dòng cũ có dấu chấm phẩy (VD: dòng Task 23)
+    raw_lines = log_file.read_text(encoding="utf-8").splitlines()
+    raw_lines[-1] = raw_lines[-1].replace(",317,", ",,", 1)
+    quoted_row = 'T23-sample,04/12/2026,Hai,B6,T2,"DeBERTa; RoBERTa",split_t11,abc,317,{},val,0.8,{},nb,,note,art'
+    raw_lines.append(quoted_row)
+    log_file.write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
+    log_run(
+        run_id="test_001",
+        nguoi="Khanh",
+        buoc="13",
+        tang="T1",
+        mo_hinh="UnitTest2",
+        phien_ban_du_lieu="v1-opspam",
+        hash_du_lieu="abc",
+        tap_danh_gia="val",
+        macro_f1=0.97,
+        f1_tung_lop={"AI": 0.96, "Nguoi": 0.98},
+        notebook="03_SourceCode/notebooks/ID_13_harness_baseline_t1.ipynb",
+        duong_dan_artifact="test.parquet",
+        log_path=log_file,
+        upsert=True,
+    )
+    txt_after = log_file.read_text(encoding="utf-8")
+    assert "317.0" not in txt_after, f"log_run turned seed into float: {txt_after}"
+    assert quoted_row in txt_after, f"log_run mutated existing quoted line: {txt_after}"
+
     with pytest.raises(ValueError):
         log_run(
             run_id="bad",
-            nguoi="Lam",
+            nguoi="Khanh",
             buoc="13",
             tang="T1",
             mo_hinh="X",
