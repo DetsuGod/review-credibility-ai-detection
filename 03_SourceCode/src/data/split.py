@@ -248,3 +248,81 @@ def load_split(name: str, processed_dir: str | Path | None = None, verify: bool 
         return df
     raise ValueError(f"{path.name} KHÔNG khớp HASHES.json (file và nội dung đều lệch). "
                      "Không dùng file này; tải lại bản đã khoá.")
+
+
+# ---------------------------------------------------------------- v1-opspam (task 11, phương án B)
+def make_split_v1(df: pd.DataFrame, s2_split: pd.Series, s2_fold: pd.Series, cfg: dict,
+                  seed: int) -> dict[str, pd.DataFrame]:
+    """Chia v1-opspam theo quyết định PR #38 (phương án B, 12/4/4 khách sạn).
+
+    - S1 (OpSpam): fold Ott đi nguyên khối. ``rng(seed).permutation(ott_folds)`` -> phần tử đầu là test,
+      thứ hai là val, còn lại train (seed 317: [3, 1, 2, 5, 4] -> test = fold 3, val = fold 1).
+      Fold OOF: 12 khách sạn train sắp theo tên, xáo bằng ``rng(seed)``, cắt theo ``s1_oof_sizes``.
+    - S2: giữ nguyên split và fold của bản v0 theo ``review_id`` (``s2_split``, ``s2_fold`` index = review_id).
+    """
+    df = df.sort_values("review_id", kind="mergesort").reset_index(drop=True)
+    s1 = df["source"] == "S1"
+    ott = sorted(int(x) for x in df.loc[s1, "ott_fold"].unique())
+    order = [int(x) for x in np.random.default_rng(seed).permutation(ott)]
+    test_f, val_f = order[0], order[1]
+    which = pd.Series(index=df.index, dtype=object)
+    f = df.loc[s1, "ott_fold"].astype(int)
+    which[s1] = np.where(f == test_f, "test", np.where(f == val_f, "val", "train"))
+    which[~s1] = df.loc[~s1, "review_id"].map(s2_split).to_numpy()
+    if which.isna().any():
+        raise ValueError(f"{int(which.isna().sum())} dòng S2 không có trong split v0")
+
+    hotels = sorted(df.loc[s1 & (which == "train"), "entity"].unique())
+    hotels = [hotels[i] for i in np.random.default_rng(seed).permutation(len(hotels))]
+    sizes = cfg["s1_oof_sizes"]
+    assert sum(sizes) == len(hotels), (sizes, len(hotels))
+    hotel_fold, start = {}, 0
+    for k, n in enumerate(sizes):
+        for h in hotels[start:start + n]:
+            hotel_fold[h] = k
+        start += n
+
+    out = {}
+    for name in SPLITS:
+        part = df[which.to_numpy() == name].reset_index(drop=True)
+        if name == "train":
+            ps1 = part["source"] == "S1"
+            fold = pd.Series(-1, index=part.index)
+            fold[ps1] = part.loc[ps1, "entity"].map(hotel_fold)
+            fold[~ps1] = part.loc[~ps1, "review_id"].map(s2_fold)
+            if fold.isna().any() or (fold < 0).any():
+                raise ValueError("có dòng train không có fold")
+            part["fold"] = fold.astype(int)
+        out[name] = part
+    meta = {"ott_fold_order": order, "test_ott_fold": test_f, "val_ott_fold": val_f,
+            "s1_oof_hotels": {int(k): [h for h, v in hotel_fold.items() if v == k] for k in range(len(sizes))}}
+    return out, meta
+
+
+def check_split_v1(splits: dict[str, pd.DataFrame], n_input: int | None = None) -> dict:
+    """Kiểm tra v1: trùng id/văn bản/nhóm/khách sạn giữa tập, fold chỉ ở train, ô S1 cân bằng."""
+    res: dict = {"so_dong": {k: len(v) for k, v in splits.items()}}
+    if n_input is not None:
+        res["du_dong"] = sum(res["so_dong"].values()) == n_input
+    pairs = [(a, b) for i, a in enumerate(SPLITS) for b in SPLITS[i + 1:]]
+    def overlap(fn):
+        sets = {k: set(fn(v)) for k, v in splits.items()}
+        return sum(len(sets[a] & sets[b]) for a, b in pairs)
+    res["review_id_trung"] = overlap(lambda v: v["review_id"])
+    res["van_ban_trung"] = overlap(lambda v: v["text"].map(norm_text))
+    res["nhom_trung"] = overlap(lambda v: v["group_id"])
+    res["khach_san_trung"] = overlap(lambda v: v.loc[v["source"] == "S1", "entity"])
+    tr = splits["train"]
+    res["fold_chi_trong_train"] = all("fold" not in splits[k] for k in ("val", "test"))
+    res["fold_gia_tri"] = sorted(int(x) for x in tr["fold"].unique())
+    res["fold_nhom_trung"] = int((tr.groupby("group_id")["fold"].nunique() > 1).sum())
+    s1 = {k: v[v["source"] == "S1"] for k, v in splits.items()}
+    res["s1_khach_san"] = {k: int(v["entity"].nunique()) for k, v in s1.items()}
+    cells = {k: v.groupby(["polarity", "y_t2"]).size() for k, v in s1.items()}
+    # 4 ô cực tính x nhãn; lệch nhẹ do dedup task 10 (1600 -> 1596)
+    res["s1_o_min_max"] = {k: [int(c.min()), int(c.max())] for k, c in cells.items()}
+    res["s1_dong"] = {k: len(v) for k, v in s1.items()}
+    res["ok"] = bool(res.get("du_dong", True) and res["review_id_trung"] == 0 and res["van_ban_trung"] == 0
+                     and res["nhom_trung"] == 0 and res["khach_san_trung"] == 0 and res["fold_chi_trong_train"]
+                     and res["fold_nhom_trung"] == 0 and res["s1_khach_san"] == {"train": 12, "val": 4, "test": 4})
+    return res
