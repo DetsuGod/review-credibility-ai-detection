@@ -1,12 +1,12 @@
 # Kế hoạch đổi dữ liệu Tầng 2 sang hai benchmark OpSpam và Deception (đo riêng) và làm lại từ task 02
 
-Người lập: Lên. Ngày: 05/12/2026. Trạng thái: **đã chốt 05/12/2026** — Kiệt ủy quyền cho Lên chốt; quyết định ở mục 1 "Quyết định". Merge vẫn do Kiệt.
+Người lập: Lên. Ngày: 05/12/2026. Trạng thái: **ĐÃ CHỐT & MERGE (06/12/2026)** — Kiệt ủy quyền cho Lên chốt quyết định ở mục 1 "Quyết định", và Kiệt đã duyệt + merge trọn bộ PR #38–#47 (khóa tag `v0-s1-hollenbeck`, hoàn thành Task 02, 04, 10, 11, 12 cho cả `v1_opspam` và `v1_deception`).
 
 Tài liệu đi kèm:
-- Chi tiết từng task: `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`, các khối **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** dưới từng task.
-- Quy định: `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu".
-- Nhật ký: `08_QuanLyNhom/nhat_ky_thay_doi.md`, dòng 05/12/2026.
-- Chưa đồng bộ: plan `KE_HOACH_DO_AN_DS317.md` và sheet phân công (Kiệt sửa khi duyệt).
+- Chi tiết từng task: `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`, các khối **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** dưới từng task.
+- Quy định: `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu" (kèm quy tắc #12 về dọn file cũ / sai quy trình).
+- Nhật ký: `08_QuanLyNhom/nhat_ky_thay_doi.md`, dòng 05/12/2026 và 06/12/2026.
+- Đã đồng bộ (06/12/2026): `README.md`, `CONTRIBUTION.md`, `KeHoach/KE_HOACH_DO_AN_DS317.md` (mục 0), `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`, `04_Data/processed/README.md`. Riêng sheet Excel `PhanCong_DS317_Nhom4.xlsx` chưa sinh lại.
 
 ## 0. Hai bộ dữ liệu: có giống nhau không
 
@@ -33,7 +33,7 @@ Hệ quả:
   | Bộ | Cách lấy | Giấy phép | Trạng thái |
   |---|---|---|---|
   | OpSpam v1.4 | Công khai. Trang gốc 404, có bản lưu Internet Archive | CC BY-NC-SA 3.0 | **Đã tải**: `04_Data/raw/ott_opspam_v1.4/`, 1.600 file, SHA-256 `e3a61b37…24fa` |
-  | Deception (Li et al. 2014) | **Chỉ cấp theo yêu cầu** ("Dataset available by request from the first author", Jiwei Li). Repo `alesiali/selective-decision-fake-review` cũng ghi là xin tác giả | Theo tác giả | Chưa có. Đã soạn email, Lên gửi |
+  | Deception (Li et al. 2014) | **Chỉ cấp theo yêu cầu** ("Dataset available by request from the first author", Jiwei Li). Repo `alesiali/selective-decision-fake-review` cũng ghi là xin tác giả | Theo tác giả | **Đã nhận & khóa split (06/12/2026, PR #47):** `04_Data/processed/v1_deception/` (2.832 dòng sau lọc/khử trùng, chia 60/20/20, giữ nguyên tập & fold của 1.596 dòng OpSpam) |
 
   Bản Kaggle `deceptive-opinion.csv` (1.600 dòng, cột `deceptive, hotel, polarity, source, text`) **là OpSpam, không phải Deception**. Khớp 1.600/1.600 với bản gốc sau chuẩn hoá chữ–số; chỉ dùng để đối chiếu.
 

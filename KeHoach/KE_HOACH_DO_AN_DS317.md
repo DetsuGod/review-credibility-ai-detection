@@ -15,6 +15,9 @@
 
 ## 0. Các quyết định đã chốt (02/12/2026)
 
+> **[CẬP NHẬT CHÍNH THỨC 06/12/2026 — Đổi dataset Tầng 2 (`v1-opspam` & `v1-deception`)]**
+> Đã chốt thay nguồn S1 cũ (`v0-s1-hollenbeck`, đã khóa tag `v0-s1-hollenbeck`) bằng hai benchmark chuẩn **đo riêng**: **S1a = OpSpam v1.4** (`12/4/4` khách sạn, benchmark chính) và **S1b = Deception (Li 2014)** (đa lĩnh vực). Toàn bộ thay đổi về lược đồ (bỏ metadata Tầng 2 / `VP` / `rating`), `E_HQ` (đổi sang hồi quy cực tính OOF), bootstrap (phân tầng theo dòng `khách sạn × nhãn × cực tính`) và bảng task phải làm lại được quy định chính thức tại `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md` và `KeHoach/CHI_TIET_CONG_VIEC_THEO_ID.md`. Khi có điểm khác biệt giữa bản gốc 02/12 và bản cập nhật 06/12, **áp dụng bản cập nhật 06/12**.
+
 | Hạng mục | Quyết định |
 |---|---|
 | Loại đồ án | **Nâng cao** (đã đăng ký). **Viết lại Thuyết minh Lab 3** theo plan này. |

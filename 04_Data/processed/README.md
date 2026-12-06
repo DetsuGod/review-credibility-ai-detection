@@ -1,5 +1,13 @@
 # 04_Data/processed — split đã khoá (task 11)
 
+> **[LƯU Ý 06/12/2026 — ĐÃ ĐỔI DATASET TẦNG 2]**
+> Bản ở thư mục gốc (`train.parquet` 62.534 dòng bên dưới) là bản cũ **`v0-s1-hollenbeck` ĐÃ NGHỈ HƯU** (chỉ giữ để đối chiếu).
+> **Mọi task làm mới / làm lại từ 06/12/2026 BẮT BUỘC dùng hai bản mới ở hai mục bên dưới:**
+> - **`v1_opspam/`** (benchmark chính: OpSpam + S2) → `load_split(name, processed_dir="04_Data/processed/v1_opspam")`
+> - **`v1_deception/`** (benchmark thứ hai đo riêng: Deception Li 2014) → `load_split(name, processed_dir="04_Data/processed/v1_deception")`
+
+## Bản v0-s1-hollenbeck (ĐÃ NGHỈ HƯU — không dùng cho task mới)
+
 Chia **một lần** từ `04_Data/interim/dataset_t10.parquet` (task 10) bằng `03_SourceCode/scripts/01_split_dataset.py`. **Không ai chia lại.**
 
 | File | Trong Git? | Nội dung |
