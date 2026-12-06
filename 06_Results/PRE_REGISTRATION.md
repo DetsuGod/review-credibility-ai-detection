@@ -18,44 +18,47 @@
   - Mặc định: `317`.
   - Chạy ổn định 5 seed: `[2026, 2027, 2028, 2029, 2030]`.
 - **Mốc baseline `H0 Raw` trên `val` (`v1-opspam` & `v1-deception`):**
-  - **Tầng 1 (`TF-IDF + LR`, chỉ văn bản trên S2, Task 13 `v1`):** *(Chờ Lâm chạy lại trên split `v1` và điền số thực từ `06_Results/nhat_ky_thuc_nghiem.csv`)*
-  - **Tầng 2 (`TF-IDF + LR`, thuần văn bản trên OpSpam & Deception, Task 14 `v1`):** *(Chờ Khánh chạy lại trên split `v1` và điền số thực từ `06_Results/nhat_ky_thuc_nghiem.csv`; bỏ hoàn toàn bản `text+meta`)*
+  - **Tầng 1 (`TF-IDF + LR`, chỉ văn bản trên `S2`, Task 13 `v1`):** `OOF S2 Macro-F1 = 0,9252`; `Val S2 Macro-F1 = 0,9348` (`CI95 = [0,9287, 0,9409]`, `F1_AI = 0,9338`, `FPR_S2 = 5,21%`, `ECE = 0,0924`); `Val All Macro-F1 = 0,9376`; **FPR lệch lĩnh vực (`Nguoi -> AI`):** `OpSpam S1 (N=319) = 0,31%` (`1/319`, `CI95 = [0,0000, 0,0094]`), `v1_deception (N=566) = 0,35%` (`2/566`, `CI95 = [0,0000, 0,0088]`).
+  - **Tầng 2 (`TF-IDF + LR`, thuần văn bản 100%, Task 14 `v1`):**
+    - Trên `v1_opspam` (`N_train=959`, `N_val=319`, benchmark chính): `OOF Macro-F1 = 0,8727`; `Val Macro-F1 = 0,8527` (`CI95 = [0,8149, 0,8902]`, `F1_Giả = 0,8536`, `F1_Thật = 0,8517`, `Recall_Giả = 0,8563`, `FPR tố oan = 15,09%`, `ECE = 0,2499`); đối chiếu 4-fold OTT sạch (`N=1.278`): `0,8723 ± 0,0225`.
+    - Trên `v1_deception` (`N_train=1.701`, `N_val=566`, đo riêng): `LR(text_only)` `Val Macro-F1 = 0,7508` (`FPR = 47,70%`); `LR(text_only, balanced)` `Val Macro-F1 = 0,7943` (`FPR = 25,52%`); chéo lĩnh vực `OpSpam -> Deception ngoài OpSpam (N=247)`: `Macro-F1 = 0,6789` (`FPR = 37,50%`).
   - *(Bản cũ `v0-s1-hollenbeck` đã nghỉ hưu và lưu dấu vết tại Git tag `v0-s1-hollenbeck`; không trộn số `v0` với `v1`.)*
 
 ---
 
-## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Task 18 — Lâm làm lại trên `v1`; Kiệt duyệt ở Task 20)*
+## 2. Luật chọn mô hình & Ngưỡng chấp nhận *(Task 18 — Bản `v1`, Lâm cập nhật; Kiệt duyệt ở Task 20)*
 
-> **[ĐÃ NGHỈ HƯU — số liệu bên dưới thuộc bản `v0-s1-hollenbeck`]** Lâm sẽ thay toàn bộ bảng baseline và ngưỡng `KPI-01..04` bên dưới sau khi chạy lại Task 13 & Task 14 trên `v1_opspam` & `v1_deception` (lưu ý: bootstrap đổi sang **phân tầng theo dòng `khách sạn × nhãn × cực tính`** theo quyết định 05/12/2026).
+> **Cập nhật 07/12/2026 theo Quyết định đổi dữ liệu T2 (`05–06/12/2026`):** Thay thế toàn bộ số liệu `v0` bằng mốc baseline chạy lại trên **`v1_opspam`** (benchmark chính đặt ngưỡng `KPI-01..04`) và **`v1_deception`** (benchmark đa lĩnh vực báo cùng độ đo để theo dõi, không gắn pass/fail).
 
-- **Luật chọn mô hình chính (Plan §10.1–10.3):**
-  - Chọn trên `val` theo **trung bình 5 seed** (`2026–2030`) của `Macro-F1` 3 lớp (kèm ràng buộc cứng `FPR tố oan <= alpha`), kiểm tra ý nghĩa thống kê bằng `bootstrap_ci` ghép cặp theo `group_id` (`B = 2000`, `seed = 317`).
-- **Ước lượng giải tích baseline 2 tầng trên `val` (`y_3lop`, `N = 10,369`):**
-  - Nguồn hợp thành: Tầng 1 `TF-IDF + LR` (`val N = 13,402`: `Nguoi = 10,378`, `AI = 3,024`; `TN=10,282, FP=96, FN=465, TP=2,559`, `ID_13_harness_baseline_t1.md`) kết hợp Tầng 2 (`val S1 N = 7,345`: `Thật = 1,958`, `Giả = 5,387`, `ID_14_baseline_t2.md`), loại `3,033` mẫu S2-Người không có nhãn Thật/Giả (`1,958 + 5,387 + 3,024 = 10,369`). Do các file dự đoán `.parquet` lưu trên Drive, bảng dưới đây là **ước lượng giải tích** từ ma trận nhầm lẫn Task 13 & Task 14 (giả định lỗi dương tính giả Tầng 1 `FP/Nguoi = 0,925%` phân bổ đều giữa `Thật` và `Giả`); kết hợp từng dòng theo `review_id` sẽ được kiểm chứng trực tiếp ở **Task 26 (`Pipeline 2 tầng v0`)**:
+- **Luật chọn mô hình chính (Plan §10.1–10.3 & Quyết định `05/12/2026`):**
+  - Chọn trên `val` theo **trung bình 5 seed** (`2026–2030`) của `Macro-F1` 3 lớp trên `v1_opspam` (kèm ràng buộc cứng `FPR tố oan <= alpha`), kiểm tra ý nghĩa thống kê (`CI95 > 0`) bằng **bootstrap phân tầng theo dòng** (`B = 2000`, `seed = 317`: tầng `entity × y_t2 × polarity` trên S1 OpSpam `16` tầng, `domain × y_t2 × polarity` trên Deception `8` tầng, `source × y_3lop × polarity` trên ghép 3 lớp; đối chiếu thêm độ phân tán qua các fold Ott sạch).
+- **Ghép thực nghiệm & giải tích baseline 2 tầng trên `v1_opspam val` (`y_3lop`, `N = 3.343`, `τ₁ = 0,5`, `τ₂ = 0,5`):**
+  - Thành phần hợp thành theo đúng cấu trúc kiểm chứng `v1`: **`AI_Generated = 3.024`** (`90,46%`, từ S2 `val`), **`Human_Fake = 160`** (`4,79%`, từ S1 OpSpam `val`), **`Human_Authentic = 159`** (`4,76%`, từ S1 OpSpam `val`), loại `3.033` dòng `S2-OR` không có nhãn Thật/Giả (khớp Task 26 `v1` `04_pipeline_v0.py`).
 
-| Tổ hợp baseline 2 tầng (`t = 0,5`) | `Macro-F1` (3 lớp) | `F1_Thật` | `F1_Giả` | `F1_AI` | `Recall_Giả` | `FPR tố oan` (`Thật -> Giả/AI`) |
-|---|---|---|---|---|---|---|
-| `T1 (LR Text) + T2 (LR Text-only)` | `~0,6687` | `~0,2899` | `~0,8105` | `~0,9057` | `~0,9328` | `~0,8011` (`80,11%`) |
-| `T1 (LR Text) + T2 (LR Text+Meta)` | `~0,6945` | `~0,3674` | `~0,8104` | `~0,9057` | `~0,9117` | `~0,7217` (`72,17%`) |
-| `T1 (LR Text) + T2 (LR Text+Meta Balanced)` | `~0,7198` | `~0,4925` | `~0,7613` | `~0,9057` | `~0,7507` | `~0,4388` (`43,88%`) |
+| Tổ hợp baseline 2 tầng `v1` (`τ = 0,5`) | `Macro-F1` (3 lớp) | `F1_Thật` | `F1_Giả` | `F1_AI` | `Recall_Giả` | `FPR tố oan` (`Thật -> Giả/AI`) | `Accuracy` | `ROC-AUC` |
+|---|---|---|---|---|---|---|---|---|
+| `T1 (LR S2) + T2 (LR OpSpam Text-only)` (`N=3.343`) | **`0,7401`** (`CI95 = [0,7157, 0,7646]`) | `0,5458` | `0,7154` | `0,9591` | `0,8563` (`137/160`) | **`15,72%`** (`25/159`, `CI95 = [10,06%, 22,01%]`) | `0,9147` | `0,9936` |
+| *Cảnh báo lệch lĩnh vực: ghép trên `v1_deception` ngoài OpSpam (`N=247`, `0` AI)* | `0,6770` *(2 lớp Người)* / `0,4513` *(3 lớp)* | `0,5814` | `0,7726` | — | — | **`37,50%`** (`doctor = 47,50%`, `restaurant = 27,50%`) | — | — |
 
 - **Lý do phương pháp chọn độ đo (Notebook GV `C7 §2.5–2.7, §6.1`):**
-  - Tập `val` Tầng 2 (`S1`) có tỷ lệ dương tính `Giả = 73,34%` (`2,75:1`), làm `Accuracy` (`0,7334` ngay cả với `Dummy` toàn Giả) và sàn `PR-AUC` (`0,7334`) bị thổi phồng; đồng thời `class_weight="balanced"` tuy đẩy `Macro-F1` Tầng 2 từ `0,6090` lên `0,6493` nhưng làm méo xác suất (`ECE = 0,1398` so với `0,0305`). Do đó không dùng `Accuracy` hay `ROC-AUC` đơn lẻ mà chốt `Macro-F1` 3 lớp kết hợp trần `FPR tố oan <= alpha` khi chọn mô hình và quét ngưỡng `tau` (Task 35).
+  - Trên `v1_opspam` `val` 3 lớp, **`AI_Generated` chiếm `90,46%`** (`3.024/3.343`), làm `Accuracy` (`91,47%`) và `ROC-AUC` (`0,9936`) ở baseline trông cao giả tạo dù lớp `Thật` mới đạt `F1_Thật = 0,5458`. Nguyên nhân là **`237` ca AI bị Tầng 1 bỏ sót (`3.024 - 2.787`) rơi xuống Tầng 2** (`175` bị đoán nhầm thành `Thật`, `62` bị đoán nhầm thành `Giả`), áp đảo quy mô `319` mẫu S1 người. Do đó không dùng `Accuracy` hay `ROC-AUC` đơn lẻ mà chốt **`Macro-F1` 3 lớp** (cộng thêm báo cáo F1 từng lớp và `FPR tố oan <= alpha`) khi chọn mô hình và quét lưới $(\tau_1, \tau_2)$ ở Task 35.
+- **Mức tham chiếu đã công bố để đối chiếu ngữ cảnh (Mohawesh et al., 2024 — chia 80/20 không tách khách sạn):**
+  - OpSpam: `Accuracy 94–96%`, `F1 94–95%`; Deception: `Accuracy 92–93%`, `F1 90–91%`. Lưu ý split của nhóm khắt khe hơn (tách trọn khách sạn chưa từng gặp ở S1/test nên OTT 4-fold baseline chỉ đạt `0,8723`), không lấy các con số 80/20 làm điều kiện chặn cứng mà làm mốc tham chiếu khoảng cách tổng quát hoá.
 
-- **Bảng ngưỡng KPI-01..04 & trần `alpha`:**
+- **Bảng ngưỡng `KPI-01..04` & trần `alpha` (`v1`, đặt trên benchmark chính `v1_opspam`):**
 
-| KPI | Độ đo | Ngưỡng đề xuất | So với baseline `val` | Người chốt | Trạng thái |
+| KPI | Độ đo | Ngưỡng đề xuất (`v1`) | So với baseline `v1` trên `val` | Người chốt | Trạng thái |
 |---|---|---|---|---|---|
-| `KPI-01` | Macro-F1 (3 lớp) | `>= 0,80` (tối thiểu; mục tiêu `>= 0,85` Plan §10.2) & `CI95(delta) > 0` | `+0,080` so với `T1+T2 Balanced (~0,7198)`; `+0,106` so với `T1+T2 Text+Meta (~0,6945)` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
-| `KPI-02` | Recall lớp Giả | `>= 0,80` (Plan §12.4) | `+0,049` so với `T1+T2 Balanced (~0,7507)`; giữ sàn khi siết `alpha` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
-| `KPI-03` | FPR tố oan (`alpha`) | `<= 0,15` (`alpha = 0,15`, Plan §12.4) | Giảm `-28,9` điểm % so với `Balanced (~43,88%)`; giảm `-57,2` điểm % so với `Text+Meta (~72,17%)` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
-| `KPI-04` | Tầng 1 (`AI vs Nguoi`) | `F1_AI >= 0,95` & `FPR (Nguoi -> AI) <= 0,01` | `F1_AI`: `+0,0488` so với `0,9012`; `FPR`: giữ trần `<= 1,00%` (baseline `0,93%`) | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-01` | Macro-F1 (3 lớp) | **`>= 0,85`** (sàn tối thiểu `>= 0,82` khi siết `alpha`; mục tiêu SOTA `>= 0,88` & `CI95(delta) > 0`) | `+0,1099` (`+11,0` điểm %; sàn `+8,0` điểm %) so với baseline `0,7401` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-02` | Recall lớp `Giả` (OpSpam `S1` & 3 lớp) | **`>= 0,85`** (Plan §12.4 tối thiểu `>= 0,80`; nâng lên `>= 0,85` theo baseline `v1`) | Giữ vững ngưỡng phát hiện `>= 85%` (ngang baseline `0,8563`) trong khi siết mạnh `FPR` xuống `<= 10%` | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-03` | `FPR tố oan` (`alpha`, `Thật -> Giả/AI`) | **`<= 0,10` (`alpha = 0,10`)** (Plan §12.4 cho phép tối đa `<= 0,15`; siết về `0,10` cho `v1`) | Giảm **`-5,72` điểm %** so với baseline 2 tầng `15,72%` (`25/159` -> `<= 15/159`) | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
+| `KPI-04` | Tầng 1 (`AI vs Nguoi`) | `F1_AI >= 0,95` (S2) & **`FPR lệch miền <= 0,01`** (`OpSpam S1` & cảnh báo `Deception`) | `F1_AI`: `+0,0162` so với `0,9338` (kéo giảm >= 25% số AI lọt T2); giữ trần `FPR_S1 <= 1,00%` (baseline `0,31%` / `0,35%`) | Lâm + Kiệt | Chờ Kiệt duyệt (Task 20) |
 
-- **Diễn giải nghiệp vụ kiểm duyệt cho từng KPI & trần `alpha`:**
-  - **`KPI-01` (`Macro-F1 >= 0,80`, mục tiêu `>= 0,85`):** Cả 3 baseline TF-IDF+LR trên `val` chỉ đạt `~0,6687–0,7198` do đánh giá theo `asin` chưa từng gặp (`unseen product`) khiến Tầng 2 nhận diện lớp `Thật` rất yếu (`F1_Thật = 0,29–0,49`). Ngưỡng `>= 0,80` đảm bảo hệ 2 tầng cân bằng cả 3 lớp (`Thật / Giả / AI`) vượt rõ rệt baseline tuyến tính (`>= +0,08` kèm `CI95` ghép cặp `> 0`), còn `>= 0,85` giữ làm mục tiêu SOTA + tối ưu ngưỡng `tau`.
-  - **`KPI-02` (`Recall_Giả >= 0,80`):** Giữ khả năng phát hiện tối thiểu `80%` review giả mạo để bảo vệ người mua khỏi thao túng đánh giá. Không đặt `>= 0,90` vì ở baseline (`Text+Meta 0,9117`), Recall cao chỉ đạt được nhờ đánh dấu tràn lan khiến `FPR tố oan` vọt lên `72,17%`.
-  - **`KPI-03` (`alpha = 0,15` — trần FPR tố oan `Thật -> Giả/AI <= 15%`):** Tố oan người mua thật (`43,9%–80,1%` ở baseline) sẽ làm kiểm duyệt viên quá tải xử lý khiếu nại và phá vỡ niềm tin người dùng. Chọn `alpha = 0,15` làm **ràng buộc cứng** khi tối ưu ngưỡng $(\tau_1, \tau_2)$ ở Task 35 (ưu tiên chuyển vùng xám sang hàng đợi kiểm duyệt theo `KPI.csv` Task 27 thay vì gắn cờ sai).
-  - **`KPI-04` (`F1_AI >= 0,95` & `FPR_T1 <= 0,01`):** Gán nhầm review người thật thành nội dung AI tạo sinh (`Nguoi -> AI`) có chi phí uy tín cao, nên Tầng 1 bắt buộc giữ `FPR <= 1%` (baseline `0,93%` đã đạt chuẩn này với `Precision_AI = 0,9638`), đồng thời nâng `Recall_AI` (`0,8462` -> `>= 0,93+`) bằng Transformer (Task 24–25) để kéo `F1_AI` từ `0,9012` lên `>= 0,95`, hạn chế lỗi lan sang Tầng 2.
+- **Diễn giải nghiệp vụ kiểm duyệt cho từng KPI & trần `alpha = 0,10` (`v1`):**
+  - **`KPI-01` (`Macro-F1 >= 0,85`, sàn `>= 0,82`):** Khi nâng Tầng 1 lên `LightGBM` / Transformer (`F1_AI >= 0,95+`) để chặn bớt AI lọt xuống Tầng 2, `F1_Thật` bật lên từ `0,5458`, giúp `Macro-F1` 3 lớp vượt rõ rệt baseline `0,7401` (`>= +0,08` đến `+0,11`, `CI95 > 0`).
+  - **`KPI-02` (`Recall_Giả >= 0,85`):** Trên `v1_opspam` (cân bằng `160 Giả / 159 Thật`), baseline đã đạt `0,8563`; đặt sàn `>= 0,85` đảm bảo không được đánh đổi việc hạ `FPR tố oan` bằng cách bỏ sót review giả mạo quá `15%`. *(Trên `v1_deception` vẫn báo cáo `Recall_Giả` và `Macro-F1` cùng phương pháp để minh bạch khả năng chéo lĩnh vực, không gắn đạt/trượt.)*
+  - **`KPI-03` (`alpha = 0,10` — trần `FPR tố oan <= 10%` trên `OpSpam`):** Baseline `v1` đang tố oan `15,72%` (`25/159` — đã xấp xỉ mức `0,15` của `v0`). Giữ `0,15` sẽ không tạo áp lực cải thiện Tầng 2, nên chốt cứng **`alpha = 0,10`** khi quét $(\tau_1, \tau_2)$ (Task 35) và ưu tiên đưa vùng xám vào **hàng đợi kiểm duyệt** (`KPI.csv` Task 27).
+  - **`KPI-04` (`F1_AI >= 0,95` trên S2 & `FPR <= 0,01` trên review Người ngoài S2):** Tầng 1 không được train trên S1 nhưng vẫn bắt buộc giữ tỷ lệ tố oan `<= 1,00%` trên `OpSpam S1` (`0,31%` hiện tại) và báo cáo cảnh báo tương tự trên `v1_deception` (`0,35%` hiện tại), đồng thời đẩy `F1_AI >= 0,95` để giảm tràn AI xuống Tầng 2.
 
 ---
 
