@@ -1,0 +1,10 @@
+phat_hien,hanh_dong,ly_do
+"Cột thiếu hoàn toàn theo nguồn: rating, category_raw, polarity, ott_fold, y_t2, cluster_dup_id (hình 9); domain/entity/polarity đoán nguồn AUC 1,00",Chỉ đưa `text` vào mô hình qua `src.data.columns.model_input()`; mọi cột khác vai trò nhan/cam/ky_thuat/phan_tich,Cột metadata chỉ mã hoá nguồn S1/S2 → Tầng 1 học nguồn thay vì AI/Người
+Khoảng trắng đôi và xuống dòng chỉ có ở S2 (s_leak task 10),Chuẩn hoá khoảng trắng bắt buộc trong `preprocess()` (task 26),"Dấu vết thu thập, lộ nguồn (quyết định PR #38)"
+"Dấu câu cuối: đoán y_t1 AUC 0,77 (s_leak task 10)",Tầng 1 báo thêm bản bỏ dấu câu cuối (ablation),"GPT-2 bị cắt giữa câu, không tổng quát cho LLM hiện đại"
+"S1 (khách sạn) và S2 (sản phẩm) khác độ dài: median Thật 130, AI 35, OR 43 từ (hình 3); đoán nguồn bằng độ dài AUC 0,83",Tầng 1 chỉ train trên S2; tập 3 lớp báo kèm cảnh báo lệch lĩnh vực,Lối tắt lĩnh vực làm số 3 lớp đẹp giả
+"Review Giả nhắc tên riêng nhiều hơn (top log-odds phía Giả có chicago, hilton; nhắc tên khách sạn Giả 69% vs Thật 44%) (hình 4, 6)",Giữ nguyên trong văn bản (là tín hiệu thật của review dàn dựng); chia theo khách sạn để test là khách sạn chưa thấy (task 11),Không để mô hình nhớ tên khách sạn của train
+"Tín hiệu Ott 2011 lặp lại: Giả nhiều ngôi 1 số ít, ít từ không gian và chữ số (hình 5, p < 0,001)",Đưa vào danh sách ứng viên đặc trưng làm giàu (LIWC-lite); fit trong fold,"Có cơ sở lý thuyết, đã kiểm trên train"
+"Không có cặp gần trùng trong S1 train (cosine max 0,84); láng giềng gần nhất cùng lớp 70% (hình 8)",Không cần khử trùng thêm; baseline k-NN TF-IDF làm mốc dưới,Khử trùng task 10 đã đủ
+10% review S1 dài hơn 256 từ (hình 3),Không cắt tay; chọn max_length theo tỷ lệ này (256 hoặc 512),Quyết định cắt thuộc mô hình
+Mỗi ô khách sạn × cực tính × nhãn cân bằng (task 11),Không cần class weight ở Tầng 2; bootstrap phân tầng theo khách sạn × nhãn × cực tính,OpSpam dàn dựng 50/50
