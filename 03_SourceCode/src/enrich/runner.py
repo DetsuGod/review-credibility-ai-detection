@@ -68,7 +68,7 @@ def run_contexts(
     tang: str = "T2",
     buoc: str = "B5 - Lam giau",
     nguoi: str = "Kiet",
-    phien_ban_du_lieu: str = "split_t11",
+    phien_ban_du_lieu: str = "v1-opspam",
     hash_du_lieu: str = "",
     notebook: str = "",
     duong_dan_artifact: str = "",
@@ -100,6 +100,7 @@ def run_contexts(
     pos_label = base.get("pos_label", "AI" if tang == "T1" else "Gia")
     neg_label = base.get("neg_label", "Nguoi" if tang == "T1" else "That")
     group_col = base.get("group_col", "group_id")
+    strata_col = base.get("strata_col")
 
     seed_list = list(_default_stability_seeds() if seeds is None else seeds)
     if not seed_list:
@@ -152,7 +153,12 @@ def run_contexts(
                     "p": p_val,
                 }
             )
-            if group_col in val_df.columns:
+            if strata_col is not None:
+                s_cols = [strata_col] if isinstance(strata_col, str) else list(strata_col)
+                for sc in s_cols:
+                    if sc in val_df.columns:
+                        pred_df[sc] = val_df[sc].to_numpy()
+            elif group_col in val_df.columns:
                 pred_df["group_id"] = val_df[group_col].to_numpy()
 
             val_preds_by_ctx_seed[(ctx_name, int(s))] = pred_df
@@ -214,6 +220,7 @@ def run_contexts(
                 cand_pred_df,
                 ref_pred_df,
                 pos_label=pos_label,
+                strata_col=strata_col,
                 n_boot=n_boot,
                 seed=317,
             )
