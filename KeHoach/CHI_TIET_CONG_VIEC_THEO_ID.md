@@ -3,6 +3,7 @@
 > Tài liệu nội bộ. Quy tắc chung đầy đủ ở `README.md`. ID khớp 1–1 với sheet **Công việc theo tuần** trong `08_QuanLyNhom/PhanCong/PhanCong_DS317_Nhom4.xlsx` và với plan `KE_HOACH_DO_AN_DS317.md`. Khi đổi task, sửa plan + bảng phân công rồi sinh lại file này; không sửa tay riêng file này.
 
 > **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Ngày 05/12/2026 Lên đề xuất thay S1 (Hollenbeck/He et al.) bằng hai benchmark Tầng 2 **đo riêng như Mohawesh et al. (2021, 2024)**: **S1a = OpSpam v1.4** (Ott et al. 2011, 2013; 1.600 review khách sạn) là benchmark chính, có ngay; **S1b = Deception** (Li et al. 2014; 3.032 review khách sạn, nhà hàng, bác sĩ) thêm khi tác giả gửi. Nhãn của cả hai là nhãn vàng ở mức từng review. S2 (Salminen 2022) và Tầng 1 giữ nguyên.
+> - **Đã chốt 05/12/2026** (Lên, theo ủy quyền của Kiệt): 4 vấn đề thiết kế và các quyết định thêm ở `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md` mục 1 "Quyết định" — Tầng 1 chỉ train S2 và bắt buộc chuẩn hoá khoảng trắng; bỏ bản "văn bản + metadata"; chia phương án B (test = fold Ott 3, val = fold Ott 1); giữ split S2; bootstrap theo dòng phân tầng khách sạn × nhãn × cực tính. Quyết định ở đó ưu tiên hơn các khối "chờ Kiệt duyệt" bên dưới nếu lệch nhau.
 > - Deception chứa trọn 1.600 dòng OpSpam, nên hai bộ **không bao giờ gộp để học**, và **không train trên bộ này rồi chấm trên bộ kia** (trừ thí nghiệm chéo lĩnh vực ở task 32, chỉ chấm trên phần nhà hàng và bác sĩ).
 > - Các khối có nhãn trên trong file này **thay thế** phần tương ứng của task. Phần gốc giữ lại để đối chiếu.
 > - Kế hoạch tổng: `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`. Quy định: `CONTRIBUTION.md`, mục "Quy tắc đổi bộ dữ liệu".
@@ -272,12 +273,12 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 > **[Đổi dữ liệu T2 — chờ Kiệt duyệt]** Thay bước 1–4:
 > 1. **Phần S1**: nhóm theo `entity` (20 khách sạn), phân tầng theo `y_t2` × `polarity`. Mỗi khách sạn có đúng 20 review mỗi ô nên mọi cách chia theo khách sạn đều cân bằng nhãn (PSI nhãn = 0, trừ 4 dòng đã khử trùng).
->    - Phương án A (đúng plan): 70/15/15 = 14/3/3 khách sạn, khoảng 1.120/240/240 dòng.
->    - Phương án B: 60/20/20 = 12/4/4 khách sạn, val và test mỗi tập đúng 1 fold Ott (320 dòng), so được trực tiếp với cách chia của Ott. **Kiệt chốt A hay B.**
-> 2. **Phần S2**: giữ nguyên `split` và `fold` hiện có theo `review_id` (lấy từ `04_Data/processed/` bản cũ) để không phải làm lại các task Tầng 1 chỉ dùng S2. Nếu Kiệt muốn chia lại cả S2 thì ghi rõ trong nhật ký thay đổi.
-> 3. **Fold OOF trong train (S1)**: 5 fold theo khách sạn; giữ cột `ott_fold` để đối chiếu.
+>    - ~~Phương án A (đúng plan): 70/15/15 = 14/3/3 khách sạn, khoảng 1.116/240/240 dòng.~~
+>    - **Đã chốt phương án B** (05/12/2026): 60/20/20 = 12/4/4 khách sạn, val và test mỗi tập đúng 1 fold Ott. Quy tắc tất định `np.random.default_rng(317).permutation([1, 2, 3, 4, 5])` = `[3, 1, 2, 5, 4]` → **test = fold Ott 3** (conrad, fairmont, hyatt, omni), **val = fold Ott 1** (hilton, james, monaco, sofitel), train = fold 2, 4, 5 (khoảng 956/320/320 dòng). Ghi quy tắc và kết quả vào `data.yaml`; lệch 70/15/15 ghi vào nhật ký thay đổi.
+> 2. **Phần S2**: giữ nguyên `split` và `fold` hiện có theo `review_id`: `split` lấy từ `row_hashes.csv.gz`, `fold` từ `train.parquet` cũ, **không mở `test.parquet`**. Thêm pytest: không `group_id` S2 nào của v1 nằm ở hai split v0. Giữ S2 không tránh được việc train lại Tầng 1 (val cũ có dòng S1 cũ), chỉ giúp phần S2 so được với số cũ.
+> 3. **Fold OOF trong train (S1)**: 12 khách sạn sắp theo tên, xáo bằng seed 317, chia 5 fold gồm 3/3/2/2/2 khách sạn; giữ cột `ott_fold` để đối chiếu. Bảng đối chiếu bài báo: 4-fold "bỏ ra một fold Ott" trên train + val, thêm một lượt fit train + val rồi chấm fold test.
 > 3a. **Deception (khi có)**: split riêng, cùng seed 317. Phần khách sạn nhóm theo khách sạn và **dùng đúng phân bổ khách sạn của split OpSpam** (khách sạn ở test OpSpam thì cũng ở test Deception), nên 1.600 dòng trùng nằm cùng tập ở cả hai bộ. Phần nhà hàng, bác sĩ nhóm theo thực thể nếu có tên, nếu không thì theo cụm gần trùng; phân tầng theo `y_t2` × `domain` × `writer_type`. Split Deception khoá hash riêng trong `HASHES.json` và không làm đổi split OpSpam.
-> 4. **Kiểm tra**: 0 khách sạn nằm ở 2 tập; 0 văn bản trùng giữa các tập; PSI độ dài < 0,1.
+> 4. **Kiểm tra theo từng nguồn**: S2 giữ `stratum_share_tol: 0.02`; S1: đúng số khách sạn mỗi tập, 0 khách sạn nằm ở 2 tập, các ô nhãn × cực tính bằng nhau; 0 văn bản trùng giữa các tập; `psi_max` tính riêng từng nguồn — PSI độ dài S1 vượt 0,1 thì chỉ báo cáo, không rút lại.
 > 5. **Khoá hash**: `HASHES.json` cũ chuyển thành `HASHES__v0-s1-hollenbeck.json`; file split cũ đổi tên theo quy tắc mục 13, **không mở** `test.parquet` cũ hay mới.
 > - **Xong khi:** split mới có hash; `load_split` đọc được; `pytest` xanh. Từ đây không đổi bộ dữ liệu nữa. Thêm Deception theo bước 3a không tính là đổi, vì không chạm split OpSpam và S2; hạn chót nhận Deception là trước khi bắt đầu task 32, 33.
 
