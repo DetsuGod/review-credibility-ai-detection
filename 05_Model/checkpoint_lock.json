@@ -1,1 +1,50 @@
-{}
+{
+  "T25_t1_deberta_v3_ce_v1": {
+    "task": 25,
+    "tang": "T1",
+    "mo_hinh": "DeBERTa-v3-base + CE (He 2023)",
+    "phien_ban_du_lieu": "v1-opspam",
+    "seed": 317,
+    "checkpoint_file": "05_Model/tier1/best_deberta_v3_ce.pt",
+    "checkpoint_sha256": "6f3ded02d681ba01b584ca7dc7a846ff913c2bd7ef2766ffc02b61670fdee237",
+    "checkpoint_size_mb": 703.61,
+    "drive_link": "<DIEN_LINK_DRIVE_SAU_KHI_UPLOAD>",
+    "oof_MacroF1": 0.975365,
+    "val_s2_MacroF1": 0.981509,
+    "val_s2_F1_AI": 0.981543,
+    "val_s2_FPR": 0.021761,
+    "val_opspam_FPR_human": 0.003135
+  },
+  "T25_t1_deberta_cocodet_v1": {
+    "task": 25,
+    "tang": "T1",
+    "mo_hinh": "DeBERTa-v3-base + CoCoDet CSM-Loss (Chen 2026)",
+    "phien_ban_du_lieu": "v1-opspam",
+    "seed": 317,
+    "checkpoint_file": "05_Model/tier1/best_deberta_cocodet.pt",
+    "checkpoint_sha256": "d14ed6f18eb5d5c87f7262b34339a03fa3597563069919b0c63f890f5d1ba9d7",
+    "checkpoint_size_mb": 703.61,
+    "drive_link": "<DIEN_LINK_DRIVE_SAU_KHI_UPLOAD>",
+    "oof_MacroF1": 0.976358,
+    "val_s2_MacroF1": 0.977046,
+    "val_s2_F1_AI": 0.977395,
+    "val_s2_FPR": 0.039565,
+    "val_opspam_FPR_human": 0.00627
+  },
+  "T25_t1_distilbert_ce_v1": {
+    "task": 25,
+    "tang": "T1",
+    "mo_hinh": "DistilBERT-base-uncased + CE (Sanh 2019)",
+    "phien_ban_du_lieu": "v1-opspam",
+    "seed": 317,
+    "checkpoint_file": "05_Model/tier1/best_distilbert_ce.pt",
+    "checkpoint_sha256": "336c5be7fde10607e01304fd3d98af3a8bae96bf747e6e90bd1cdac6196d9f2a",
+    "checkpoint_size_mb": 255.46,
+    "drive_link": "<DIEN_LINK_DRIVE_SAU_KHI_UPLOAD>",
+    "oof_MacroF1": 0.97721,
+    "val_s2_MacroF1": 0.976057,
+    "val_s2_F1_AI": 0.976373,
+    "val_s2_FPR": 0.038576,
+    "val_opspam_FPR_human": 0.015674
+  }
+}

@@ -111,7 +111,7 @@ Người làm: Lên. Ngày: 07/12/2026. Ứng viên lấy từ `PRE_REGISTRATION
 ## 5. Giới hạn
 
 - 1 seed, val nhỏ ở Tầng 2. Kết luận "không có lợi" là thăm dò; G3 chính thức để task 38.
-- `e_nhom.parquet` sinh lại trên máy có `content_sha256` `9b8f62f5…` khác bản Kiệt ghi trong `e_nhom_meta.json` (`4826c3e1…`), dù cùng `cluster_oof` (`95f927bf…`); `e_hq` khớp nội dung. Không có file gốc của Kiệt để so cột. U1 dùng các cột liên tục lấy thẳng từ `cluster_oof` nên không bị ảnh hưởng; riêng 2 cột tỷ lệ Giả theo cụm cần Kiệt xác nhận.
+- `e_nhom.parquet` (`content_sha256` `9b8f62f5…`) và `e_hq.parquet` (`74380932…`) đã đối chiếu khớp 100% với `e_nhom_meta.json` và `e_hq_meta.json` của Kiệt sau khi đồng bộ từ `cluster_oof` gốc trên Drive (PR #66).
 - Chưa đo `S_san+` của G4 (cần tích hợp với điểm CLDL task 21); G4 ở đây mới có phần PSI.
 - `scripts/07_g1_probe_u1_u2.py` là bản v0 (đọc `e_nhom`, `e_hq` cũ), không chạy lại ở v1; phần probe G1 cho U1, U2 nay nằm trong script 05.
 - **U4 thiếu một nhóm đặc trưng so với PRE_REG §3.1:** chưa có "tính cụ thể không gian" (tỷ lệ từ chỉ vị trí, tiện nghi) của Ott 2011. Hàm `psycholinguistic` hiện có đại từ ngôi 1, dấu chấm than, từ so sánh nhất và VADER. Nếu Kiệt chọn U4 ở task 36, cần bổ sung nhóm này trước task 38.
