@@ -1,0 +1,308 @@
+{
+  "fig01": {
+    "hinh": "eda_d01_counts.png",
+    "tang": {
+      "train": {
+        "doctor|Gia": 214,
+        "doctor|That": 120,
+        "hotel|Gia": 648,
+        "hotel|That": 479,
+        "restaurant|Gia": 120,
+        "restaurant|That": 120
+      },
+      "val": {
+        "doctor|Gia": 71,
+        "doctor|That": 40,
+        "hotel|Gia": 216,
+        "hotel|That": 159,
+        "restaurant|Gia": 40,
+        "restaurant|That": 40
+      },
+      "test": {
+        "doctor|Gia": 71,
+        "doctor|That": 40,
+        "hotel|Gia": 216,
+        "hotel|That": 158,
+        "restaurant|Gia": 40,
+        "restaurant|That": 40
+      }
+    }
+  },
+  "fig02": {
+    "hinh": "eda_d02_length.png",
+    "theo_o": {
+      "hotel|That": {
+        "median": 130.0,
+        "p25": 89.0,
+        "p75": 182.0,
+        "p95": 315.69999999999976,
+        "max": 749,
+        "mean": 151.6
+      },
+      "hotel|Gia": {
+        "median": 112.0,
+        "p25": 72.0,
+        "p75": 167.0,
+        "p95": 274.29999999999995,
+        "max": 555,
+        "mean": 129.09
+      },
+      "restaurant|That": {
+        "median": 108.5,
+        "p25": 77.25,
+        "p75": 176.25,
+        "p95": 281.1,
+        "max": 474,
+        "mean": 130.98
+      },
+      "restaurant|Gia": {
+        "median": 120.0,
+        "p25": 79.25,
+        "p75": 152.25,
+        "p95": 235.19999999999993,
+        "max": 580,
+        "mean": 127.75
+      },
+      "doctor|That": {
+        "median": 76.5,
+        "p25": 63.0,
+        "p75": 102.25,
+        "p95": 157.25,
+        "max": 182,
+        "mean": 86.41
+      },
+      "doctor|Gia": {
+        "median": 96.0,
+        "p25": 69.25,
+        "p75": 133.75,
+        "p95": 200.7,
+        "max": 372,
+        "mean": 107.89
+      }
+    },
+    "p_mannwhitney_gia_vs_that": {
+      "hotel": 1.908606697290864e-06,
+      "restaurant": 0.9074744279515111,
+      "doctor": 0.00010962511662598684
+    }
+  },
+  "fig03": {
+    "hinh": "eda_d03_signals.png",
+    "tin_hieu": {
+      "hotel": {
+        "Ngôi 1 số ít": {
+          "Gia": 1.617,
+          "That": 0.922,
+          "p_mannwhitney": 7.633224543025482e-14
+        },
+        "Từ không gian": {
+          "Gia": 2.269,
+          "That": 3.75,
+          "p_mannwhitney": 3.3186242519005984e-29
+        },
+        "Ngữ cảnh ngoài lề": {
+          "Gia": 0.893,
+          "That": 0.617,
+          "p_mannwhitney": 0.03455890553141651
+        },
+        "Từ cảm thán/tột bậc": {
+          "Gia": 1.052,
+          "That": 0.727,
+          "p_mannwhitney": 0.0009473197354851983
+        },
+        "Chữ số": {
+          "Gia": 0.755,
+          "That": 2.386,
+          "p_mannwhitney": 7.653929312058438e-36
+        }
+      },
+      "restaurant": {
+        "Ngôi 1 số ít": {
+          "Gia": 1.656,
+          "That": 0.75,
+          "p_mannwhitney": 7.895618944365927e-10
+        },
+        "Từ không gian": {
+          "Gia": 0.521,
+          "That": 1.108,
+          "p_mannwhitney": 0.00024728857962837597
+        },
+        "Ngữ cảnh ngoài lề": {
+          "Gia": 0.889,
+          "That": 0.669,
+          "p_mannwhitney": 0.04008893155212596
+        },
+        "Từ cảm thán/tột bậc": {
+          "Gia": 1.137,
+          "That": 0.832,
+          "p_mannwhitney": 0.06053338669545982
+        },
+        "Chữ số": {
+          "Gia": 0.726,
+          "That": 1.833,
+          "p_mannwhitney": 2.1317642377337073e-05
+        }
+      },
+      "doctor": {
+        "Ngôi 1 số ít": {
+          "Gia": 3.61,
+          "That": 2.613,
+          "p_mannwhitney": 5.591907291518069e-05
+        },
+        "Từ không gian": {
+          "Gia": 0.32,
+          "That": 0.204,
+          "p_mannwhitney": 0.03775160337167551
+        },
+        "Ngữ cảnh ngoài lề": {
+          "Gia": 0.738,
+          "That": 0.728,
+          "p_mannwhitney": 0.958640468934722
+        },
+        "Từ cảm thán/tột bậc": {
+          "Gia": 0.734,
+          "That": 1.171,
+          "p_mannwhitney": 0.01220488623692326
+        },
+        "Chữ số": {
+          "Gia": 0.398,
+          "That": 1.161,
+          "p_mannwhitney": 1.7531874559136548e-05
+        }
+      }
+    }
+  },
+  "fig04": {
+    "hinh": "eda_d04_log_odds.png",
+    "hotel": {
+      "top_gia": [
+        "my",
+        "chicago",
+        "to",
+        "luxury",
+        "wanted",
+        "staying",
+        "their",
+        "seemed",
+        "hotel",
+        "service"
+      ],
+      "top_that": [
+        "floor",
+        "is",
+        "location",
+        "michigan",
+        "small",
+        "on",
+        "great",
+        "no",
+        "walk",
+        "street"
+      ]
+    },
+    "restaurant": {
+      "top_gia": [
+        "my",
+        "definitely",
+        "restaurant",
+        "me",
+        "cooked",
+        "decided",
+        "love",
+        "atmosphere",
+        "will",
+        "grill"
+      ],
+      "top_that": [
+        "we",
+        "bar",
+        "tasty",
+        "there",
+        "view",
+        "get",
+        "so",
+        "plates",
+        "on",
+        "big"
+      ]
+    },
+    "doctor": {
+      "top_gia": [
+        "was",
+        "the",
+        "me",
+        "practice",
+        "staff",
+        "office",
+        "my",
+        "appointment",
+        "they",
+        "friendly"
+      ],
+      "top_that": [
+        "she",
+        "you",
+        "her",
+        "is",
+        "him",
+        "has",
+        "he",
+        "caring",
+        "another",
+        "always"
+      ]
+    }
+  },
+  "fig05": {
+    "hinh": "eda_d05_writers.png",
+    "theo_nguoi_viet": {
+      "customer": {
+        "so_dong": 479,
+        "Ngôi 1 số ít": 0.922,
+        "Từ không gian": 3.75,
+        "Ngữ cảnh ngoài lề": 0.617,
+        "Từ cảm thán/tột bậc": 0.727,
+        "Chữ số": 2.386,
+        "Số từ / 10": 15.16
+      },
+      "turker": {
+        "so_dong": 480,
+        "Ngôi 1 số ít": 1.684,
+        "Từ không gian": 2.36,
+        "Ngữ cảnh ngoài lề": 0.969,
+        "Từ cảm thán/tột bậc": 1.009,
+        "Chữ số": 0.754,
+        "Số từ / 10": 14.646
+      },
+      "employee": {
+        "so_dong": 168,
+        "Ngôi 1 số ít": 1.426,
+        "Từ không gian": 2.01,
+        "Ngữ cảnh ngoài lề": 0.678,
+        "Từ cảm thán/tột bậc": 1.174,
+        "Chữ số": 0.76,
+        "Số từ / 10": 7.946
+      }
+    }
+  },
+  "fig06": {
+    "hinh": "eda_d06_sentiment.png",
+    "median": {
+      "hotel|pos|That": 0.973,
+      "hotel|pos|Gia": 0.971,
+      "hotel|neg|That": 0.213,
+      "hotel|neg|Gia": -0.097,
+      "restaurant|pos|That": 0.967,
+      "restaurant|pos|Gia": 0.984,
+      "doctor|pos|That": 0.941,
+      "doctor|pos|Gia": 0.952
+    }
+  },
+  "fig07": {
+    "hinh": "eda_d07_similarity.png",
+    "max_toan_bo": 0.839,
+    "so_cap_tren_0_9": 0,
+    "ty_le_lang_gieng_cung_lop": 0.7255,
+    "ty_le_lang_gieng_cung_linh_vuc": 0.973
+  }
+}

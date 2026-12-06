@@ -1,0 +1,59 @@
+{
+  "data_version": "v1-opspam",
+  "raw_sha256": {
+    "S1a_zip": "e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa",
+    "S2": "ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a"
+  },
+  "b2_tho": {
+    "S1": 1600,
+    "S2": 40432
+  },
+  "b3_khong_hop_le": 0,
+  "b3_ly_do": {},
+  "b4_trung_chinh_xac": {
+    "trung_chinh_xac_nhom_mau_thuan": 0,
+    "trung_chinh_xac_dong_mau_thuan": 0,
+    "trung_chinh_xac_dong_trung_bi_bo": 31
+  },
+  "b4_trung_chinh_xac_theo_nguon": {
+    "S1": 4,
+    "S2": 27
+  },
+  "b4_gan_trung": {
+    "gan_trung_nhom_mau_thuan": 0,
+    "gan_trung_dong_mau_thuan": 0,
+    "gan_trung_dong_trung_bi_bo": 33,
+    "gan_trung_so_cap": 36,
+    "gan_trung_cap_giua_2_nguon": 0
+  },
+  "b4_gan_trung_theo_nguon": {
+    "S2": 33
+  },
+  "b6_gom_nhom": {
+    "s2_cum_tien_to_co_ca_CG_OR": 386,
+    "s2_dong_trong_cum_tien_to": 1161,
+    "s2_cum_lon_nhat": 28,
+    "s1_so_khach_san": 20
+  },
+  "ket_qua_so_dong": 41968,
+  "ket_qua_theo_nguon": {
+    "S1": 1596,
+    "S2": 40372
+  },
+  "ket_qua_theo_y_3lop": {
+    "(trong: S2-OR)": 20215,
+    "AI_Generated": 20157,
+    "Human_Authentic": 796,
+    "Human_Fake": 800
+  },
+  "ket_qua_S1_cuc_tinh_x_nhan": {
+    "neg|Gia": 400,
+    "neg|That": 396,
+    "pos|Gia": 400,
+    "pos|That": 400
+  },
+  "output": {
+    "file": "04_Data/interim/dataset_t10_opspam.parquet",
+    "sha256": "9c2a55dd3d4949e85c6a1a464d2d200bbcf5687a66df41684d99ee518e6ab4ea"
+  }
+}

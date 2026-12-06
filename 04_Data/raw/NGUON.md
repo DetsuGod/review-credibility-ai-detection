@@ -4,7 +4,67 @@ Người tải: Lên. Ngày tải: 03/12/2026. File thô **không commit** (`.gi
 
 > **Thay đổi so với Thuyết minh:** S1 cũ (Kaggle `lievgarcia/amazon-reviews`, `amazon_reviews.txt`) bị **thay** vì không có giấy phép (Kaggle ghi `unknown`, không tìm thấy nguồn nào khác khai báo) và không rõ nguồn gốc nhãn. S1 mới là bộ của He, Hollenbeck, Proserpio et al. (MIT). Xem mục "S1 cũ" cuối file và `08_QuanLyNhom/nhat_ky_thay_doi.md`. Cần Kiệt và cô chấp thuận.
 
-## S1 — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
+> **[Đổi dữ liệu T2 — chờ Kiệt duyệt] 05/12/2026:** benchmark Tầng 2 đổi từ S1 Hollenbeck sang **S1a = OpSpam v1.4** (benchmark chính), thêm **S1b = Deception** (Li et al. 2014) khi tác giả gửi; hai bộ đo riêng, không gộp để huấn luyện. Mục S1 Hollenbeck bên dưới giữ lại làm hồ sơ (`data_version = v0_s1_hollenbeck`), file thô chưa xoá; dọn hay chuyển thư mục do Kiệt quyết (task 3). Xem `08_QuanLyNhom/KE_HOACH_DOI_DU_LIEU_T2.md`.
+
+## S1a — OpSpam v1.4 (Ott et al. 2011, 2013)
+
+| Mục | Nội dung |
+|---|---|
+| Tên | Deceptive Opinion Spam Corpus v1.4 |
+| Link | Trang tác giả `myleott.com/op-spam.html` đã 404; tải `op_spam_v1.4.zip` từ bản lưu Internet Archive của trang đó (Lên, 05/12/2026). Lưu tại `04_Data/raw/ott_opspam_v1.4/` (zip + thư mục giải nén) |
+| Giấy phép | **CC BY-NC-SA 3.0** (file `LICENSE` trong zip) — dùng phi thương mại, phải trích dẫn, bản phái sinh cùng giấy phép |
+| Đối chiếu | Bản Kaggle `deceptive-opinion.csv` khớp 1.600/1.600 dòng sau chuẩn hoá chữ–số; chỉ dùng đối chiếu, không làm nguồn chính |
+| Quy mô (đếm bằng code) | 1.600 review (mỗi file `.txt` một review) = 2 cực tính × 2 nhãn × 400; 20 khách sạn Chicago, mỗi khách sạn đúng 20 review ở mỗi ô cực tính × nhãn; 5 fold của Ott, mỗi fold đúng 4 khách sạn trọn vẹn |
+| Trùng lặp | 4 văn bản trùng chính xác, đều ở ô tiêu cực–thật, cùng khách sạn (monaco 17/20, affinia 14/19, omni 10/13, omni 5/9) → còn 1.596 dòng sau khi bỏ (task 10 làm) |
+| Độ dài (từ, trung vị) | tiêu cực: Giả 160, Thật 157; tích cực: Giả 103, Thật 107,5 — độ dài lệch theo cực tính, gần như không lệch theo nhãn |
+| Trích dẫn | Ott, M., Choi, Y., Cardie, C., & Hancock, J. T. (2011). Finding deceptive opinion spam by any stretch of the imagination. *ACL-HLT*, 309–319. — Ott, M., Cardie, C., & Hancock, J. T. (2013). Negative deceptive opinion spam. *NAACL-HLT*, 497–501. |
+
+### Nguồn gốc nhãn
+
+- **Giả (deceptive):** review do người trên Amazon Mechanical Turk viết theo yêu cầu, đóng vai nhân viên marketing của khách sạn (tích cực) hoặc đối thủ (tiêu cực).
+- **Thật (truthful):** tích cực = review 5 sao trên TripAdvisor (Ott 2011); tiêu cực = review 1–2 sao từ Expedia, Hotels.com, Orbitz, Priceline, TripAdvisor, Yelp (Ott 2013).
+- Nhãn gán theo cách thu thập, ở **mức từng review**, đúng bài toán Thật/Giả; không có cột metadata nào suy ra nhãn (chỉ có văn bản, khách sạn, cực tính, fold) nên không có rủi ro rò nhãn kiểu VP của S1 cũ.
+- **Giới hạn:** dữ liệu dàn dựng (Giả viết theo đơn đặt hàng, không phải review giả ngoài thực tế); chỉ khách sạn Chicago; tỷ lệ 50/50 khác thực tế; lệch lĩnh vực với S2 (sản phẩm Amazon) nên đánh giá 3 lớp có nguy cơ lối tắt theo lĩnh vực.
+
+## S1b — Deception (Li et al. 2014)
+
+| Mục | Nội dung |
+|---|---|
+| Tên | Deception dataset (Li, Ott, Cardie, Hovy 2014), gồm khách sạn, nhà hàng, bác sĩ |
+| Nguồn | Deception Archive, trang `https://deception-archive.net/datasets/li-2014`, nút "Download standardized CSV (2,836 rows)" (Lên tải, 06/12/2026). Tên gốc `lol-bulk-li-2014.csv`, đổi tên thành `04_Data/raw/li2014_deception/li2014_deception.csv`. Archive là kho chuẩn hoá các bộ dữ liệu lừa dối từ một tổng quan hệ thống, giữ nguyên văn bản và nhãn gốc, thêm metadata chung (các cột hằng số) |
+| SHA-256 | `92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960` |
+| Giấy phép | Archive ghi "publicly available", không nêu giấy phép riêng (bài gốc ghi cấp theo yêu cầu tác giả); phần OpSpam bên trong theo CC BY-NC-SA 3.0. Chỉ dùng học thuật, phải trích dẫn |
+| Cột | `dataset_id, participant_id, text, original_label, standardized_label` + 9 cột mô tả hằng số cho cả bộ (ngôn ngữ, thiết kế, loại lừa dối…). **Không có cột lĩnh vực, không có cột nguồn người viết** |
+| Quy mô (đếm bằng code) | 2.836 review: Giả 1.636, Thật 1.200 |
+| Phần trùng OpSpam | Khớp đủ **1.600/1.600** review OpSpam v1.4 (so sau chuẩn hoá chữ–số), gồm cả hai cực tính, 400 mỗi ô. Còn 1.236 review không thuộc OpSpam: khách sạn do nhân viên viết, nhà hàng, bác sĩ |
+| Đối chiếu bài gốc | Li 2014: khách sạn 800 turker + 280 nhân viên + 800 khách; nhà hàng 200 + 120 + 200; bác sĩ 200 + 32 + 200 → 1.632 Giả, 1.200 Thật (2.832). File có thêm 4 Giả. Bài Mohawesh ghi 3.032, Bảng 2 cộng ra 3.118: không khớp cả bài gốc |
+| Trùng lặp | 4 văn bản trùng, chính là 4 dòng trùng của OpSpam |
+| Độ dài (từ, trung vị) | Giả 108, Thật 116,5 |
+| Trích dẫn | Li, J., Ott, M., Cardie, C., & Hovy, E. (2014). Towards a general rule for identifying deceptive opinion spam. *ACL*, 1566–1576. |
+
+- Theo kế hoạch đổi dữ liệu: đo riêng, không gộp với OpSpam để học, không train trên bộ này rồi chấm trên OpSpam (1.600 dòng trùng). Thí nghiệm chéo lĩnh vực hợp lệ: train OpSpam, chấm trên 1.236 dòng không thuộc OpSpam.
+### Gán lại lĩnh vực, cực tính, người viết
+
+`participant_id` giữ đúng thứ tự gốc: các khối liền nhau, nhãn đổi đúng ở ranh giới khối. Gán theo khối, đối chiếu mô tả mục 3 và Table 2 của Li 2014; từ khoá và khớp OpSpam chỉ để xác nhận. Code: `src.data.raw.LI2014_BLOCKS`, `load_li2014`.
+
+| participant_id | Số dòng | Lĩnh vực | Cực tính | Nhãn | Người viết | Xác nhận |
+|---|---|---|---|---|---|---|
+| 1–140 | 140 | khách sạn | tích cực | Giả | nhân viên | Bài: 140 tích cực của khách sạn mình; từ tích cực/tiêu cực TB 1,48/0,15 |
+| 141–540 | 400 | khách sạn | tích cực | Giả | turker | Khớp OpSpam 400/400 |
+| 541–940 | 400 | khách sạn | tích cực | Thật | khách | Khớp OpSpam 400/400 |
+| 941–1080 | 140 | khách sạn | tiêu cực | Giả | nhân viên | Bài: 140 tiêu cực về đối thủ; từ tích cực/tiêu cực 0,29/0,62 |
+| 1081–1480 | 400 | khách sạn | tiêu cực | Giả | turker | Khớp OpSpam 400/400 |
+| 1481–1880 | 400 | khách sạn | tiêu cực | Thật | khách | Khớp OpSpam 400/400 |
+| 1881–2080 | 200 | bác sĩ | tích cực | Thật | khách | 96% có từ khoá y khoa |
+| 2081–2436 | 356 | bác sĩ | tích cực | Giả | turker hoặc nhân viên | 98% từ khoá y khoa |
+| 2437–2636 | 200 | nhà hàng | tích cực | Thật | khách | 91% từ khoá nhà hàng |
+| 2637–2836 | 200 | nhà hàng | tích cực | Giả | turker hoặc nhân viên | 94% từ khoá nhà hàng |
+
+- Không tách được turker/nhân viên ở hai khối Giả cuối: bài ghi bác sĩ 200 + 32 = 232 nhưng file có 356; nhà hàng 200 + 120 = 320 nhưng file có 200. Số 356 và 200 khớp Bảng 2 của Mohawesh, tức hai bài báo dùng đúng bản này.
+- 280 review nhân viên khách sạn **không thuộc 20 khách sạn Chicago** của OpSpam (có review về Miami, NYC; bài ghi 14 khách sạn) và không có tên khách sạn.
+- Bài Li ghi nhà hàng có 200 review Thật tiêu cực; file không có.
+
+## S1 (v0, không dùng cho Tầng 2 nữa) — Amazon fake reviews (He, Hollenbeck, Proserpio et al.)
 
 | Mục | Nội dung |
 |---|---|
@@ -65,6 +125,7 @@ Sau khử trùng (task 10, `06_Results/b3_eda/build_summary.json`): Giả **35.9
 |---|---|---|
 | `public_reviews_dataset_cleaned.csv` (S1) | 279.920.660 | `b8f332513a5573b54a545b3fce4a32f79eba8bac321799de46cde91b6f7d3b11` |
 | `hollenbeck_public_reviews_dataset_cleaned.csv.zip` (S1, file tải về) | 64.369.322 | `d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8` |
+| `ott_opspam_v1.4/op_spam_v1.4.zip` (S1a OpSpam) | 1.172.634 | `e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa` |
 | `fake reviews dataset.csv` (S2) | 15.324.616 | `ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a` (khớp SHA-256 OSF công bố) |
 
 ## Bản lưu trên Drive và đối chiếu tên
@@ -74,6 +135,8 @@ Thư mục Drive: `DoAnFinal/04_Data/raw/` — https://drive.google.com/drive/fo
 | Tên trên Drive | Tên trên máy (`04_Data/raw/`) | Bytes |
 |---|---|---|
 | `S1_hollenbeck_public_reviews_dataset_cleaned_Len_20261203_task02_v1.csv` | `public_reviews_dataset_cleaned.csv` | 279.920.660 |
+| `S1a_ott_opspam_v1.4_Len_20261205_task02_v1.zip` (tải lên 05/12/2026; https://drive.google.com/file/d/1fsi-1190bqXX06SRME8BaTXhZr4lMwrT/view) | `ott_opspam_v1.4/op_spam_v1.4.zip` (giải nén tại chỗ thành `ott_opspam_v1.4/op_spam_v1.4/`) | 1.172.634 |
+| `S1b_li2014_deception_Len_20261206_task02_v1.csv` (tải lên 06/12/2026; https://drive.google.com/file/d/1VAxoY4q_qUB4O5c7STbsU3WWSZw5MxS1/view) | `li2014_deception/li2014_deception.csv` | 2.446.270 |
 | `S2_salminen2022_fake_reviews_dataset_Len_20261203_task02_v1.csv` | `fake reviews dataset.csv` | 15.324.616 |
 | `NGUON_Len_20261203_task02_v1.md` | `NGUON.md` (bản trên Drive là bản lúc tải lên; bản mới nhất ở repo) | — |
 

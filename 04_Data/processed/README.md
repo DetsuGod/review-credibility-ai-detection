@@ -36,3 +36,32 @@ tr = load_split("train")
 - Byte khớp → đọc bình thường.
 - Byte lệch nhưng nội dung khớp → cảnh báo rồi vẫn đọc.
 - Nội dung lệch → `ValueError`, dừng.
+
+## Bản v1-opspam (task 11, phương án B)
+
+> Tên `v1-opspam` / `v1_opspam` nghĩa là S1 OpSpam **+ S2**, không phải chỉ OpSpam. Chữ "opspam" cho biết benchmark Tầng 2 ghép với S2 (khi có Deception sẽ có bản `deception` riêng, theo kế hoạch đổi dữ liệu T2).
+
+Thư mục `04_Data/processed/v1_opspam/`. Tải từ cùng thư mục Drive ở trên (tải lên 05/12/2026, Lên), đổi tên rồi lưu vào `v1_opspam/`:
+
+| Tên trên Drive | Đổi tên thành | Kích thước (byte) |
+|---|---|---|
+| `train_Len_20261205_task11_v1opspam.parquet` | `train.parquet` | 6.639.641 |
+| `val_Len_20261205_task11_v1opspam.parquet` | `val.parquet` | 1.482.886 |
+| `test_Len_20261205_task11_v1opspam.parquet` | `test.parquet` | 1.505.917 |
+
+Đọc: `load_split("train", processed_dir="04_Data/processed/v1_opspam")`. S1: test = fold Ott 3, val = fold Ott 1 (12/4/4 khách sạn); S2 giữ split và fold v0. Tự tạo lại: `01_split_dataset.py` (mặc định v1).
+
+## Bản v1-deception (task 11, S1b Li 2014)
+
+Chỉ có Deception, không có S2; đo riêng, không gộp với v1-opspam để học. Cách chia (Lên chốt 06/12/2026):
+
+- 1.596 dòng OpSpam (`opspam_review_id` có giá trị) giữ **đúng tập và fold OOF** của v1-opspam, nên review OpSpam ở test bên này cũng là test bên kia.
+- 1.236 dòng còn lại (nhân viên khách sạn, nhà hàng, bác sĩ) chia ngẫu nhiên phân tầng lĩnh vực × nhãn, 60/20/20, seed 317; fold OOF 0–4 chia đều theo tầng.
+
+| Tập | Số dòng | Trong đó OpSpam | Tên trên Drive | Bytes |
+|---|---|---|---|---|
+| train | 1.701 | 959 | `train_Len_20261206_task11_v1deception.parquet` (https://drive.google.com/file/d/1skcif849bDPrRATMQf9BDFR58N5nKKgf/view) | 739.457 |
+| val | 566 | 319 | `val_Len_20261206_task11_v1deception.parquet` (https://drive.google.com/file/d/1kDuBrJqVdVrZUgssPa-ADwODRlBaBG2_/view) | 252.524 |
+| test | 565 | 318 | `test_Len_20261206_task11_v1deception.parquet` (https://drive.google.com/file/d/1Ch2uSL2Y_FCpZMvvRadLFC27Rz5brHlP/view) | 261.375 |
+
+Tải về đặt vào `04_Data/processed/v1_deception/` với tên `train.parquet`, `val.parquet`, `test.parquet`; đọc bằng `load_split(name, processed_dir="04_Data/processed/v1_deception")` (kiểm hash theo `HASHES.json`).
