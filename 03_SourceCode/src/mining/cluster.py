@@ -1,7 +1,10 @@
-"""Bước 5 (task 29): biểu diễn văn bản, gom cụm, ngoại lai, đánh giá, bàn giao OOF.
+"""Bước 5 (task 29): biểu diễn văn bản, gom cụm, ngoại lai, đánh giá, bàn giao OOF (lược đồ v1).
 
-Mọi bộ sinh đặc trưng (TF-IDF, SVD, KMeans, GMM, IsolationForest, LOF, rào IQR,
-rating trung bình sản phẩm) chỉ fit trên phần train được đưa vào ``fit``.
+Chỉ dùng văn bản: ``ClusterPipeline`` lấy cột ``text`` qua ``src.data.columns.model_input`` rồi chuẩn hoá
+bằng ``src.serve.preprocess.preprocess_text_series`` (cùng hàm của baseline task 13/14). Mọi bộ sinh
+đặc trưng (TF-IDF, SVD, KMeans, GMM, IsolationForest, LOF, rào IQR độ dài) chỉ fit trên phần train
+được đưa vào ``fit``. Bản v0 có thêm độ lệch rating theo sản phẩm; v1 bỏ vì S1 (OpSpam, Deception)
+không có rating (plan task 29, đổi dữ liệu T2).
 """
 from __future__ import annotations
 
@@ -18,13 +21,19 @@ from sklearn.neighbors import LocalOutlierFactor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import Normalizer
 
-UNKNOWN_PRODUCT = "__khong_ro__"
+from src.data.columns import model_input
+from src.serve.preprocess import preprocess_text_series
 
 
-def make_representation(seed: int, n_components: int = 128, max_features: int = 50000):
+def clean_text(df: pd.DataFrame) -> pd.Series:
+    """Văn bản đầu vào duy nhất (cổng ``model_input``), chuẩn hoá như baseline."""
+    return preprocess_text_series(model_input(df)["text"])
+
+
+def make_representation(seed: int, n_components: int = 128, max_features: int = 50000, min_df: int = 3):
     """TF-IDF(1-2gram) -> SVD -> chuẩn hoá L2 (Euclid trên vector L2 tương đương cosine, C8 §7.8)."""
     return make_pipeline(
-        TfidfVectorizer(ngram_range=(1, 2), min_df=3, max_features=max_features, sublinear_tf=True),
+        TfidfVectorizer(ngram_range=(1, 2), min_df=min_df, max_features=max_features, sublinear_tf=True),
         TruncatedSVD(n_components=n_components, random_state=seed),
         Normalizer(copy=False),
     )
@@ -37,7 +46,7 @@ def iqr_fences(x: np.ndarray, whisker: float = 1.5) -> tuple[float, float]:
 
 
 def text_length(text: pd.Series) -> np.ndarray:
-    """log(1 + số ký tự): độ dài lệch phải mạnh nên rào IQR đặt trên thang log."""
+    """log(1 + số ký tự): độ dài lệch phải nên rào IQR đặt trên thang log."""
     return np.log1p(text.fillna("").str.len().to_numpy(dtype=float))
 
 
@@ -78,44 +87,33 @@ def precision_at_k(y: np.ndarray, score: np.ndarray, k: int) -> float:
 class ClusterPipeline:
     """Pipeline bàn giao cho task 30: fit trên train (hoặc 4 fold), ``transform`` cho dòng bất kỳ.
 
-    Cột ra: km_cluster, km_dist, gmm_cluster, gmm_maxprob, gmm_p{j}, if_score, lof_score,
-    len_log, iqr_len_flag, rating_dev, iqr_rating_flag. Điểm ngoại lai: càng lớn càng bất thường.
+    Cột ra: km_cluster, km_dist, gmm_cluster, gmm_maxprob, gmm_p{j}, if_score, lof_score, len_log,
+    iqr_len_flag. Điểm ngoại lai: càng lớn càng bất thường. Chỉ đọc cột ``text``.
     """
 
     def __init__(self, k_km: int, k_gmm: int, seed: int, lof_fit_n: int = 20000,
-                 lof_neighbors: int = 20, n_components: int = 128):
+                 lof_neighbors: int = 20, n_components: int = 128, min_df: int = 3):
         self.k_km, self.k_gmm, self.seed = k_km, k_gmm, seed
         self.lof_fit_n, self.lof_neighbors, self.n_components = lof_fit_n, lof_neighbors, n_components
+        self.min_df = min_df
 
     def fit(self, df: pd.DataFrame) -> "ClusterPipeline":
-        self.rep_ = make_representation(self.seed, self.n_components)
-        X = self.rep_.fit_transform(df["text"].fillna(""))
+        text = clean_text(df)
+        self.rep_ = make_representation(self.seed, self.n_components, min_df=self.min_df)
+        X = self.rep_.fit_transform(text)
         self.km_ = KMeans(self.k_km, n_init=10, random_state=self.seed).fit(X)
         self.gmm_ = GaussianMixture(self.k_gmm, covariance_type="diag", random_state=self.seed,
                                     reg_covar=1e-5).fit(X)
         self.if_ = IsolationForest(n_estimators=200, random_state=self.seed, n_jobs=1).fit(X)
         rng = np.random.default_rng(self.seed)
         idx = rng.choice(len(X), min(self.lof_fit_n, len(X)), replace=False)
-        self.lof_ = LocalOutlierFactor(n_neighbors=self.lof_neighbors, novelty=True, algorithm="brute").fit(X[idx])
-        self.len_fence_ = iqr_fences(text_length(df["text"]))
-        r = df["rating"].astype(float)
-        self.prod_mean_ = r.groupby(self._product_key(df)).mean()
-        self.global_mean_ = float(r.mean())
-        self.rdev_fence_ = iqr_fences(self._rating_dev(df).dropna())
+        self.lof_ = LocalOutlierFactor(n_neighbors=min(self.lof_neighbors, len(idx) - 1), novelty=True,
+                                       algorithm="brute").fit(X[idx])
+        self.len_fence_ = iqr_fences(text_length(text))
         return self
 
-    @staticmethod
-    def _product_key(df: pd.DataFrame) -> pd.Series:
-        # Dòng không có product_id (toàn bộ S2) gom vào một nhóm riêng; nếu lấy trung bình
-        # toàn train làm mặc định thì độ lệch của S1 thành hằng số khác 0, tức một chỉ báo nguồn.
-        return df["product_id"].fillna(UNKNOWN_PRODUCT)
-
-    def _rating_dev(self, df: pd.DataFrame) -> pd.Series:
-        mean = self._product_key(df).map(self.prod_mean_).astype(float).fillna(self.global_mean_)
-        return df["rating"].astype(float) - mean.to_numpy()
-
     def embed(self, df: pd.DataFrame) -> np.ndarray:
-        return self.rep_.transform(df["text"].fillna(""))
+        return self.rep_.transform(clean_text(df))
 
     def transform(self, df: pd.DataFrame, X: np.ndarray | None = None) -> pd.DataFrame:
         X = self.embed(df) if X is None else X
@@ -130,12 +128,9 @@ class ClusterPipeline:
             out[f"gmm_p{j}"] = p[:, j]
         out["if_score"] = -self.if_.score_samples(X)
         out["lof_score"] = -self.lof_.score_samples(X)
-        ln = text_length(df["text"])
+        ln = text_length(clean_text(df))
         out["len_log"] = ln
         out["iqr_len_flag"] = ((ln < self.len_fence_[0]) | (ln > self.len_fence_[1])).astype(int)
-        rd = self._rating_dev(df)
-        out["rating_dev"] = rd.to_numpy()
-        out["iqr_rating_flag"] = ((rd < self.rdev_fence_[0]) | (rd > self.rdev_fence_[1])).fillna(False).astype(int).to_numpy()
         return out
 
     def relabel(self, out: pd.DataFrame, km_map: np.ndarray, gmm_map: np.ndarray) -> pd.DataFrame:

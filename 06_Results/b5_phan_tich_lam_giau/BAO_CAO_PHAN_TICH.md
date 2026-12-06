@@ -1,125 +1,168 @@
-# Bước 5, phần phân tích: gom cụm và ngoại lai (task 29)
+# Bước 5, phần phân tích: gom cụm, ngoại lai, đánh giá 4 góc trên v1 (task 29)
 
-- **Người thực hiện:** Lên. **Mục plan:** 8.1. **Notebook GV:** C8 §2.4–2.8, §3.16, §6.4–6.5, §7.4–7.8, §9.
-- **Chạy lại:** `$env:PYTHONPATH="03_SourceCode"; python 03_SourceCode/scripts/04_phan_tich.py` (~17 phút trên CPU, phần lớn là mã hoá MiniLM). Notebook: `03_SourceCode/notebooks/05_phan_tich.ipynb`.
-- **Dữ liệu:** train (62.534 dòng, gom cụm và đánh giá), val (13.402 dòng, chỉ gán đặc trưng bàn giao). Không mở test.
-- Mọi số dưới đây lấy từ các file CSV/JSON cùng thư mục.
+- **Người làm:** Lên. **Code:** `03_SourceCode/src/mining/cluster.py`, `scripts/04_phan_tich.py`. **Notebook:** `notebooks/05_phan_tich.ipynb`.
+- **Phạm vi đọc:** train/val qua `load_split(..., processed_dir=...)`, có kiểm hash. Không mở test. Seed 317.
+- **Bản v0** (S1 Hollenbeck) ở `_v0_s1_hollenbeck/`; file cụm cũ đổi tên thành `04_Data/enriched/cluster_oof__v0-s1-hollenbeck.parquet`.
 
-## 1. Biểu diễn
+## 1. Thiết lập
 
-| Biểu diễn | Cách làm | Ghi chú |
-|---|---|---|
-| TF-IDF → SVD | TF-IDF 1–2 gram, `min_df=3`, 50.000 từ, `sublinear_tf`; SVD 128 chiều; chuẩn hoá L2. Fit trên train. | SVD giữ 12,1% phương sai. Trên vector L2, khoảng cách Euclid tương đương cosine (C8 §7.8). |
-| MiniLM | `all-MiniLM-L6-v2`, 384 chiều, chuẩn hoá L2, không fit. | Dùng để so sánh với KMeans trên TF-IDF. |
+**Ba phạm vi fit riêng** (PRE_REGISTRATION U1: tách Tầng 1 trên S2 và Tầng 2 trên OpSpam/Deception):
 
-## 2. Chọn k (`chon_k_kmeans.csv`, `chon_k_gmm.csv`, `chon_k.png`)
+| Phạm vi | Dữ liệu | Train / val | Thư mục |
+|---|---|---:|---|
+| `T1_S2_v1_opspam` | S2 của v1-opspam, AI vs Người | 28.259 / 6.057 | `v1_opspam/tang1_s2/` |
+| `T2_v1_opspam` | S1 OpSpam, Thật vs Giả | 959 / 319 | `v1_opspam/tang2/` |
+| `T2_v1_deception` | v1-deception (khách sạn, nhà hàng, bác sĩ) | 1.701 / 566 | `v1_deception/tang2/` |
 
-- Silhouette (cosine, trên mẫu cố định 10.000 dòng) chỉ 0,035–0,064 và tăng dần theo k. C8 §7.8 đã cảnh báo điều này với văn bản thưa. Theo ngưỡng Kaufman–Rousseeuw, mức này là **không có cấu trúc cụm rõ**.
-- Vì vậy k được chọn theo 3 điều kiện:
-  1. nằm trong khoảng nghiệp vụ 4–10 (số nhóm đội kiểm duyệt theo dõi được);
-  2. ổn định: ARI nhỏ nhất qua 5 seed (mỗi seed fit trên 80% train) ≥ 0,9;
-  3. trong các k còn lại, lấy k có Silhouette cao nhất.
-- Kết quả là **k = 5**: Silhouette 0,043, ARI ổn định nhỏ nhất 0,982. k = 9 có Silhouette cao hơn (0,056) nhưng ARI ổn định nhỏ nhất chỉ 0,50, nghĩa là chạy lại với seed khác sẽ ra cụm khác. Lần chạy thử đầu dùng k = 9 cho thấy id cụm OOF chỉ khớp 77–87% giữa các fold.
-- **GMM:** BIC giảm đều đến tận k = 12, mức lớn nhất đã thử, nên BIC không chọn được k. Lý do là n lớn và số chiều cao. GMM dùng cùng k = 5 với KMeans để so sánh.
+- **Chỉ dùng văn bản.** `ClusterPipeline` lấy cột `text` qua `model_input()` (task 12) rồi chuẩn hoá bằng `preprocess_text_series` (cùng hàm của baseline task 13/14). Nhãn, khách sạn, cực tính, lĩnh vực chỉ dùng để **đánh giá bên ngoài**, không đưa vào khi gom.
+- **Biểu diễn:** TF-IDF (1–2 gram) → TruncatedSVD 128 chiều → chuẩn hoá L2, fit trên train. Phương sai giải thích: 14% ở S2, 25% ở OpSpam, 18% ở Deception. Thêm embedding all-MiniLM-L6-v2 (không fit), cache theo phạm vi kèm hash danh sách `review_id`.
+- **S2 dùng mẫu 5.000 dòng** cố định (seed 317) cho Silhouette, Ward, HDBSCAN để giới hạn bộ nhớ; Ward gán phần còn lại theo tâm gần nhất. OpSpam và Deception dùng toàn train.
+- **Đổi so với v0:**
+  - bỏ độ lệch rating, vì S1 v1 không có rating; IQR chỉ đặt trên log độ dài;
+  - đánh giá bên ngoài thêm khách sạn, cực tính (OpSpam), lĩnh vực, người viết (Deception), danh mục (S2).
 
-## 3. Gom cụm: đánh giá nội bộ và bên ngoài (`danh_gia_cum_noi_bo_ben_ngoai.csv`)
+## 2. Chọn k ([`chon_k.png`](v1_opspam/tang2/chon_k.png) và `chon_k_kmeans.csv` trong mỗi thư mục)
 
-| Thuật toán | k | Silhouette ↑ | DB ↓ | CH ↑ | ARI nhãn T1 | NMI 4 nhóm | NMI nguồn | Purity T2 (S1) |
-|---|---|---|---|---|---|---|---|---|
-| KMeans (TF-IDF) | 5 | 0,043 | 5,06 | 190 | 0,039 | 0,109 | 0,106 | 0,734 |
-| GMM (TF-IDF) | 5 | 0,015 | 7,46 | 145 | 0,033 | 0,113 | 0,116 | 0,733 |
-| Agglomerative Ward (TF-IDF) | 5 | 0,046 | 5,28 | 180 | 0,047 | 0,114 | 0,124 | 0,734 |
-| HDBSCAN (TF-IDF, mẫu 10k) | 2 | 0,172* | 2,79* | 68* | −0,003* | 0,168* | 0,279* | 0,717* |
-| KMeans (MiniLM) | 5 | 0,080 | 4,47 | 263 | 0,044 | 0,124 | 0,151 | 0,734 |
+Luật như v0: xét k trong khoảng nghiệp vụ 4..10, giữ k có ARI ổn định nhỏ nhất ≥ 0,9 (KMeans trên 80% dữ liệu với 5 seed), rồi lấy Silhouette lớn nhất. Nếu không k nào đạt, lấy k có ARI ổn định nhỏ nhất lớn nhất. Script ghi luật đã dùng vào `phan_tich_summary.json`.
 
-\* HDBSCAN xếp 86,6% điểm vào nhiễu, nên các số chỉ tính trên 13,4% điểm còn lại (bỏ nhiễu khi tính Silhouette, theo C8 §9 lỗi 7). Không so ngang với các dòng khác được.
+| Phạm vi | k chọn | ARI ổn định min tại k | k ổn định nhất (ngoài khoảng) | BIC GMM nhỏ nhất tại |
+|---|---:|---:|---|---:|
+| T1 S2 | 9 | 0,693 | k = 2 (0,993), k = 3 (0,983) | 12 (biên) |
+| T2 OpSpam | 4 | 0,339 | k = 2 (0,863) | 2 |
+| T2 Deception | 4 | 0,853 | k = 2 (1,000) | 3 |
 
-**Nhận xét:**
-- **Nội bộ:**
-  - Mọi thuật toán đều có Silhouette < 0,1, tức văn bản review không tạo cụm tách rời.
-  - MiniLM tốt hơn TF-IDF trên cả 3 chỉ số (Silhouette 0,080 so với 0,043).
-  - Ward và KMeans gần nhau. GMM kém nhất: với hiệp phương sai chéo trong 128 chiều, các thành phần chồng lên nhau.
-- **Bên ngoài:**
-  - ARI với nhãn Người/AI chỉ 0,03–0,05, và Purity T2 0,733–0,734 bằng đúng tỷ lệ lớp Giả trong S1 (0,733). Nghĩa là cụm **không** trùng với nhãn.
-  - NMI với nguồn (0,11–0,15) xấp xỉ NMI với 4 nhóm. Cụm phản ánh **chủ đề**, và chủ đề lại gắn với nguồn (mục 4).
-  - Theo C8 §9 lỗi 4: ARI thấp so với một nhãn tham chiếu không có nghĩa là gom cụm "sai". Nhãn giả/thật không phải chủ đề.
+- **Không phạm vi nào có k trong 4..10 đạt ngưỡng 0,9**, nên cả ba dùng luật dự phòng.
+- **Cấu trúc ổn định thật chỉ có ở k = 2–3:**
+  - S2: tách review sách/phim với phần còn lại;
+  - OpSpam: tách review tích cực với tiêu cực;
+  - Deception: tách theo lĩnh vực.
+- Giữ k ≥ 4 vì đội kiểm duyệt cần nhiều nhóm hơn và để so được với v0. Cái giá: OpSpam k = 4 rất kém ổn định (mục 5).
+- GMM dùng cùng k với KMeans để so trực tiếp. BIC ở S2 còn giảm đến biên k = 12, giống v0.
 
-## 4. Trực quan và hồ sơ cụm (`pca_2d.png`, `ho_so_cum_kmeans.csv`)
+## 3. Bốn thuật toán gom cụm + KMeans trên MiniLM ([`danh_gia_cum_noi_bo_ben_ngoai.csv`](v1_opspam/tang2/danh_gia_cum_noi_bo_ben_ngoai.csv))
 
-| Cụm | n | Tỷ lệ S1 | Tỷ lệ AI | Giả trong S1 | Độ dài TB | Top từ |
-|---|---|---|---|---|---|---|
-| 0 | 5.977 | 0,1% | 57,2% | – | 437 | book, story, read, characters |
-| 1 | 19.756 | 64,0% | 8,7% | 81,4% | 483 | the, it, to, and (review dài, chung) |
-| 2 | 7.603 | 88,0% | 6,4% | 81,1% | 220 | easy, easy to, to use |
-| 3 | 22.234 | 52,3% | 31,1% | 64,3% | 164 | it, great, for, my (review ngắn) |
-| 4 | 6.964 | 47,6% | 22,5% | 58,8% | 317 | these, they, them |
+### 3.1 Nội bộ (Silhouette cosine; Davies–Bouldin)
 
-- **Cụm 0 (sách) gần như chỉ có S2.** S1 là đồ dùng, đồ chơi; S2 có sách và phim. Đây là **lối tắt theo nguồn**: một mô hình Tầng 1 thấy "book, story" là gần như biết dòng đó thuộc S2, rồi đoán AI với xác suất khoảng 50%. Lối tắt này cùng loại với `s_leak` ở task 21.
-- Cụm 2 ("easy to use") 88% là S1. Tỷ lệ Giả của S1 ở cụm 1–2 (81%) cao hơn ở cụm 3–4 (59–64%).
-- Trên PCA 2D, các nhóm nhãn chồng lên nhau, không có vùng tách riêng. Điều này khớp với Silhouette thấp.
-
-## 5. Ngoại lai (`danh_gia_ngoai_lai.csv`, `ngoai_lai_jaccard_top1pct.csv`, `vi_du_ngoai_lai.csv`)
-
-- Điểm ngoại lai lấy từ file bàn giao, tính **OOF**: dòng được chấm bằng mô hình không thấy chính nó, nên LOF không tự chấm điểm cho dòng của mình.
-- Theo C8 §2.6, bảng báo PR-AUC (AP) và P@k bên cạnh tỷ lệ nền, vì ROC-AUC dễ cho cảm giác lạc quan khi dữ liệu mất cân bằng.
-
-| Phương pháp | Mục tiêu | Tỷ lệ nền | ROC-AUC | AP | P@top 1% | Lift |
-|---|---|---|---|---|---|---|
-| IsolationForest | AI (T1) | 0,226 | 0,466 | 0,221 | 0,254 | 1,13 |
-| LOF (novelty) | AI (T1) | 0,226 | 0,460 | 0,254 | 0,626 | 2,77 |
-| IsolationForest | Giả (T2, S1) | 0,733 | 0,437 | 0,680 | 0,409 | 0,56 |
-| LOF (novelty) | Giả (T2, S1) | 0,733 | 0,548 | 0,744 | 0,626 | 0,85 |
-| IsolationForest | cleanlab nghi sai T2 | 0,131 | 0,512 | 0,141 | 0,199 | 1,52 |
-| Khoảng cách tâm KMeans | cleanlab nghi sai T2 | 0,131 | 0,536 | 0,154 | 0,190 | 1,45 |
-
-| Phương pháp (cờ nhị phân) | Số cảnh báo | Precision AI | Precision Giả (S1) |
+| Thuật toán | T1 S2 | T2 OpSpam | T2 Deception |
 |---|---|---|---|
-| IQR độ dài (log) | 465 (0,7%) | 0,000 | 0,203 |
-| IQR độ lệch rating (chỉ S2) | 5.494 (19,4% S2) | 0,505 | – |
+| KMeans (TF-IDF+SVD) | 0,045; 4,29 | 0,021; 6,55 | 0,064; 5,08 |
+| GMM | 0,005; 5,43 | 0,003; 7,74 | 0,054; 6,12 |
+| Agglomerative (Ward) | 0,039; 3,97 | 0,024; 6,13 | 0,069; 4,04 |
+| HDBSCAN | 0,150 (3 cụm, nhiễu 68%) | 0 cụm, nhiễu 100% | 0,080 (2 cụm, nhiễu 35%) |
+| KMeans (MiniLM) | 0,086; 4,26 | 0,115; 3,86 | 0,194; 2,73 |
 
-**Nhận xét:**
-- **ROC-AUC 0,44–0,60 với cả nhãn lẫn danh sách nghi sai của cleanlab:** "bất thường về văn bản" gần như không trùng với "giả/AI".
-- **LOF có lift 2,77 ở top 1% với AI**, nhưng ROC-AUC tổng thể chỉ 0,46. Trong 625 dòng top 1% của LOF, 516 dòng (83%) là S2: chủ yếu review sách ngắn, vài review tiếng Tây Ban Nha. Đây lại là lối tắt theo nguồn/chủ đề (mục 4), không phải tín hiệu AI.
-- **IQR độ dài bắt toàn review cực dài hoặc cực ngắn:** không dòng AI nào, và chỉ 20% là Giả (thấp hơn nền 73%). Đúng như C8 §9 lỗi 5: "dài" không có nghĩa là "bất thường".
-- **IQR độ lệch rating:** rating S1 luôn là 5 nên chỉ dùng được trên S2. Trên S2, nó cảnh báo 19% dòng, đúng bằng mọi review 1–3 sao (không dòng 4–5 sao nào bị cảnh báo), với precision AI bằng tỷ lệ nền. Quá nhiều cảnh báo và không có thông tin.
-- **Top 1% của 4 phương pháp gần như không giao nhau** (Jaccard ≤ 0,2). Mỗi phương pháp bắt một kiểu "lạ" khác nhau.
+- **Silhouette văn bản rất thấp** (< 0,2), đúng như C8 §7.8 cảnh báo cho dữ liệu văn bản chiều cao. MiniLM cho cụm gọn hơn TF-IDF+SVD ở cả ba phạm vi.
+- **HDBSCAN** dồn phần lớn điểm vào nhiễu. Trên OpSpam (959 dòng, 128 chiều) không tìm được cụm nào với `min_cluster_size` = 15. Thuật toán dựa trên mật độ không hợp với vector văn bản thưa và đều.
 
-## 6. Góc nghiệp vụ: kết luận
+### 3.2 Bên ngoài (ARI; NMI)
 
-1. **Cụm có ích để mô tả, không dùng để phân loại.** Cụm cho thấy dữ liệu gồm vài chủ đề, và chủ đề gắn với nguồn. Đây là cảnh báo cho Tầng 1: nên kiểm tra mô hình theo từng cụm. Nếu Macro-F1 cao chủ yếu nhờ cụm sách/phim, thì đó là lối tắt.
-2. **Ngoại lai không đáng đưa thẳng vào hàng đợi kiểm duyệt.** Ở năng lực top 1% (625 dòng/lô), chỉ LOF cao hơn tỷ lệ nền với AI. Với lớp Giả của S1 và với danh sách nghi sai của cleanlab, không phương pháp nào đạt lift > 1,6.
-   - Đề xuất: dùng điểm ngoại lai làm **cờ phụ**, ví dụ báo "văn bản lạ so với dữ liệu huấn luyện, mô hình có thể không đáng tin" cho giám sát trôi. Không dùng làm tín hiệu giả.
-3. **Với task 30 (E_Nhóm):** cột cụm và điểm ngoại lai ít liên quan đến nhãn, nên lợi ích kỳ vọng nhỏ. Kiệt nên ghi dự đoán này vào `PRE_REGISTRATION.md` trước khi chạy D0–D3.
+| Thuật toán | Nhãn | Khách sạn / lĩnh vực / danh mục | Cực tính | Người viết |
+|---|---|---|---|---|
+| **T1 S2** KMeans | 0,054; 0,089 | danh mục 0,137; 0,271 | — | — |
+| **T1 S2** KMeans (MiniLM) | 0,003; 0,004 | danh mục 0,423; 0,530 | — | — |
+| **T2 OpSpam** KMeans | 0,008; 0,010 | khách sạn 0,000; 0,010 | 0,293; 0,301 | — |
+| **T2 OpSpam** Ward | 0,028; 0,030 | khách sạn 0,010; 0,061 | 0,458; 0,423 | — |
+| **T2 Deception** KMeans | 0,001; 0,002 | lĩnh vực 0,548; 0,743 | 0,261; 0,365 | 0,141; 0,274 |
+| **T2 Deception** Ward | 0,001; 0,009 | lĩnh vực 0,947; 0,892 | −0,024; 0,205 | 0,180; 0,322 |
 
-## 7. Khung 5 tiêu chí (`khung_5_tieu_chi.csv`)
+- **Cụm không trùng nhãn ở cả ba phạm vi** (ARI theo nhãn ≤ 0,054). Gom cụm không giám sát tìm ra chủ đề, không tìm ra Thật/Giả hay AI/Người.
+  - S2: cụm theo danh mục sản phẩm (MiniLM NMI 0,53).
+  - OpSpam: theo cực tính (Ward ARI 0,46). Theo khách sạn gần như không (ARI ≤ 0,01), nên chia tập theo khách sạn ở task 11 không bị cụm làm lộ.
+  - Deception: theo lĩnh vực (Ward ARI 0,95).
+- Khi dùng làm đặc trưng ở task 30, chủ đề và cực tính là biến cần kiểm soát: tỷ lệ Giả khác nhau giữa các cụm (mục 4) chủ yếu vì chủ đề.
 
-| Thuật toán | Thời gian ra đời | Loại mô hình | Ý tưởng | Ưu điểm | Nhược điểm | Thời gian fit đo được |
-|---|---|---|---|---|---|---|
-| KMeans | 1957/1967 | Phân hoạch, dựa trên tâm | Gán điểm vào tâm gần nhất, cập nhật tâm, cực tiểu SSE | Nhanh, dễ giải thích, có tâm để tính khoảng cách, gán dòng mới trực tiếp | Phải chọn k; giả định cụm cầu; nhạy ngoại lai, khởi tạo | 1,6 s |
-| GMM | 1977 (EM) | Mô hình xác suất | Hỗn hợp k phân phối Gauss, ước lượng bằng EM | Xác suất mềm, cụm elip, chọn k bằng BIC | Chậm hơn; ở chiều cao dễ suy biến; BIC giảm mãi khi n lớn | 2,9 s |
-| Agglomerative (Ward) | 1963 | Phân cấp, gộp dần | Mỗi bước gộp 2 cụm làm SSE tăng ít nhất | Tất định, cấu trúc lồng nhau | O(n²) bộ nhớ: fit trên mẫu 10k, gán phần còn lại theo tâm | 6,4 s (10k) |
-| HDBSCAN | 2013 | Mật độ, phân cấp | Giữ các cụm bền vững nhất trên cây mật độ; điểm thưa là nhiễu | Không cần k, cụm hình bất kỳ, tự tách nhiễu | Ở chiều cao dồn phần lớn điểm vào nhiễu (86,6%); không gán được dòng mới | 26,8 s (10k) |
-| IsolationForest | 2008 | Cây ngẫu nhiên | Điểm lạ bị cô lập sau ít lần chia | Nhanh, chịu được chiều cao | Chỉ thấy bất thường toàn cục; khó diễn giải | 0,8 s |
-| LOF (novelty) | 2000 | Mật độ cục bộ | So mật độ của điểm với k láng giềng | Bắt ngoại lai cục bộ; `novelty=True` chấm dòng mới không rò | O(n²): fit trên mẫu 20k; nhạy `n_neighbors` | 0,9 s (20k) |
-| IQR (Tukey) | 1977 | Thống kê đơn biến | Ngoài [Q1 − 1,5·IQR, Q3 + 1,5·IQR] | Đơn giản, không bị che lấp như Z-score | Một biến mỗi lần; rating vô nghĩa với S1 | < 0,01 s |
+## 4. Hồ sơ cụm và góc nghiệp vụ ([`ho_so_cum_kmeans.csv`](v1_opspam/tang2/ho_so_cum_kmeans.csv), `ty_le_nhan_theo_cum.csv`, [`pca_2d.png`](v1_opspam/tang2/pca_2d.png))
 
-## 8. Bàn giao cho Kiệt (task 30)
+**T2 OpSpam (k = 4, tỷ lệ Giả nền 50%)**
 
-- **File:** `04_Data/enriched/cluster_oof.parquet` (không commit, theo `.gitignore`; chạy lại script để sinh). Mô tả, hash và cột: `cluster_oof_meta.json`.
+| Cụm | n | Tỷ lệ Giả | Cực tính chính | Từ đặc trưng |
+|---:|---:|---:|---|---|
+| 0 | 244 | 42% | neg (58%) | the, is, you, hotel, are |
+| 1 | 213 | 62% | neg (84%) | was, my, me, room |
+| 2 | 173 | 53% | neg (87%) | we, our, were, us |
+| 3 | 329 | 47% | pos (97%) | great, very, hotel |
+
+Cụm 1 (ngôi thứ nhất số ít "my, me") có tỷ lệ Giả 62%, cao nhất. Điều này khớp tín hiệu Ott 2011 mà EDA task 12 đã thấy: review giả dùng ngôi 1 số ít nhiều hơn.
+
+**T2 Deception (k = 4, nền 58%)**
+
+Bốn cụm là nhà hàng, khách sạn tích cực, khách sạn tiêu cực và bác sĩ, tỷ lệ Giả 52–64%. Cụm bác sĩ cao nhất (64%) vì lĩnh vực này có nhiều review Giả (356/556 dòng trong toàn bộ dữ liệu).
+
+**T1 S2 (k = 9, nền AI 50%)**
+
+| Cụm | Tỷ lệ AI | Đặc điểm |
+|---:|---:|---|
+| 3 | 95% | "the only problem is" |
+| 2 | 72% | sách |
+| 8 | 71% | phim |
+| 4 | 14% | dài (trung bình 587 ký tự) |
+| 6 | 21% | sách dài |
+
+- Cụm 3 có câu mẫu lặp lại "the only problem is", gợi ý khuôn câu của GPT-2.
+- Review người viết dài hơn: GPT-2 sinh đoạn ngắn (EDA task 12).
+
+## 5. Ngoại lai ([`danh_gia_ngoai_lai.csv`](v1_opspam/tang2/danh_gia_ngoai_lai.csv), `ngoai_lai_jaccard_top1pct.csv`, `vi_du_ngoai_lai.csv`)
+
+Chấm trên điểm **OOF** của train. Đối chiếu với hai mục tiêu: nhãn (Giả hoặc AI) và danh sách nghi sai nhãn của cleanlab (task 21).
+
+| Phạm vi | Phương pháp | AUC theo nhãn | AUC theo cleanlab nghi sai |
+|---|---|---:|---:|
+| T1 S2 | IsolationForest | 0,502 | 0,651 |
+| T1 S2 | LOF (novelty) | 0,416 | 0,537 |
+| T1 S2 | Khoảng cách tâm KMeans | 0,587 | 0,679 |
+| T2 OpSpam | IsolationForest | 0,518 | 0,563 |
+| T2 OpSpam | LOF (novelty) | 0,524 | 0,542 |
+| T2 OpSpam | Khoảng cách tâm KMeans | 0,510 | 0,572 |
+| T2 Deception | IsolationForest | 0,550 | 0,579 |
+| T2 Deception | LOF (novelty) | 0,591 | 0,587 |
+| T2 Deception | Khoảng cách tâm KMeans | 0,552 | 0,565 |
+
+- **Điểm ngoại lai gần như không đoán được nhãn** (AUC 0,42–0,59). Review giả hay review AI không phải "điểm lạ" trong không gian văn bản.
+- **Điểm ngoại lai bắt dòng nghi sai nhãn tốt hơn một chút** (AUC đến 0,68 ở S2, theo khoảng cách tâm KMeans; 1% xa tâm nhất có tỷ lệ nghi sai gấp 4,4 lần nền). Đây là cách dùng nghiệp vụ hợp lý: đưa dòng xa tâm vào hàng đợi kiểm tra nhãn, không dùng để chặn.
+- **LOF trên S2: AUC theo AI 0,416** nhưng 1% điểm LOF cao nhất có 81% là AI. Đa số review AI nằm ở vùng dày (LOF thấp), còn một nhóm nhỏ AI lại rất lạ.
+- **IQR trên log độ dài:**
+  - S2: chỉ cảnh báo 1 dòng (rào rộng vì độ dài S2 phân tán).
+  - OpSpam: 9 dòng (0,9%). Ott đã lọc review ngắn dưới 150 ký tự, nên đuôi ngắn bị cắt sẵn.
+  - Deception: 19 dòng, 74% là Giả (nền 58%).
+- **Các phương pháp chọn ra những tập khác nhau:** Jaccard giữa top 1% của IsolationForest, LOF và khoảng cách tâm chỉ 0–0,12.
+
+## 6. Khung 5 tiêu chí ([`khung_5_tieu_chi.csv`](v1_opspam/tang2/khung_5_tieu_chi.csv))
+
+Mỗi thuật toán (KMeans, GMM, Ward, HDBSCAN, IsolationForest, LOF, IQR) có: thời gian ra đời, loại mô hình, ý tưởng, ưu điểm, nhược điểm, cùng thời gian fit đo được (file trong mỗi thư mục phạm vi). Đổi so với v0: dòng IQR chỉ còn độ dài.
+
+## 7. Bàn giao cho Kiệt (task 30) ([`cluster_oof_meta.json`](cluster_oof_meta.json))
+
+- **File:** `04_Data/enriched/cluster_oof.parquet` (không commit, theo `.gitignore`; chạy lại script để sinh). Hash nội dung ghi trong `cluster_oof_meta.json`. Có cả file riêng từng phạm vi: `cluster_oof_<pham_vi>.parquet`.
+- **Số dòng:** 37.861 = T1 S2 28.259 train + 6.057 val; T2 OpSpam 959 + 319; T2 Deception 1.701 + 566.
+- **Cột:** `pham_vi, data_version, review_id, fold, split, km_cluster, km_dist, gmm_cluster, gmm_maxprob, gmm_p0.., if_score, lof_score, len_log, iqr_len_flag`.
+  - **Lọc theo `pham_vi` trước khi dùng:** id cụm của các phạm vi không liên quan nhau.
+  - Số cột `gmm_p*` theo k của phạm vi (S2: 9, Tầng 2: 4); cột thừa để trống.
 - **Cách tính:**
-  - train: OOF theo cột `fold` (fit trên 4 fold, gán cho fold còn lại).
-  - Id cụm của từng fold được ánh xạ về id của mô hình fit trên toàn train bằng Hungarian (C8 §3.16), trên chính các dòng train của fold. So tâm cụm trực tiếp không được, vì mỗi fold có không gian SVD riêng.
-  - val: mô hình fit trên toàn train.
-- **Test chưa chấm:** mô hình fit trên toàn train được lưu ở `04_Data/enriched/cluster_pipeline.joblib`. Gọi `.transform(df_test)` đúng 1 lần ở T6.
-- **Độ ổn định id (`oof_can_chinh_hungarian.csv`):**
-  - KMeans khớp 98,5–98,8%, dùng được.
-  - **GMM chỉ 58–87%.** Vì vậy `gmm_cluster`/`gmm_p*` ở các fold khác nhau không hoàn toàn cùng nghĩa. Nên ưu tiên `km_cluster`, `km_dist`, hoặc chỉ dùng `gmm_maxprob`, cột này không phụ thuộc id.
-- **Cột metadata:** `rating_dev` và `iqr_rating_flag` dùng rating, không đưa vào Tầng 1. Trên S1 luôn bằng 0.
-- **Cột không có trong file:** tỷ lệ Giả theo cụm (OOF) là đặc trưng E_Nhóm của task 30.
+  - train: OOF theo cột `fold`, fit trên 4 fold rồi gán fold còn lại; id cụm ánh xạ về mô hình toàn train bằng Hungarian;
+  - val: dùng mô hình toàn train;
+  - test: chưa chấm. `cluster_pipeline_<pham_vi>.joblib` có `.transform(df_test)`, dùng đúng 1 lần ở T6.
+- **Đổi so với v0:** bỏ `rating_dev`, `iqr_rating_flag`; thêm `pham_vi`, `data_version`. `src/enrich/features.py` dùng `km_cluster`, `gmm_cluster`, nên vẫn chạy được sau khi lọc theo phạm vi.
+- **Độ ổn định id cụm qua fold** (tỷ lệ dòng trùng id sau Hungarian, nhỏ nhất qua 5 fold, `oof_can_chinh_hungarian.csv`):
+
+  | Phạm vi | KMeans | GMM |
+  |---|---:|---:|
+  | T1 S2 | 0,81 | 0,65 |
+  | T2 OpSpam | 0,47 | 0,68 |
+  | T2 Deception | 0,98 | 0,60 |
+
+  - **Id cụm KMeans trên OpSpam không ổn định qua fold**, khớp với ARI ổn định thấp ở mục 2. Đặc trưng "tỷ lệ Giả theo cụm" trên OpSpam vì thế sẽ nhiễu.
+  - Kiệt nên ưu tiên các đặc trưng liên tục, không phụ thuộc id cụm (`km_dist`, `gmm_maxprob`, `if_score`, `lof_score`), hoặc dùng k = 2.
+
+## 8. Kết luận
+
+1. Ở cả ba phạm vi, cụm văn bản phản ánh chủ đề (danh mục, cực tính, lĩnh vực), không phản ánh nhãn. Đặc trưng cụm khó giúp tách Thật/Giả trực tiếp, nhưng có thể dùng làm biến kiểm soát chủ đề.
+2. Ngoại lai không đoán được nhãn, nhưng khoảng cách tâm và IsolationForest bắt dòng nghi sai nhãn tốt hơn ngẫu nhiên. Đây là hướng dùng cho hàng đợi kiểm tra.
+3. Cụm "ngôi thứ nhất số ít" của OpSpam có tỷ lệ Giả cao nhất (62%), khớp tín hiệu Ott 2011.
 
 ## 9. Giới hạn
 
-- Ward và HDBSCAN fit trên mẫu 10.000 dòng; LOF fit trên mẫu 20.000 dòng.
-- Một seed (317) cho mô hình chính. Độ ổn định của k được kiểm bằng 5 seed.
-- Chưa thử UMAP (chưa cài), dùng PCA 2D.
-- Chưa phân tích cụm riêng cho Tầng 2 bằng văn bản + metadata. PRE_REGISTRATION U1 nêu ý này. Không gian hiện tại chỉ có văn bản, dùng chung cho cả hai tầng.
+- Silhouette thấp ở mọi cấu hình.
+- k ≥ 4 không đạt ngưỡng ổn định; k = 2 ổn định nhưng quá thô cho nghiệp vụ.
+- OpSpam chỉ có 959 dòng, nên các tỷ lệ theo cụm có khoảng tin cậy rộng.
+- HDBSCAN thất bại trên OpSpam.
+- Ward trên S2 chỉ fit trên mẫu 5.000 dòng.

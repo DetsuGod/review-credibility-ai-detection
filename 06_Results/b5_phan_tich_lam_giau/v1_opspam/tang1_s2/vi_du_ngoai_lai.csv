@@ -1,0 +1,21 @@
+review_id,y_t1,text,if_score,lof_score,nghi_sai,theo
+S2_37719,AI,"excelente zapatos los mismos que esta sucido para la adolescencia, a est",0.4835747543301439,1.0831899620832108,0,IsolationForest
+S2_16161,AI,Did not come with any instructions. The only thing I did not like was that the handle has a,0.4805589133750416,1.0027902712137673,0,IsolationForest
+S2_08344,Nguoi,"No complaints, does exactly what it should. Pins are tight too, so no loose connections.",0.47689738062781684,1.0136459976306373,0,IsolationForest
+S2_15363,AI,"Sortie stupfiante de qualit, artistique, ancien, dans le monde, qui est la vie de Biscuit. Auteur de Mouton de la conte, va le monde, la vie de Mouton de la vie",0.4765866942463896,1.0742323486826038,0,IsolationForest
+S2_28721,AI,Awesome read.. Already finished reading it and am looking forward to reading more of her books!,0.4747879734217586,1.0310970364510113,0,IsolationForest
+S2_24702,AI,Un libro divertidisimo. Escrito magistralmente. Es uno su reo de la historia de la person,0.4732240521489725,1.0766260638718625,0,IsolationForest
+S2_20038,AI,"My dog gets anxious when I say, ""We're going to have to go to the store.",0.47310379738868585,1.0678845635259404,0,IsolationForest
+S2_28740,Nguoi,What an incredible journey. What a lucky man to have two devoted families. Very inspiring.,0.4729514133750212,1.0557223601186456,0,IsolationForest
+S2_08125,Nguoi,Absolutely awesome Mic. I make hundreds of videos. Awesome. Please bye.,0.47288665156861,1.0447756246882867,0,IsolationForest
+S2_04120,Nguoi,Work perfect for skiing under hat and kept face warm,0.4726571035936525,0.9999965220151947,0,IsolationForest
+S2_07331,Nguoi,"<div id=""video-block-RDUR8OP6UO6RZ"" class=""a-section a-spacing-small a-spacing-top-mini video-block""></div><input type=""hidden"" name="""" value=""https://images-na",0.40891360030760415,3.4260375732694888,0,LOF (novelty)
+S2_07984,AI,"<div id=""video-block-R3RH6SCP7VHFAA"" class=""a-section a-spacing-small a-spacing-top-mini video-block""></div><input type=""hidden"" name="""" value=""https://images-n",0.38494445338801625,2.2022727615828166,0,LOF (novelty)
+S2_07954,AI,"<div id=""video-block-R2EJ1XQ7URFIUH"" class=""a-section a-spacing-small a-spacing-top-mini video-block""></div><input type=""hidden"" name="""" value=""https://images-n",0.3932145568176165,2.1257739869944143,0,LOF (novelty)
+S2_14913,AI,"Zombie Rom Com??? (C) ""Ghost"" (C) ""Deadly"" (C) ""Dark"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C) ""Horror"" (C",0.4264537952259172,2.0510965066610827,0,LOF (novelty)
+S2_00079,Nguoi,"It's kind of small, we were looking for something larger.",0.4513072224137262,2.021745194516155,0,LOF (novelty)
+S2_18969,Nguoi,"<div id=""video-block-R13DKLBUGW0NCW"" class=""a-section a-spacing-small a-spacing-top-mini video-block""></div><input type=""hidden"" name="""" value=""https://images-n",0.37729847859723675,2.003595609465402,0,LOF (novelty)
+S2_09411,Nguoi,Good item works like it should. Philips SWS2100W/27 RF Modulator Video Converter Philips SWS2100W/27 RF Modulator Video Converter Philips SWS2100W/27 RF Modulat,0.4381502010190101,1.974106994820287,0,LOF (novelty)
+S2_09965,Nguoi,works perfectly. the range and sensitivity is what I expect. this product must continuously improve in quality and price. the only concern i have is the screw t,0.43602205207519923,1.963103415073305,0,LOF (novelty)
+S2_15760,Nguoi,Comes with 2 wall plates. Used both on 2 different thermostats.,0.4513504450293338,1.9164966552469775,0,LOF (novelty)
+S2_36124,Nguoi,"<div id=""video-block-R1TJZ2ZYOHUJIN"" class=""a-section a-spacing-small a-spacing-top-mini video-block""></div><input type=""hidden"" name="""" value=""https://images-n",0.3760776622096957,1.913547250289091,0,LOF (novelty)

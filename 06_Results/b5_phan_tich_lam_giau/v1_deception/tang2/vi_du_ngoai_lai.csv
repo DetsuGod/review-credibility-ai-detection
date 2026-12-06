@@ -1,0 +1,21 @@
+review_id,y_t2,text,if_score,lof_score,nghi_sai,theo
+S1b_0135,Gia,Keep it up! And thank you for a pleasant stay.,0.45206528600591184,1.0193709922401943,0,IsolationForest
+S1b_0134,Gia,I want to live at The Greenwich Hotel!,0.45125536572360503,1.020498766939666,0,IsolationForest
+S1b_0131,Gia,The best hotel in New York City period!,0.44843058331033997,1.041676853503892,0,IsolationForest
+S1b_1006,Gia,The most expesive hotel I ever stayed at with luck of personality. They need to hire new people who cares about their guests. They do not smile and not willing ,0.4464938313000608,1.019660350667055,0,IsolationForest
+S1b_0057,Gia,Great hotel and wonderful staff.,0.44407050725356395,1.0150989103067036,0,IsolationForest
+S1b_0101,Gia,Everything was perfect! We could not ask for more.... from the size of the room to the service of staff was top notch!,0.44229861553786787,1.0194910002920603,0,IsolationForest
+S1b_0082,Gia,"I needed to change my choice of hotel as I got tired of using the old traditional hotels, but I wanted a quiet yet has a good ambiance and I found Setai while b",0.44186325675108834,1.0191659769147892,0,IsolationForest
+S1b_0067,Gia,Exquisite food and service in The Grill. The new restaurant had just opened and they have the best steaks outside New York. Great Wine list too.,0.44076360445041823,1.0130203466514662,0,IsolationForest
+S1b_1047,Gia,Hotel does not remember room preference and seems to try to give unusual rooms such as disability room or a closet.,0.4402048461000342,1.025734635995958,0,IsolationForest
+S1b_0066,Gia,The location and the size of the rooms was perfect! We will return hopefully soon!,0.4399319021873242,1.0112578241333179,0,IsolationForest
+S1b_0131,Gia,The best hotel in New York City period!,0.44843058331033997,1.041676853503892,0,LOF (novelty)
+S1b_0997,Gia,They missed my wake up call and I was late to my meetings.,0.43103538295096694,1.0264462272128625,0,LOF (novelty)
+S1b_1047,Gia,Hotel does not remember room preference and seems to try to give unusual rooms such as disability room or a closet.,0.4402048461000342,1.025734635995958,0,LOF (novelty)
+S1b_1042,Gia,We stayed over a weekend with a wedding taking place on a Saturday night. Valet took forever and we felt like second class citizens because a high profile guest,0.43456329641858243,1.024300725236392,0,LOF (novelty)
+S1b_0042,Gia,Best hotel in New York City! Kudos to the management for hiring good people who are always there for us during our stay! Congratulations!,0.43381907013779775,1.0242343694314697,0,LOF (novelty)
+S1b_0944,Gia,Atlantico is terrible. Not worthy of being in a St. Regis. The concept and menu should be reviewed and service needs major improvements.,0.43936422605113756,1.0234525590972896,0,LOF (novelty)
+S1b_0134,Gia,I want to live at The Greenwich Hotel!,0.45125536572360503,1.020498766939666,0,LOF (novelty)
+S1b_0942,Gia,"Not only was my girlfriend hit by the top of the bottle of champagne when Luis *masterfully (not really)* attempted to saber it, she was served in a cut glass a",0.4216751543873686,1.0199967608568756,0,LOF (novelty)
+S1b_1006,Gia,The most expesive hotel I ever stayed at with luck of personality. They need to hire new people who cares about their guests. They do not smile and not willing ,0.4464938313000608,1.019660350667055,0,LOF (novelty)
+S1b_0101,Gia,Everything was perfect! We could not ask for more.... from the size of the room to the service of staff was top notch!,0.44229861553786787,1.0194910002920603,0,LOF (novelty)

@@ -1,0 +1,5 @@
+cum,n,ty_trong,ty_le_Gia,do_dai_tb,top_tu,linh_vuc_chinh,cuc_tinh_chinh,nguoi_viet_chinh
+0,239,0.1405055849500294,0.5230125523012552,702.7656903765691,"the, and, was, we, food, to, it, restaurant",restaurant (97%),pos (98%),turker_or_employee (50%)
+1,647,0.3803644914756026,0.5703245749613601,582.3848531684698,"the, and, hotel, was, to, in, is, of",hotel (99%),pos (82%),customer (43%)
+2,485,0.28512639623750735,0.5711340206185567,974.6927835051547,"the, was, to, room, and, not, hotel, in",hotel (100%),neg (91%),turker (44%)
+3,330,0.19400352733686066,0.6393939393939394,547.9424242424243,"dr, he, and, doctor, to, his, my, the",doctor (100%),pos (100%),turker_or_employee (64%)
