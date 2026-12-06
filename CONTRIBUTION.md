@@ -56,16 +56,8 @@ Không dùng commit message mơ hồ như `update`, `fix`, `work`, `change`.
 9. Chỉ Kiệt được merge sau khi đã kiểm tra code, dữ liệu, leakage, seed, notebook, test và artifact.
 10. Không commit raw data, checkpoint lớn, secret, token, `.env`, cache hoặc file tạm.
 11. Mọi số liệu phải có notebook đã chạy, artifact và dòng trong `06_Results/nhat_ky_thuc_nghiem.csv`.
-12. Nếu thay đổi bài toán, dataset, phạm vi hoặc quy tắc đã chốt, phải ghi vào `08_QuanLyNhom/nhat_ky_thay_doi.md` và báo Kiệt trước Đổi dataset làm theo mục "Quy tắc đổi bộ dữ liệu" bên dưới.
+12. Nếu thay đổi bài toán, dataset, phạm vi hoặc quy tắc đã chốt, phải ghi vào `08_QuanLyNhom/nhat_ky_thay_doi.md` và báo Kiệt trước. Đổi dataset làm theo mục "Quy tắc đổi bộ dữ liệu" bên dưới.
 13. **Không ghi đè file đã tồn tại khi tải lên Drive hoặc thêm artifact vào Git.** Nếu file cùng tên đã có, giữ nguyên tên file cũ làm tiền tố và thêm mã task + commit ở cuối tên.
-
-5. Không trộn nhiều task không liên quan trong một branch/PR.
-6. Mở Pull Request vào `main`; không tự merge.
-7. Chỉ Kiệt được merge sau khi đã kiểm tra code, dữ liệu, leakage, seed, notebook, test và artifact.
-8. Không commit raw data, checkpoint lớn, secret, token, `.env`, cache hoặc file tạm.
-9. Mọi số liệu phải có notebook đã chạy, artifact và dòng trong `06_Results/nhat_ky_thuc_nghiem.csv`.
-10. Nếu thay đổi bài toán, dataset, phạm vi hoặc quy tắc đã chốt, phải ghi vào `08_QuanLyNhom/nhat_ky_thay_doi.md` và báo Kiệt trước.
-11. **Không ghi đè file đã tồn tại khi tải lên Drive hoặc thêm artifact vào Git.** Nếu file cùng tên đã có, giữ nguyên tên file cũ làm tiền tố và thêm mã task + commit ở cuối tên.
 
 ### Quy tắc đặt tên khi file bị trùng
 
@@ -101,12 +93,13 @@ README__task-03__commit-d26ed08.md
 3. **Nhãn.** Nhãn phải ở mức từng review, khớp đơn vị dự đoán của bài toán, và có bài công bố mô tả cách tạo nhãn. Không dựng nhãn bằng luật suy ra từ mức sản phẩm.
 4. **Không chồng nguồn.** Trước khi dùng, kiểm trùng văn bản giữa các bộ ứng viên (hash sau chuẩn hoá). Hai bộ chồng nhau (bộ này chứa bộ kia) chỉ được dùng làm **benchmark đo riêng**: mỗi bộ split, huấn luyện, số liệu riêng; không gộp để học; không train trên bộ này rồi chấm trên phần trùng của bộ kia. Phần trùng phải nằm cùng tập (train/val/test) ở cả hai bộ. Ví dụ: OpSpam và Deception.
 5. **Giấy phép.** Dữ liệu phi thương mại (CC BY-NC-SA…) không đăng lại công khai; repo giữ riêng tư; dữ liệu thô không commit (mục 10).
-6. **Giữ dấu vết bản cũ.** Gắn tag `v0-<mo-ta>` ở `main` trước khi dọn. Artifact cũ đổi tên theo mục 13 hoặc chuyển vào thư mục `_v0_<mo-ta>/`, không ghi đè, không xoá lịch sử. Trên Drive làm tương tự.
+6. **Giữ dấu vết bản cũ.** Gắn tag `v0-<mo-ta>` ở `main` trước khi dọn để lưu vĩnh viễn lịch sử Git (không xoá lịch sử commit). Trên thư mục hoạt động khi làm lại task, xóa file cũ hoặc chuyển vào `_v0_<mo-ta>/` theo mục 12 để tránh conflict và nạp nhầm số liệu. Trên Drive giữ riêng thư mục/tên bản cũ.
 7. **Chia lại đúng một lần.** Đây là ngoại lệ duy nhất của quy tắc "không chia lại tập sau task 11". `HASHES.json` cũ đổi thành `HASHES__v0-<mo-ta>.json`. Phần test cũ của nguồn bị thay nghỉ hưu, không mở. Phần của nguồn giữ nguyên (ví dụ S2) được giữ split cũ theo `review_id`, với điều kiện test chưa từng mở (`06_Results/TEST_ACCESS_LOG.csv` không có lần mở nào) và việc lấy split cũ không đọc `test.parquet`. Test mới vẫn chỉ mở ở task 51.
 8. **Hạn chót.** Sau khi split mới đã khoá hash thì không đổi bộ dữ liệu nữa, trừ khi cả nhóm họp và Kiệt ghi quyết định vào nhật ký thay đổi. Ngoại lệ: thêm một benchmark đo riêng đã có trong kế hoạch được duyệt (ví dụ Deception), với split riêng không chạm split đã khoá, trước khi các task mô hình chính bắt đầu.
 9. **Ngưỡng đặt lại trước khi chạy.** Ngưỡng KPI trong `06_Results/PRE_REGISTRATION.md` đặt lại theo baseline trên dữ liệu mới, trước khi chạy mô hình chính. Không chỉnh ngưỡng sau khi thấy kết quả.
-10. **Không trộn số.** Mỗi dòng `06_Results/nhat_ky_thuc_nghiem.csv` ghi rõ phiên bản dữ liệu (ví dụ `data_version` = `v0-s1-hollenbeck` hoặc `v1-opspam`). Báo cáo, slide, demo chỉ dùng số của phiên bản đang dùng; kết quả bản cũ chỉ được nhắc trong mục riêng kèm lý do đổi.
+10. **Không trộn số.** Mỗi dòng `06_Results/nhat_ky_thuc_nghiem.csv` ghi rõ cột `phien_ban_du_lieu` (ví dụ `v0-s1-hollenbeck`, `v1-opspam` hoặc `v1-deception`). Báo cáo, slide, demo chỉ dùng số của phiên bản đang dùng; kết quả bản cũ chỉ được nhắc trong mục riêng kèm lý do đổi.
 11. **Commit.** Quy định và kế hoạch dùng `[RULE: ...]` trên branch `docs/rule-...`. Phần làm lại của từng task dùng `[Task XX]` của chính task đó, mỗi task một branch.
+12. **Dọn sạch file cũ & file sai quy trình khi làm lại task.** Sau khi bản cũ đã được khóa bằng Git tag (ví dụ `v0-s1-hollenbeck`), khi làm lại một task trên dữ liệu mới (`v1-opspam` / `v1-deception`), người phụ trách **phải xóa bỏ các file artifact, notebook, script cũ hoặc file sai quy trình thuộc bản cũ của chính task đó** (hoặc gom vào thư mục lưu trữ `_v0_<mo-ta>/` nếu cần đối chiếu) trong cùng PR làm lại. Không để tồn tại song song file cũ và file mới trong thư mục hoạt động để tránh conflict khi merge và tránh nạp nhầm kết quả cũ. Không xóa file thuộc task của người khác khi chưa thống nhất.
 
 ## Quy trình làm việc
 
