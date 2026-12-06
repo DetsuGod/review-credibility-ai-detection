@@ -1,66 +1,77 @@
-# [Task 22] Chốt danh sách phương pháp Tầng 2 nhánh ML/DL (Bảng 6.2), Phiếu tái lập & Đối chiếu bài gốc
+# [Task 22 — Bản v1] Bảng 6.2 & Đối chiếu Tái lập Tầng 2 trên `v1_opspam` và `v1_deception`
 
-- **Mã công việc:** `[22]` (Tuần T2: 14–20/12/2026 — Mục plan `6.1`, `6.2`)
-- **Người phụ trách:** Khánh
-- **Phụ thuộc:**
-  - Task 14 (`06_Results/b6_mo_hinh/ID_14_baseline_t2.md`, `03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`)
-  - Task 15 (`06_Results/b6_mo_hinh/khao_sat_sota_tang2.md`)
-- **Notebook khởi động tái lập & đối chiếu bài gốc (đã chạy sạch, giữ output):** `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb`
-- **Thư mục phiếu tái lập:** `06_Results/b6_mo_hinh/phieu_tai_lap/`
-- **Kết quả phục vụ trực tiếp cho:** Task 32 *(T3: Tái lập hoàn chỉnh Tầng 2 ML/DL trên `S1` và tinh chỉnh Optuna)*.
+> **Cập nhật 06/12/2026 (`KE_HOACH_DOI_DU_LIEU_T2.md`, Plan §6 / §6.2 / §15):** thay thế hoàn toàn số liệu `v0` trước đây bằng kết quả chạy thực tế trên hai benchmark tách biệt **`v1_opspam`** và **`v1_deception`** với cùng `seed = 317`, chế độ **thuần văn bản 100% (`feature_mode="text_only"`, qua `src.serve.preprocess.preprocess`)**, **không** dùng `polarity` hay metadata S1 làm đặc trưng (`polarity` chỉ dùng cho phân tầng bootstrap & tách lỗi).
 
----
-
-## 1. Quyết định chốt danh sách phương pháp Tầng 2 — Nhánh ML/DL (Bảng 6.2)
-
-Dựa trên kết quả đánh giá 12 công trình theo 5 tiêu chí Mục 6.1 tại `06_Results/b6_mo_hinh/khao_sat_sota_tang2.md`, kết hợp với thực tế dữ liệu `S1` mới (`34,275` train / `7,345` val, `73.3%` Giả / `26.7%` Thật, `vp` trống 100%, `rating = 5`, chia nhóm theo `asin`), chốt **Bảng 6.2 (phần Khánh + baseline Task 14)**:
-
-| # | Phương pháp (paper) | Họ | Phương thức học | Người | Kết quả bài báo | Trạng thái tái lập & Phiếu |
-|---|---|---|---|---|---|---|
-| **0** | **Baseline nghiệp vụ:** Quy tắc độ dài `word_count >= 40 -> Giả` *(thay `VP = N` do `vp` trống 100% ở S1)* | Quy tắc | — | Khánh | — *(Thực nghiệm Val S1 Task 14: `Macro-F1 = 0,55104`, `FPR = 41,16%`)* | **Đã chạy ở T1** (`03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`) |
-| **1** | **Baseline mô hình đơn giản:** `TF-IDF (1–2 gram) + LogisticRegression` — Bản (a) Chỉ văn bản & Bản (b) Văn bản + Metadata S1 | ML tuyến tính | Giám sát | Khánh | — *(Val S1 Task 14: Bản (a) `Macro-F1 = 0,56923`; Bản (b) `0,60900`)* | **Đã chạy ở T1** (`03_SourceCode/notebooks/ID_14_baseline_t2.ipynb`) |
-| **2** | **Chốt ML cổ điển:** **Hybrid Feature Engineering (`TF-IDF + Tâm lý-Ngôn ngữ Ott 2011 + Hành vi S1/SpLite`) + `LinearSVC / LightGBM` (Optuna)** *(kế thừa Ott et al., ACL 2011; Jindal & Liu, WSDM 2008; Rayana & Akoglu, KDD 2015)* | ML cổ điển & GBDT | Giám sát | Khánh | **Ott 2011:** Acc **89,6%–89,8%** (5-fold CV); **Jindal & Liu 2008:** AUC 78%; **SpLite 2015:** vượt văn bản thuần trên Yelp | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_ml_hybrid_svm_lgbm.md` |
-| **3** | **Chốt DL #1 (Ưu tiên #1):** **`PosAtt-BiLSTM`** (`Word/RoBERTa Emb + NN-SPE + BiLSTM + HAM [Global + Local m=30 + Gate] + MLP`) *(Chen et al., Journal of Big Data 2025)* | DL tuần tự + Attention | Giám sát *(hỗ trợ ghép embedding RoBERTa)* | Khánh | **Ott Spam (8:2):** Acc **88,75%**, F1 **89,22%**; **Yelp Hotel:** F1 76,39% (ghép RoBERTa **82,67%**); **Yelp Rest:** F1 77,30% | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_posatt_bilstm_chen2025.md` |
-| **4** | **Chốt DL #2 (Ưu tiên #2):** **`Multi-View Representation + DL (MLP/CNN/Bi-LSTM) & Late Fusion Stacking`** *(Melleng et al., RANLP 2023)* | DL đa góc nhìn + Stacking Ensemble | Giám sát + Meta-Stacking | Khánh | **Ott Hotel (1,6k):** RF Stacking **F1 0,891**; **Amazon (21k):** F1 1,0; **Restaurant:** F1 0,864; **Yelp (50k):** Stacking SVM vượt early fusion | **Chốt & bắt đầu tái lập (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_multiview_stacking_melleng2023.md` |
-| **5** | **Chốt DL #3 / Phụ trợ nhẹ thuần văn bản:** **`Aspect–Sentiment CNN–LSTM`** (`Conv1D 32/64/64 + LSTM 50`) *(Bathla et al., NCAA 2022)* | DL lai (CNN + LSTM) | Giám sát | Khánh | **Ott (80%):** Acc **95,5%**, Prec 89,5%, **F1 87,0%**; **Yelp Filter (58,5k):** Acc **89,5%**, Prec 88,7%, **F1 87,2%** | **Chốt dự phòng / thuần văn bản nhẹ (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_aspect_cnn_lstm_bathla2022.md` |
-| **6** | **Mở rộng tùy chọn (bản Metadata S1 Inductive):** **`Burst-Aware Attribute–Temporal Attention`** *(rút gọn inductive từ Jain & Jain, RRRAI 2026)* | Hybrid DL (Attr MLP + Temporal GRU + Attention Fusion + Weighted BCE) | Giám sát *(inductive, không nối cạnh xuyên split)* | Khánh | **YelpChi (DGL):** Acc **95,2%**, Prec **0,973**, Recall **0,798**, **F1 0,832** | **Dự phòng nhánh metadata S1 (T2)** → `06_Results/b6_mo_hinh/phieu_tai_lap/t2_dl_attr_temporal_jain2026.md` |
-| **7+** | *Nhánh Transformer/LLM Tầng 2 (`DeBERTa/RoBERTa`, `LLM LoRA/zero-shot`)* | Transformer / LLM | Fine-tune / LoRA / Zero-shot | Hải *(Task 23)* | *(Hải chốt & điền ở Task 23)* | Chờ Task 23 |
+- **Người thực hiện:** Khánh
+- **Mã nguồn chuẩn hóa:** [repro_v1.py](../../03_SourceCode/src/models/tier2/repro_v1.py) (`src.models.tier2.repro_v1`), [data_utils.py](../../03_SourceCode/src/models/tier2/data_utils.py) (`load_v1_tier2_split`), [features.py](../../03_SourceCode/src/models/tier2/features.py)
+- **Notebook kiểm chứng:** [ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb](../../03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb)
+- **Artifact đầu ra:** [tier2_task22_v1_summary.json](./id22_outputs/tier2_task22_v1_summary.json), [t22_v1_benchmark_summary.csv](./id22_outputs/t22_v1_benchmark_summary.csv), [t22_v1_bootstrap_vs_t14.csv](./id22_outputs/t22_v1_bootstrap_vs_t14.csv), [t22_v1_cross_domain_and_ott4fold.csv](./id22_outputs/t22_v1_cross_domain_and_ott4fold.csv), [t22_v1_diagnostics.png](./id22_outputs/t22_v1_diagnostics.png)
+- **Ghi chú dữ liệu & chống rò rỉ:**
+  - `v1_opspam` (`S1`): `train = 959` (`Gia=480, That=479`, SHA-256 `6211af39f0e0df82`), `val = 319` (`Gia=160, That=159`, SHA-256 `bf061ad1f0e0df82`), 5-fold theo `fold` gốc (`folds [1,2,4,5]` và fold `3` giữ làm `test` — **tuyệt đối không mở `test.parquet`**).
+  - `v1_deception`: `train = 1,701` (`Gia=982, That=719`, SHA-256 `41afa5eb5e9a`), `val = 566` (`Gia=327, That=239`; domain: `hotel=375`, `doctor=111`, `restaurant=80`, SHA-256 `31021d0cef28`).
+  - Bootstrap phân tầng `B = 2,000, seed = 317`: `16` tầng (`entity × y_t2 × polarity`) trên `v1_opspam` và `8` tầng (`domain × y_t2 × polarity`) trên `v1_deception`.
 
 ---
 
-## 2. Kết quả đối chiếu bài gốc trên dữ liệu công khai `deceptive-opinion.csv` (Ott Corpus, 1.600 dòng)
+## 1. Bảng 6.2 tổng hợp trên `v1_opspam` (`S1`: `train = 959`, `val = 319`, ngưỡng mặc định `0.50`)
 
-Tất cả các phương pháp nhánh ML/DL chạy trên review tiếng Anh có thể kiểm chứng ngay trên bộ **Ott Deceptive Opinion Spam Corpus** (`deceptive-opinion.csv`: `800` truthful + `800` deceptive, `20` khách sạn) trong notebook `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb` (`seed = 317`):
+| Mã PP | Mô hình (Thuần văn bản `text_only`) | OOF Macro-F1 | Val Macro-F1 | Val CI95 | Δ vs T14 (CI95) | Có ý nghĩa vs T14? | Val ROC-AUC | Val PR-AUC | Val FPR (`That→Gia`) | Val ECE | Neg / Pos F1 | Time (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `T14` | **Baseline TF-IDF+LR (`text_only`)** | — | **0.8527** | — | `0.0000` (Mốc) | Mốc | **0.9149** | **0.9142** | **15.09%** | 0.2499 | — | 0.00 |
+| `#2a` | `Hybrid CalibLinearSVC` | **0.8643** | **0.8483** | `[0.8091, 0.8835]` | `-0.0044` `[-0.0377, +0.0276]` | Không | 0.9101 | 0.9036 | 23.90% | 0.0712 | `0.8341` / `0.8620` | 19.67 |
+| `#4` | `Multi-View + Stacking` | 0.8602 | 0.8240 | `[0.7848, 0.8646]` | `-0.0287` `[-0.0584, -0.0001]` | Có (thấp hơn) | 0.9010 | 0.8992 | 22.64% | **0.0604** | `0.8035` / `0.8437` | 93.68 |
+| `#2b` | `Hybrid LightGBM` | 0.8550 | 0.8082 | `[0.7668, 0.8491]` | `-0.0445` `[-0.0790, -0.0098]` | Có (thấp hơn) | 0.8910 | 0.8948 | 24.53% | 0.1037 | `0.7847` / `0.8311` | 31.50 |
+| `#6` | `Inductive Attr-Attn` (thuần văn bản) | 0.8422 | 0.8025 | `[0.7642, 0.8432]` | `-0.0502` `[-0.0846, -0.0188]` | Có (thấp hơn) | 0.9051 | 0.9107 | **18.87%** | 0.0903 | `0.8176` / `0.7874` | 20.24 |
+| `#3` | `PosAtt-BiLSTM` (scratch CPU) | 0.6946 | 0.7523 | `[0.7082, 0.7962]` | `-0.1003` `[-0.1473, -0.0533]` | Có (thấp hơn) | 0.8336 | 0.8200 | 25.79% | 0.1098 | `0.7044` / `0.7999` | 288.78 |
+| `#5` | `Aspect-CNN-LSTM` (scratch CPU) | 0.5500 | 0.6297 | `[0.5787, 0.6786]` | `-0.2230` `[-0.2772, -0.1702]` | Có (thấp hơn) | 0.6533 | 0.6376 | 40.25% | 0.2442 | `0.5743` / `0.6809` | 60.32 |
 
-### 2.1 Đối chiếu Cross-Validation 5-Fold & GroupKFold (`hotel`) — Nhánh ML (Ott 2011 + Hybrid)
-
-| Thiết lập đánh giá | Mô hình | Accuracy | Precision | Recall | F1 | Macro-F1 | ROC-AUC | PR-AUC | Thời gian (s) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **5-fold StratifiedCV** | `Ott Baseline: TF-IDF(1-2gram) + LinearSVC` | **0.8888** | 0.8793 | 0.9012 | **0.8901** | 0.8887 | **0.9581** | **0.9606** | 1.82 |
-| **5-fold StratifiedCV** | `Hybrid ML: TF-IDF + PsyLing + CalibLinearSVC` | 0.8575 | 0.8381 | 0.8862 | 0.8615 | 0.8574 | 0.9307 | 0.9298 | 4.59 |
-| **5-fold StratifiedCV** | `Hybrid GBDT: SVD-64 + PsyLing + HistGBDT` | 0.8469 | 0.8656 | 0.8212 | 0.8428 | 0.8468 | 0.9279 | 0.9288 | 11.47 |
-| **5-fold GroupKFold (`hotel`)** | `Ott Baseline: TF-IDF(1-2gram) + LinearSVC` | **0.8875** | 0.8865 | 0.8888 | **0.8876** | 0.8875 | 0.9543 | 0.9574 | 1.68 |
-| **5-fold GroupKFold (`hotel`)** | `Hybrid ML: TF-IDF + PsyLing + CalibLinearSVC` | 0.8588 | 0.8475 | 0.8750 | 0.8610 | 0.8587 | 0.9281 | 0.9280 | 4.13 |
-| **5-fold GroupKFold (`hotel`)** | `Hybrid GBDT: SVD-64 + PsyLing + HistGBDT` | 0.8425 | 0.8914 | 0.7800 | 0.8320 | 0.8419 | 0.9280 | 0.9285 | 7.39 |
-
-- **Đối chiếu bài gốc Ott et al. (2011):** `TF-IDF(1–2 gram) + LinearSVC` đạt `Acc = 88.88%` (khớp sát `89.6%` bigram SVM của bài gốc dù chưa dùng LIWC thương mại) và giữ vững `88.75%` ngay cả khi chia `GroupKFold(hotel)`. Phát hiện kỹ thuật: khi ghép đặc trưng dày `PsyLing` chưa chuẩn hóa tỷ trọng với ma trận TF-IDF thưa L2-norm, `LinearSVC` báo `ConvergenceWarning` tại `max_iter=1000` -> cần tăng `max_iter=5000` và tách hệ số tỷ trọng (hoặc dùng `LightGBM / HistGBDT`) ở Task 32.
-
-### 2.2 Đối chiếu Split `8:2` (`1,280` train / `320` test) — So sánh bài gốc ML & DL trên CPU offline
-
-| Mô hình (chạy tại nhóm, CPU offline, `seed=317`) | Số nhóm: Acc | Số nhóm: F1 | ROC-AUC | PR-AUC | Số báo cáo bài gốc (trên Ott) | Giải thích chênh lệch khi khởi động offline |
-|---|---:|---:|---:|---:|---|---|
-| **Hybrid ML (`TF-IDF + PsyLing + CalibLinearSVC`)** | `0.8438` | `0.8485` | `0.9275` | `0.9307` | Ott 2011: Acc `89.6%–89.8%` | Khớp sát nếu bỏ `PsyLing` thô chưa chỉnh scale (`88.88%` ở 5-fold CV). |
-| **Melleng 2023 — `Early Fusion MLP`** *(4-view SVD surrogate)* | **`0.8875`** | **`0.8889`** | `0.9588` | `0.9617` | Melleng 2023 (Hotel): **F1 `0.891`** | Gần như **khớp nguyên văn `0.891`** ngay cả khi thay `roberta-large` bằng SVD 4-view trên CPU. |
-| **Melleng 2023 — `Late Fusion Stacking (RF)`** | `0.8812` | `0.8812` | `0.9591` | **`0.9620`** | Melleng 2023 (Hotel): **F1 `0.891`** | Khớp sát bài gốc (~`-0.01` F1); trên Kaggle GPU Task 32 sẽ thay bằng 8-view `roberta-large`. |
-| **Melleng 2023 — `Late Fusion Stacking (LR)`** | **`0.8875`** | **`0.8889`** | **`0.9596`** | `0.9615` | Melleng 2023 (Hotel): **F1 `0.891`** | Khớp sát bài gốc, PR-AUC và ROC-AUC đạt cao nhất `~0.96`. |
-| **Chen 2025 — `PosAtt-BiLSTM`** *(nhúng học từ đầu trên 1.120 mẫu)* | `0.7594` | `0.7729` | `0.8387` | `0.8285` | Chen 2025 (Spam): Acc `88.75%`, F1 `89.22%` | Bản khởi động CPU học embedding từ đầu trên 1.120 mẫu (thiếu `Word2Vec 300d` / `RoBERTa`), cơ chế `HAM` giải thích được từ khóa hợp lệ; Task 32 trên Kaggle sẽ nạp pretrained embedding theo Bảng 6 bài báo. |
-| **Bathla 2022 — `CNN(32/64/64)+LSTM(50)`** *(chưa GloVe/SentiWordNet)* | `0.7062` | `0.6544` | `0.7589` | `0.7835` | Bathla 2022 (Ott 80%): Acc `95.5%`, F1 `87.0%` | Thiếu vector `GloVe` tiền huấn luyện & đặc trưng `Aspect + SentiWordNet`, mạng CNN 3 tầng tự học trên 1.120 mẫu bị underfit; sẽ bổ sung ở Task 32 nếu chạy bản phụ trợ. |
+> **Nhận xét `v1_opspam`:** Trên tập miền đơn (`hotel`) cỡ vừa (`959` train), `Task 14 TF-IDF+LR(text_only)` đạt `Val Macro-F1 = 0.8527` và `PP #2a Hybrid CalibLinearSVC` bám sát tương đương về mặt thống kê (`0.8483`, `CI95 = [-0.0377, +0.0276]`) trong khi giảm `ECE` từ `0.2499` xuống `0.0712`. Tuy nhiên không có mô hình ML/DL scratch nào bứt phá rõ trên `v1_opspam`, và `FPR` đều > `15%`.
 
 ---
 
-## 3. Kiểm thử sẵn sàng cho `S1` & Bước tiếp theo (Task 32)
+## 2. Bảng 6.2 tổng hợp trên `v1_deception` (`train = 1,701`, `val = 566`, ngưỡng mặc định `0.50`)
 
-- **Smoke check `S1 + Harness Task 13`:** Đã kiểm chứng trên `1,000` mẫu `train (S1)` trong Cell 12 của `03_SourceCode/notebooks/ID_22_tai_lap_doi_chieu_bai_goc_t2.ipynb`: toàn bộ pipeline đặc trưng tâm lý-ngôn ngữ (`1,000 × 19`) và forward pass của `PosAtt-BiLSTM` trả về `p = P(Gia) ∈ [0, 1]` khớp trực tiếp với `evaluate(..., pos_label="Gia", neg_label="That")`.
-- **Lộ trình sang Task 32 (Tuần T3):**
-  1. Hoàn thiện nhánh ML cổ điển (`TF-IDF + Psycholinguistic + Behavioral S1 OOF + LightGBM / CalibLinearSVC`, tinh chỉnh 50 lượt Optuna trên `val`, dùng `class_weight` / hiệu chỉnh ngưỡng cho mất cân bằng `73,3% / 26,7%`).
-  2. Chạy `PosAtt-BiLSTM` (kèm pretrained Word2Vec/RoBERTa + `pos_weight` cho BCE) và `Multi-View DL + Late Fusion Stacking` trên 5 fold OOF + `val` của `S1` trên Kaggle GPU, xuất đủ 2 bản (*chỉ văn bản* và *văn bản + metadata S1 hợp lệ*) để so sánh ghép cặp CI95 bằng `bootstrap_ci`.
+| Mã PP | Mô hình (Thuần văn bản `text_only`) | OOF Macro-F1 | Val Macro-F1 | Val CI95 | Δ vs T14 (CI95) | Có ý nghĩa vs T14? | Val ROC-AUC | Val PR-AUC | Val FPR (`That→Gia`) | Val ECE | `hotel` / `rest.` / `doctor` F1 | Neg / Pos F1 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `T14` | **Baseline TF-IDF+LR (`text_only`)** | — | 0.7508 | — | `0.0000` (Mốc) | Mốc | 0.8873 | 0.9122 | 47.70% | 0.1876 | — | — |
+| `#2a` | **`Hybrid CalibLinearSVC`** | **0.8313** | **0.8079** | `[0.7752, 0.8395]` | **`+0.0571`** `[+0.0217, +0.0917]` | **Có (vượt trội)** | **0.8936** | **0.9216** | 28.03% | 0.1134 | **0.8017** / 0.8614 / 0.7755 | **0.7690** / **0.8275** |
+| `#4` | `Multi-View + Stacking` | 0.8167 | 0.7894 | `[0.7551, 0.8213]` | `+0.0386` `[-0.0029, +0.0788]` | Không | 0.8663 | 0.8895 | **22.18%** | **0.0541** | 0.7619 / 0.8875 / **0.8024** | 0.7152 / 0.8256 |
+| `#2b` | `Hybrid LightGBM` | 0.8183 | 0.7882 | `[0.7540, 0.8203]` | **`+0.0374`** `[+0.0014, +0.0751]` | **Có (vượt trội)** | 0.8834 | 0.9109 | 27.20% | 0.0779 | 0.7711 / **0.8999** / 0.7544 | 0.7411 / 0.8103 |
+| `#6` | `Inductive Attr-Attn` (thuần văn bản) | 0.8119 | 0.7839 | `[0.7486, 0.8170]` | `+0.0331` `[-0.0035, +0.0717]` | Không | 0.8649 | 0.8915 | 23.01% | 0.0590 | 0.7673 / 0.8375 / 0.7912 | 0.7614 / 0.7951 |
+| `#3` | `PosAtt-BiLSTM` (scratch CPU) | 0.7332 | 0.7602 | `[0.7247, 0.7956]` | `+0.0095` `[-0.0306, +0.0497]` | Không | 0.8377 | 0.8703 | 41.00% | 0.1081 | 0.7586 / 0.8614 / 0.6687 | 0.7178 / 0.7806 |
+| `#5` | `Aspect-CNN-LSTM` (scratch CPU) | 0.6407 | 0.6427 | `[0.6009, 0.6792]` | `-0.1081` `[-0.1533, -0.0636]` | Có (thấp hơn) | 0.6658 | 0.6858 | 55.65% | 0.1960 | 0.6504 / 0.6313 / 0.6122 | 0.5746 / 0.6750 |
+
+> **Nhận xét `v1_deception`:** Khi chuyển sang đa lĩnh vực (`hotel + restaurant + doctor`) và lệch lớp (`Gia 57.7%`), `TF-IDF+LR(text_only)` bị đẩy `FPR` lên tới `47.70%` (`Macro-F1 = 0.7508`). Ngược lại, **4/6 mô hình Task 22 vượt điểm chuẩn Task 14**: `PP #2a Hybrid CalibLinearSVC` (`0.8079`, `+0.0571` có ý nghĩa thống kê) và `PP #2b Hybrid LightGBM` (`0.7882`, `+0.0374` có ý nghĩa thống kê) cải thiện rõ cả F1 lẫn cân bằng precision/recall (`FPR` giảm xuống `27%–28%`), còn `PP #4 Multi-View+Stacking` đạt `FPR` thấp nhất (`22.18%`), `ECE` tốt nhất (`0.0541`), và dẫn đầu ở miền `doctor` (`0.8024`).
+
+---
+
+## 3. Đối chiếu chuẩn bài báo gốc (Ott 4-fold `train+val` sạch & 1,600 dòng tham chiếu) + Kiểm tra Chéo Lĩnh vực
+
+1. **Về đối chiếu 1,600 dòng công khai (tham chiếu lịch sử trước ngày 05/12/2026):** hai file [ott_ml_cv_results.csv](./id22_outputs/ott_ml_cv_results.csv) (`Ott Baseline TF-IDF+LinearSVC` `5-fold StratifiedCV`: Acc `0.8888`, Macro-F1 `0.8887`; `Hybrid CalibLinearSVC`: Macro-F1 `0.8574`) và [ott_public_benchmark_results.csv](./id22_outputs/ott_public_benchmark_results.csv) (`Melleng 2023 LR Stacking 8:2`: Acc `0.8875`, Macro-F1 `0.8875`; `PosAtt-BiLSTM` CPU `8:2`: `0.7585`; `Bathla CNN-LSTM` CPU `8:2`: `0.6995`) đã đối chiếu kiến trúc trên Ott Corpus `1,600` review. Theo `KE_HOACH_DOI_DU_LIEU_T2.md`, do 5-fold toàn cục chạm `fold 3` (`test`), kết quả 1,600 dòng này **chỉ giữ làm bảng đối chiếu bài báo** và **không** dùng để chọn mô hình.
+2. **Đối chiếu 4-fold `train+val` sạch trên `v1_opspam` (`folds [1, 2, 4, 5]`, `N = 1,278`) & Cross-Domain Transfer (`Train v1_opspam -> Chấm phần ngoài OpSpam trong v1_deception val, N = 247`):**
+
+| Mã PP | OTT 4-fold `train+val` sạch (`N=1,278`) | Cross-Domain All (`N=247`) Macro-F1 / AUC / FPR | Cross-Domain `Rest+Doc` (`N=191`) Macro-F1 / AUC | `Restaurant` (`N=80`) F1 | `Doctor` (`N=111`) F1 | `Hotel Emp` (`N=56`, 100% `Gia`) F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `#2a` `Hybrid CalibLinearSVC` | **`0.8713 ± 0.0227`** | **`0.7061`** / `0.7653` / `38.75%` | **`0.7632`** / `0.8437` | **`0.8485`** | 0.6820 | 0.3778 |
+| `#4` `Multi-View + Stacking` | `0.8596 ± 0.0326` | `0.6842` / `0.7697` / `36.25%` | `0.7512` / **`0.8536`** | `0.8369` | 0.6711 | 0.3488 |
+| `#6` `Inductive Attr-Attn` | `0.8488 ± 0.0350` | `0.6401` / `0.7299` / `22.50%` | `0.6803` / `0.7516` | `0.8122` | 0.5853 | 0.3488 |
+| `#2b` `Hybrid LightGBM` | `0.8454 ± 0.0342` | `0.6730` / **`0.7702`** / `33.75%` | `0.7487` / `0.8378` | `0.8232` | **`0.6873`** | 0.3253 |
+| `#3` `PosAtt-BiLSTM` | `0.7448 ± 0.0212` | `0.6488` / `0.7600` / **`13.75%`** | `0.6583` / `0.7500` | `0.8344` | 0.5315 | **`0.3846`** |
+| `#5` `Aspect-CNN-LSTM` | `0.5289 ± 0.0810` | `0.5172` / `0.5745` / `40.00%` | `0.5182` / `0.5592` | `0.5747` | 0.4774 | 0.3563 |
+
+- **Khoảng cách bài gốc vs S1 sạch & chéo miền:**
+  - Khi bỏ `fold 3` (giảm từ 5-fold xuống 4-fold `train+val`, mỗi vòng train còn ~959 mẫu), `Hybrid CalibLinearSVC` (`0.8713 ± 0.0227`) và `Multi-View + Stacking` (`0.8596 ± 0.0326`) tiệm cận sát báo cáo 5-fold toàn phần trên Ott (`Acc 0.8875–0.896` cho LinearSVC / RF Stacking `F1 0.891`), với độ sụt nhẹ ~1.5–2.8 điểm % do ít hơn 1 fold train.
+  - Hai mạng học sâu train-from-scratch trên CPU (`PosAtt-BiLSTM 0.7448`, `Aspect-CNN-LSTM 0.5289`) tụt sâu so với số bài báo gốc dùng pretrained embeddings (`Chen 2025 Word2Vec 300d: Acc 88.75% / F1 89.22%`; `Bathla 2022 GloVe + Aspect-SentiWordNet: Acc 95.5% / F1 87.0%`) — xác nhận trực diện rằng **DL thuần văn bản train từ đầu không đủ dữ liệu/năng lực biểu diễn ở cỡ ~959–1,701 mẫu**.
+  - Khi đưa mô hình train trên `v1_opspam` (`hotel` MTurk) sang `v1_deception` ngoài OpSpam (`N=247`), `Macro-F1` tụt từ `0.8483` xuống `0.7061` (`PP #2a`), trong đó `restaurant` giữ khá (`0.8485`), `doctor` giảm còn `0.6820`, và lát cắt `hotel employee` (`N=56`, toàn bộ đều là nhãn `Gia`) chỉ đạt `0.3778` do văn phong chuyên viên khách sạn khác biệt hoàn toàn với người viết thuê MTurk.
+
+---
+
+## 4. Chốt hướng tiếp theo sang Task 23 & Task 32
+
+1. **Ứng viên ML/DL tốt nhất ở mốc Task 22 (`v1`):**
+   - **#1 Nhánh ML/Hybrid:** **`PP #2a: Hybrid CalibLinearSVC`** (`Val Macro-F1 = 0.8483` trên `v1_opspam`; dẫn đầu **`0.8079`** trên `v1_deception`, vượt T14 `+0.0571` có ý nghĩa thống kê, cross-domain `0.7061`, chỉ mất `19.7s–25.5s` CPU).
+   - **#2 Nhánh Ensembling/Calibration:** **`PP #4: Multi-View + Stacking`** (`ECE = 0.0604 / 0.0541` thấp nhất cả 2 benchmark, `FPR = 22.18%` thấp nhất trên `v1_deception`, `doctor F1 = 0.8024`).
+   - **#3 Nhánh GBDT & Attention:** **`PP #2b: Hybrid LightGBM`** (`v1_deception = 0.7882`, `restaurant = 0.8999`) và **`PP #6: Inductive Attr-Attn`** (`v1_opspam FPR = 18.87%`).
+2. **Khoảng trống còn lại để Task 23 (Pretrained Transformer Kaggle) & Task 32 xử lý:**
+   - Ở ngưỡng mặc định `0.50`, chưa mô hình ML/DL thuần văn bản nào đạt đồng thời `Macro-F1` cao và **`KPI-03: FPR_to_oan ≤ 15%`** (thấp nhất hiện là `18.87%` trên `v1_opspam` và `22.18%` trên `v1_deception`).
+   - Toàn bộ các artifact `.parquet` dự đoán OOF/Val (`local_parquets/`) và checkpoint `.joblib` (`local_checkpoints/`) được lưu cục bộ (đẩy Drive khi cần, **không** commit vào Git) sẵn sàng để ghép kiểm tra với nhánh Pretrained Transformer (`DeBERTa-v3` / `RoBERTa`) ở **Task 23 & Task 32**.
