@@ -489,7 +489,7 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 
 #### [20] Thuyết minh v1 (cả nhóm góp); duyệt ngưỡng chấp nhận do Lâm đề xuất; nộp cô
 
-> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** Thuyết minh v1 dùng mô tả dữ liệu mới và ngưỡng mới (task 18 làm lại).
+> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** Thuyết minh v1 dùng mô tả dữ liệu mới (`v1_opspam` & `v1_deception`) và ngưỡng mới (task 18 làm lại). Viết theo đúng khung của **`TaiLieu/DS317_Huong_dan_viet_De_xuat_de_tai.pdf`** (Bảng kiểm kê 7 tiêu chí, 6 yếu tố bối cảnh + câu phát biểu nhu cầu đúng khuôn, bảng phát biểu bài toán 9 dòng, bảng thẩm định tính khả thi 4 nhóm kiểm tra + kiểm chứng nhanh baseline, độ dài chuẩn 5–8 trang không tính phụ lục) và **bổ sung bắt buộc 4 nội dung chuyên sâu** (bước 2 bên dưới), đồng thời **giữ nguyên toàn bộ quy tắc minh bạch & tái lập của đồ án** (mọi số liệu tự tính từ notebook có output + `06_Results/nhat_ky_thuc_nghiem.csv`, seed `317`, không mở `test.parquet`, không trộn số `v0` với `v1`).
 
 - **Người phụ trách:** Kiệt
 - **Sản phẩm / minh chứng:** 08_QuanLyNhom/ThuyetMinh/ (v1)
@@ -497,10 +497,14 @@ Mốc nghiệm thu: *Split đã khoá hash; Thuyết minh v1; baseline trên val
 - **Cần kết quả của:** 9, 13, 14, 15, 16, 17, 18, 19
 - **Kết quả dùng cho:** --
 - **Các bước:**
-  1. **Gom nội dung**
-     - Bài toán (Kiệt); dữ liệu (Lên, từ task 2, 10–12); SOTA và khoảng trống (Khánh, Hải, Lâm từ task 15–17); làm giàu (Kiệt, task 19); độ đo và ngưỡng (Lâm, task 13, 18).
-  2. **Kiểm đủ 4 ý của `ThucHanh/.../plan.md`**
-     - (1) bài toán có tham số và hàm toán học; (2) quy trình nghiệp vụ Đăng/Hàng đợi/Chặn; (3) khoảng trống kỹ thuật sau khảo sát; (4) mục tiêu phương pháp (2 tầng, Hướng 1).
+  1. **Gom nội dung theo khung chuẩn `TaiLieu/DS317_Huong_dan_viet_De_xuat_de_tai.pdf` & `KHUNG_THUYET_MINH_13_MUC.md`**
+     - Bài toán, bối cảnh & mục tiêu (Kiệt); dữ liệu + bảng kiểm kê 7 tiêu chí (Lên, từ task 2, 10–12 bản `v1`); SOTA + khoảng trống kỹ thuật & ứng dụng (Khánh, Hải, Lâm từ task 15–17); làm giàu (Kiệt, task 19); độ đo, baseline kiểm chứng nhanh và ngưỡng (Lâm, task 13, 18; Khánh, task 14); bảng thẩm định 4 nhóm kiểm tra (Kiệt phối hợp cả nhóm).
+  2. **Kiểm đủ 4 nội dung bổ sung bắt buộc (kèm các quy tắc minh bạch & tái lập của đồ án)**
+     - **(1) Định nghĩa bài toán (có định nghĩa tham số và hàm toán học):** nêu rõ ngữ cảnh ứng dụng, đầu vào (input), đầu ra (output), hàm phân cấp $g_1(t), g_2(t), f(x)$, các tham số $\tau_1, \tau_2, \alpha$ và hàm hành động $a(x)$.
+     - **(2) Quy trình nghiệp vụ được ứng dụng:** mô tả luồng kiểm duyệt theo lô hằng ngày (**Đăng / Hàng đợi kiểm duyệt / Chặn** kèm lý do giải thích cho kiểm duyệt viên).
+     - **(3) Sau khi khảo sát SOTA, xác định rõ khoảng trống kỹ thuật và khoảng trống ứng dụng:** chỉ rõ các nghiên cứu hiện có còn thiếu gì về mặt kỹ thuật (nhãn mức review, tách khách sạn/lĩnh vực, thuần văn bản, chống rò rỉ) và về mặt ứng dụng kiểm duyệt thực tế (phân tách AI vs Người-Giả, kiểm soát FPR tố oan, khả năng giải thích & chạy CPU ≤ 3 phút).
+     - **(4) Mục tiêu phương pháp đề xuất:** nêu rõ mục tiêu của kiến trúc phân cấp 2 tầng + Hướng 1 (làm giàu dữ liệu có cổng kiểm định G1–G4 & đối chứng, dự phòng Hướng 2) gắn trực tiếp với các KPI nghiệp vụ và kỹ thuật.
+     - **Minh bạch & tái lập (không bỏ sót):** mọi con số đều tự tính trên dữ liệu thật (`v1_opspam` / `v1_deception` / `S2`) và truy vết được về notebook + `nhat_ky_thuc_nghiem.csv` + `HASHES.json`; tuyệt đối không mở `test.parquet` và không trộn số `v0` với `v1`.
   3. **Duyệt ngưỡng**
      - Đọc đề xuất của Lâm (task 18), đồng ý hoặc yêu cầu sửa; ghi tên người duyệt và ngày vào PRE_REGISTRATION.
   4. **Nộp**
