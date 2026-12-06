@@ -1,0 +1,26 @@
+﻿quality_id,dimension,column,rule,formula,threshold,severity,action
+Q-01,completeness,text,"text không null, không rỗng sau trim (mọi nguồn)",count(text có mặt)/n,=1.0,block,reject_row
+Q-02,completeness,label_raw,nhãn gốc không null (mọi nguồn),count(label_raw có mặt)/n,=1.0,block,reject_split
+Q-03,completeness,entity;polarity;writer_type;ott_fold,"cột bắt buộc của S1 OpSpam có mặt; Deception: domain, polarity, writer_type (entity, ott_fold chỉ với khối OpSpam)",mean_hạt(ô có mặt/ô bắt buộc),>=0.99,warn,report_only
+Q-04,completeness,rating;category_raw;writer_type;polarity,"cột bắt buộc của S2 có mặt; polarity là cột của lược đồ chung mà S2 không có (thiếu 100% -> lộ nguồn, xem cải thiện 4)",mean_hạt(ô có mặt/ô bắt buộc),>=0.99,warn,report_only
+Q-05,uniqueness,text,"không trùng chính xác sau chuẩn hoá (chữ thường, gộp khoảng trắng)",1 - dòng_trùng_bị_bỏ/n,>=0.99,info,flag_dup
+Q-06,uniqueness,text,"không gần trùng (MinHash 5 từ, Jaccard >= 0,9, num_perm 128, seed 317 — như task 10)",1 - dòng_gần_trùng_bị_bỏ/n,>=0.99,info,flag_dup
+Q-07,uniqueness,review_id;text,"không trùng giữa train-val-test (row_hashes.csv.gz của task 11, không mở test)",count(khoá chung),=0,block,investigate
+Q-08,uniqueness,label,"trùng văn bản nhưng khác nhãn (khác y_t1, hoặc cùng biết y_t2 mà khác)",count(dòng mâu thuẫn)/n,=0.0,block,drop_group
+Q-09,timeliness,benchmark,"tính kịp thời của review người viết theo năm thu thập ở mức nguồn (OpSpam 2011, Deception 2013, S2-OR 2018); S1 không có ngày từng review","max(0, 1 - (2026,93 - năm_thu)/2,0)",>=0.5,warn,report_limitation
+Q-10,validity,rating,rating thuộc {1..5} (chỉ S2; S1 không có rating),count(in_set)/n_áp_dụng,=1.0,block,reject_row
+Q-11,validity,label_raw,"nhãn gốc hợp lệ theo nguồn: S1 {truthful, deceptive}; S2 {CG, OR}",count(valid)/n,=1.0,block,reject_row
+Q-12,validity,text,"UTF-8 sạch: không ký tự thay thế U+FFFD, không ký tự điều khiển",count(OK)/n,=1.0,block,reject_row
+Q-13,validity,text,không còn HTML entity (&amp; &#39; ...),count(OK)/n,>=0.999,warn,normalize
+Q-14,validity,text,văn bản >= 3 từ,count(n_tu>=3)/n,>=0.99,warn,report_only
+Q-15,validity,text,"không 2+ khoảng trắng liền, không xuống dòng, không nháy cong, không khoảng trắng đầu/cuối (dấu vết định dạng lộ nguồn)",count(OK)/n,>=0.99,warn,normalize
+Q-16,accuracy,y_t1;y_t2;y_3lop,"nhãn tầng khớp đặc tả ánh xạ nguồn (plan 3.2: S1 truthful/deceptive -> Người, That/Gia; S2 CG -> AI; S2 OR -> Người)",count(khớp LABEL_MAP)/n,=1.0,block,reject_split
+Q-17,consistency,rating,rating là số nguyên thang 1–5 (chỉ S2),count(rating % 1 == 0)/n_áp_dụng,=1.0,block,reject_split
+Q-18,consistency,category_raw,category thuộc từ vựng chung 10 danh mục (bỏ hậu tố _5),count(in_vocab)/n_áp_dụng,=1.0,warn,harmonize
+Q-19,accuracy/leak,cột không phải văn bản,"rò rỉ theo nhãn: probe LR chỉ học trên cột không phải văn bản (chỉ báo thiếu, polarity, writer_type) không đoán được nhãn (s_leak = 1 − AUC_probe; 0,5 = không lối tắt); chặn bằng src/data/columns.py model_input()",1 - AUC(LR(cột) -> nhãn),>=0.40,block,route_or_drop_feature
+Q-20,timeliness,source;label_raw,"tính kịp thời của nguồn sinh lớp AI (GPT-2, 02/2019); độ biến động = chu kỳ thế hệ LLM ≈ 2,0 năm (GPT-2 02/2019 -> GPT-3 05/2020 -> GPT-4 03/2023; Radford et al. 2019, Brown et al. 2020, OpenAI 2023)","max(0, 1 - (2026,93 - 2019,1)/2,0)",>=0.5,warn,report_limitation
+Q-21,validity,text,review OpSpam dài >= 150 ký tự (tiêu chí chọn review của Ott et al. 2011; chỉ dòng thuộc OpSpam),count(len>=150)/n_áp_dụng,=1.0,warn,report_only
+Q-22,validity,text,"không ký tự lạ (ngoài ASCII in được, ví dụ mojibake 'û', 'í')",count(OK)/n,>=0.999,info,normalize
+Q-23,consistency,entity;polarity;label_raw,"ô OpSpam khách sạn × cực tính × nhãn đủ 20 review như thiết kế Ott 2011/2013 (chỉ dòng OpSpam, đo trên toàn bảng)",count(dòng ở ô đủ 20)/n_áp_dụng,=1.0,warn,report_only
+Q-24,consistency,writer_type;label_raw,"kiểu người viết khớp nhãn gốc (turker/employee/turker_or_employee <-> deceptive; customer <-> truthful, OR; gpt2 <-> CG)",count(khớp)/n,=1.0,block,investigate
+Q-25,accuracy,y_t1;y_t2,"tỷ lệ nghi sai nhãn bằng confident learning (cleanlab.find_label_issues) trên xác suất OOF của baseline task 13 (Tầng 1, S2) và task 14 (Tầng 2, chỉ văn bản); chỉ đo, không sửa nhãn",1 - n_nghi_sai/n_có_OOF,>=0.95,warn,report_only
