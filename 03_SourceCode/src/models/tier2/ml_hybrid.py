@@ -46,6 +46,9 @@ class HybridFeatureEncoder:
         svd_title_components: int = 24,
         dense_weight: float = 0.08,
         include_svd: bool = True,
+        word_ngram_max: int = 2,
+        word_min_df: int = 3,
+        char_min_df: int = 15,
         seed: int = 317,
     ) -> None:
         self.feature_mode = feature_mode
@@ -57,18 +60,21 @@ class HybridFeatureEncoder:
         self.svd_title_components = svd_title_components
         self.dense_weight = float(dense_weight)
         self.include_svd = bool(include_svd)
+        self.word_ngram_max = int(word_ngram_max)
+        self.word_min_df = int(word_min_df)
+        self.char_min_df = int(char_min_df)
         self.seed = int(seed)
 
         self.vec_word = TfidfVectorizer(
-            ngram_range=(1, 2),
-            min_df=3,
+            ngram_range=(1, self.word_ngram_max),
+            min_df=self.word_min_df,
             max_features=word_max_features,
             sublinear_tf=True,
         )
         self.vec_char = TfidfVectorizer(
             analyzer="char_wb",
             ngram_range=(3, 4),
-            min_df=15,
+            min_df=self.char_min_df,
             max_features=char_max_features,
             sublinear_tf=True,
         )
@@ -168,6 +174,11 @@ class HybridCalibratedSVCClassifier:
         class_weight: str | None = None,
         max_iter: int = 2500,
         tol: float = 1e-3,
+        cal_cv: int = 2,
+        cal_method: str = "sigmoid",
+        word_ngram_max: int = 2,
+        word_min_df: int = 3,
+        char_min_df: int = 15,
         seed: int = 317,
     ) -> None:
         self.feature_mode = feature_mode
@@ -176,6 +187,11 @@ class HybridCalibratedSVCClassifier:
         self.class_weight = class_weight
         self.max_iter = int(max_iter)
         self.tol = float(tol)
+        self.cal_cv = int(cal_cv)
+        self.cal_method = str(cal_method)
+        self.word_ngram_max = int(word_ngram_max)
+        self.word_min_df = int(word_min_df)
+        self.char_min_df = int(char_min_df)
         self.seed = int(seed)
         self.encoder: HybridFeatureEncoder | None = None
         self.clf: CalibratedClassifierCV | None = None
@@ -186,6 +202,9 @@ class HybridCalibratedSVCClassifier:
             feature_mode=self.feature_mode,
             dense_weight=self.dense_weight,
             include_svd=False,
+            word_ngram_max=self.word_ngram_max,
+            word_min_df=self.word_min_df,
+            char_min_df=self.char_min_df,
             seed=self.seed,
         )
         feats = self.encoder.fit_transform(X)
@@ -197,7 +216,7 @@ class HybridCalibratedSVCClassifier:
             dual="auto",
             random_state=self.seed,
         )
-        self.clf = CalibratedClassifierCV(base, cv=2, method="sigmoid")
+        self.clf = CalibratedClassifierCV(base, cv=self.cal_cv, method=self.cal_method)
         self.clf.fit(feats["sparse"], y_bin)
         return self
 
@@ -353,6 +372,112 @@ def run_optuna_hybrid_lgbm(
                 "fpr_to_oan": fpr,
                 "ece": ece,
                 **{k: v for k, v in params.items() if k not in {"subsample_freq", "random_state", "n_jobs", "verbose"}},
+            }
+        )
+        return macro_f1
+
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed))
+    study.optimize(objective, n_trials=n_trials)
+    return study, pd.DataFrame(trial_rows).sort_values("trial").reset_index(drop=True)
+
+
+def run_optuna_hybrid_svc(
+    X_train_texts: pd.Series,
+    y_train_bin: np.ndarray,
+    X_val_texts: pd.Series,
+    y_val_bin: np.ndarray,
+    n_trials: int = 50,
+    seed: int = 317,
+    allow_balanced_cw: bool = True,
+) -> tuple[optuna.Study, pd.DataFrame]:
+    """Run deterministic Optuna TPE search (`seed=317`) for Hybrid Calibrated LinearSVC (`text_only`)."""
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    feat_cache: dict[tuple[int, int, int], tuple[Any, Any, np.ndarray, Any, Any, np.ndarray]] = {}
+    trial_rows: list[dict[str, Any]] = []
+
+    def _get_blocks(ngram_max: int, word_min_df: int, char_min_df: int):
+        key = (ngram_max, word_min_df, char_min_df)
+        if key not in feat_cache:
+            enc = HybridFeatureEncoder(
+                feature_mode="text_only",
+                dense_weight=1.0,
+                include_svd=False,
+                word_ngram_max=ngram_max,
+                word_min_df=word_min_df,
+                char_min_df=char_min_df,
+                seed=seed,
+            )
+            pre_tr = coerce_tier2_inputs(X_train_texts, "text_only")
+            pre_va = coerce_tier2_inputs(X_val_texts, "text_only")
+            tr_txt = pre_tr["text_clean"].fillna("").astype(str)
+            va_txt = pre_va["text_clean"].fillna("").astype(str)
+            xw_tr = enc.vec_word.fit_transform(tr_txt)
+            xc_tr = enc.vec_char.fit_transform(tr_txt)
+            zd_tr = enc.scaler.fit_transform(
+                extract_dense_tier2_features(pre_tr, "text_only").to_numpy(dtype=np.float32)
+            ).astype(np.float32)
+            xw_va = enc.vec_word.transform(va_txt)
+            xc_va = enc.vec_char.transform(va_txt)
+            zd_va = enc.scaler.transform(
+                extract_dense_tier2_features(pre_va, "text_only").to_numpy(dtype=np.float32)
+            ).astype(np.float32)
+            feat_cache[key] = (xw_tr, xc_tr, zd_tr, xw_va, xc_va, zd_va)
+        return feat_cache[key]
+
+    def _ece_10bin(yt: np.ndarray, p: np.ndarray) -> float:
+        bins = np.linspace(0.0, 1.0, 11)
+        ece = 0.0
+        for lo, hi in zip(bins[:-1], bins[1:]):
+            mask = (p >= lo) & (p < hi if hi < 1.0 else p <= hi)
+            if mask.any():
+                ece += (mask.sum() / len(yt)) * abs(float(yt[mask].mean()) - float(p[mask].mean()))
+        return float(ece)
+
+    def objective(trial: optuna.Trial) -> float:
+        C = trial.suggest_float("C", 0.05, 8.0, log=True)
+        dense_weight = trial.suggest_float("dense_weight", 0.01, 0.35, log=True)
+        ngram_max = trial.suggest_categorical("word_ngram_max", [2, 3])
+        word_min_df = trial.suggest_categorical("word_min_df", [2, 3])
+        char_min_df = trial.suggest_categorical("char_min_df", [10, 15])
+        cal_cv = trial.suggest_categorical("cal_cv", [2, 3, 5])
+        cal_method = trial.suggest_categorical("cal_method", ["sigmoid", "isotonic"])
+        cw = trial.suggest_categorical("class_weight", [None, "balanced"] if allow_balanced_cw else [None])
+
+        xw_tr, xc_tr, zd_tr, xw_va, xc_va, zd_va = _get_blocks(ngram_max, word_min_df, char_min_df)
+        X_tr_sp = hstack([xw_tr, xc_tr, csr_matrix(zd_tr * dense_weight)]).tocsr()
+        X_va_sp = hstack([xw_va, xc_va, csr_matrix(zd_va * dense_weight)]).tocsr()
+
+        base = LinearSVC(C=C, class_weight=cw, max_iter=5000, tol=1e-3, dual="auto", random_state=seed)
+        clf = CalibratedClassifierCV(base, cv=cal_cv, method=cal_method)
+        clf.fit(X_tr_sp, y_train_bin)
+        p_val = clf.predict_proba(X_va_sp)[:, 1]
+        y_pred = (p_val >= 0.5).astype(int)
+
+        macro_f1 = float(skm.f1_score(y_val_bin, y_pred, average="macro", zero_division=0))
+        bal_acc = float(skm.balanced_accuracy_score(y_val_bin, y_pred))
+        roc_auc = float(skm.roc_auc_score(y_val_bin, p_val))
+        pr_auc = float(skm.average_precision_score(y_val_bin, p_val))
+        tn, fp, _, _ = skm.confusion_matrix(y_val_bin, y_pred).ravel()
+        fpr = float(fp / max(fp + tn, 1))
+        ece = _ece_10bin(y_val_bin, p_val)
+
+        trial_rows.append(
+            {
+                "trial": int(trial.number),
+                "macro_f1": macro_f1,
+                "balanced_acc": bal_acc,
+                "roc_auc": roc_auc,
+                "pr_auc": pr_auc,
+                "fpr_to_oan": fpr,
+                "ece": ece,
+                "C": C,
+                "dense_weight": dense_weight,
+                "word_ngram_max": ngram_max,
+                "word_min_df": word_min_df,
+                "char_min_df": char_min_df,
+                "cal_cv": cal_cv,
+                "cal_method": cal_method,
+                "class_weight": str(cw),
             }
         )
         return macro_f1
