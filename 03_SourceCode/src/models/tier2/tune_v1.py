@@ -867,7 +867,7 @@ def _save_outputs_and_charts(res_op: dict[str, Any], res_dec: dict[str, Any], ot
 
     axes[1].bar(x - w / 2, op_fpr, width=w, color="#1E40AF", label="v1_opspam FPR (%)")
     axes[1].bar(x + w / 2, dec_fpr, width=w, color="#D97706", label="v1_deception FPR (%)")
-    axes[1].axhline(15.0, color="#DC2626", ls="--", lw=1.2, label="KPI-03 Target (<= 15%)")
+    axes[1].axhline(10.0, color="#DC2626", ls="--", lw=1.2, label="KPI-03 (<= 10%, alpha=0.10)")
     axes[1].set_xticks(x, short)
     axes[1].set_ylabel("FPR To oan (%)")
     axes[1].set_title("FPR To oan on Val (threshold=0.50)")
