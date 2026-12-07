@@ -196,5 +196,69 @@
     "oof_MacroF1": 0.902642,
     "val_MacroF1": 0.912112,
     "val_FPR": 0.138075
+  },
+  "T41_t1_deberta_cocodet_5seed_rep": {
+    "task": 41,
+    "tang": "T1",
+    "mo_hinh": "DeBERTa-v3-base + CoCoDet CSM-Loss (Chen 2026) — 5-seed rep",
+    "phien_ban_du_lieu": "v1-opspam",
+    "seeds_5": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "rep_seed": 2030,
+    "checkpoint_file": "05_Model/tier1/best_deberta_cocodet_seed_2030.pt",
+    "checkpoint_sha256": "4c7be4b51c316c9ddc04e8b17329042e86d4bdf38111a07c2475b15f4c4d57ea",
+    "val_s2_MacroF1_mean": 0.981442,
+    "val_s2_MacroF1_std": 0.001957,
+    "val_all_MacroF1_mean": 0.981705,
+    "val_opspam_FPR_human_mean": 0.012539,
+    "val_deception_FPR_human_mean": 0.012367
+  },
+  "T41_t1_deberta_ce_5seed_rep": {
+    "task": 41,
+    "tang": "T1",
+    "mo_hinh": "DeBERTa-v3-base + CE (He 2023) — 5-seed rep",
+    "phien_ban_du_lieu": "v1-opspam",
+    "seeds_5": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "rep_seed": 2026,
+    "checkpoint_file": "05_Model/tier1/best_deberta_v3_ce_seed_2026.pt",
+    "checkpoint_sha256": "043b82d305c49e3a1bca6c3854f8b96a77d840d93227552857690b248c48fce9",
+    "val_s2_MacroF1_mean": 0.980945,
+    "val_s2_MacroF1_std": 0.004071,
+    "val_all_MacroF1_mean": 0.981368,
+    "val_opspam_FPR_human_mean": 0.010031,
+    "val_deception_FPR_human_mean": 0.007774
+  },
+  "T41_pipeline_v1_final": {
+    "task": 41,
+    "tang": "Pipeline",
+    "mo_hinh": "DeBERTa-CE + T2_HybridSVC",
+    "phien_ban_du_lieu": "v1-opspam",
+    "tier1_mode": "ce",
+    "tier1_lock_key": "T41_t1_deberta_ce_5seed_rep",
+    "tier1_checkpoint_file": "05_Model/tier1/best_deberta_v3_ce_seed_2026.pt",
+    "tier1_checkpoint_sha256": "043b82d305c49e3a1bca6c3854f8b96a77d840d93227552857690b248c48fce9",
+    "tier2_spec": "T2_HybridCalibSVC (v1-opspam S1 text_only, seed=317)",
+    "thresholds_file": "03_SourceCode/configs/thresholds.yaml",
+    "thresholds_sha256": "880436484834bb7712b212d7501ac2e44767d8be02cf40c94b4e65fc70780087",
+    "tau1": 0.5,
+    "tau2": 0.61,
+    "margin_t1": 0.05,
+    "margin_t2": 0.05,
+    "val_3class_MacroF1_5seed_mean": 0.875594,
+    "val_3class_MacroF1_rep": 0.872743,
+    "val_3class_CI95_rep": "[0.8457, 0.8992]",
+    "val_3class_Recall_Fake_rep": 0.86875,
+    "val_3class_FPR_to_oan_rep": 0.163522
   }
 }
