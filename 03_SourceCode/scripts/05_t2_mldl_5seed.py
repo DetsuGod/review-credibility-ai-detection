@@ -235,7 +235,7 @@ def _plot_5seed_diagnostics(per_seed_df: pd.DataFrame, summary_df: pd.DataFrame,
     c_labels = [f"{r['benchmark'].replace('v1_', '')}\n{r['model_key'].split('_')[0]}" for _, r in summary_df.iterrows()]
     xc = np.arange(len(summary_df))
     ax_c.bar(xc, summary_df["FPR_mean"] * 100.0, yerr=summary_df["FPR_std"] * 100.0, capsize=4, color=["#1E40AF", "#2563EB", "#D97706", "#F59E0B"])
-    ax_c.axhline(15.0, ls="--", color="#DC2626", lw=1.2, label="KPI-03 Target (<= 15%)")
+    ax_c.axhline(10.0, ls="--", color="#DC2626", lw=1.2, label="KPI-03 (<= 10%, alpha=0.10)")
     ax_c.set_xticks(xc, c_labels)
     ax_c.set_ylabel("FPR To oan (%)")
     ax_c.set_title("5-Seed Mean FPR (That -> Gia) vs KPI-03")

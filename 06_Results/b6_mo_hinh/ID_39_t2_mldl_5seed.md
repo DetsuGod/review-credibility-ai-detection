@@ -79,6 +79,7 @@ Cơ chế tổng hợp xác suất trung bình qua 5 seed (`5-seed ensemble`) đ
    - Khi chuyển từ `seed=317` (dùng trong Optuna Task 32: `0.8432` trên `v1_opspam`, `0.8192` trên `v1_deception`) sang 5 seed kiểm định độc lập `2026–2030`, mạng PyTorch `PP #6` sụt trung bình **~2–3 điểm Macro-F1** (`0.8131 ± 0.0170` và `0.7861 ± 0.0102`), cho thấy siêu tham số tìm được ở `seed=317` có phần nhạy với khởi tạo trọng số ngẫu nhiên & thứ tự mini-batch SGD/AdamW trên tập cỡ vừa (`N_train = 959 / 1,701`).
    - Cộng trung bình xác suất 5 seed (`5-seed ensemble`) kéo hiệu năng trở lại sát ngưỡng trên (`0.8213` trên `v1_opspam`, `0.7883` trên `v1_deception`), nâng `PR-AUC`/`ROC-AUC` vượt mọi seed đơn lẻ, đồng thời hạ `FPR` thấp nhất (`16.98%` / `20.92%`) và đạt độ hiệu chỉnh xác suất tốt nhất trên `v1_deception` (`ECE = 0.0542`).
    - Tuy nhiên, trên `v1_opspam`, ngay cả ensemble 5 seed của `PP #6` vẫn thấp hơn `TF-IDF+LR` (`Δ = -0.0313`, `Sig = True`), khẳng định **`PP #2a Hybrid CalibLinearSVC` là ứng viên T2 ML/DL ổn định và mạnh nhất trên cả hai benchmark `v1`**.
+   - Lưu ý về `KPI-03`: trên cả hai ứng viên, `FPR` ở ngưỡng mặc định `0.50` (`16.73%–23.85%`) vẫn vượt trần `KPI-03 (<= 10%, alpha = 0.10)` trong `PRE_REGISTRATION.md`, nên cần phối hợp chọn ngưỡng $\tau_2$ ở Task 35 khi lắp ghép pipeline 2 tầng.
 
 ---
 
