@@ -1,4 +1,4 @@
-"""DS317 Group 4 — Executive Gateway & Shared Streamlit Application (ui-ux-pro-max)."""
+"""DS317 Group 4 — Executive Gateway & Shared Streamlit Application (ui-ux-pro-max, Task 43 v1)."""
 from __future__ import annotations
 
 import sys
@@ -26,7 +26,6 @@ from ui_theme import (  # noqa: E402
 
 st.set_page_config(
     page_title="DS317 Review Guard BI — Trust & Safety Console",
-    page_icon="🛡️",
     layout="wide",
 )
 inject_design_system()
@@ -39,33 +38,34 @@ with st.sidebar:
         f'<span class="rg-brand-title">DS317 Review Guard</span></div>',
         unsafe_allow_html=True,
     )
-    st.caption(f"Workspace: `{ROOT.name}` · Split lock: `split_t11` (`test` locked)")
+    st.caption(f"Workspace: `{ROOT.name}` · Benchmarks: `v1_opspam` & `v1_deception` (`test` locked)")
     locks = verify_model_locks()
     ok_cnt = sum(1 for r in locks if r["sha_verified"])
     st.markdown(
-        f'<span class="rg-pill rg-pill-success">{icon_svg("lock", 13, PALETTE["success"])} '
-        f"SHA-256 Verified: {ok_cnt}/{len(locks)}</span>",
+        f'<span class="rg-pill rg-pill-success" role="status" aria-atomic="true">{icon_svg("lock", 13, PALETTE["success"])} '
+        f"Serve Locks: {ok_cnt}/{len(locks)}</span>",
         unsafe_allow_html=True,
     )
 
 # --------------------------------------------------------------------------- Hero Banner
 render_page_hero(
-    title="Hệ thống Kiểm duyệt Review 2 Tầng & BI Giám sát CLDL",
+    title="Hệ thống Kiểm duyệt Review 2 Tầng & BI Giám sát CLDL (Bản v1)",
     subtitle=(
         "Bảng điều hành Trust & Safety dùng chung chuẩn train-serve (`src.serve.preprocess`), "
-        "xác thực khóa trọng số SHA-256 (`05_Model/`) và kho độ đo CLDL/KPI Delta Medallion."
+        "theo dõi 5 KPI `PRE_REGISTRATION v1` (`KPI-03 <= 10%`) và giám sát CLDL theo 5 chiều mới "
+        "(`domain`, `entity`, `polarity`, `source`, `label_raw`) trên `v1_opspam` & `v1_deception`."
     ),
     icon="shield",
     pills=[
-        ("Chuẩn train-serve 100%", "info"),
+        ("Bản v1 · Thuần văn bản text_only", "info"),
         (f"Checkpoint SHA-256: {ok_cnt}/{len(locks)} hợp lệ", "success" if ok_cnt == len(locks) else "warn"),
         ("Tuyệt đối không đọc test trước T6", "warn"),
     ],
 )
 
 # --------------------------------------------------------------------------- Top KPI Strip (5 cards)
-render_section_header("Chỉ số KPI Tổng quan (Hiện tại vs Mục tiêu Mục 12.4)", icon="chart-bar")
-kpis = compute_current_kpis()
+render_section_header("Chỉ số KPI Tổng quan `v1_opspam` (Hiện tại vs Mục tiêu §12.4 / PRE_REGISTRATION)", icon="chart-bar")
+kpis = compute_current_kpis(benchmark="v1_opspam")
 cols = st.columns(5)
 for col, k in zip(cols, kpis):
     with col:
@@ -87,14 +87,14 @@ workspace_pages = [
         "01 · Dự đoán 1 Review (A1–A4)",
         "search",
         "Chấm điểm Tầng 1 (AI/Người) -> Tầng 2 (Thật/Giả), chỉnh ngưỡng tau1/tau2 và xem top n-gram + PsyLing giải thích.",
-        "Sẵn sàng (T1 + PP #2b / PP #6)",
+        "Sẵn sàng (A1–A4)",
         "success",
     ),
     (
         "pages/02_Lo_kiem_duyet.py",
         "02 · Lô & Hàng đợi kiểm duyệt (A1, A6)",
         "sliders",
-        "Chấm hàng loạt từ CSV hoặc mẫu val, xếp hạng hàng đợi vùng xám ưu tiên kiểm duyệt và ước lượng tỷ lệ tố oan.",
+        "Chấm hàng loạt từ CSV hoặc mẫu val v1, xếp hạng hàng đợi vùng xám ưu tiên kiểm duyệt và ước lượng tỷ lệ tố oan.",
         "Sẵn sàng (TwoTierPipeline)",
         "success",
     ),
@@ -108,25 +108,25 @@ workspace_pages = [
     ),
     (
         "pages/04_BI_KPI_va_CLDL.py",
-        "04 · Dashboard BI v1: KPI & CLDL (A7)",
+        "04 · Dashboard BI v1: KPI & CLDL 5 Chiều (A7)",
         "chart-bar",
-        "Theo dõi 6 khía cạnh CLDL V0->V2, AccTEMPO M1, 10 lô giả lập và chấm trực tiếp score_quality + PSI trên lô mới.",
-        "Hoạt động (Task 43)",
+        "5 KPI v1 (`KPI-03 <= 10%`), CLDL `V0->V2`, `AccTEMPO M1`, phân rã 5 chiều mới trên `v1_opspam` & `v1_deception` + PSI trực tiếp.",
+        "Cập nhật v1 (Task 43)",
         "success",
     ),
     (
         "pages/05_Lam_giau_H1.py",
         "05 · Đánh giá Làm giàu H1 (A8)",
         "database",
-        "Đối chiếu Raw vs +E1/+E2 và trạng thái 4 cổng kiểm định G1–G4 (chờ kết quả Task 37/38 từ Kiệt & Lên).",
-        "Khung chờ T4–T5",
+        "Đối chiếu Raw vs +E1/+E2 và trạng thái 4 cổng kiểm định G1–G4 trên dữ liệu `v1`.",
+        "Khung chờ Task 53",
         "warn",
     ),
     (
         "pages/06_Giam_sat.py",
         "06 · Giám sát Drift PSI & Lỗi (Bước 8)",
         "activity",
-        "Theo dõi trôi phân phối PSI từng đặc trưng/xác suất theo lô ngày và cảnh báo 4+ chế độ lỗi.",
+        "Theo dõi trôi phân phối PSI từng đặc trưng/xác suất theo lô và cảnh báo 4+ chế độ lỗi.",
         "Khung chờ Task 46",
         "warn",
     ),
