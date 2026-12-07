@@ -62,6 +62,7 @@
   "pipeline_winner": "DeBERTa-CE + T2_HybridSVC",
   "pipeline_winner_5seed_mean": {
     "Pipeline": "DeBERTa-CE + T2_HybridSVC",
+    "T1_Mode": "ce",
     "Eval_Mode": "5seed_mean",
     "Seed_Info": "0.8756±0.0075",
     "tau1": 0.5,
@@ -85,6 +86,7 @@
   },
   "pipeline_winner_rep_seed": {
     "Pipeline": "DeBERTa-CE + T2_HybridSVC",
+    "T1_Mode": "ce",
     "Eval_Mode": "rep_seed",
     "Seed_Info": "seed_2026",
     "tau1": 0.5,

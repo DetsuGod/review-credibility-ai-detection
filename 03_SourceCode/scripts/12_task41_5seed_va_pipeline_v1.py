@@ -442,7 +442,7 @@ def main() -> None:
             seed_metrics.append(rec)
             if is_rep:
                 saved_pred_dfs[pipe_name] = pred_df
-                pipe_rows.append({"Pipeline": pipe_name, "Eval_Mode": "rep_seed", "Seed_Info": f"seed_{s}", **rec})
+                pipe_rows.append({"Pipeline": pipe_name, "T1_Mode": mode, "Eval_Mode": "rep_seed", "Seed_Info": f"seed_{s}", **rec})
 
         # 5-seed summary for this pipeline
         f1_s = _stat_block([m["Val_MacroF1"] for m in seed_metrics])
@@ -452,6 +452,7 @@ def main() -> None:
         pipe_rows.append(
             {
                 "Pipeline": pipe_name,
+                "T1_Mode": mode,
                 "Eval_Mode": "5seed_mean",
                 "Seed_Info": f"{f1_s['mean']:.4f}±{f1_s['std']:.4f}",
                 "tau1": tau1,
@@ -485,6 +486,7 @@ def main() -> None:
         valid_kpi = mean_rows
     winner_row = valid_kpi.sort_values("Val_MacroF1", ascending=False).iloc[0]
     winner_name = str(winner_row["Pipeline"])
+    winner_t1_mode = str(winner_row["T1_Mode"])
     winner_rep = pipe_df[(pipe_df["Pipeline"] == winner_name) & (pipe_df["Eval_Mode"] == "rep_seed")].iloc[0]
 
     val_final_path = ID41_DIR / "val_pipeline_v1_final_3class.parquet"
@@ -533,14 +535,17 @@ def main() -> None:
         "val_opspam_FPR_human_mean": ce_sum["stability_stats"]["fpr_opspam_s1"]["mean"],
         "val_deception_FPR_human_mean": ce_sum["stability_stats"]["fpr_deception"]["mean"],
     }
+    winner_t1_rep = coco_rep if winner_t1_mode == "cocodet" else ce_rep
+    winner_t1_sha = coco_sha_actual if winner_t1_mode == "cocodet" else ce_sha_actual
     lock_doc["T41_pipeline_v1_final"] = {
         "task": 41,
         "tang": "Pipeline",
         "mo_hinh": winner_name,
         "phien_ban_du_lieu": "v1-opspam",
-        "tier1_lock_key": "T41_t1_deberta_cocodet_5seed_rep" if best_t1_mode == "cocodet" else "T41_t1_deberta_ce_5seed_rep",
-        "tier1_checkpoint_file": f"05_Model/tier1/{coco_rep['checkpoint_file'] if best_t1_mode == 'cocodet' else ce_rep['checkpoint_file']}",
-        "tier1_checkpoint_sha256": coco_sha_actual if best_t1_mode == "cocodet" else ce_sha_actual,
+        "tier1_mode": winner_t1_mode,
+        "tier1_lock_key": "T41_t1_deberta_cocodet_5seed_rep" if winner_t1_mode == "cocodet" else "T41_t1_deberta_ce_5seed_rep",
+        "tier1_checkpoint_file": f"05_Model/tier1/{winner_t1_rep['checkpoint_file']}",
+        "tier1_checkpoint_sha256": winner_t1_sha,
         "tier2_spec": "T2_LR_text (v1-opspam S1 text_only, seed=317)" if "LR" in winner_name else "T2_HybridCalibSVC (v1-opspam S1 text_only, seed=317)",
         "thresholds_file": "03_SourceCode/configs/thresholds.yaml",
         "thresholds_sha256": thresh_sha,
@@ -669,7 +674,7 @@ def main() -> None:
             f"`{ens_stats['ce']['val_s2_macro_f1']:.5f}` | `seed={ce_rep['seed']}` (`{ce_sha_actual[:12]}...`) |"
         ),
         "",
-        "- **Kết luận chọn Tầng 1 theo luật `PRE_REGISTRATION.md`:** Cả 2 ứng viên đều đạt vượt xa `KPI-04` (`F1_AI >= 0.95` & độ lệch chuẩn cực nhỏ). **`DeBERTa-v3-base + CoCoDet CSM-Loss`** đứng Top-1 về trung bình 5 seed (`0.98144 ± 0.00196`, độ lệch chuẩn chỉ bằng **1/2** bản CE `0.00407` và `FPR S2` thấp hơn `2.36%` vs `2.89%`); trong khi **`DeBERTa-v3-base + CE`** đạt `FPR` đa lĩnh vực (`Deception`) thấp nhất (`0.78%` vs `1.24%`).",
+        "- **Kết luận chọn Tầng 1 theo luật `PRE_REGISTRATION.md`:** Cả 2 ứng viên đều vượt xa sàn `F1_AI >= 0.95` trên S2 với độ lệch chuẩn cực nhỏ. **`DeBERTa-v3-base + CoCoDet CSM-Loss`** dẫn đầu về `Macro-F1` trung bình 5 seed trên S2 (`0.98144 ± 0.00196`, độ lệch chuẩn chỉ bằng **1/2** bản CE `0.00407`) và `FPR S2` thấp hơn (`2.36%` vs `2.89%`), nhưng có `FPR_OpSpam_S1 = 1.25%` (`3/5` seed `1.57%–1.88%`, vượt nhẹ trần `1.00%` của `KPI-04`). Ngược lại, **`DeBERTa-v3-base + CE`** đạt đúng trần `KPI-04` (`FPR_OpSpam_S1 = 1.00%`, seed đại diện `2026` chỉ `0.31%`; `FPR_Deception = 0.78%`) — đó cũng là lý do **`DeBERTa-CE` thắng `CoCoDet` khi ghép 2 tầng trên bộ ghép 3 lớp (`0.8756` vs `0.8629`)**.",
         "",
         "---",
         "",

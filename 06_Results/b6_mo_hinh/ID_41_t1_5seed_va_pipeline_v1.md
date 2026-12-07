@@ -11,7 +11,7 @@
 | **DeBERTa-v3-base + CoCoDet CSM-Loss** *(Top-1)* | **`0.98144 ± 0.00196`** (`[0.97820, 0.98299]`) | `0.98171 ± 0.00194` | `2.36%` | `1.25%` | `1.24%` | `0.98365` | `seed=2030` (`4c7be4b51c31...`) |
 | **DeBERTa-v3-base + CE** *(Top-2)* | `0.98094 ± 0.00407` (`[0.97622, 0.98597]`) | `0.98137 ± 0.00422` | `2.89%` | `1.00%` | `0.78%` | `0.98398` | `seed=2026` (`043b82d305c4...`) |
 
-- **Kết luận chọn Tầng 1 theo luật `PRE_REGISTRATION.md`:** Cả 2 ứng viên đều đạt vượt xa `KPI-04` (`F1_AI >= 0.95` & độ lệch chuẩn cực nhỏ). **`DeBERTa-v3-base + CoCoDet CSM-Loss`** đứng Top-1 về trung bình 5 seed (`0.98144 ± 0.00196`, độ lệch chuẩn chỉ bằng **1/2** bản CE `0.00407` và `FPR S2` thấp hơn `2.36%` vs `2.89%`); trong khi **`DeBERTa-v3-base + CE`** đạt `FPR` đa lĩnh vực (`Deception`) thấp nhất (`0.78%` vs `1.24%`).
+- **Kết luận chọn Tầng 1 theo luật `PRE_REGISTRATION.md`:** Cả 2 ứng viên đều vượt xa sàn `F1_AI >= 0.95` trên S2 với độ lệch chuẩn cực nhỏ. **`DeBERTa-v3-base + CoCoDet CSM-Loss`** dẫn đầu về `Macro-F1` trung bình 5 seed trên S2 (`0.98144 ± 0.00196`, độ lệch chuẩn chỉ bằng **1/2** bản CE `0.00407`) và `FPR S2` thấp hơn (`2.36%` vs `2.89%`), nhưng có `FPR_OpSpam_S1 = 1.25%` (`3/5` seed `1.57%–1.88%`, vượt nhẹ trần `1.00%` của `KPI-04`). Ngược lại, **`DeBERTa-v3-base + CE`** đạt đúng trần `KPI-04` (`FPR_OpSpam_S1 = 1.00%`, seed đại diện `2026` chỉ `0.31%`; `FPR_Deception = 0.78%`) — đó cũng là lý do **`DeBERTa-CE` thắng `CoCoDet` khi ghép 2 tầng trên bộ ghép 3 lớp (`0.8756` vs `0.8629`)**.
 
 ---
 
