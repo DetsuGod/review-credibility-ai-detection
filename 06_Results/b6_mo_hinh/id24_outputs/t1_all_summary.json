@@ -1,0 +1,267 @@
+{
+  "data_version": "v1-opspam + v1-deception",
+  "seed": 317,
+  "train_s2_rows": 28259,
+  "val_s2_rows": 6057,
+  "val_opspam_all_rows": 6376,
+  "val_opspam_s1_rows": 319,
+  "val_deception_rows": 566,
+  "comparison_all_val": [
+    {
+      "Mo_hinh": "TF-IDF + LR (Task 13 v1 ref)",
+      "OOF_S2_MacroF1": 0.92522,
+      "Val_S2_MacroF1": 0.93477,
+      "Val_S2_CI95": "[0.9287, 0.9409]",
+      "F1_AI_S2": 0.93382,
+      "FPR_S2": 0.05209,
+      "ROC_AUC_S2": 0.98206,
+      "PR_AUC_S2": 0.98347,
+      "ECE_S2": 0.09243,
+      "Val_All_MacroF1": 0.93764,
+      "FPR_OpSpam_S1": 0.00313,
+      "FPR_Deception": 0.00353,
+      "Delta_vs_LR": "0.00000",
+      "CI95_Delta": "—",
+      "Vuot_LR_CI95": false
+    },
+    {
+      "Mo_hinh": "NBSVM (Salminen 2022)",
+      "OOF_S2_MacroF1": 0.91447,
+      "Val_S2_MacroF1": 0.92215,
+      "Val_S2_CI95": "[0.9156, 0.9286]",
+      "F1_AI_S2": 0.91958,
+      "FPR_S2": 0.04616,
+      "ROC_AUC_S2": 0.97745,
+      "PR_AUC_S2": 0.98031,
+      "ECE_S2": 0.07528,
+      "Val_All_MacroF1": 0.92564,
+      "FPR_OpSpam_S1": 0.0,
+      "FPR_Deception": 0.00177,
+      "Delta_vs_LR": "-0.01262",
+      "CI95_Delta": "[-0.0173, -0.0081]",
+      "Vuot_LR_CI95": false
+    },
+    {
+      "Mo_hinh": "Calibrated LinearSVC",
+      "OOF_S2_MacroF1": 0.93888,
+      "Val_S2_MacroF1": 0.94435,
+      "Val_S2_CI95": "[0.9386, 0.9499]",
+      "F1_AI_S2": 0.94523,
+      "FPR_S2": 0.07287,
+      "ROC_AUC_S2": 0.98775,
+      "PR_AUC_S2": 0.9881,
+      "ECE_S2": 0.02919,
+      "Val_All_MacroF1": 0.94677,
+      "FPR_OpSpam_S1": 0.00627,
+      "FPR_Deception": 0.00707,
+      "Delta_vs_LR": "+0.00958",
+      "CI95_Delta": "[+0.0049, +0.0142]",
+      "Vuot_LR_CI95": true
+    },
+    {
+      "Mo_hinh": "LightGBM (SVD128 + Stylometry)",
+      "OOF_S2_MacroF1": 0.94501,
+      "Val_S2_MacroF1": 0.94766,
+      "Val_S2_CI95": "[0.9418, 0.9533]",
+      "F1_AI_S2": 0.94739,
+      "FPR_S2": 0.04847,
+      "ROC_AUC_S2": 0.98994,
+      "PR_AUC_S2": 0.99055,
+      "ECE_S2": 0.01356,
+      "Val_All_MacroF1": 0.94997,
+      "FPR_OpSpam_S1": 0.00313,
+      "FPR_Deception": 0.00353,
+      "Delta_vs_LR": "+0.01289",
+      "CI95_Delta": "[+0.0059, +0.0192]",
+      "Vuot_LR_CI95": true
+    },
+    {
+      "Mo_hinh": "TextCNN (Kim 2014)",
+      "OOF_S2_MacroF1": 0.92152,
+      "Val_S2_MacroF1": 0.92945,
+      "Val_S2_CI95": "[0.9226, 0.9362]",
+      "F1_AI_S2": 0.93132,
+      "FPR_S2": 0.09825,
+      "ROC_AUC_S2": 0.98337,
+      "PR_AUC_S2": 0.98524,
+      "ECE_S2": 0.03738,
+      "Val_All_MacroF1": 0.93236,
+      "FPR_OpSpam_S1": 0.01254,
+      "FPR_Deception": 0.0106,
+      "Delta_vs_LR": "-0.00532",
+      "CI95_Delta": "[-0.0123, +0.0018]",
+      "Vuot_LR_CI95": false
+    },
+    {
+      "Mo_hinh": "GPT-2 Zero-shot [white-box]",
+      "OOF_S2_MacroF1": 0.93202,
+      "Val_S2_MacroF1": 0.93809,
+      "Val_S2_CI95": "[0.9320, 0.9439]",
+      "F1_AI_S2": 0.93792,
+      "FPR_S2": 0.06067,
+      "ROC_AUC_S2": 0.97792,
+      "PR_AUC_S2": 0.97942,
+      "ECE_S2": 0.01581,
+      "Val_All_MacroF1": 0.93993,
+      "FPR_OpSpam_S1": 0.02194,
+      "FPR_Deception": 0.01944,
+      "Delta_vs_LR": "+0.00332",
+      "CI95_Delta": "[-0.0049, +0.0111]",
+      "Vuot_LR_CI95": false
+    }
+  ],
+  "kaggle_dl_llm": {
+    "textcnn": {
+      "mo_hinh": "TextCNN (Kim 2014, k=3,4,5)",
+      "checkpoint_sha256": "b517865f4d789beabf8353974132315441d4bedfcfef6f2fdd05b2c7dd46bbc2",
+      "oof_s2": {
+        "Macro-F1": 0.92152,
+        "f1_tung_lop": {
+          "Nguoi": 0.920059,
+          "AI": 0.922981
+        },
+        "FPR_to_oan": 0.098375,
+        "ROC-AUC": 0.977586,
+        "PR-AUC": 0.979754,
+        "ECE": 0.026978
+      },
+      "val_s2": {
+        "Macro-F1": 0.929454,
+        "f1_tung_lop": {
+          "Nguoi": 0.92759,
+          "AI": 0.931317
+        },
+        "FPR_to_oan": 0.098253,
+        "ROC-AUC": 0.983374,
+        "PR-AUC": 0.985237,
+        "ECE": 0.037379,
+        "CI95": "[0.9226, 0.9362]"
+      },
+      "val_all_macro_f1": 0.932363,
+      "opspam_s1_fp": 4,
+      "opspam_s1_n": 319,
+      "opspam_s1_fpr": 0.012539,
+      "opspam_s1_ci95": [
+        0.003135,
+        0.025078
+      ],
+      "deception_fp": 6,
+      "deception_n": 566,
+      "deception_fpr": 0.010601,
+      "deception_ci95": [
+        0.003534,
+        0.019435
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 0,
+          "fpr": 0.0
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 6,
+          "fpr": 0.016
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 0,
+          "fpr": 0.0
+        }
+      },
+      "paired_vs_lr_s2": {
+        "mode": "paired",
+        "metric": "macro_f1",
+        "estimate_a": 0.9294538278951937,
+        "estimate_b": 0.934772429453451,
+        "diff": -0.005318601558257252,
+        "ci_low": -0.012318040439368575,
+        "ci_high": 0.0018339492410111673,
+        "se": 0.0036426570960480333,
+        "p_value_le_0": 0.942,
+        "significant": false,
+        "n_boot_valid": 2000,
+        "n_clusters": 5940,
+        "n_rows": 6057,
+        "seed": 317,
+        "bootstrap_type": "cluster"
+      }
+    },
+    "zeroshot_gpt2": {
+      "mo_hinh": "GPT-2 Zero-shot (Perplexity + LogRank + Entropy) [white-box]",
+      "checkpoint_sha256": "f3ad3a50bf5e9c4a9f72acbad2f7a85e92b3c962bc862ca8cc96daf27984e17c",
+      "oof_s2": {
+        "Macro-F1": 0.932019,
+        "f1_tung_lop": {
+          "Nguoi": 0.932442,
+          "AI": 0.931596
+        },
+        "FPR_to_oan": 0.06311,
+        "ROC-AUC": 0.974244,
+        "PR-AUC": 0.974269,
+        "ECE": 0.01206
+      },
+      "val_s2": {
+        "Macro-F1": 0.938088,
+        "f1_tung_lop": {
+          "Nguoi": 0.938251,
+          "AI": 0.937924
+        },
+        "FPR_to_oan": 0.060666,
+        "ROC-AUC": 0.977922,
+        "PR-AUC": 0.979423,
+        "ECE": 0.01581,
+        "CI95": "[0.9320, 0.9439]"
+      },
+      "val_all_macro_f1": 0.939929,
+      "opspam_s1_fp": 7,
+      "opspam_s1_n": 319,
+      "opspam_s1_fpr": 0.021944,
+      "opspam_s1_ci95": [
+        0.00627,
+        0.037618
+      ],
+      "deception_fp": 11,
+      "deception_n": 566,
+      "deception_fpr": 0.019435,
+      "deception_ci95": [
+        0.008834,
+        0.031802
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 1,
+          "fpr": 0.009009
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 8,
+          "fpr": 0.021333
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 2,
+          "fpr": 0.025
+        }
+      },
+      "paired_vs_lr_s2": {
+        "mode": "paired",
+        "metric": "macro_f1",
+        "estimate_a": 0.9380877304389597,
+        "estimate_b": 0.934772429453451,
+        "diff": 0.0033153009855086957,
+        "ci_low": -0.004861065908228271,
+        "ci_high": 0.011060966312821004,
+        "se": 0.004006242497842445,
+        "p_value_le_0": 0.205,
+        "significant": false,
+        "n_boot_valid": 2000,
+        "n_clusters": 5940,
+        "n_rows": 6057,
+        "seed": 317,
+        "bootstrap_type": "cluster"
+      }
+    }
+  }
+}

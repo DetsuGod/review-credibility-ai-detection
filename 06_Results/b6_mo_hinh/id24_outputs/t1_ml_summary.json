@@ -1,119 +1,250 @@
 {
+  "data_version": "v1-opspam + v1-deception",
   "seed": 317,
+  "train_s2_rows": 28259,
+  "val_s2_rows": 6057,
+  "val_opspam_all_rows": 6376,
+  "val_opspam_s1_rows": 319,
+  "val_deception_rows": 566,
   "comparison_val": [
     {
-      "Mo_hinh": "TF-IDF + LR (Baseline clean)",
-      "OOF_MacroF1": 0.93013,
-      "Val_MacroF1": 0.93644,
-      "Val_CI95": "[0.9310, 0.9418]",
-      "F1_AI": 0.89981,
-      "Precision_AI": 0.96234,
-      "Recall_AI": 0.84491,
-      "FPR_to_oan": 0.00964,
-      "ROC_AUC": 0.98876,
-      "PR_AUC": 0.97164,
-      "ECE": 0.05169,
+      "Mo_hinh": "TF-IDF + LR (Task 13 v1 ref)",
+      "OOF_S2_MacroF1": 0.92522,
+      "Val_S2_MacroF1": 0.93477,
+      "Val_S2_CI95": "[0.9287, 0.9409]",
+      "F1_AI_S2": 0.93382,
+      "FPR_S2": 0.05209,
+      "ROC_AUC_S2": 0.98206,
+      "PR_AUC_S2": 0.98347,
+      "ECE_S2": 0.09243,
+      "Val_All_MacroF1": 0.93764,
+      "FPR_OpSpam_S1": 0.00313,
+      "FPR_Deception": 0.00353,
       "Delta_vs_LR": "0.00000",
       "CI95_Delta": "—",
-      "Vuot_Baseline_CI95": false
+      "Vuot_LR_CI95": false
     },
     {
       "Mo_hinh": "NBSVM (Salminen 2022)",
-      "OOF_MacroF1": 0.92175,
-      "Val_MacroF1": 0.93156,
-      "Val_CI95": "[0.9253, 0.9369]",
-      "F1_AI": 0.89196,
-      "Precision_AI": 0.96034,
-      "Recall_AI": 0.83267,
-      "FPR_to_oan": 0.01002,
-      "ROC_AUC": 0.98729,
-      "PR_AUC": 0.96753,
-      "ECE": 0.04505,
-      "Delta_vs_LR": "-0.00487",
-      "CI95_Delta": "[-0.0090, -0.0010]",
-      "Vuot_Baseline_CI95": false
+      "OOF_S2_MacroF1": 0.91447,
+      "Val_S2_MacroF1": 0.92215,
+      "Val_S2_CI95": "[0.9156, 0.9286]",
+      "F1_AI_S2": 0.91958,
+      "FPR_S2": 0.04616,
+      "ROC_AUC_S2": 0.97745,
+      "PR_AUC_S2": 0.98031,
+      "ECE_S2": 0.07528,
+      "Val_All_MacroF1": 0.92564,
+      "FPR_OpSpam_S1": 0.0,
+      "FPR_Deception": 0.00177,
+      "Delta_vs_LR": "-0.01262",
+      "CI95_Delta": "[-0.0173, -0.0081]",
+      "Vuot_LR_CI95": false
     },
     {
       "Mo_hinh": "Calibrated LinearSVC",
-      "OOF_MacroF1": 0.9477,
-      "Val_MacroF1": 0.95033,
-      "Val_CI95": "[0.9454, 0.9549]",
-      "F1_AI": 0.9232,
-      "Precision_AI": 0.91822,
-      "Recall_AI": 0.92824,
-      "FPR_to_oan": 0.02409,
-      "ROC_AUC": 0.99154,
-      "PR_AUC": 0.97634,
-      "ECE": 0.04033,
-      "Delta_vs_LR": "+0.01390",
-      "CI95_Delta": "[+0.0095, +0.0186]",
-      "Vuot_Baseline_CI95": true
+      "OOF_S2_MacroF1": 0.93888,
+      "Val_S2_MacroF1": 0.94435,
+      "Val_S2_CI95": "[0.9386, 0.9499]",
+      "F1_AI_S2": 0.94523,
+      "FPR_S2": 0.07287,
+      "ROC_AUC_S2": 0.98775,
+      "PR_AUC_S2": 0.9881,
+      "ECE_S2": 0.02919,
+      "Val_All_MacroF1": 0.94677,
+      "FPR_OpSpam_S1": 0.00627,
+      "FPR_Deception": 0.00707,
+      "Delta_vs_LR": "+0.00958",
+      "CI95_Delta": "[+0.0049, +0.0142]",
+      "Vuot_LR_CI95": true
     },
     {
       "Mo_hinh": "LightGBM (SVD128 + Stylometry)",
-      "OOF_MacroF1": 0.94823,
-      "Val_MacroF1": 0.95113,
-      "Val_CI95": "[0.9464, 0.9556]",
-      "F1_AI": 0.92373,
-      "Precision_AI": 0.9497,
-      "Recall_AI": 0.89914,
-      "FPR_to_oan": 0.01388,
-      "ROC_AUC": 0.99282,
-      "PR_AUC": 0.97953,
-      "ECE": 0.00608,
-      "Delta_vs_LR": "+0.01470",
-      "CI95_Delta": "[+0.0092, +0.0202]",
-      "Vuot_Baseline_CI95": true
+      "OOF_S2_MacroF1": 0.94501,
+      "Val_S2_MacroF1": 0.94766,
+      "Val_S2_CI95": "[0.9418, 0.9533]",
+      "F1_AI_S2": 0.94739,
+      "FPR_S2": 0.04847,
+      "ROC_AUC_S2": 0.98994,
+      "PR_AUC_S2": 0.99055,
+      "ECE_S2": 0.01356,
+      "Val_All_MacroF1": 0.94997,
+      "FPR_OpSpam_S1": 0.00313,
+      "FPR_Deception": 0.00353,
+      "Delta_vs_LR": "+0.01289",
+      "CI95_Delta": "[+0.0059, +0.0192]",
+      "Vuot_LR_CI95": true
     }
   ],
-  "paired_bootstrap_vs_lr_baseline": {
+  "paired_bootstrap_vs_lr_s2": {
     "nbsvm": {
       "mode": "paired",
       "metric": "macro_f1",
-      "estimate_a": 0.931564,
-      "estimate_b": 0.936436,
-      "diff": -0.004872,
-      "ci_low": -0.009045,
-      "ci_high": -0.001044,
-      "se": 0.00205,
-      "p_value_le_0": 0.9925,
+      "estimate_a": 0.922154,
+      "estimate_b": 0.934772,
+      "diff": -0.012619,
+      "ci_low": -0.01728,
+      "ci_high": -0.008093,
+      "se": 0.002389,
+      "p_value_le_0": 1.0,
       "significant": true,
       "n_boot_valid": 2000,
-      "n_clusters": 6341,
-      "n_rows": 13402,
-      "seed": 317
+      "n_clusters": 5940,
+      "n_rows": 6057,
+      "seed": 317,
+      "bootstrap_type": "cluster"
     },
     "linear_svc": {
       "mode": "paired",
       "metric": "macro_f1",
-      "estimate_a": 0.950334,
-      "estimate_b": 0.936436,
-      "diff": 0.013898,
-      "ci_low": 0.009464,
-      "ci_high": 0.018614,
-      "se": 0.002322,
+      "estimate_a": 0.944348,
+      "estimate_b": 0.934772,
+      "diff": 0.009575,
+      "ci_low": 0.004925,
+      "ci_high": 0.01422,
+      "se": 0.002343,
       "p_value_le_0": 0.0,
       "significant": true,
       "n_boot_valid": 2000,
-      "n_clusters": 6341,
-      "n_rows": 13402,
-      "seed": 317
+      "n_clusters": 5940,
+      "n_rows": 6057,
+      "seed": 317,
+      "bootstrap_type": "cluster"
     },
     "lightgbm": {
       "mode": "paired",
       "metric": "macro_f1",
-      "estimate_a": 0.951132,
-      "estimate_b": 0.936436,
-      "diff": 0.014697,
-      "ci_low": 0.009153,
-      "ci_high": 0.020174,
-      "se": 0.002801,
+      "estimate_a": 0.947662,
+      "estimate_b": 0.934772,
+      "diff": 0.01289,
+      "ci_low": 0.005934,
+      "ci_high": 0.019247,
+      "se": 0.003398,
       "p_value_le_0": 0.0,
       "significant": true,
       "n_boot_valid": 2000,
-      "n_clusters": 6341,
-      "n_rows": 13402,
-      "seed": 317
+      "n_clusters": 5940,
+      "n_rows": 6057,
+      "seed": 317,
+      "bootstrap_type": "cluster"
+    }
+  },
+  "domain_shift_details": {
+    "lr_baseline_v1": {
+      "opspam_s1_fpr": 0.003135,
+      "opspam_s1_ci95": [
+        0.0,
+        0.009404
+      ],
+      "deception_fpr": 0.003534,
+      "deception_ci95": [
+        0.0,
+        0.008834
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 1,
+          "fpr": 0.009009009009009009
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 1,
+          "fpr": 0.0026666666666666666
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "nbsvm": {
+      "opspam_s1_fpr": 0.0,
+      "opspam_s1_ci95": [
+        0.0,
+        0.0
+      ],
+      "deception_fpr": 0.001767,
+      "deception_ci95": [
+        0.0,
+        0.0053
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 1,
+          "fpr": 0.009009009009009009
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 0,
+          "fpr": 0.0
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "linear_svc": {
+      "opspam_s1_fpr": 0.00627,
+      "opspam_s1_ci95": [
+        0.0,
+        0.015674
+      ],
+      "deception_fpr": 0.007067,
+      "deception_ci95": [
+        0.0,
+        0.014134
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 1,
+          "fpr": 0.009009009009009009
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 3,
+          "fpr": 0.008
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "lightgbm": {
+      "opspam_s1_fpr": 0.003135,
+      "opspam_s1_ci95": [
+        0.0,
+        0.009404
+      ],
+      "deception_fpr": 0.003534,
+      "deception_ci95": [
+        0.0,
+        0.008834
+      ],
+      "deception_by_domain": {
+        "doctor": {
+          "n": 111,
+          "fp_ai": 1,
+          "fpr": 0.009009009009009009
+        },
+        "hotel": {
+          "n": 375,
+          "fp_ai": 1,
+          "fpr": 0.0026666666666666666
+        },
+        "restaurant": {
+          "n": 80,
+          "fp_ai": 0,
+          "fpr": 0.0
+        }
+      }
     }
   }
 }
