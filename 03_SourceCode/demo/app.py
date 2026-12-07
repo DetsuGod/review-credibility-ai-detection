@@ -1,9 +1,10 @@
-"""DS317 Group 4 — Executive Gateway & Shared Streamlit Application (ui-ux-pro-max, Task 43 v1)."""
+"""DS317 Group 4 — Executive Gateway & Shared Streamlit Application (ui-ux-pro-max, Task 42 + Task 43 v1)."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 SOURCE_CODE = Path(__file__).resolve().parents[1]
@@ -30,6 +31,16 @@ st.set_page_config(
 )
 inject_design_system()
 
+
+@st.cache_data(ttl=60, show_spinner=False)
+def _cached_locks() -> list[dict]:
+    return verify_model_locks()
+
+
+locks = _cached_locks()
+local_locks = [r for r in locks if r["scope"] == "local_ready"]
+local_ok = sum(1 for r in local_locks if r["sha_verified"])
+
 # --------------------------------------------------------------------------- Sidebar: Trust Signals
 with st.sidebar:
     st.markdown(
@@ -39,11 +50,9 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.caption(f"Workspace: `{ROOT.name}` · Benchmarks: `v1_opspam` & `v1_deception` (`test` locked)")
-    locks = verify_model_locks()
-    ok_cnt = sum(1 for r in locks if r["sha_verified"])
     st.markdown(
         f'<span class="rg-pill rg-pill-success" role="status" aria-atomic="true">{icon_svg("lock", 13, PALETTE["success"])} '
-        f"Serve Locks: {ok_cnt}/{len(locks)}</span>",
+        f"Local SHA-256: {local_ok}/{len(local_locks)} hợp lệ</span>",
         unsafe_allow_html=True,
     )
 
@@ -57,8 +66,8 @@ render_page_hero(
     ),
     icon="shield",
     pills=[
-        ("Bản v1 · Thuần văn bản text_only", "info"),
-        (f"Checkpoint SHA-256: {ok_cnt}/{len(locks)} hợp lệ", "success" if ok_cnt == len(locks) else "warn"),
+        ("Bản v1 · Chuẩn train-serve 100%", "info"),
+        (f"Checkpoint Local SHA-256: {local_ok}/{len(local_locks)} hợp lệ", "success" if local_ok == len(local_locks) else "warn"),
         ("Tuyệt đối không đọc test trước T6", "warn"),
     ],
 )
@@ -86,24 +95,24 @@ workspace_pages = [
         "pages/01_Du_doan.py",
         "01 · Dự đoán 1 Review (A1–A4)",
         "search",
-        "Chấm điểm Tầng 1 (AI/Người) -> Tầng 2 (Thật/Giả), chỉnh ngưỡng tau1/tau2 và xem top n-gram + PsyLing giải thích.",
-        "Sẵn sàng (A1–A4)",
+        "Nhập review thuần văn bản v1 (+ polarity tùy chọn), chấm Tầng 1->Tầng 2, chỉnh τ₁/τ₂ và xem n-gram + PsyLing giải thích.",
+        "Sẵn sàng (`v1` A1–A4)",
         "success",
     ),
     (
         "pages/02_Lo_kiem_duyet.py",
         "02 · Lô & Hàng đợi kiểm duyệt (A1, A6)",
         "sliders",
-        "Chấm hàng loạt từ CSV hoặc mẫu val v1, xếp hạng hàng đợi vùng xám ưu tiên kiểm duyệt và ước lượng tỷ lệ tố oan.",
-        "Sẵn sàng (TwoTierPipeline)",
+        "Chấm hàng loạt từ CSV hoặc mẫu `v1_opspam`/`v1_deception` val, xếp hạng hàng đợi vùng xám và ước lượng tố oan.",
+        "Sẵn sàng (`TwoTierPipeline` v1)",
         "success",
     ),
     (
         "pages/03_Do_do_test.py",
         "03 · Cổng khóa Test & A5",
         "lock",
-        "Kiểm tra tính toàn vẹn HASHES.json, checkpoint SHA-256 và đối chiếu bảng số liệu chốt T6 sau 1 lần mở test.",
-        "Khóa trước T6 (PRE_REGISTRATION)",
+        "Kiểm tra toàn vẹn `v1_opspam`/`v1_deception` HASHES.json, checkpoint SHA-256 và khung đối chiếu `so_lieu_chot.json` T6.",
+        "Khung A5 sẵn sàng (Khóa trước T6)",
         "info",
     ),
     (
@@ -153,4 +162,5 @@ for row_start in (0, 3):
 
 # --------------------------------------------------------------------------- Checkpoint Integrity Table
 render_section_header("Xác thực SHA-256 các mô hình nạp phục vụ Demo (Tiêu chí A3)", icon="check-circle")
-st.dataframe(locks, use_container_width=True, hide_index=True)
+lock_df = pd.DataFrame(locks)[["component", "scope", "path_rel", "exists", "expected_sha256", "actual_sha256", "status"]]
+st.dataframe(lock_df, use_container_width=True, hide_index=True)

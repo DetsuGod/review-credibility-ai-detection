@@ -102,3 +102,28 @@ def test_preprocess_batch_matches_single_row_serve_500_rows() -> None:
     )
 
     pd.testing.assert_frame_equal(batch_out.reset_index(drop=True), serve_out, check_dtype=True)
+
+
+def test_preprocess_batch_matches_single_row_serve_500_rows_v1_opspam() -> None:
+    v1_train_path = PROCESSED_DATA / "v1_opspam" / "train.parquet"
+    if not v1_train_path.exists():
+        pytest.skip("v1_opspam/train.parquet not present locally")
+
+    df = pd.read_parquet(v1_train_path).head(500).reset_index(drop=True)
+    batch_out = preprocess(df)
+
+    # Simulate v1 serving: strictly text (+ optional polarity) with no leaked columns.
+    serve_cols = ["review_id", "text", "polarity"]
+    serve_out = pd.concat(
+        [preprocess(df.loc[i, serve_cols].to_dict()) for i in range(len(df))],
+        ignore_index=True,
+    )
+
+    pd.testing.assert_frame_equal(batch_out.reset_index(drop=True), serve_out, check_dtype=True)
+    assert not batch_out["has_t2_meta"].any()
+
+
+def test_preprocess_polarity_optional_has_no_leak_effect() -> None:
+    base = preprocess({"review_id": "V1_P", "text": "Great stay &amp; clean room!"})
+    with_pol = preprocess({"review_id": "V1_P", "text": "Great stay &amp; clean room!", "polarity": "pos"})
+    pd.testing.assert_frame_equal(base, with_pol, check_dtype=True)

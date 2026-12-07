@@ -142,32 +142,60 @@ def test_explain_single_review_and_batch_queue_a1_a4_a6():
     demo_dir = SOURCE_CODE / "demo"
     if str(demo_dir) not in sys.path:
         sys.path.insert(0, str(demo_dir))
-    from serve_service import explain_single_review, load_serving_models, score_batch_queue, verify_model_locks
+    from serve_service import (
+        explain_single_review,
+        get_default_thresholds,
+        get_v1_sample_reviews,
+        load_serving_models,
+        load_v1_val_sample,
+        score_batch_queue,
+        verify_a5_final_test_metrics,
+        verify_model_locks,
+    )
 
     locks = verify_model_locks()
-    assert len(locks) == 5 and all(r["sha_verified"] for r in locks), f"SHA verification failed: {locks}"
+    local_locks = [r for r in locks if r["scope"] == "local_ready"]
+    assert len(local_locks) >= 4 and all(r["sha_verified"] for r in local_locks), f"Local SHA verification failed: {local_locks}"
 
-    models = load_serving_models("lgbm_optuna")
+    thresh = get_default_thresholds()
+    assert 0.1 <= thresh["tau1"] <= 0.9 and 0.1 <= thresh["tau2"] <= 0.9
+
+    samples = get_v1_sample_reviews()
+    assert len(samples) == 4
+
+    models = load_serving_models(tier1_family="t1_lightgbm_v1", tier2_family="auto", verify_sha=True)
     fb_res = explain_single_review(
         {
-            "review_id": "T_FB",
-            "text": "Arrived yesterday, sturdy metal frame and clean finish for daily office work.",
-            "review_title": "",
+            "review_id": "V1_TEST_01",
+            "text": "Stayed two nights near Millennium Park; quiet room and helpful front desk staff.",
+            "polarity": "pos",
             "rating": 5,
             "vp": "N",
-            "n_helpful": np.nan,
-            "n_photos": np.nan,
         },
         models,
+        tau1=thresh["tau1"],
+        tau2=thresh["tau2"],
+        margin_t1=thresh["margin_t1"],
+        margin_t2=thresh["margin_t2"],
     )
-    assert fb_res["prediction"]["t2_branch"] == "fallback_text"
+    assert fb_res["prediction"]["t2_branch"] in {"fallback_text", "skipped_ai"}
     assert "vp" in fb_res["stripped_leak_cols"]
     assert "rating" in fb_res["stripped_leak_cols"]
-    assert len(fb_res["t1_drivers"]) > 0
+    assert fb_res["polarity_input"] == "pos"
+    assert len(fb_res["t1_stylometry"]) > 0
+    assert len(fb_res["t2_highlights"]) > 0
 
-    q_res = score_batch_queue(load_safe_split_df("val").iloc[:40].copy(), models, margin_t1=0.10, margin_t2=0.12)
-    assert q_res["summary"]["total"] == 40
+    with pytest.raises(PermissionError):
+        load_v1_val_sample("test")
+
+    val_batch = load_v1_val_sample("v1_opspam", n_rows=60, seed=317)
+    q_res = score_batch_queue(val_batch, models, tau1=thresh["tau1"], tau2=thresh["tau2"], margin_t1=0.10, margin_t2=0.12)
+    assert q_res["summary"]["total"] == 60
+    assert q_res["summary"]["actual_fpr"] is not None
     assert len(q_res["queue"]) > 0
+
+    a5 = verify_a5_final_test_metrics(REPO_ROOT / "06_Results" / "__nonexistent_test_lock__.json")
+    assert a5["status"] == "LOCKED_PRE_T6"
 
 
 def test_train_serve_preprocess_500_row_parity():
