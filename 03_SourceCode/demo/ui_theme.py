@@ -47,6 +47,8 @@ _SVG_PATHS: dict[str, str] = {
     "alert-triangle": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
     "database": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
     "sliders": '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+    "filter": '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    "globe": '<circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
 }
 
 
@@ -91,9 +93,13 @@ html, body, [class*="stApp"] {{
 }}
 
 [data-testid="stAppViewContainer"] > .main .block-container {{
-  padding-top: 1.5rem;
-  padding-bottom: 2.5rem;
+  padding-top: 1.35rem;
+  padding-bottom: 2.25rem;
   max-width: 1380px;
+}}
+
+html {{
+  scroll-padding-top: 1.25rem;
 }}
 
 h1, h2, h3, .rg-mono {{
@@ -273,7 +279,7 @@ def render_page_hero(title: str, subtitle: str, icon: str = "shield", pills: lis
         f'<div class="rg-hero">'
         f'<div class="rg-hero-title">{icon_svg(icon, 22, PALETTE["primary"])}<span>{title}</span></div>'
         f'<p class="rg-hero-sub">{subtitle}</p>'
-        f'{pills_html}'
+        f'<div role="status" aria-atomic="true">{pills_html}</div>'
         f"</div>",
         unsafe_allow_html=True,
     )

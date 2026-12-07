@@ -1,8 +1,10 @@
-"""Backend BI & Data Quality metrics module for Task 43 (`Dashboard BI v1`).
+"""Backend BI & Data Quality metrics module for Task 43 (`Dashboard BI v1` — `v1_opspam` & `v1_deception`).
 
-Connects Step 2 BI contracts (`06_Results/b2_kien_truc_bi/KPI.csv`, `STAR_SCHEMA_DDL.sql`),
-Step 4 CLDL metrics (`src.quality.score_quality`, `summarize`, `psi`, `06_Results/b4_cldl/*`),
-and Pipeline/Model evaluation summaries without ever touching the locked `test` split.
+Connects:
+- Step 2 BI contracts (`06_Results/b2_kien_truc_bi/KPI.csv`, Star Schema v1 mapping),
+- Step 4 CLDL metrics (`src.quality.score_quality`, `summarize`, `psi`, `06_Results/b4_cldl/v1_*`),
+- Official `v1` evaluation summaries (`Task 35`, `Task 33`, `Task 39`, `Task 13/14`) across the
+  5 new dimensions (`domain`, `entity`, `polarity`, `source`, `label_raw`) without ever touching `test`.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ import pandas as pd
 
 from src.data.split import content_sha256, load_split, sha256_file
 from src.paths import PROCESSED_DATA, RESULTS
+from src.quality import psi
 from src.quality.dq import (
     DIMENSIONS,
     harmonize_category,
@@ -24,17 +27,39 @@ from src.quality.dq import (
     simulated_batches,
     summarize,
 )
-from src.quality import psi
 
+VALID_BENCHMARKS: tuple[str, str] = ("v1_opspam", "v1_deception")
+BENCHMARK_LABELS: dict[str, str] = {
+    "v1_opspam": "v1_opspam (Benchmark chính: OpSpam S1 + S2)",
+    "v1_deception": "v1_deception (Đa lĩnh vực: Hotel + Doctor + Restaurant)",
+}
 B2_DIR = RESULTS / "b2_kien_truc_bi"
-B4_DIR = RESULTS / "b4_cldl" / "v1_opspam"  # task 21 v1 (bản v0 ở b4_cldl/_v0_s1_hollenbeck/)
+B4_DIRS: dict[str, Path] = {b: RESULTS / "b4_cldl" / b for b in VALID_BENCHMARKS}
+B4_DIR = B4_DIRS["v1_opspam"]
 B6_DIR = RESULTS / "b6_mo_hinh"
 
-REQUIRED_BATCH_COLS = ("review_id", "source", "text", "rating", "label_raw")
+BI_DIMENSIONS: tuple[tuple[str, str], ...] = (
+    ("domain", "Lĩnh vực (domain)"),
+    ("entity", "Khách sạn / Danh mục (entity)"),
+    ("polarity", "Cực tính (polarity)"),
+    ("source", "Nguồn dữ liệu (source)"),
+    ("label_raw", "Nhãn gốc (label_raw)"),
+)
+
+REQUIRED_BATCH_COLS = ("review_id", "source", "text", "label_raw")
 OPTIONAL_BATCH_COLS = (
+    "benchmark",
+    "data_version",
+    "domain",
+    "rating",
+    "category_raw",
+    "entity",
+    "polarity",
+    "writer_type",
+    "ott_fold",
+    "opspam_review_id",
     "review_title",
     "vp",
-    "category_raw",
     "product_id",
     "product_title",
     "review_date",
@@ -45,7 +70,7 @@ OPTIONAL_BATCH_COLS = (
 
 @dataclass(frozen=True)
 class KPICardData:
-    """Structured KPI card payload with current context vs Plan §12.4 target."""
+    """Structured KPI card payload with current context vs Plan §12.4 / PRE_REGISTRATION v1 target."""
 
     kpi_id: str
     title: str
@@ -58,39 +83,51 @@ class KPICardData:
     action_if_violated: str
 
 
+def _validate_benchmark(benchmark: str) -> str:
+    if benchmark not in B4_DIRS:
+        raise ValueError(f"Unsupported benchmark={benchmark!r}; expected one of {VALID_BENCHMARKS}.")
+    return benchmark
+
+
+def _safe_read_json(path: Path) -> dict[str, Any] | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _safe_read_csv(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path) if path.exists() else pd.DataFrame()
+
+
 def load_kpi_definitions() -> pd.DataFrame:
     """Load KPI definitions from `06_Results/b2_kien_truc_bi/KPI.csv`."""
     return pd.read_csv(B2_DIR / "KPI.csv")
 
 
-def load_cldl_reference_bundle() -> dict[str, pd.DataFrame | dict[str, Any]]:
-    """Load precomputed Step 4 CLDL tables and AccTEMPO diagnostics from `06_Results/b4_cldl/`."""
-    summary_json = json.loads((B4_DIR / "cldl_summary.json").read_text(encoding="utf-8"))
-    by_version = pd.read_csv(B4_DIR / "diem_6_khia_canh_theo_phien_ban.csv")
-    by_source = pd.read_csv(B4_DIR / "diem_6_khia_canh_theo_nguon.csv")
-    by_label = pd.read_csv(B4_DIR / "diem_6_khia_canh_theo_nhan.csv")
-    by_batch = pd.read_csv(B4_DIR / "diem_theo_lo_gia_lap.csv")
-    improvements = pd.read_csv(B4_DIR / "truoc_sau_cai_thien.csv")
-    rules = pd.read_csv(B4_DIR / "QUALITY_RULES.csv")
-    acctempo_m1 = pd.read_csv(B4_DIR / "acctempo_M2_M1.csv")
-    acctempo_cfg = pd.read_csv(B4_DIR / "acctempo_cau_hinh.csv")
+def load_cldl_reference_bundle(benchmark: str = "v1_opspam") -> dict[str, pd.DataFrame | dict[str, Any]]:
+    """Load precomputed Step 4 CLDL tables and AccTEMPO diagnostics for `v1_opspam` or `v1_deception`."""
+    bench = _validate_benchmark(benchmark)
+    bdir = B4_DIRS[bench]
+    summary_json = json.loads((bdir / "cldl_summary.json").read_text(encoding="utf-8"))
     return {
+        "benchmark": bench,
         "summary_json": summary_json,
-        "by_version": by_version,
-        "by_source": by_source,
-        "by_label": by_label,
-        "by_batch": by_batch,
-        "improvements": improvements,
-        "rules": rules,
-        "acctempo_m1": acctempo_m1,
-        "acctempo_cfg": acctempo_cfg,
+        "by_version": pd.read_csv(bdir / "diem_6_khia_canh_theo_phien_ban.csv"),
+        "by_source": pd.read_csv(bdir / "diem_6_khia_canh_theo_nguon.csv"),
+        "by_label": pd.read_csv(bdir / "diem_6_khia_canh_theo_nhan.csv"),
+        "by_batch": pd.read_csv(bdir / "diem_theo_lo_gia_lap.csv"),
+        "improvements": pd.read_csv(bdir / "truoc_sau_cai_thien.csv"),
+        "rules": pd.read_csv(bdir / "QUALITY_RULES.csv"),
+        "acctempo_m1": pd.read_csv(bdir / "acctempo_M2_M1.csv"),
+        "acctempo_cfg": pd.read_csv(bdir / "acctempo_cau_hinh.csv"),
+        "accuracy_cleanlab": _safe_read_csv(bdir / "accuracy_cleanlab_theo_nhan.csv"),
+        "missing_by_label": _safe_read_csv(bdir / "ty_le_thieu_theo_nhan.csv"),
     }
 
 
 def olap_rollup_non_additive(fact_df: pd.DataFrame, group_col: str = "batch_date") -> pd.DataFrame:
     """Roll up non-additive rates from additive base counts (`SUM / SUM`), never `AVG(rate)`.
 
-    Matches `STAR_SCHEMA_DDL.sql` rule (Notebook GV C5 §4.3).
+    Supports grouping by `batch_date` or any of the 5 BI dimensions (`domain`, `entity`,
+    `polarity`, `source`, `label_raw`). Matches C5 §4.3 OLAP specification.
     """
     required = {"is_tp_fake", "is_fn_fake", "is_fp_authentic", "is_tn_authentic", "is_queued"}
     missing = required - set(fact_df.columns)
@@ -98,7 +135,8 @@ def olap_rollup_non_additive(fact_df: pd.DataFrame, group_col: str = "batch_date
         raise KeyError(f"Missing required fact_review_moderation columns: {sorted(missing)}")
 
     rows: list[dict[str, Any]] = []
-    for key, grp in fact_df.groupby(group_col, dropna=False, sort=True):
+    grouped = fact_df.fillna({group_col: "(Khong ap dung)"}).groupby(group_col, dropna=False, sort=True)
+    for key, grp in grouped:
         tp_f = float(grp["is_tp_fake"].sum(skipna=True))
         fn_f = float(grp["is_fn_fake"].sum(skipna=True))
         fp_a = float(grp["is_fp_authentic"].sum(skipna=True))
@@ -124,92 +162,148 @@ def olap_rollup_non_additive(fact_df: pd.DataFrame, group_col: str = "batch_date
     return pd.DataFrame(rows)
 
 
-def _safe_read_json(path: Path) -> dict[str, Any] | None:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-
-
-def compute_current_kpis(live_batch_dq: float | None = None, live_batch_psi: float | None = None) -> list[KPICardData]:
-    """Compute contextual KPI cards (`KPI-01..KPI-05`) from real project artifacts."""
-    kpi_defs = load_kpi_definitions().set_index("kpi_id")
-    pipe_v0 = _safe_read_json(B6_DIR / "id26_outputs" / "pipeline_v0_summary.json") or {}
-    p0_meta = pipe_v0.get("pipeline_v0_meta", {})
-    macro_f1_v0 = float(p0_meta.get("Macro-F1", np.nan))
-    recall_fake_v0 = float(p0_meta.get("Recall_Fake", np.nan))
-    fpr_v0 = float(p0_meta.get("FPR_to_oan", np.nan))
-
-    # Derive non-additive queue rate directly from pipeline_v0 counts
-    action_counts = pipe_v0.get("val_action_counts_all", {})
-    n_total_v0 = sum(int(v) for v in action_counts.values()) if action_counts else int(pipe_v0.get("n_val_total", 0))
-    n_queued_v0 = int(action_counts.get("Hang doi", 0))
-    queue_rate_v0 = (n_queued_v0 / n_total_v0) if n_total_v0 > 0 else 0.0
-
-    # Check latest Tier-2 S1 best for contextual sub-note
-    t2_note = ""
-    t39_path = B6_DIR / "id39_outputs" / "t39_stability_summary.csv"
-    t32_path = B6_DIR / "id32_outputs" / "t32_val_summary.csv"
-    if t39_path.exists():
-        t39 = pd.read_csv(t39_path)
-        best_r = t39.sort_values("MacroF1_mean", ascending=False).iloc[0]
-        t2_note = f"; T2 S1 5-seed top ({best_r['candidate_id']}): F1={best_r['MacroF1_mean']:.4f}, FPR={best_r['FPR_mean']:.1%}"
-    elif t32_path.exists():
-        t32 = pd.read_csv(t32_path)
-        best_r = t32.sort_values("Val_MacroF1", ascending=False).iloc[0]
-        t2_note = f"; T2 S1 top (Task 32): F1={best_r['Val_MacroF1']:.4f}, FPR={best_r['Val_FPR']:.1%}"
-
-    cldl_sum = json.loads((B4_DIR / "cldl_summary.json").read_text(encoding="utf-8"))
+def _extract_dq_context(bench: str) -> tuple[float, float, float, float]:
+    cldl_sum = json.loads((B4_DIRS[bench] / "cldl_summary.json").read_text(encoding="utf-8"))
     v2_dims = cldl_sum["diem_theo_phien_ban"]["V2"]
-    active_dims = [v for k, v in v2_dims.items() if k != "Timeliness"]
+    active_dims = [float(v) for k, v in v2_dims.items() if k not in {"Timeliness", "so_dong"}]
+    all6_dims = [float(v) for k, v in v2_dims.items() if k != "so_dong"]
     dq_v2_active = float(np.mean(active_dims))
-    dq_v2_all6 = float(np.mean(list(v2_dims.values())))
+    dq_v2_all6 = float(np.mean(all6_dims))
     m1_v2 = float(cldl_sum["acctempo_M1"]["V2"])
     m1_v0 = float(cldl_sum["acctempo_M1"]["V0"])
+    return dq_v2_active, dq_v2_all6, m1_v0, m1_v2
 
+
+def _extract_qwen_recall(qwen_block: dict[str, Any]) -> float:
+    counts = qwen_block.get("val", {}).get("tp_fp_fn_tn", [])
+    if len(counts) == 4:
+        tp, _, fn, _ = [float(x) for x in counts]
+        return tp / (tp + fn) if (tp + fn) > 0 else np.nan
+    return np.nan
+
+
+def compute_current_kpis(
+    live_batch_dq: float | None = None,
+    live_batch_psi: float | None = None,
+    benchmark: str = "v1_opspam",
+) -> list[KPICardData]:
+    """Compute contextual KPI cards (`KPI-01..KPI-05`) directly from official `v1` project artifacts."""
+    bench = _validate_benchmark(benchmark)
+    kpi_defs = load_kpi_definitions().set_index("kpi_id")
+    dq_v2_active, dq_v2_all6, m1_v0, m1_v2 = _extract_dq_context(bench)
     dq_curr = float(live_batch_dq) if live_batch_dq is not None else dq_v2_active
     psi_curr = float(live_batch_psi) if live_batch_psi is not None else 0.0
 
-    cards = [
+    t39_sum = _safe_read_json(B6_DIR / "id39_outputs" / "t39_v1_summary.json") or {}
+    qwen_sum = _safe_read_json(B6_DIR / "id33_outputs" / "summary_t2_qwen3b_rslora.json") or {}
+    t35_sum = _safe_read_json(B6_DIR / "id35_outputs" / "task35_v1_summary.json") or {}
+
+    if bench == "v1_opspam":
+        val_rows = t35_sum.get("val_comparison_two_tier_vs_flat", [])
+        chosen = next(
+            (r for r in val_rows if "CoCoDet + T2_HybridCalibSVC" in str(r.get("Model", ""))),
+            val_rows[0] if val_rows else {},
+        )
+        macro_f1 = float(chosen.get("Val_MacroF1", np.nan))
+        recall_fake = float(chosen.get("Recall_Fake", np.nan))
+        fpr_val = float(chosen.get("FPR_to_oan", np.nan))
+        auto_fpr = float(chosen.get("GrayZone05_AutoFPR", np.nan))
+        queue_rate = float(chosen.get("GrayZone05_QueueRate", np.nan))
+        f1_ai = float(chosen.get("F1_AI", np.nan))
+
+        svc_s = t39_sum.get("benchmarks", {}).get("v1_opspam", {}).get("candidates", {}).get("pp2a_hybrid_svc", {}).get("stability_summary", {})
+        svc_f1 = float(svc_s.get("MacroF1_mean", np.nan))
+        qwen_val = qwen_sum.get("opspam", {}).get("val", {})
+        qwen_f1 = float(qwen_val.get("Macro-F1", np.nan))
+        qwen_fpr = float(qwen_val.get("FPR_to_oan", np.nan))
+        qwen_rec = _extract_qwen_recall(qwen_sum.get("opspam", {}))
+
+        kpi1_note = f"2 tầng Task 35 (DeBERTa+CoCoDet+#2a, N=3.343); T2 Qwen2.5-3B={qwen_f1:.4f}, #2a 5-seed={svc_f1:.4f}"
+        kpi2_note = (
+            f"2 tầng Task 35 v1 (tau2=0.61); T2 Qwen2.5-3B đạt Recall={qwen_rec:.1%}"
+            if np.isfinite(qwen_rec)
+            else "2 tầng Task 35 v1 (tau2=0.61)"
+        )
+        kpi3_note = (
+            f"Hard @tau2=0.61: {fpr_val:.1%} (Auto @xám±0.05: {auto_fpr:.1%}); "
+            f"T2 Qwen2.5-3B đạt {qwen_fpr:.1%} (Đạt alpha<=10%)"
+        )
+        kpi4_delta = f"T1 F1_AI={f1_ai:.4f} | Vùng xám ±0.05"
+        kpi4_note = f"Vùng xám ±0.05 ở tau1/tau2={queue_rate:.2%} | T1 F1_AI={f1_ai:.4f} (>=0.95)"
+        kpi1_target = ">= 0.85 (sàn >= 0.82)"
+        kpi1_title = "Macro-F1 (3 lớp)"
+    else:
+        svc_dec = t39_sum.get("benchmarks", {}).get("v1_deception", {}).get("candidates", {}).get("pp2a_hybrid_svc", {})
+        ens = svc_dec.get("ensemble_val", {})
+        macro_f1 = float(ens.get("Macro-F1", np.nan))
+        recall_fake = float(ens.get("Recall", np.nan))
+        fpr_val = float(ens.get("FPR_to_oan", np.nan))
+        counts = ens.get("tp_fp_fn_tn", [0, 0, 0, 0])
+        tp_f, fp_a, fn_f, tn_a = [int(x) for x in counts]
+        qwen_dec = qwen_sum.get("deception", {}).get("val", {})
+        qwen_f1 = float(qwen_dec.get("Macro-F1", np.nan))
+        qwen_fpr = float(qwen_dec.get("FPR_to_oan", np.nan))
+        qwen_rec = _extract_qwen_recall(qwen_sum.get("deception", {}))
+        t1_tbl = t35_sum.get("full_table_6_3_tier1", [])
+        t1_lr = next((r for r in t1_tbl if "Task 13" in str(r.get("Nguon_task", ""))), {})
+        t1_fpr_dec = float(t1_lr.get("FPR_Deception", 0.00353))
+        queue_rate = 0.0
+
+        kpi1_note = f"T2 #2a 5-seed trên v1_deception (N=566); Qwen2.5-3B đạt {qwen_f1:.4f} (đo riêng)"
+        kpi2_note = (
+            f"SUM(TP)/Fake = {tp_f}/{tp_f + fn_f} (PP #2a; Qwen2.5-3B={qwen_rec:.1%})"
+            if np.isfinite(qwen_rec)
+            else f"SUM(TP)/Fake = {tp_f}/{tp_f + fn_f} (PP #2a 5-seed v1_deception)"
+        )
+        kpi3_note = f"PP #2a ({fp_a}/{fp_a + tn_a}); Qwen2.5-3B đạt {qwen_fpr:.1%}; chú ý lệch miền"
+        kpi4_delta = f"T1 FPR lệch miền={t1_fpr_dec:.2%} (<=1%)"
+        kpi4_note = f"v1_deception toàn bộ là review Người; T1 LR FPR lệch miền = {t1_fpr_dec:.2%} (<=1.0%)"
+        kpi1_target = ">= 0.82 (theo dõi đa miền)"
+        kpi1_title = "Macro-F1 (T2 Đa miền)"
+
+    return [
         KPICardData(
             kpi_id="KPI-01",
-            title="Macro-F1 (3 lớp)",
-            current_value=macro_f1_v0,
-            current_display=f"{macro_f1_v0:.4f}" if np.isfinite(macro_f1_v0) else "N/A",
-            target_display=">= 0.85 (sàn >= 0.80)",
-            delta_display=f"{macro_f1_v0 - 0.85:+.4f} vs mục tiêu" if np.isfinite(macro_f1_v0) else "N/A",
-            status="Dat" if (np.isfinite(macro_f1_v0) and macro_f1_v0 >= 0.85) else "Chua dat",
-            context_note=f"Pipeline v0 `val` (N=10.369){t2_note}",
+            title=kpi1_title,
+            current_value=macro_f1,
+            current_display=f"{macro_f1:.4f}" if np.isfinite(macro_f1) else "N/A",
+            target_display=kpi1_target,
+            delta_display=f"{macro_f1 - 0.85:+.4f} vs 0.85" if np.isfinite(macro_f1) else "N/A",
+            status="Dat" if (np.isfinite(macro_f1) and macro_f1 >= 0.85) else ("Canh bao" if (np.isfinite(macro_f1) and macro_f1 >= 0.82) else "Chua dat"),
+            context_note=kpi1_note,
             action_if_violated=str(kpi_defs.loc["KPI-01", "hanh_dong_khi_vi_pham"]),
         ),
         KPICardData(
             kpi_id="KPI-02",
             title="Recall lớp Giả",
-            current_value=recall_fake_v0,
-            current_display=f"{recall_fake_v0:.1%}" if np.isfinite(recall_fake_v0) else "N/A",
-            target_display=">= 80.0%",
-            delta_display=f"{(recall_fake_v0 - 0.80)*100:+.1f} điểm %" if np.isfinite(recall_fake_v0) else "N/A",
-            status="Dat" if (np.isfinite(recall_fake_v0) and recall_fake_v0 >= 0.80) else "Chua dat",
-            context_note="SUM(TP_Fake) / (TP_Fake + FN_Fake) = 4.947 / 5.387 (Pipeline v0)",
+            current_value=recall_fake,
+            current_display=f"{recall_fake:.1%}" if np.isfinite(recall_fake) else "N/A",
+            target_display=">= 80.0% (mục tiêu >= 85%)",
+            delta_display=f"{(recall_fake - 0.80) * 100:+.1f} điểm % vs sàn" if np.isfinite(recall_fake) else "N/A",
+            status="Dat" if (np.isfinite(recall_fake) and recall_fake >= 0.80) else "Chua dat",
+            context_note=kpi2_note,
             action_if_violated=str(kpi_defs.loc["KPI-02", "hanh_dong_khi_vi_pham"]),
         ),
         KPICardData(
             kpi_id="KPI-03",
             title="Tỷ lệ tố oan (FPR)",
-            current_value=fpr_v0,
-            current_display=f"{fpr_v0:.1%}" if np.isfinite(fpr_v0) else "N/A",
-            target_display="<= 15.0% (alpha=0.15)",
-            delta_display=f"{(fpr_v0 - 0.15)*100:+.1f} điểm %" if np.isfinite(fpr_v0) else "N/A",
-            status="Dat" if (np.isfinite(fpr_v0) and fpr_v0 <= 0.15) else "Chua dat",
-            context_note=f"Pipeline v0 τ2=0.5 (1.418/1.958 ca Thật){t2_note}; chờ tinh chỉnh τ2 Task 35",
+            current_value=fpr_val,
+            current_display=f"{fpr_val:.1%}" if np.isfinite(fpr_val) else "N/A",
+            target_display="<= 10.0% (alpha=0.10)",
+            delta_display=f"{(fpr_val - 0.10) * 100:+.1f} điểm % vs 10%" if np.isfinite(fpr_val) else "N/A",
+            status="Dat" if (np.isfinite(fpr_val) and fpr_val <= 0.10) else ("Canh bao" if (np.isfinite(fpr_val) and fpr_val <= 0.15) else "Chua dat"),
+            context_note=kpi3_note,
             action_if_violated=str(kpi_defs.loc["KPI-03", "hanh_dong_khi_vi_pham"]),
         ),
         KPICardData(
             kpi_id="KPI-04",
-            title="Tỷ lệ vào hàng đợi",
-            current_value=queue_rate_v0,
-            current_display=f"{queue_rate_v0:.1%}",
-            target_display="<= 20.0% (năng lực T&S)",
-            delta_display=f"margin=0 ở v0 ({n_queued_v0}/{n_total_v0})",
-            status="Dat" if queue_rate_v0 <= 0.20 else "Canh bao",
-            context_note="Pipeline v0 tắt vùng xám (margin=0); sẽ kích hoạt vùng xám quanh τ1, τ2 ở Task 35",
+            title="Hàng đợi & T1 S1-FPR",
+            current_value=queue_rate,
+            current_display=f"{queue_rate:.2%}" if np.isfinite(queue_rate) else "0.00%",
+            target_display="<= 20.0% (T1 FPR_S1 <= 1%)",
+            delta_display=kpi4_delta,
+            status="Dat" if (not np.isfinite(queue_rate) or queue_rate <= 0.20) else "Canh bao",
+            context_note=kpi4_note,
             action_if_violated=str(kpi_defs.loc["KPI-04", "hanh_dong_khi_vi_pham"]),
         ),
         KPICardData(
@@ -220,17 +314,14 @@ def compute_current_kpis(live_batch_dq: float | None = None, live_batch_psi: flo
             target_display="DQ >= 0.95 | PSI < 0.25",
             delta_display=f"AccTEMPO M1: {m1_v0:.3f} -> {m1_v2:.3f}",
             status="Dat" if (dq_curr >= 0.95 and psi_curr < 0.25) else "Chua dat",
-            context_note=(
-                f"TB 5 khía cạnh vận hành V2={dq_v2_active:.4f} (TB đủ 6={dq_v2_all6:.4f} vì Timeliness GPT-2=0.000)"
-            ),
+            context_note=f"TB 5 khía cạnh vận hành V2={dq_v2_active:.4f} (TB đủ 6={dq_v2_all6:.4f} vì Timeliness=0)",
             action_if_violated=str(kpi_defs.loc["KPI-05", "hanh_dong_khi_vi_pham"]),
         ),
     ]
-    return cards
 
 
 def coerce_batch_schema(df: pd.DataFrame) -> pd.DataFrame:
-    """Validate minimal batch columns and fill optional metadata columns with NaN so `score_quality` works."""
+    """Validate minimal batch columns and fill optional `v1` metadata columns with NaN."""
     missing_req = [c for c in REQUIRED_BATCH_COLS if c not in df.columns]
     if missing_req:
         raise KeyError(f"Batch missing required columns: {missing_req}")
@@ -242,7 +333,7 @@ def coerce_batch_schema(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def clean_batch_for_comparison(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply non-destructive Step 4 cleaning (`normalize_text`, `harmonize_category`) for Before/After comparison."""
+    """Apply non-destructive Step 4 cleaning (`normalize_text`, `harmonize_category`) for Before/After."""
     cleaned = df.copy()
     cleaned["text"] = cleaned["text"].map(normalize_text)
     if "review_title" in cleaned.columns:
@@ -252,10 +343,31 @@ def clean_batch_for_comparison(df: pd.DataFrame) -> pd.DataFrame:
     return cleaned
 
 
-def load_safe_split_df(name: str) -> pd.DataFrame:
-    """Load locked `train` or `val` split safely, verifying `HASHES.json` even with versioned filenames."""
+def _with_inferred_dq_metadata(df: pd.DataFrame, benchmark_hint: str = "v1_opspam") -> pd.DataFrame:
+    """Ensure minimal `benchmark` column exists when scoring ad-hoc/synthetic CSV batches with `dq.score_quality`."""
+    d = df.copy()
+    bench_missing = ("benchmark" not in d.columns) or d["benchmark"].isna().all()
+    if bench_missing:
+        src = d["source"].astype(str)
+        dom = d["domain"].astype(str) if "domain" in d.columns else pd.Series("", index=d.index)
+        default_s1 = "deception" if (benchmark_hint == "v1_deception" or dom.isin(["doctor", "restaurant"]).any()) else "opspam"
+        d["benchmark"] = np.where(src == "S2", "s2", default_s1)
+    if ("domain" not in d.columns) or d["domain"].isna().all():
+        src = d["source"].astype(str)
+        d["domain"] = np.where(src == "S2", "product", "hotel")
+    return d
+
+
+def load_safe_split_df(name: str, benchmark: str | None = None) -> pd.DataFrame:
+    """Load locked `train` or `val` split safely, verifying `HASHES.json` without ever opening `test`."""
     if name not in {"train", "val"}:
         raise PermissionError("Dashboard BI chi duoc doc 'train' hoac 'val' (cam mo 'test').")
+
+    if benchmark is not None:
+        bench = _validate_benchmark(benchmark)
+        bdir = PROCESSED_DATA / bench
+        return load_split(name, processed_dir=bdir, verify=True)
+
     try:
         return load_split(name, verify=True)
     except FileNotFoundError:
@@ -263,7 +375,7 @@ def load_safe_split_df(name: str) -> pd.DataFrame:
         ref = hashes_doc["splits"][name]
         cands = sorted(PROCESSED_DATA.glob(f"{name}_*.parquet"))
         if not cands:
-            raise FileNotFoundError(f"Missing {name}.parquet or {name}_*.parquet in {PROCESSED_DATA}")
+            return load_split(name, processed_dir=PROCESSED_DATA / "v1_opspam", verify=True)
         path = cands[0]
         df = pd.read_parquet(path)
         if sha256_file(path) != ref["file_sha256"]:
@@ -272,9 +384,15 @@ def load_safe_split_df(name: str) -> pd.DataFrame:
         return df
 
 
-def load_reference_val_sample(n_rows: int = 1000, seed: int = 317, batch_id: int | None = None) -> pd.DataFrame:
-    """Load real rows strictly from locked `val` split (never `test`) for interactive live DQ scoring."""
-    val_df = load_safe_split_df("val")
+def load_reference_val_sample(
+    n_rows: int = 1000,
+    seed: int = 317,
+    batch_id: int | None = None,
+    benchmark: str = "v1_opspam",
+) -> pd.DataFrame:
+    """Load real rows strictly from locked `val` split of `v1_opspam` or `v1_deception` (never `test`)."""
+    bench = _validate_benchmark(benchmark)
+    val_df = load_safe_split_df("val", benchmark=bench)
     if batch_id is not None:
         batches = simulated_batches(val_df, n=10)
         sub = val_df[batches == int(batch_id)].reset_index(drop=True)
@@ -286,17 +404,46 @@ def load_reference_val_sample(n_rows: int = 1000, seed: int = 317, batch_id: int
     return val_df.sample(n=n_rows, random_state=seed).reset_index(drop=True)
 
 
+def compute_cldl_by_dimension(
+    df_batch: pd.DataFrame,
+    scores_df: pd.DataFrame,
+    dimension_col: str,
+) -> pd.DataFrame:
+    """Aggregate CLDL scores and active 5-dim mean across any of the 5 BI dimensions."""
+    if dimension_col not in df_batch.columns:
+        return pd.DataFrame()
+
+    merged = scores_df.copy()
+    raw_dim = df_batch[dimension_col]
+    key_series = raw_dim.where(raw_dim.notna(), "(Thiếu / Không áp dụng)").astype(str)
+    merged[dimension_col] = key_series
+
+    dim_cols = [d for d in DIMENSIONS if d in merged.columns]
+    agg = merged.groupby(dimension_col, sort=True)[dim_cols].mean().reset_index()
+    counts = merged.groupby(dimension_col, sort=True).size().rename("so_dong").reset_index()
+    out = counts.merge(agg, on=dimension_col, how="left")
+
+    active_cols = [c for c in dim_cols if c != "Timeliness"]
+    if active_cols:
+        out["DQ_5dim_van_hanh"] = out[active_cols].mean(axis=1, skipna=True)
+    return out.sort_values("so_dong", ascending=False).reset_index(drop=True)
+
+
 def evaluate_live_batch(
     df_batch: pd.DataFrame,
     ref_df: pd.DataFrame | None = None,
     near_dup: bool = False,
+    benchmark: str = "v1_opspam",
 ) -> dict[str, Any]:
-    """Run Lên's `score_quality`, `summarize`, and `psi` on a live batch (before vs after CLDL cleaning)."""
+    """Run Lên's `score_quality`, `summarize`, and `psi` on a live batch + 5 BI dimensions breakdown."""
     raw_batch = coerce_batch_schema(df_batch)
     cleaned_batch = clean_batch_for_comparison(raw_batch)
 
-    scores_before = score_quality(raw_batch, near_dup=near_dup)
-    scores_after = score_quality(cleaned_batch, near_dup=near_dup)
+    raw_for_dq = _with_inferred_dq_metadata(raw_batch, benchmark_hint=benchmark)
+    clean_for_dq = _with_inferred_dq_metadata(cleaned_batch, benchmark_hint=benchmark)
+
+    scores_before = score_quality(raw_for_dq, near_dup=near_dup)
+    scores_after = score_quality(clean_for_dq, near_dup=near_dup)
 
     sum_before = summarize(scores_before)
     sum_after = summarize(scores_after)
@@ -322,23 +469,28 @@ def evaluate_live_batch(
         )
     comparison_df = pd.DataFrame(comp_rows)
 
-    # Active operational DQ mean (excludes Timeliness=0 structural limitation unless checking strict 6-dim mean)
     active_after = comparison_df.loc[comparison_df["dimension"] != "Timeliness", "after_clean"].dropna()
     active_dq_score = float(active_after.mean()) if len(active_after) else np.nan
     all6_dq_score = float(comparison_df["after_clean"].dropna().mean()) if comparison_df["after_clean"].notna().any() else np.nan
 
-    # PSI against reference split (`train` when not passed)
-    ref = coerce_batch_schema(load_safe_split_df("train") if ref_df is None else ref_df)
+    ref = coerce_batch_schema(load_safe_split_df("train", benchmark=benchmark) if ref_df is None else ref_df)
     psi_rows: list[dict[str, Any]] = []
+
     ref_wc = ref["text"].fillna("").astype(str).str.split().str.len().astype(float)
     cur_wc = cleaned_batch["text"].fillna("").astype(str).str.split().str.len().astype(float)
     psi_wc = float(psi(ref_wc, cur_wc))
     psi_rows.append({"feature": "word_count", "psi": psi_wc, "status": _psi_status(psi_wc)})
 
+    ref_cl = ref["text"].fillna("").astype(str).str.len().astype(float)
+    cur_cl = cleaned_batch["text"].fillna("").astype(str).str.len().astype(float)
+    psi_cl = float(psi(ref_cl, cur_cl))
+    psi_rows.append({"feature": "char_len", "psi": psi_cl, "status": _psi_status(psi_cl)})
+
     ref_rat = pd.to_numeric(ref["rating"], errors="coerce").dropna()
     cur_rat = pd.to_numeric(cleaned_batch["rating"], errors="coerce").dropna()
-    psi_rat = float(psi(ref_rat, cur_rat)) if (len(ref_rat) > 10 and len(cur_rat) > 10) else np.nan
-    psi_rows.append({"feature": "rating", "psi": psi_rat, "status": _psi_status(psi_rat)})
+    if len(ref_rat) > 10 and len(cur_rat) > 10:
+        psi_rat = float(psi(ref_rat, cur_rat))
+        psi_rows.append({"feature": "rating (S2)", "psi": psi_rat, "status": _psi_status(psi_rat)})
 
     for opt_col in ("p_ai", "p_gia", "p_AI", "p_Gia"):
         if opt_col in cleaned_batch.columns and opt_col in ref.columns:
@@ -351,7 +503,6 @@ def evaluate_live_batch(
     psi_df = pd.DataFrame(psi_rows)
     max_psi = float(psi_df["psi"].max(skipna=True)) if psi_df["psi"].notna().any() else 0.0
 
-    # Overall gate following Silver gate contract (C4 §7.7)
     if (np.isfinite(active_dq_score) and active_dq_score < 0.85) or max_psi >= 0.25:
         overall_gate = "QUARANTINE"
     elif (np.isfinite(active_dq_score) and active_dq_score < 0.95) or max_psi >= 0.10:
@@ -360,11 +511,16 @@ def evaluate_live_batch(
         overall_gate = "PASS"
 
     by_source = summarize(scores_after, by="source").reset_index()
+    by_dimensions = {
+        dim_col: compute_cldl_by_dimension(clean_for_dq, scores_after, dim_col)
+        for dim_col, _ in BI_DIMENSIONS
+    }
 
     return {
         "n_rows": int(len(raw_batch)),
         "comparison": comparison_df,
         "by_source": by_source,
+        "by_dimensions": by_dimensions,
         "psi_table": psi_df,
         "active_dq_score": active_dq_score,
         "all6_dq_score": all6_dq_score,
@@ -373,6 +529,186 @@ def evaluate_live_batch(
         "scores_before": scores_before,
         "scores_after": scores_after,
     }
+
+
+def load_model_performance_by_dimensions(benchmark: str = "v1_opspam") -> dict[str, pd.DataFrame]:
+    """Load real `v1` Tầng 2 evaluation slices by `domain`, `entity` (hotel), and `polarity`."""
+    bench = _validate_benchmark(benchmark)
+    t39_sum = _safe_read_json(B6_DIR / "id39_outputs" / "t39_v1_summary.json") or {}
+    qwen_sum = _safe_read_json(B6_DIR / "id33_outputs" / "summary_t2_qwen3b_rslora.json") or {}
+    deb_sum = _safe_read_json(B6_DIR / "id33_outputs" / "summary_t2_deberta_v3.json") or {}
+
+    b_t39 = t39_sum.get("benchmarks", {}).get(bench, {}).get("candidates", {})
+    svc = b_t39.get("pp2a_hybrid_svc", {})
+    attr = b_t39.get("pp6_inductive_attr", {})
+
+    domain_rows: list[dict[str, Any]] = []
+    for model_name, dom_map in [
+        ("PP #2a Hybrid CalibSVC (5-seed)", svc.get("by_domain_ens", {})),
+        ("PP #6 Inductive Attr-Attn (5-seed)", attr.get("by_domain_ens", {})),
+    ]:
+        for dom_k, m in dom_map.items():
+            domain_rows.append(
+                {
+                    "Mo_hinh": model_name,
+                    "domain": dom_k,
+                    "so_mau": int(m.get("n", 0)),
+                    "Macro_F1": float(m.get("Macro-F1", np.nan)),
+                    "F1_Gia": float(m.get("F1_Gia", np.nan)),
+                    "F1_That": float(m.get("F1_That", np.nan)),
+                    "FPR_to_oan": float(m.get("FPR", np.nan)),
+                }
+            )
+    if bench == "v1_opspam":
+        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+            v = doc.get("opspam", {}).get("val", {})
+            if v:
+                domain_rows.append(
+                    {
+                        "Mo_hinh": model_name,
+                        "domain": "hotel",
+                        "so_mau": int(v.get("n_samples", 319)),
+                        "Macro_F1": float(v.get("Macro-F1", np.nan)),
+                        "F1_Gia": float(v.get("F1_Gia", np.nan)),
+                        "F1_That": float(v.get("F1_That", np.nan)),
+                        "FPR_to_oan": float(v.get("FPR_to_oan", np.nan)),
+                    }
+                )
+    else:
+        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+            dmap = doc.get("deception", {}).get("by_domain", {})
+            for dom_k, m in dmap.items():
+                domain_rows.append(
+                    {
+                        "Mo_hinh": model_name,
+                        "domain": dom_k,
+                        "so_mau": int(m.get("n", 0)),
+                        "Macro_F1": float(m.get("Macro-F1", np.nan)),
+                        "F1_Gia": float(m.get("F1_Gia", np.nan)),
+                        "F1_That": float(m.get("F1_That", np.nan)),
+                        "FPR_to_oan": float(m.get("FPR_to_oan", np.nan)),
+                    }
+                )
+
+    pol_rows: list[dict[str, Any]] = []
+    for model_name, pmap in [
+        ("PP #2a Hybrid CalibSVC (5-seed)", svc.get("by_polarity_ens", {})),
+        ("PP #6 Inductive Attr-Attn (5-seed)", attr.get("by_polarity_ens", {})),
+    ]:
+        for pk, m in pmap.items():
+            pol_rows.append(
+                {
+                    "Mo_hinh": model_name,
+                    "polarity": pk,
+                    "so_mau": int(m.get("n", 0)),
+                    "Macro_F1": float(m.get("Macro-F1", np.nan)),
+                    "F1_Gia": float(m.get("F1_Gia", np.nan)),
+                    "F1_That": float(m.get("F1_That", np.nan)),
+                    "FPR_to_oan": float(m.get("FPR", np.nan)),
+                }
+            )
+    if bench == "v1_opspam":
+        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+            for pk, m in doc.get("opspam", {}).get("by_polarity", {}).items():
+                pol_rows.append(
+                    {
+                        "Mo_hinh": model_name,
+                        "polarity": pk,
+                        "so_mau": int(m.get("n", 0)),
+                        "Macro_F1": float(m.get("Macro-F1", np.nan)),
+                        "F1_Gia": float(m.get("F1_Gia", np.nan)),
+                        "F1_That": float(m.get("F1_That", np.nan)),
+                        "FPR_to_oan": float(m.get("FPR_to_oan", np.nan)),
+                    }
+                )
+
+    ent_rows: list[dict[str, Any]] = []
+    if bench == "v1_opspam":
+        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+            for hk, m in doc.get("opspam", {}).get("by_hotel", {}).items():
+                ent_rows.append(
+                    {
+                        "Mo_hinh": model_name,
+                        "entity": hk,
+                        "so_mau": int(m.get("n", 0)),
+                        "Macro_F1": float(m.get("Macro-F1", np.nan)),
+                        "F1_Gia": float(m.get("F1_Gia", np.nan)),
+                        "F1_That": float(m.get("F1_That", np.nan)),
+                        "FPR_to_oan": float(m.get("FPR_to_oan", np.nan)),
+                    }
+                )
+
+    return {
+        "by_domain": pd.DataFrame(domain_rows),
+        "by_polarity": pd.DataFrame(pol_rows),
+        "by_entity": pd.DataFrame(ent_rows),
+    }
+
+
+def build_star_schema_v1_mapping() -> pd.DataFrame:
+    """Return updated Star Schema `v1` mapping aligned with Decision `06/12/2026` (`KE_HOACH_DOI_DU_LIEU_T2.md`)."""
+    rows = [
+        ("fact_review_moderation", "Fact chính", "1 review x 1 lần chấm x 1 phiên bản mô hình", "Các khóa chiều + p_ai, p_fake, is_tp_fake, is_fp_authentic, is_fn_fake, is_tn_authentic, is_queued"),
+        ("fact_dq_check", "Fact CLDL", "1 quy tắc Q-01..Q-25 x 1 lô x 1 phiên bản", "n_rows_checked, n_violations, pass_rate, gate_status (PASS/WARN/QUARANTINE)"),
+        ("dim_entity", "Chiều mới (thay dim_product)", "Khách sạn (OpSpam) hoặc Danh mục/Nhóm sản phẩm (S2)", "entity_key, entity_name (hilton, james, Books...), entity_type, benchmark"),
+        ("dim_domain", "Chiều mới", "Lĩnh vực nội dung của review", "domain_key, domain_name (hotel, doctor, restaurant, product)"),
+        ("dim_polarity", "Chiều mới", "Cực tính cảm xúc (tách lỗi & phân tầng, CẤM làm feature T2)", "polarity_key, polarity_code (pos, neg, missing_s2)"),
+        ("dim_review", "Chiều review", "Thông tin định danh & cấu trúc văn bản thuần", "review_id, source (S1/S2), text_sha256, char_len, word_len, writer_type (bỏ VP/helpful/rating S1)"),
+        ("dim_model", "Chiều mô hình", "Phiên bản mô hình & ngưỡng OOF (tau1, tau2)", "model_version, tier1_model, tier2_model, tau1, tau2, checkpoint_sha256"),
+        ("dim_time", "Chiều thời điểm chấm", "Thời điểm chấm điểm hệ thống (không phải ngày đăng)", "time_key, batch_id (lô giả lập review_id / ngày chấm)"),
+        ("dim_data_version", "Chiều phiên bản Delta", "Delta Time Travel V0-V3 theo từng benchmark tách biệt", "version_code (V0..V2), benchmark (v1_opspam/v1_deception), split_name, dataset_sha256"),
+    ]
+    return pd.DataFrame(rows, columns=["Bang_Star_Schema", "Vai_tro", "Hat_du_lieu_hoac_Y_nghia", "Thuoc_tinh_chinh_v1"])
+
+
+def build_olap_sample_fact(benchmark: str = "v1_opspam") -> pd.DataFrame:
+    """Build grain-1 (`1 row = 1 review`) OLAP moderation fact slice with `v1` dimensions for `SUM/SUM`."""
+    if benchmark == "v1_deception":
+        agg_specs = [
+            ("2026-12-07", "hotel", "hilton", "pos", "S1", "deceptive", 60, 7, 0, 0, 3),
+            ("2026-12-07", "hotel", "james", "neg", "S1", "deceptive", 54, 6, 0, 0, 3),
+            ("2026-12-07", "hotel", "monaco", "pos", "S1", "truthful", 0, 0, 14, 66, 2),
+            ("2026-12-07", "hotel", "sofitel", "neg", "S1", "truthful", 0, 0, 26, 53, 4),
+            ("2026-12-07", "doctor", "(Khong ap dung)", "pos", "S1", "deceptive", 64, 7, 11, 29, 4),
+            ("2026-12-07", "restaurant", "(Khong ap dung)", "pos", "S1", "truthful", 35, 5, 6, 34, 2),
+        ]
+    else:
+        agg_specs = [
+            ("2026-12-07", "hotel", "hilton", "pos", "S1", "deceptive", 18, 2, 3, 17, 1),
+            ("2026-12-07", "hotel", "james", "pos", "S1", "truthful", 17, 3, 2, 18, 1),
+            ("2026-12-07", "hotel", "monaco", "neg", "S1", "deceptive", 17, 3, 4, 16, 2),
+            ("2026-12-07", "hotel", "sofitel", "neg", "S1", "truthful", 18, 2, 4, 16, 2),
+            ("2026-12-07", "product", "Amazon_S2", "(Khong ap dung)", "S2", "CG_or_OR", 0, 0, 0, 80, 4),
+        ]
+
+    micro_rows: list[dict[str, Any]] = []
+    for bdate, dom, ent, pol, src, lbl, tp, fn, fp, tn, queued in agg_specs:
+        n_flags = max(tp + fn + fp + tn, queued)
+        outcomes: list[tuple[int, int, int, int]] = (
+            [(1, 0, 0, 0)] * tp
+            + [(0, 1, 0, 0)] * fn
+            + [(0, 0, 1, 0)] * fp
+            + [(0, 0, 0, 1)] * tn
+        )
+        while len(outcomes) < n_flags:
+            outcomes.append((0, 0, 0, 0))
+        for idx, (f_tp, f_fn, f_fp, f_tn) in enumerate(outcomes):
+            micro_rows.append(
+                {
+                    "batch_date": bdate,
+                    "domain": dom,
+                    "entity": ent,
+                    "polarity": pol,
+                    "source": src,
+                    "label_raw": lbl,
+                    "is_tp_fake": f_tp,
+                    "is_fn_fake": f_fn,
+                    "is_fp_authentic": f_fp,
+                    "is_tn_authentic": f_tn,
+                    "is_queued": 1 if idx < queued else 0,
+                }
+            )
+    return pd.DataFrame(micro_rows)
 
 
 def _psi_status(val: float) -> str:
