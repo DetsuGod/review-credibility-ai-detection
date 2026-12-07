@@ -1,0 +1,37 @@
+ung_vien,dac_trung,psi_train_val,dat_psi_0_10
+U3,lm_top10,0.001864820633973674,True
+U3,lm_top100,0.002271278627271894,True
+U3,lm_top1000,0.0014811125063795257,True
+U3,lm_rest,0.002287488145118436,True
+U3,lm_log_ppl,0.0014021762965364816,True
+U3,sty_flesch,0.0014161757796987838,True
+U3,sty_ttr,0.0018382625330565668,True
+U3,sty_stop_ratio,0.0013067758773331877,True
+U3,sty_sent_len,0.0016082419307325239,True
+U3,sty_word_len,0.001933148306521631,True
+U1,km_dist,0.035337922091746694,True
+U1,gmm_maxprob,0.11329562105235551,False
+U1,if_score,0.03567130789379242,True
+U1,lof_score,0.08324033828546659,True
+U1,len_log,0.04955993449767169,True
+U1,iqr_len_flag,0.0,True
+U1,cluster_fake_rate_km,3.9538160917641365,False
+U1,cluster_fake_rate_gmm,5.512325496025219,False
+U2,pol_prob_oof,0.07708946355489424,True
+U2,pol_conf_oof,0.06045569850767442,True
+U2,pol_entropy_oof,0.06114641373892965,True
+U2 tạm,pol_hat,0.07708946355489424,True
+U2 tạm,pol_bat_dinh,0.06114641373892965,True
+U4,sem_max_sim_other_entity,0.08620004840370649,True
+U4,psy_first_person,0.07799610097227756,True
+U4,psy_exclaim,0.00444352536536988,True
+U4,psy_superlative,0.01204723403267294,True
+U4,vader_compound,0.07246107502523148,True
+U4,vader_pos,0.03781626792078608,True
+U4,vader_neg,0.025241534802127027,True
+U1 (Tầng 1),km_dist,0.0011454730792758937,True
+U1 (Tầng 1),gmm_maxprob,0.004336516905565851,True
+U1 (Tầng 1),if_score,0.013159254283212187,True
+U1 (Tầng 1),lof_score,0.0020838992912232336,True
+U1 (Tầng 1),len_log,0.0025300412212972603,True
+U1 (Tầng 1),iqr_len_flag,0.0,True

@@ -1,0 +1,41 @@
+data_version: v1-opspam
+seed: 317
+selected_on: oof_train_only
+constraints:
+  max_fpr_to_oan_alpha: 0.1
+  min_recall_fake_floor: 0.8
+  min_tau1_kpi04: 0.5
+primary_two_tier:
+  tier1_sota: DeBERTa-v3-base + CE (Val S2 = 0.98151, Task 25)
+  tier1_csm: DeBERTa-v3-base + CoCoDet (Val S2 = 0.97705, lowest AI spillover, Task
+    25)
+  deberta_ce_plus_lr:
+    tau1: 0.5
+    tau2: 0.51
+    oof_macro_f1: 0.881281
+    oof_fpr: 0.08142
+  deberta_ce_plus_hybrid_svc:
+    tau1: 0.5
+    tau2: 0.61
+    oof_macro_f1: 0.877266
+    oof_fpr: 0.091858
+  deberta_cocodet_plus_lr:
+    tau1: 0.5
+    tau2: 0.51
+    oof_macro_f1: 0.872403
+    oof_fpr: 0.08142
+  deberta_cocodet_plus_hybrid_svc:
+    tau1: 0.5
+    tau2: 0.61
+    oof_macro_f1: 0.868436
+    oof_fpr: 0.091858
+local_ml_two_tier:
+  tier1_model: LightGBM SVD128+Stylometry (Task 24 SOTA)
+  tier2_model: 'Hybrid CalibLinearSVC (Task 22 #2a)'
+  tau1: 0.5
+  tau2: 0.64
+  oof_macro_f1: 0.731309
+  oof_fpr: 0.079332
+grey_zone_margin_candidate:
+  margin_t1: 0.05
+  margin_t2: 0.05
