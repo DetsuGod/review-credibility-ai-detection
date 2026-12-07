@@ -257,14 +257,15 @@ def verify_model_locks() -> list[dict[str, Any]]:
     # Include locked Task 25 / Task 41 Transformer checkpoints from `05_Model/checkpoint_lock.json`
     for key, entry in lock_main.items():
         if key.startswith(("T25_t1_deberta", "T41_")) and isinstance(entry, dict):
-            ckpt_rel = str(entry.get("checkpoint_file", ""))
+            ckpt_rel = str(entry.get("checkpoint_file") or entry.get("tier1_checkpoint_file", ""))
+            exp_sha = str(entry.get("checkpoint_sha256") or entry.get("tier1_checkpoint_sha256", ""))
             if ckpt_rel:
                 specs.append(
                     (
                         f"{key}: {entry.get('mo_hinh', key)}",
                         "lock_registry",
                         ROOT / ckpt_rel,
-                        str(entry.get("checkpoint_sha256", "")),
+                        exp_sha,
                     )
                 )
 

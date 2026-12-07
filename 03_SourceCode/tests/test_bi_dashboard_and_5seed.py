@@ -16,9 +16,15 @@ if str(SOURCE_CODE) not in sys.path:
     sys.path.insert(0, str(SOURCE_CODE))
 
 from src.quality.bi_metrics import (  # noqa: E402
+    BI_DIMENSIONS,
+    build_olap_sample_fact,
+    build_star_schema_v1_mapping,
     compute_current_kpis,
     evaluate_live_batch,
+    load_cldl_reference_bundle,
     load_kpi_definitions,
+    load_model_performance_by_dimensions,
+    load_reference_val_sample,
     load_safe_split_df,
     olap_rollup_non_additive,
 )
@@ -36,11 +42,51 @@ def _load_t39_module():
 def test_kpi_targets_and_current_cards():
     defs = load_kpi_definitions()
     assert list(defs["kpi_id"]) == ["KPI-01", "KPI-02", "KPI-03", "KPI-04", "KPI-05"]
-    cards = compute_current_kpis()
-    assert len(cards) == 5
-    by_id = {c.kpi_id: c for c in cards}
+    kpi03_target = str(defs.set_index("kpi_id").loc["KPI-03", "muc_tieu"])
+    assert "0.10" in kpi03_target or "10%" in kpi03_target
+
+    cards_op = compute_current_kpis(benchmark="v1_opspam")
+    assert len(cards_op) == 5
+    by_id = {c.kpi_id: c for c in cards_op}
+    assert by_id["KPI-01"].current_value >= 0.85 and by_id["KPI-01"].status == "Dat"
     assert by_id["KPI-02"].current_value >= 0.80 and by_id["KPI-02"].status == "Dat"
-    assert by_id["KPI-05"].current_value >= 0.95
+    assert "10.0%" in by_id["KPI-03"].target_display
+    assert by_id["KPI-05"].current_value >= 0.95 and by_id["KPI-05"].status == "Dat"
+
+    cards_dec = compute_current_kpis(benchmark="v1_deception")
+    assert len(cards_dec) == 5
+    by_dec = {c.kpi_id: c for c in cards_dec}
+    assert by_dec["KPI-01"].current_value >= 0.82
+    assert by_dec["KPI-05"].current_value >= 0.95
+
+
+def test_v1_bi_dual_benchmarks_5dims_and_olap():
+    for bench in ("v1_opspam", "v1_deception"):
+        with pytest.raises(PermissionError):
+            load_safe_split_df("test", benchmark=bench)
+        bundle = load_cldl_reference_bundle(bench)
+        assert len(bundle["rules"]) == 25
+        slices = load_model_performance_by_dimensions(bench)
+        assert not slices["by_domain"].empty
+        assert not slices["by_polarity"].empty
+
+        fact = build_olap_sample_fact(bench)
+        for dim_col in ("domain", "entity", "polarity", "source", "label_raw", "batch_date"):
+            rolled = olap_rollup_non_additive(fact, group_col=dim_col)
+            assert not rolled.empty
+            q = rolled["queue_rate"].dropna()
+            assert ((q >= 0.0) & (q <= 1.0)).all()
+
+    schema_df = build_star_schema_v1_mapping()
+    dims = set(schema_df["Bang_Star_Schema"])
+    assert {"dim_entity", "dim_domain", "dim_polarity"}.issubset(dims)
+
+    # Evaluate live v1_deception batch WITHOUT `rating` column (pure text schema)
+    dec_sample = load_reference_val_sample(n_rows=120, seed=317, benchmark="v1_deception")
+    res_dec = evaluate_live_batch(dec_sample, near_dup=False, benchmark="v1_deception")
+    for dim_col, _ in BI_DIMENSIONS:
+        assert dim_col in res_dec["by_dimensions"]
+        assert not res_dec["by_dimensions"][dim_col].empty
 
 
 def test_olap_rollup_non_additive_sum_ratio():
@@ -181,6 +227,14 @@ def test_streamlit_bi_pages_render_cleanly():
         at_p.run()
         assert not at_p.exception, f"{page_name} raised exception: {at_p.exception}"
         assert len(at_p.metric) == exp_metrics, f"{page_name} expected {exp_metrics} metrics, got {len(at_p.metric)}"
+
+    # Toggle Page 04 interactively across benchmark (`v1_deception`) and dimensions
+    at_bi = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / "04_BI_KPI_va_CLDL.py"), default_timeout=60)
+    at_bi.run()
+    assert not at_bi.exception
+    at_bi.radio[0].set_value("v1_deception").run()
+    assert not at_bi.exception
+    assert len(at_bi.metric) == 5
 
 
 def test_streamlit_light_only_default_theme_config():

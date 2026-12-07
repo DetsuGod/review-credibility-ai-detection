@@ -74,5 +74,6 @@ with col_h:
 
 with col_m:
     render_section_header("Kiểm tra Checkpoint Lock (`05_Model/` & Nhật ký)", icon="lock")
-    lock_df = pd.DataFrame(verify_model_locks())[["component", "scope", "exists", "expected_sha256", "actual_sha256", "status"]]
+    lock_rows = st.cache_data(ttl=60, show_spinner=False)(verify_model_locks)()
+    lock_df = pd.DataFrame(lock_rows)[["component", "scope", "exists", "expected_sha256", "actual_sha256", "status"]]
     st.dataframe(lock_df, use_container_width=True, hide_index=True)

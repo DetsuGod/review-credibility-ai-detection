@@ -41,6 +41,11 @@ def _cached_models(tier1_family: str, tier2_family: str):
     return load_serving_models(tier1_family=tier1_family, tier2_family=tier2_family, verify_sha=True)
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def _cached_locks():
+    return verify_model_locks()
+
+
 @st.cache_data(show_spinner=False)
 def _cached_v1_samples():
     return get_v1_sample_reviews()
@@ -88,7 +93,7 @@ with st.sidebar:
     tau2 = st.slider("Ngưỡng τ₂ (Tầng 2: Giả vs Thật)", 0.10, 0.90, float(_THRESH["tau2"]), 0.01)
     margin_t2 = st.slider("Biên vùng xám T2 (`± margin_t2`)", 0.00, 0.20, float(_THRESH["margin_t2"]), 0.01)
 
-    locks = verify_model_locks()
+    locks = _cached_locks()
     local_rows = [r for r in locks if r["scope"] == "local_ready"]
     local_ok = sum(1 for r in local_rows if r["sha_verified"])
     st.caption(f"Checkpoint local hợp lệ SHA-256: {local_ok}/{len(local_rows)}")
