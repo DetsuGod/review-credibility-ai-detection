@@ -864,79 +864,60 @@ Mốc nghiệm thu: *M-SOTA: mỗi tầng ≥ 4 họ phương pháp, có bảng 
      - Tầng 2 chỉ văn bản và Tầng 2 có metadata.
 - **Xong khi:** Bảng so sánh val mỗi tầng ≥ 4 họ phương pháp (mốc M-SOTA); τ đã chọn; 2 bảng so sánh.
 
-#### [36] Chốt E1, E2 kèm giả thuyết cơ chế, ghi vào PRE_REGISTRATION trước khi chạy
+#### [36] Chốt đóng Hướng 1 (hủy Task 38), khóa `E_Nhóm` sạch 6 cột cho Task 37 & chuyển trụ cột Nâng cao sang Hướng 2
 
-> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** Chốt lại E1, E2 sau task 31 mới. Giả thuyết theo ô VP × rating đổi sang ô `polarity` × độ dài.
+> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026 | Chốt chuyển Hướng 2 — 08/12/2026]** Dựa trên kết quả sàng lọc Task 31 (`BAO_CAO_THU_NHANH.md`, PR #64): 0/5 ứng viên Tầng 2 đạt chuẩn; ở Tầng 1 chỉ có `U1` (trùng 6 cột liên tục sạch của `E_Nhóm` Bước 5 cơ bản, ablation bỏ độ dài tụt về `+0,0008` có `CI95` chứa `0`). **Quyết định chốt (08/12/2026):** (1) Đóng Hướng 1 và **hủy hoàn toàn Task 38** (kết quả `U5` EDA/BT trong Task 31 dùng làm bằng chứng tăng cường dữ liệu phần Cơ bản); (2) Thay `E_Nhóm` cũ bằng đúng **6 cột liên tục sạch (`U1/E1`)** (loại `cluster_fake_rate_*` bị `PSI = 3,95–6,37`) để chạy Task 37; (3) Chính thức chuyển trụ cột Nâng cao sang **Hướng 2 (`M0 → M1 → M2`)** trên backbone SOTA #1 Tầng 2 (sau Task 40).
 
 - **Người phụ trách:** Kiệt
-- **Sản phẩm / minh chứng:** PRE_REGISTRATION.md
-- **Mục plan:** 9.1, 9.2
-- **Cần kết quả của:** 28, 31
-- **Kết quả dùng cho:** 38, 49
+- **Sản phẩm / minh chứng:** `06_Results/PRE_REGISTRATION.md` (§4), `08_QuanLyNhom/nhat_ky_thay_doi.md`
+- **Mục plan:** 9.1, 9.2, 9.4
+- **Cần kết quả của:** 28, 31, 34
+- **Kết quả dùng cho:** 37, 49, 50, Hướng 2 Full
 - **Các bước:**
-  1. **Chốt E1, E2**
-     - Dựa vào bảng thử nhanh (task 31); ghi lý do chọn và lý do loại các ứng viên khác.
-  2. **Giả thuyết cơ chế (viết trước khi chạy)**
-     - Với mỗi E: sẽ giúp lớp nào, tầng nào, ô nào (ví dụ Giả có VP = Y), vì sao.
-     - Dự đoán cụ thể để kiểm được (ví dụ "Δ recall lớp Giả ở ô VP = Y > 0").
-  3. **Ghi PRE_REGISTRATION**
-     - Ghi ngày; gửi Lên bắt đầu task 38 sau ngày này.
-- **Xong khi:** PRE_REGISTRATION có E1, E2, giả thuyết, ngày ghi trước ngày chạy task 38.
+  1. **Tổng hợp bằng chứng sàng lọc Task 31**
+     - Ghi lý do đóng Hướng 1, giữ kết quả `U5` Task 31 làm bằng chứng tăng cường Cơ bản, và chốt 6 cột liên tục sạch (`U1/E1`) làm `E_Nhóm` chính thức cho Task 37.
+  2. **Đăng ký giả thuyết cơ chế & protocol Hướng 2 (`M0/M1/M2`)**
+     - Ghi giả thuyết theo ô `polarity × độ dài` & chéo lĩnh vực vào `PRE_REGISTRATION.md` §4.
+  3. **Ghi `PRE_REGISTRATION.md` & `nhat_ky_thay_doi.md`**
+     - Chốt ngày `08/12/2026` trước khi chạy Task 37 và Full Hướng 2.
+- **Xong khi:** `PRE_REGISTRATION.md` §4 và `nhat_ky_thay_doi.md` đã ghi nhận đủ 3 quyết định chốt.
 
 ### T4 — Làm giàu + ổn định (28/12/2026–03/01/2027)
 
 Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 
-#### [37] 4 ngữ cảnh phần Cơ bản D0–D3 (5 seed, val); kết luận làm giàu có ích hay không
+#### [37] 4 ngữ cảnh phần Cơ bản D0–D3 (5 seed, val); chốt `(Model*, Ngữ cảnh*)` mạnh nhất cho phần Cơ bản
 
-> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** Làm lại D0–D3 với E_Nhóm mới và E_HQ theo quyết định ở task 30. Metadata Tầng 2 chỉ còn `polarity`.
+> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026 | Cập nhật 08/12/2026]** Dùng **`E_Nhóm` bản sạch 6 cột liên tục (`U1/E1`)** (đã loại `cluster_fake_rate_*` do `PSI = 3,95–6,37`) và **`E_HQ`** (hồi quy cực tính OOF, chỉ Tầng 2). Chốt kết luận cuối cùng **sau khi xong Task 39, 40, 41** để dùng đúng **SOTA #1 mỗi tầng** (`D_T1`, `D_T2`) trong Pipeline C *(code có thể chuẩn bị trước và điều chỉnh chi tiết pipeline trước khi chạy chính thức)*. Đo riêng `v1_opspam` (benchmark chính) và `v1_deception` (đối chiếu đa miền kèm cảnh báo `probe domain = 0,9875`).
 
 - **Người phụ trách:** Kiệt
-- **Sản phẩm / minh chứng:** b5_phan_tich_lam_giau/raw_vs_enriched
+- **Sản phẩm / minh chứng:** `06_Results/b5_phan_tich_lam_giau/raw_vs_enriched`
 - **Mục plan:** 8.2
 - **Notebook GV:** C7 §2.7, §4.7 (bootstrap ghép cặp để so 2 cấu hình), §7.9 (độ ổn định)
-- **Cần kết quả của:** 30, 33
+- **Cần kết quả của:** 30, 31, 36, 39, 40, 41 *(OOF từ Task 25 & 33)*
 - **Kết quả dùng cho:** 50, 53, 54
 - **Các bước:**
-  1. **Bốn bộ dữ liệu**
-     - D0 Raw; D1 Raw+E_Nhóm; D2 Raw+E_HQ; D3 Raw+E_Nhóm+E_HQ.
-  2. **Hai mô hình, cùng split**
-     - LightGBM trên [TF-IDF-SVD + metadata].
-     - GBM stacking trên [xác suất Transformer OOF (task 33) + metadata].
+  1. **Bốn ngữ cảnh dữ liệu**
+     - Tầng 1 (`S2`): `D0 Raw`, `D1 Raw + E_Nhóm` (6 cột sạch).
+     - Tầng 2 (`v1_opspam` chính & `v1_deception` đo riêng): `D0 Raw`, `D1 Raw + E_Nhóm` (6 cột sạch), `D2 Raw + E_HQ`, `D3 Raw + E_Nhóm + E_HQ`.
+  2. **Ba pipeline mô hình, cùng split (`v1` thuần văn bản)**
+     - **Pipeline A (Baseline):** `Logistic Regression` trên `[TF-IDF + cột làm giàu chuẩn hoá trên train]` (cả T1 & T2).
+     - **Pipeline B (Model 1 — ML cây):** `LightGBM` trên `[TF-IDF-SVD(128) + cột làm giàu]` (cả T1 & T2).
+     - **Pipeline C (Model 2 — SOTA Stacking):** `LightGBM` cây nông (`max_depth=3`) trên `[logit(p_SOTA_OOF) của SOTA #1 mỗi tầng (Task 25/41 cho T1; Task 33/40 cho T2) + cột làm giàu]`.
   3. **Chạy**
-     - `run_contexts` với 5 seed, chấm val; báo cáo riêng theo tầng (E_HQ chỉ hợp lý ở Tầng 2).
-  4. **Kết luận**
-     - Δ Macro-F1 của D1, D2, D3 so với D0, kèm CI95 bootstrap cặp.
-     - CI không chứa 0 thì kết luận có ích/có hại; CI chứa 0 thì ghi "chưa đủ bằng chứng".
-  5. **Notebook**
-     - `notebooks/05_lam_giau.ipynb`, giữ output.
-- **Xong khi:** `b5_phan_tich_lam_giau/raw_vs_enriched` có bảng 4 ngữ cảnh × 2 mô hình và đoạn kết luận.
+     - `run_contexts` với 5 seed (`2026–2030`), chấm `val` bằng bootstrap ghép cặp phân tầng theo dòng (`B = 2000`, `seed = 317`); báo cáo riêng theo tầng và theo từng bộ dữ liệu.
+  4. **Kết luận chốt `(Model*, Ngữ cảnh*)` phần Cơ bản**
+     - Δ Macro-F1 của `D1, D2, D3` so với `D0` trên từng pipeline, kèm `CI95` và `FPR tố oan`.
+     - Chỉ chọn ngữ cảnh làm giàu thay `D0 (Raw)` khi cận dưới `CI95 > 0` và không vượt trần `FPR`; ngược lại chốt tối ưu là `D0 (Raw)`.
+  5. **Notebook / Script**
+     - `notebooks/05_lam_giau.ipynb` (hoặc script tương ứng), giữ output và ghi nhật ký thực nghiệm.
+- **Xong khi:** `b5_phan_tich_lam_giau/raw_vs_enriched` có bảng `D0–D3 × 3 pipeline` và kết luận chốt `(Model*, Ngữ cảnh*)`.
 
-#### [38] Tăng cường không cổng; H0–H3 (5 seed, val) qua cổng G1–G4; đối chứng xáo trộn và nhân bản
+#### [38] ~~Tăng cường không cổng; H0–H3 (5 seed, val) qua cổng G1–G4; đối chứng xáo trộn và nhân bản~~ *(ĐÃ HỦY — 08/12/2026)*
 
-> **[Đổi dữ liệu T2 — ĐÃ CHỐT 06/12/2026]** Chạy lại sau khi Kiệt chốt lại E1, E2 (task 36). Nếu vẫn không chốt được thì giữ khung thu gọn đã làm (nhánh có cổng = H0 Raw).
+> **[ĐÃ HỦY — CHỐT 08/12/2026 (Task 36 & `08_QuanLyNhom/DE_XUAT_CHUYEN_HUONG2_BO_TASK38.md`)]** Hủy hoàn toàn Task 38 (không chạy bản rút gọn CPU) vì sau sàng lọc Task 31 (`v1`), không có phương pháp làm giàu nâng cao mới nào vượt cổng (`0/5` ứng viên Tầng 2 đạt; `U1` Tầng 1 trùng `E_Nhóm` 6 cột sạch đã chuyển sang Task 37 và ablation bỏ độ dài có `CI95` chứa `0`). Bằng chứng tăng cường dữ liệu phần Cơ bản (`U5`: `EDA`, `Back-Translation` + đối chứng nhân bản) giữ trực tiếp từ Task 31. Trụ cột Nâng cao chuyển sang **Hướng 2 (`M0 → M1 → M2`)**. Khối lượng thay thế cho **Lên**: phân tích lỗi & cơ chế Hướng 2 theo ô `polarity × độ dài` / chéo lĩnh vực (Task `49`) và trang BI CLDL & tổng kết sàng lọc (Task `53`).
 
-- **Người phụ trách:** Lên
-- **Sản phẩm / minh chứng:** 06_Results/h1_nang_cao/
-- **Mục plan:** 9.1, 9.3, 9.4
-- **Notebook GV:** C7 §4.7 (bootstrap ghép cặp), §7.9; C4 §2.6 (mặt phẳng chẩn đoán S_san+ × S_perf)
-- **Cần kết quả của:** 31, 36
-- **Kết quả dùng cho:** 49, 50, 53
-- **Các bước:**
-  1. **Bản không cổng (phần Cơ bản)**
-     - Tăng cường/làm giàu đưa thẳng vào, không qua cổng, để có mốc so sánh với bản có cổng.
-  2. **Thiết kế 2×2**
-     - H0 Raw; H1 +E1; H2 +E2; H3 +E1+E2.
-     - Mỗi cấu hình chạy có cổng và không cổng; 5 seed; chấm val bằng `run_contexts`.
-  3. **Đối chứng**
-     - Xáo trộn: giữ cột, xáo giá trị E giữa các dòng (seed 317); lợi phải biến mất.
-     - Nhân bản: thêm đúng số dòng bằng cách chép dòng gốc; lợi của tăng cường phải lớn hơn.
-  4. **Bằng chứng không do may mắn**
-     - Δ cùng chiều trên cả 5 fold OOF và val.
-     - Δ > 2 × độ lệch chuẩn theo seed của H0; CI95 không chứa 0.
-  5. **Ghi kết quả**
-     - Bảng 2×2, hiệu ứng tương tác E1×E2, trạng thái từng cổng; nhật ký; notebook giữ output.
-- **Xong khi:** `h1_nang_cao/` có bảng 2×2 có/không cổng, đối chứng, trạng thái cổng.
+- **Trạng thái:** Đã hủy (đóng Hướng 1; xem `06_Results/PRE_REGISTRATION.md` §4 và `08_QuanLyNhom/nhat_ky_thay_doi.md`).
 
 #### [39] 5 seed cho ứng viên top-2 Tầng 2 thuộc nhánh ML/DL
 
