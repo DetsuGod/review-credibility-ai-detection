@@ -109,54 +109,57 @@ Mỗi ứng viên làm giàu **chỉ được chấp nhận** vào dữ liệu c
 
 ---
 
-## 4. Kết luận Task 36 — Hướng 1 chưa chốt E1/E2; đăng ký protocol Hướng 2 *(Bản `v0-s1-hollenbeck` — ĐÃ NGHỈ HƯU, chờ làm lại trên `v1`)*
+## 4. Kết luận Task 36 — Đóng Hướng 1 (hủy Task 38), khóa `E_Nhóm` sạch 6 cột cho Task 37 & chính thức chuyển trụ cột Nâng cao sang Hướng 2 *(Bản `v1`, cập nhật 08/12/2026)*
 
-> **[ĐÃ NGHỈ HƯU — bản `v0-s1-hollenbeck`]** Toàn bộ mục 4 dưới đây ghi nhận kết quả Task 31 và protocol Hướng 2 (Gated Text–Metadata Fusion) trên bộ S1 cũ ngày 05/12/2026. Trên bộ `v1-opspam` & `v1-deception` (thuần văn bản, bỏ nhánh metadata), Kiệt sẽ làm lại Task 36 sau khi Lên hoàn thành Task 31 trên `v1`. Không trộn kết quả dưới đây với `v1`.
+> **Thay thế bản `v0-s1-hollenbeck` (05/12/2026 — đã lưu vĩnh viễn tại Git tag `v0-s1-hollenbeck`):** Toàn bộ mục 4 dưới đây được chốt trên kết quả sàng lọc bản `v1` (`06_Results/h1_nang_cao/thu_nhanh/BAO_CAO_THU_NHANH.md`, Task 31 — PR #64), thiết kế Hướng 2 thuần văn bản (`06_Results/h1_nang_cao/ID_34_thiet_ke_huong2_du_phong.md`, Task 34 — PR #65), và văn bản đề xuất–phản biện nhóm (`08_QuanLyNhom/DE_XUAT_CHUYEN_HUONG2_BO_TASK38.md`). **Ngày chốt `08/12/2026` — áp dụng trước khi chạy Task `37` và Full Hướng 2.**
 
-### 4.1 Kết luận Hướng 1 sau thử nhanh
+### 4.1 Kết luận sàng lọc Task 31 (`v1`, `seed = 317`) & Quyết định đóng Hướng 1
 
-| Ứng viên | Kết quả | Quyết định |
+| Ứng viên | Tầng / Bộ dữ liệu | Kết quả thử nhanh (`v1`, Task 31) | Quyết định chốt (`Task 36`) |
+|---|---|---|---|
+| **`U1 — E_Nhóm` (6 cột liên tục từ `e_nhom.parquet` Task 30)** | **Tầng 1 (`S2`, `v1-opspam`)** | `G1 = 0,653` (**ĐẠT**); `G4 PSI = 0,013` (**ĐẠT**); `Δ = +0,0061 [+0,0015; +0,0108]` (**CI95 > 0**); xáo trộn `−0,0013`. **Ablation bỏ 2 cột độ dài (`len_log`, `iqr_len_flag`): `Δ` tụt về `+0,0008 [−0,0031; +0,0050]` (CI95 chứa 0).** | **KHÔNG dùng để bảo vệ Hướng 1** (bản chất trùng `E_Nhóm` Bước 5 Cơ bản & lợi ích nghi do độ dài). **Khóa đúng 6 cột liên tục sạch này thay cho `E_Nhóm` cũ để chạy Task `37`.** |
+| `U3 — E_LM_Style` | Tầng 1 (`S2`, `v1-opspam`) | `Δ = +0,0279 [+0,0223; +0,0337]`, nhưng **`G1` chặn cứng (`probe y_t1 AUC = 0,9375 ≥ 0,90`; bỏ dấu câu cuối vẫn `0,9382`; riêng `lm_top10 = 0,908`)**. | **LOẠI** (minh chứng G1 chặn detector hộp trắng GPT-2 trên S2-CG). |
+| `U1 — E_Nhóm` (gồm `cluster_fake_rate_*`) | Tầng 2 (`OpSpam` & `Deception`) | `OpSpam`: `Δ = +0,0032 [−0,0313; +0,0376]` (thua xáo trộn `+0,0091`); `cluster_fake_rate_*` trượt nặng **G4 (`PSI = 3,95–5,51`)**. `Deception`: `probe domain = 0,9875`, `PSI = 6,37`, CI95 chứa 0. | **LOẠI hẳn `cluster_fake_rate_*`** khỏi Task 37; trên Task 37 chỉ dùng **6 cột liên tục sạch**, lấy `v1_opspam` làm benchmark chính & ghi cảnh báo `domain` trên `v1_deception`. |
+| `U2 — E_HQ` (hồi quy cực tính OOF, Task 30) | Tầng 2 (`OpSpam` & `Deception`) | `OpSpam`: `Δ = −0,0095 [−0,0408; +0,0217]` (CI95 chứa 0). `Deception`: `Δ = +0,0048 [−0,0241; +0,0337]`, `probe domain = 0,854`. | **LOẠI** làm ứng viên nâng cao (vẫn đánh giá trong ma trận `D0–D3` Bước 5 Cơ bản ở Task `37`). |
+| `U4 — E_Sem_Style` | Tầng 2 (`OpSpam` & `Deception`) | `OpSpam`: `Δ = −0,0095 [−0,0385; +0,0219]` (thua xáo trộn `+0,0126`). `Deception`: `Δ = +0,0044 [−0,0214; +0,0305]`, `probe domain = 0,717`. | **LOẠI** (không có lợi ích vượt nhiễu). |
+| `U5-eda` (`EDA`, $\alpha=0,1$) | Tầng 2 (`OpSpam`, 959 dòng) | Qua G1 (`0,545`) & G2 (loại `10,0%`, lật nhãn `4,4%`), nhưng `Δ = +0,0095 [−0,0094; +0,0317]` (CI95 chứa 0) và **thua đối chứng nhân bản (`+0,0188`, `Δ_vs_dup = −0,009`)**. | **LOẠI** khỏi Hướng 1; **giữ kết quả Task 31 làm bằng chứng tăng cường dữ liệu phần Cơ bản**. |
+| `U5-bt` (Back-Translation `en→de→en`) | Tầng 2 (`OpSpam`, 959 dòng) | **Trượt G2** (lật nhãn `6,0% > 5%`, `11,2%` tăng `p_AI > 0,05`), `Δ = +0,0126 [−0,0063; +0,0345]` (bằng đối chứng nhân bản). | **LOẠI** khỏi Hướng 1; **giữ kết quả Task 31 làm bằng chứng tăng cường dữ liệu phần Cơ bản**. |
+
+- **Quyết định tổng hợp tại Task `36` (chốt 08/12/2026):**
+  1. **Đóng hoàn toàn Hướng 1 & hủy Task `38`:** Trong 5 ứng viên `U1–U5`, 0/5 ứng viên Tầng 2 đạt chuẩn và ở Tầng 1 chỉ còn `U1` (thực chất là tập con 6 cột liên tục của `E_Nhóm` Bước 5 cơ bản, ablation bỏ độ dài cho `CI95` chứa `0`). Không có phương pháp làm giàu nâng cao mới nào đủ cơ sở để gánh Hướng 1 → **hủy hoàn toàn Task `38`** (không chạy bản rút gọn CPU). Kết quả `U5` (`EDA`, `Back-Translation` + đối chứng nhân bản) trong Task `31` được dùng trực tiếp làm bằng chứng tăng cường dữ liệu phần Cơ bản.
+  2. **Khóa bộ cột sạch cho Task `37` (Bước 5 Cơ bản):** Thay thế bộ cột `E_Nhóm` cũ (có `cluster_fake_rate_*` trôi `PSI = 3,95–6,37`) bằng đúng **6 cột liên tục sạch (`U1/E1`: `km_dist`, `gmm_maxprob`, `if_score`, `lof_score`, `len_log`, `iqr_len_flag`)**, đánh giá cùng `E_HQ` (Tầng 2) trong ma trận `D0–D3` × **3 pipeline mô hình** × **5 seed (`2026–2030`)**. Lấy **`v1_opspam`** làm benchmark chính và ghi rõ cảnh báo `probe domain = 0,9875` (đặc tính nội tại 3 miền `hotel / restaurant / doctor`) khi đối chiếu trên `v1_deception`.
+  3. **Chính thức chuyển trụ cột Nâng cao sang Hướng 2 (Cải tiến thuật toán/kiến trúc học máy):** Áp dụng giao thức ablation `M0 → M1 → M2` (§4.3) trực tiếp trên **backbone SOTA #1 Tầng 2** (chốt sau Task `40`).
+
+### 4.2 Giả thuyết cơ chế đăng ký trước cho Task 37 & phân tích lỗi theo ô `polarity × độ dài` *(kiểm chứng ở Task 37 & Task 49)*
+
+1. **Giả thuyết đối chứng ở Tầng 1 (`S2`, `D0` vs `D1`):**
+   - Trên mô hình tuyến tính/cây cơ sở (`TF-IDF+LR`, `LightGBM TF-IDF-SVD`), 6 cột liên tục sạch của `E_Nhóm` có thể cải thiện nhẹ nhờ khôi phục tín hiệu độ dài (`len_log`, `iqr_len_flag`) ở ô review ngắn/rất dài; nhưng trên **SOTA `DeBERTa-v3` OOF (Pipeline C)** đã đạt `0,9815`, tín hiệu bổ sung sẽ tiến về `≈ 0` (`CI95` chứa `0`).
+2. **Giả thuyết đối chứng ở Tầng 2 theo ô `polarity × độ dài` (`v1_opspam` & `v1_deception`):**
+   - Trên `v1_opspam` (`positive / negative` × `ngắn / trung bình / dài` theo độ dài ký tự trên `train`), các đặc trưng bảng tổng quát (`E_Nhóm` 6 cột sạch, `E_HQ`) không cải thiện vượt nhiễu so với biểu diễn từ vựng/ngữ nghĩa trực tiếp (`TF-IDF+LR = 0,8527`, SOTA Task 33 `Qwen2.5-3B = 0,9248`) vì tín hiệu giả mạo trên OpSpam nằm ở **sắc thái tâm lý–ngôn ngữ tinh vi và ngữ nghĩa theo ngữ cảnh** (Ott 2011), đặc biệt dễ nhầm ở **ô review ngắn** và **ô `positive` khen chung chung**. Dự đoán này được kiểm chứng đồng thời khi đánh giá `D0–D3` (Task `37`) và phân tích lỗi (Task `49`).
+
+### 4.3 Protocol Hướng 2 chính thức bản `v1` (Trụ cột Nâng cao — Cải tiến thuật toán/kiến trúc Tầng 2 thuần văn bản)
+
+Chính thức kích hoạt giao thức ablation 3 cấu hình từ Task `34` (`06_Results/h1_nang_cao/ID_34_thiet_ke_huong2_du_phong.md`) độc lập trên **`v1_opspam`** (benchmark chính) và **`v1_deception`** (đo riêng, không gộp train), tuyệt đối không mở `test`:
+
+| Mã | Cấu hình (cùng backbone SOTA #1 Tầng 2 chốt sau Task `33`/`40`, cùng `text_clean`, 5 seed `2026–2030`) | Mục đích kiểm chứng |
 |---|---|---|
-| U3 — E_LM_Style | G1 probe `y_t1` AUC `0,9325` → vượt ngưỡng chặn `0,90` | Không chọn làm E1/E2 chính thức |
-| U4 — E_Sem_Context | G1 đạt; PSI G4 đạt (`0,0065`); chưa có G3 chính thức dương | Chưa chốt; không chạy 2×2 trước khi có G3 |
-| U5 EDA | G2 trượt: loại `26,7%`, lật nhãn `5,3%` | Không chọn |
-| U5 Back-Translation | G2 trượt: loại `35,6%`, lật nhãn `10,3%` | Không chọn |
-| U1/U2 | Chưa có bằng chứng thử nhanh đủ để chốt G3 | Không chốt |
+| **M0** | Backbone `text_only` + Cross-Entropy *(mốc SOTA Task 33/40)* | Đối chứng trực tiếp |
+| **M1** | Backbone + **Gated Semantic–Psycholinguistic Fusion** (12 đặc trưng tâm lý–ngôn ngữ thuần văn bản) + Cross-Entropy | Tách riêng lợi ích của nhánh 12 đặc trưng + cổng $g$ |
+| **M2** | Backbone + **Gated Semantic–Psycholinguistic Fusion** + **Asymmetric Focal Loss** (`α_That=0,60`, `α_Gia=0,40`, `γ=1,5`) + Temperature Scaling & quét $\tau_2$ trên OOF | Đánh giá hiệu quả tổng hợp lên `Macro-F1`, `FPR tố oan <= 0,10` & chéo lĩnh vực |
 
-**Quyết định:** E1 và E2 của Hướng 1 **chưa được chốt**. Không đưa U3/U4/U5 vào thí nghiệm H0–H3 chính thức và không tuyên bố Hướng 1 đạt. Các kết quả Task 31 chỉ là bằng chứng thăm dò, được báo cáo trung thực.
+- **Input được phép (thuần văn bản 100%):** `text_clean` qua `normalize_text()` (khớp `src.serve.preprocess`) và 12 đặc trưng tâm lý–ngôn ngữ tính độc lập từng review (`rate_1st_sg`, `rate_spatial`, `rate_extraneous`, `rate_superlative`, `rate_digits`, `rate_1st_pl`, `rate_3rd_pr`, `rate_contrast`, `ttr`, `log_avg_sent_len`, `punct_excl_q_rate`, `upper_word_rate`), `StandardScaler` chỉ fit trên `train`. **Cấm tuyệt đối:** `entity`, `polarity`, `domain`, `source`, `writer_type`, `ott_fold`, `opspam_review_id` và mọi nhãn đích.
+- **Protocol & điều kiện đạt:** `seed = 317` cho phát triển; 5 seed `2026–2030` cho đánh giá chính thức; 5-fold OOF trên `train` để fit Temperature Scaling & chọn $\tau_2$ giữ `FPR <= alpha = 0,10` (`KPI-03`); bootstrap phân tầng theo dòng (`B = 2000`, `seed = 317`: `entity × y_t2 × polarity` trên `v1_opspam`, `domain × y_t2 × polarity` trên `v1_deception`). Không tuyên bố cải thiện nếu `CI95` của `Δ Macro-F1(M2 - M0)` chứa `0` hoặc `FPR > 0,10`.
+- **Giả thuyết cơ chế Hướng 2 (theo ô `polarity × độ dài` & chéo lĩnh vực):** Cổng $g$ kết hợp ngữ nghĩa sâu ($h_{\text{sem}}$) với 12 tín hiệu tâm lý–ngôn ngữ bất biến theo miền ($h_{\text{psy}}$) sẽ giảm quá khớp tên riêng khách sạn trên `val` (`ott_fold=1`), cải thiện rõ nhất ở **ô review dài & chéo lĩnh vực (`restaurant`, `doctor`)**, còn `Asymmetric Focal Loss` + tối ưu $\tau_2$ OOF giúp kéo `FPR tố oan` xuống `<= 10%` trong khi giữ `Recall_Giả >= 0,80` (mục tiêu `>= 0,85`).
+- **Trạng thái hiện tại:** Task `34` pilot (`v1-opspam`, 3 epoch CPU) đã chứng minh khả thi (`Macro-F1 = 0,8350`, `ROC-AUC = 0,9377`, `PR-AUC = 0,9364`, `ECE = 0,0911`; vượt baseline `ROC-AUC` trên cả `restaurant` `0,9300` & `doctor` `0,8384`), sẵn sàng triển khai full GPU T4 5 seed sau khi chốt Task `40`.
 
-### 4.2 Protocol Hướng 2 đăng ký trước (chỉ kích hoạt sau quyết định Task 50)
+### 4.4 Trách nhiệm tiếp theo & Phê duyệt đăng ký (`Task 36`)
 
-Hướng 2 cải tiến mô hình, không dùng khái niệm E1/E2. Khi được Kiệt và Lâm kích hoạt ở Task 50, chạy ba cấu hình trên cùng `split_t11`, không mở test:
-
-| Mã | Cấu hình | Mục đích |
-|---|---|---|
-| M0 | Baseline Task 14/Task 32 phù hợp cùng input | Đối chứng mô hình |
-| M1 | Gated Text–Metadata Fusion + Cross-Entropy | Tách tác động của gating |
-| M2 | Gated Text–Metadata Fusion + Asymmetric Focal Loss (`alpha_That=0,65`, `alpha_Gia=0,35`, `gamma=1,5`) | Cấu hình Hướng 2 đề xuất |
-
-**Input được phép:** `text_clean` và metadata hợp lệ của S1: `review_title`, `n_helpful`, `n_photos` cùng các biến dẫn xuất đã fit trên train. Cấm `vp`, `rating`, `category_raw`, `product_id/asin`, `review_date` và mọi nhãn đích làm feature.
-
-**Protocol:** seed mặc định `317` cho phát triển; OOF trên train theo `fold`; chọn epoch/siêu tham số/ngưỡng chỉ trên OOF/val; báo cáo text-only và text+metadata; chạy đủ 5 seed `2026–2030` nếu Hướng 2 được kích hoạt; bootstrap CI95 theo `group_id`, `B=2000`, seed `317`.
-
-**Độ đo và điều kiện đạt:** Macro-F1 là độ đo chính; kèm F1 Thật/Giả, Balanced Accuracy, PR-AUC, ECE và FPR tố oan. Không tuyên bố cải thiện nếu CI95 của delta Macro-F1 chứa 0 hoặc FPR vượt `alpha=0,15`. Không cập nhật `so_lieu_chot.json` và không mở test ở Task 36.
-
-**Giả thuyết Hướng 2:** Gated Fusion sẽ giảm việc metadata yếu/thiếu chi phối dự đoán bằng cách học trọng số giữa text và metadata; Asymmetric Focal Loss với trọng số cao hơn cho lớp Thật sẽ giảm `Thật → Giả`, tăng F1 Thật và giảm FPR tố oan so với M0. Đây là giả thuyết cần kiểm chứng, không phải kết quả đã xác nhận.
-
-**Trạng thái:** Task 34 pilot là bằng chứng khả thi (`Macro-F1=0,67909` trên val S1, 2 epoch), chưa phải kết quả Hướng 2 chính thức. Full ablation M0/M1/M2 chỉ chạy sau khi Task 50 kích hoạt Hướng 2.
-
-### 4.3 Trách nhiệm tiếp theo
-
-- Task 37: vẫn đánh giá D0–D3 Bước 5 cơ bản, độc lập với Hướng 1/Hướng 2.
-- Task 50: Kiệt và Lâm quyết định Hướng 1/Hướng 2 sau các kết quả stability/phân tích liên quan.
-- Task 34: cung cấp khung pilot; không tự động kích hoạt full Hướng 2.
-- Task 51: test chỉ mở một lần theo quy định, sau khi PRE_REGISTRATION được đóng băng.
-
-### 4.4 Phê duyệt cập nhật
-
-- **Người ghi:** Kiệt (nhóm trưởng)
-- **Ngày:** 05/12/2026
-- **Trạng thái:** Đăng ký trước Task 36; chờ đồng quyết định cuối Hướng 1/Hướng 2 tại Task 50.
+- **Task `38` (Lên):** **ĐÃ HỦY / ĐÓNG** (không chạy bản rút gọn CPU). Đóng góp Task `31` của Lên được giữ nguyên làm bằng chứng sàng lọc Hướng 1 & tăng cường Cơ bản (`U5`); khối lượng thay thế chuyển sang **phân tích lỗi & cơ chế Hướng 2 theo ô `polarity × độ dài` / chéo lĩnh vực (Task `49`)** và **trang BI CLDL & tổng kết sàng lọc (Task `53`)**.
+- **Task `39`, `40`, `41` (Khánh, Hải, Lâm):** Hoàn tất chạy ổn định 5 seed (`2026–2030`) cho Top-2 SOTA mỗi tầng (`39` đã merge PR #72; chờ `40` và `41` chốt đúng **SOTA #1 mỗi tầng**).
+- **Task `37` (Kiệt — Bước 5 Cơ bản):** Đánh giá `D0–D3` trên `v1` (5 seed `2026–2030`) bằng **`E_Nhóm` bản sạch 6 cột liên tục (`U1/E1`)** và **`E_HQ`** (Tầng 2) trên **3 pipeline mô hình cùng split** (Baseline `LR`, Model 1 `LightGBM TF-IDF-SVD`, Model 2 `GBM Stacking` trên OOF của **SOTA #1 mỗi tầng** từ Task `25/41` và `33/40`) — chốt tổ hợp `(Model*, Ngữ cảnh*)` cuối cùng cho phần Cơ bản sau khi xong `39/40/41` *(có thể chuẩn bị code trước và điều chỉnh chi tiết pipeline trước khi chạy chính thức)*.
+- **Full Hướng 2 (`M0/M1/M2`, 5 seed — Hải chủ trì, nhóm hỗ trợ GPU nếu cần):** Chạy chính thức trên backbone SOTA #1 Tầng 2 sau Task `40`.
+- **Task `50` (Kiệt + Lâm):** Đồng quyết định cuối T5 đóng băng hệ thống 2 tầng cuối cùng (`T1 SOTA` + `T2 Cơ bản/Hướng 2` + ngưỡng `tau1/tau2`) và SHA-256 của `PRE_REGISTRATION.md` trước khi Lâm mở `test` đúng 1 lần ở Task `51`.
+- **Người ghi & phê duyệt:** Kiệt (nhóm trưởng) — **Ngày chốt:** `08/12/2026`.
 
 ---
 
