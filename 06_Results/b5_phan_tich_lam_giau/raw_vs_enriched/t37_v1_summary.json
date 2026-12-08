@@ -1,0 +1,79 @@
+{
+  "task": 37,
+  "version": "v1",
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "bootstrap_B": 2000,
+  "bootstrap_seed": 317,
+  "e_nhom_cols": [
+    "km_dist",
+    "gmm_maxprob",
+    "if_score",
+    "lof_score",
+    "len_log",
+    "iqr_len_flag"
+  ],
+  "e_hq_cols": [
+    "pol_prob_oof",
+    "pol_conf_oof",
+    "pol_entropy_oof"
+  ],
+  "total_elapsed_sec": 238.9,
+  "decisions": [
+    {
+      "scope": "T1_S2_v1_opspam",
+      "tang": "T1",
+      "data_version": "v1-opspam",
+      "best_model_key": "M4_Transf_DeBERTa_OOF",
+      "best_model_label": "Transformer: DeBERTa-v3 OOF Stack",
+      "best_context": "D0_Raw",
+      "best_Macro_F1_5seed": 0.9801841237437185,
+      "best_Macro_F1_std": 1.2412670766236366e-16,
+      "best_FPR_mean": 0.006923837784371908,
+      "best_Delta_vs_D0": 0.0,
+      "best_CI95": "[+0.0000, +0.0000]",
+      "any_enrichment_sig_count": 1,
+      "total_enriched_tests": 6,
+      "elapsed_sec": 147.22
+    },
+    {
+      "scope": "T2_v1_opspam",
+      "tang": "T2",
+      "data_version": "v1-opspam",
+      "best_model_key": "M5_SOTA_Top1_OOF",
+      "best_model_label": "LLM SOTA #1: Qwen2.5-3B OOF Stack",
+      "best_context": "D0_Raw",
+      "best_Macro_F1_5seed": 0.9247641509433964,
+      "best_Macro_F1_std": 1.2412670766236366e-16,
+      "best_FPR_mean": 0.07547169811320754,
+      "best_Delta_vs_D0": 0.0,
+      "best_CI95": "[+0.0000, +0.0000]",
+      "any_enrichment_sig_count": 0,
+      "total_enriched_tests": 18,
+      "elapsed_sec": 39.08
+    },
+    {
+      "scope": "T2_v1_deception",
+      "tang": "T2",
+      "data_version": "v1-deception",
+      "best_model_key": "M5_SOTA_Top1_OOF",
+      "best_model_label": "LLM SOTA #1: Qwen2.5-3B OOF Stack",
+      "best_context": "D0_Raw",
+      "best_Macro_F1_5seed": 0.9081931900757813,
+      "best_Macro_F1_std": 0.0,
+      "best_FPR_mean": 0.1506276150627615,
+      "best_Delta_vs_D0": 0.0,
+      "best_CI95": "[+0.0000, +0.0000]",
+      "any_enrichment_sig_count": 0,
+      "total_enriched_tests": 18,
+      "elapsed_sec": 51.57
+    }
+  ],
+  "n_per_seed_runs": 300,
+  "n_summary_rows": 60
+}

@@ -1,0 +1,4 @@
+scope,tang,data_version,best_model_key,best_model_label,best_context,best_Macro_F1_5seed,best_Macro_F1_std,best_FPR_mean,best_Delta_vs_D0,best_CI95,any_enrichment_sig_count,total_enriched_tests,elapsed_sec
+T1_S2_v1_opspam,T1,v1-opspam,M4_Transf_DeBERTa_OOF,Transformer: DeBERTa-v3 OOF Stack,D0_Raw,0.9801841237437185,1.2412670766236366e-16,0.006923837784371908,0.0,"[+0.0000, +0.0000]",1,6,147.22
+T2_v1_opspam,T2,v1-opspam,M5_SOTA_Top1_OOF,LLM SOTA #1: Qwen2.5-3B OOF Stack,D0_Raw,0.9247641509433964,1.2412670766236366e-16,0.07547169811320754,0.0,"[+0.0000, +0.0000]",0,18,39.08
+T2_v1_deception,T2,v1-deception,M5_SOTA_Top1_OOF,LLM SOTA #1: Qwen2.5-3B OOF Stack,D0_Raw,0.9081931900757813,0.0,0.1506276150627615,0.0,"[+0.0000, +0.0000]",0,18,51.57
