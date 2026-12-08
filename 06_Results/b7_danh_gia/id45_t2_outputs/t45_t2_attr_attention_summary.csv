@@ -1,0 +1,17 @@
+benchmark,slice_col,slice_val,n,mean_w_lex,mean_w_psy,std_w_psy
+v1_opspam,outcome,Correct,262,0.790734,0.209266,0.140098
+v1_opspam,outcome,FN_Gia_to_That,30,0.804435,0.195565,0.110098
+v1_opspam,outcome,FP_Auth_to_Gia,27,0.786677,0.213323,0.116557
+v1_opspam,domain,hotel,319,0.791679,0.208321,0.135439
+v1_opspam,len_bin,dai,92,0.786415,0.213585,0.13782
+v1_opspam,len_bin,ngan,109,0.779074,0.220926,0.14225
+v1_opspam,len_bin,trung_binh,118,0.807427,0.192573,0.126435
+v1_deception,outcome,Correct,448,0.796244,0.203756,0.085472
+v1_deception,outcome,FN_Gia_to_That,68,0.792571,0.207429,0.105824
+v1_deception,outcome,FP_Auth_to_Gia,50,0.811885,0.188115,0.084767
+v1_deception,domain,doctor,111,0.788492,0.211508,0.077375
+v1_deception,domain,hotel,375,0.805109,0.194891,0.089756
+v1_deception,domain,restaurant,80,0.772096,0.227904,0.089073
+v1_deception,len_bin,dai,189,0.810306,0.189694,0.077021
+v1_deception,len_bin,ngan,206,0.781668,0.218332,0.092784
+v1_deception,len_bin,trung_binh,171,0.801372,0.198628,0.091246

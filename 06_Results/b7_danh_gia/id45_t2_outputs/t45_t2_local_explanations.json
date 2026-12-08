@@ -1,0 +1,923 @@
+{
+  "meta": {
+    "task": "Task 45 v1 (Phan Khanh — T2 ML/DL Error Analysis on val only)",
+    "seeds": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "val_only_verified": true
+  },
+  "confusion_matrices": [
+    {
+      "benchmark": "v1_opspam",
+      "model": "PP2a_HybridSVC_5seed_ens",
+      "n": 319,
+      "TP": 148,
+      "FP": 30,
+      "FN": 12,
+      "TN": 129,
+      "MacroF1": 0.86787,
+      "F1_That": 0.86,
+      "F1_Gia": 0.87574,
+      "Recall_Gia": 0.925,
+      "FPR_to_oan": 0.188679,
+      "ROC_AUC": 0.923192,
+      "PR_AUC": 0.922152,
+      "ECE": 0.068516
+    },
+    {
+      "benchmark": "v1_opspam",
+      "model": "PP6_InductiveAttr_5seed_ens",
+      "n": 319,
+      "TP": 130,
+      "FP": 27,
+      "FN": 30,
+      "TN": 132,
+      "MacroF1": 0.82131,
+      "F1_That": 0.82243,
+      "F1_Gia": 0.820189,
+      "Recall_Gia": 0.8125,
+      "FPR_to_oan": 0.169811,
+      "ROC_AUC": 0.915173,
+      "PR_AUC": 0.907162,
+      "ECE": 0.085559
+    },
+    {
+      "benchmark": "v1_opspam",
+      "model": "PP2b_HybridLGBM_tuned_t32",
+      "n": 319,
+      "TP": 136,
+      "FP": 35,
+      "FN": 24,
+      "TN": 124,
+      "MacroF1": 0.814785,
+      "F1_That": 0.807818,
+      "F1_Gia": 0.821752,
+      "Recall_Gia": 0.85,
+      "FPR_to_oan": 0.220126,
+      "ROC_AUC": 0.896698,
+      "PR_AUC": 0.895817,
+      "ECE": 0.072122
+    },
+    {
+      "benchmark": "v1_deception",
+      "model": "PP2a_HybridSVC_5seed_ens",
+      "n": 566,
+      "TP": 293,
+      "FP": 57,
+      "FN": 34,
+      "TN": 182,
+      "MacroF1": 0.832792,
+      "F1_That": 0.8,
+      "F1_Gia": 0.865583,
+      "Recall_Gia": 0.896024,
+      "FPR_to_oan": 0.238494,
+      "ROC_AUC": 0.906952,
+      "PR_AUC": 0.933594,
+      "ECE": 0.058061
+    },
+    {
+      "benchmark": "v1_deception",
+      "model": "PP6_InductiveAttr_5seed_ens",
+      "n": 566,
+      "TP": 259,
+      "FP": 50,
+      "FN": 68,
+      "TN": 189,
+      "MacroF1": 0.788281,
+      "F1_That": 0.762097,
+      "F1_Gia": 0.814465,
+      "Recall_Gia": 0.792049,
+      "FPR_to_oan": 0.209205,
+      "ROC_AUC": 0.883626,
+      "PR_AUC": 0.895064,
+      "ECE": 0.054227
+    },
+    {
+      "benchmark": "v1_deception",
+      "model": "PP2b_HybridLGBM_tuned_t32",
+      "n": 566,
+      "TP": 280,
+      "FP": 61,
+      "FN": 47,
+      "TN": 178,
+      "MacroF1": 0.802782,
+      "F1_That": 0.767241,
+      "F1_Gia": 0.838323,
+      "Recall_Gia": 0.856269,
+      "FPR_to_oan": 0.25523,
+      "ROC_AUC": 0.888885,
+      "PR_AUC": 0.911963,
+      "ECE": 0.088053
+    }
+  ],
+  "model_agreement": [
+    {
+      "benchmark": "v1_opspam",
+      "n_val": 319,
+      "both_correct": 252,
+      "both_wrong": 32,
+      "only_pp2a_correct": 25,
+      "only_pp6_correct": 10,
+      "union_correct_pct": 89.97,
+      "oracle_error_reduction": 10
+    },
+    {
+      "benchmark": "v1_deception",
+      "n_val": 566,
+      "both_correct": 419,
+      "both_wrong": 62,
+      "only_pp2a_correct": 56,
+      "only_pp6_correct": 29,
+      "union_correct_pct": 89.05,
+      "oracle_error_reduction": 29
+    }
+  ],
+  "lgbm_pp2b_treeshap_errors": [
+    {
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_t_hilton_11",
+      "polarity": "neg",
+      "domain": "hotel",
+      "entity": "hilton",
+      "y_true": "That",
+      "y_pred_pp2b": "Gia",
+      "p_gia_pp2b": 0.9546,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_7",
+          "val": -0.0212,
+          "shap_gia": 0.6988
+        },
+        {
+          "feature": "svd_char_2",
+          "val": 0.0388,
+          "shap_gia": 0.6109
+        },
+        {
+          "feature": "svd_char_11",
+          "val": 0.0554,
+          "shap_gia": 0.6068
+        },
+        {
+          "feature": "svd_word_18",
+          "val": -0.0207,
+          "shap_gia": 0.5052
+        },
+        {
+          "feature": "svd_word_1",
+          "val": -0.089,
+          "shap_gia": 0.4838
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.0731,
+          "shap_gia": -0.2892
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": 1.2964,
+          "shap_gia": -0.2292
+        },
+        {
+          "feature": "psy_spatial_ratio",
+          "val": -0.8121,
+          "shap_gia": -0.2091
+        },
+        {
+          "feature": "psy_exclusive_ratio",
+          "val": 0.4584,
+          "shap_gia": -0.1607
+        }
+      ],
+      "text_preview": "The hotel is very impressive upon entering and the staff was very friendly, however we felt our room was very dated and worn looking. Our air conditioning didn't seem to be working"
+    },
+    {
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_t_hilton_15",
+      "polarity": "neg",
+      "domain": "hotel",
+      "entity": "hilton",
+      "y_true": "That",
+      "y_pred_pp2b": "Gia",
+      "p_gia_pp2b": 0.9385,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_3",
+          "val": 0.0465,
+          "shap_gia": 2.3257
+        },
+        {
+          "feature": "svd_char_3",
+          "val": -0.0659,
+          "shap_gia": 0.828
+        },
+        {
+          "feature": "svd_char_11",
+          "val": -0.0347,
+          "shap_gia": -0.5218
+        },
+        {
+          "feature": "svd_word_7",
+          "val": 0.011,
+          "shap_gia": -0.3845
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.7029,
+          "shap_gia": 0.3638
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.7029,
+          "shap_gia": 0.3638
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": 0.5248,
+          "shap_gia": -0.3024
+        },
+        {
+          "feature": "psy_temporal_real_ratio",
+          "val": 1.4686,
+          "shap_gia": -0.1769
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": 1.4994,
+          "shap_gia": 0.1765
+        }
+      ],
+      "text_preview": "I stayed at the Chicago Hilton because it was host to a conference I was attending. Before I arrived I tried to find out about the \"In Room Fitness\" program advertised on the corpo"
+    },
+    {
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_d_hilton_1",
+      "polarity": "neg",
+      "domain": "hotel",
+      "entity": "hilton",
+      "y_true": "Gia",
+      "y_pred_pp2b": "That",
+      "p_gia_pp2b": 0.1878,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_7",
+          "val": -0.0498,
+          "shap_gia": 0.9671
+        },
+        {
+          "feature": "svd_word_3",
+          "val": -0.0224,
+          "shap_gia": -0.7513
+        },
+        {
+          "feature": "svd_char_2",
+          "val": -0.0481,
+          "shap_gia": -0.6229
+        },
+        {
+          "feature": "svd_word_12",
+          "val": 0.0519,
+          "shap_gia": 0.4928
+        },
+        {
+          "feature": "svd_word_1",
+          "val": -0.0847,
+          "shap_gia": 0.4208
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "spl_all_caps_word_ratio",
+          "val": 0.9423,
+          "shap_gia": -0.4152
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.0853,
+          "shap_gia": -0.3459
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.3518,
+          "shap_gia": -0.2144
+        },
+        {
+          "feature": "psy_spatial_ratio",
+          "val": -0.7874,
+          "shap_gia": -0.2024
+        }
+      ],
+      "text_preview": "We stayed at the Schicago Hilton for 4 days and 3 nights for a conference. I have to say, normally I am very easy going about amenities, cleanliness, and the like...however our exp"
+    },
+    {
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_d_hilton_10",
+      "polarity": "neg",
+      "domain": "hotel",
+      "entity": "hilton",
+      "y_true": "Gia",
+      "y_pred_pp2b": "That",
+      "p_gia_pp2b": 0.0291,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_3",
+          "val": -0.0572,
+          "shap_gia": -2.2869
+        },
+        {
+          "feature": "svd_word_7",
+          "val": 0.0321,
+          "shap_gia": -0.8869
+        },
+        {
+          "feature": "svd_char_2",
+          "val": -0.114,
+          "shap_gia": -0.7025
+        },
+        {
+          "feature": "svd_word_18",
+          "val": -0.0572,
+          "shap_gia": 0.5096
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.8021,
+          "shap_gia": 0.3735
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.8021,
+          "shap_gia": 0.3735
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": -1.2644,
+          "shap_gia": -0.2659
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": 0.3531,
+          "shap_gia": -0.2007
+        },
+        {
+          "feature": "psy_temporal_real_ratio",
+          "val": -0.852,
+          "shap_gia": 0.1467
+        }
+      ],
+      "text_preview": "Hotel is located 1/2 mile from the train station which is quite hike when you're traveling with luggage and/or kids. They seem to cash in on guests who arrive in private car by cha"
+    },
+    {
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0562",
+      "polarity": "pos",
+      "domain": "hotel",
+      "entity": "james",
+      "y_true": "That",
+      "y_pred_pp2b": "Gia",
+      "p_gia_pp2b": 0.996,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_6",
+          "val": 0.0916,
+          "shap_gia": 1.4778
+        },
+        {
+          "feature": "svd_word_7",
+          "val": 0.0184,
+          "shap_gia": -0.9818
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.74,
+          "shap_gia": 0.5032
+        },
+        {
+          "feature": "svd_word_10",
+          "val": -0.0436,
+          "shap_gia": 0.4793
+        },
+        {
+          "feature": "svd_char_9",
+          "val": 0.0482,
+          "shap_gia": -0.4722
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.74,
+          "shap_gia": 0.5032
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.5773,
+          "shap_gia": 0.465
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": 0.0209,
+          "shap_gia": 0.206
+        },
+        {
+          "feature": "spl_all_caps_word_ratio",
+          "val": -0.3165,
+          "shap_gia": 0.1672
+        }
+      ],
+      "text_preview": "My stay at the The James was perfect. My room was thoughtfully designed: the lighting, the storage space, the bar area, the eating nook and everything else in the room was purposef"
+    },
+    {
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0600",
+      "polarity": "pos",
+      "domain": "hotel",
+      "entity": "hilton",
+      "y_true": "That",
+      "y_pred_pp2b": "Gia",
+      "p_gia_pp2b": 0.8899,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_7",
+          "val": -0.0554,
+          "shap_gia": 3.1957
+        },
+        {
+          "feature": "svd_word_18",
+          "val": 0.023,
+          "shap_gia": -0.8397
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": -0.8818,
+          "shap_gia": -0.7641
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": 0.6184,
+          "shap_gia": -0.5919
+        },
+        {
+          "feature": "svd_word_6",
+          "val": -0.0261,
+          "shap_gia": -0.5696
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": -0.8818,
+          "shap_gia": -0.7641
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": 0.6184,
+          "shap_gia": -0.5919
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.5773,
+          "shap_gia": 0.5432
+        },
+        {
+          "feature": "psy_avg_sent_len",
+          "val": 0.4764,
+          "shap_gia": 0.1751
+        }
+      ],
+      "text_preview": "My family and I have just had a two week holiday in Chicago, and we stayed for a week at the Hilton Towers. We had a fantastic time and enjoyed every minute of our stay at this inc"
+    },
+    {
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0009",
+      "polarity": "pos",
+      "domain": "hotel",
+      "entity": "nan",
+      "y_true": "Gia",
+      "y_pred_pp2b": "That",
+      "p_gia_pp2b": 0.3897,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_char_16",
+          "val": 0.1021,
+          "shap_gia": -1.0582
+        },
+        {
+          "feature": "svd_word_6",
+          "val": 0.02,
+          "shap_gia": 0.8554
+        },
+        {
+          "feature": "svd_word_7",
+          "val": 0.0128,
+          "shap_gia": -0.7554
+        },
+        {
+          "feature": "svd_word_15",
+          "val": -0.051,
+          "shap_gia": 0.7445
+        },
+        {
+          "feature": "spl_all_caps_word_ratio",
+          "val": 1.6476,
+          "shap_gia": -0.6792
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "spl_all_caps_word_ratio",
+          "val": 1.6476,
+          "shap_gia": -0.6792
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": 0.0418,
+          "shap_gia": -0.5894
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": 0.4761,
+          "shap_gia": 0.4965
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.5773,
+          "shap_gia": 0.4504
+        }
+      ],
+      "text_preview": "Great family destination. I traveled to NYC with my family and was so well taken care of. Additionally, we had a small pet which was also greeted and was looked after....My kids lo"
+    },
+    {
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0036",
+      "polarity": "pos",
+      "domain": "hotel",
+      "entity": "nan",
+      "y_true": "Gia",
+      "y_pred_pp2b": "That",
+      "p_gia_pp2b": 0.0232,
+      "top_treeshap_all": [
+        {
+          "feature": "svd_word_7",
+          "val": 0.0199,
+          "shap_gia": -1.0871
+        },
+        {
+          "feature": "svd_word_6",
+          "val": 0.0505,
+          "shap_gia": 0.9636
+        },
+        {
+          "feature": "svd_char_9",
+          "val": 0.1535,
+          "shap_gia": -0.7739
+        },
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.2729,
+          "shap_gia": -0.7447
+        },
+        {
+          "feature": "svd_word_39",
+          "val": -0.0429,
+          "shap_gia": -0.6633
+        }
+      ],
+      "top_treeshap_psyling": [
+        {
+          "feature": "psy_pron_1pl_ratio",
+          "val": -0.2729,
+          "shap_gia": -0.7447
+        },
+        {
+          "feature": "psy_pron_1sg_ratio",
+          "val": -0.5872,
+          "shap_gia": -0.5138
+        },
+        {
+          "feature": "spl_digit_ratio",
+          "val": -0.5773,
+          "shap_gia": 0.413
+        },
+        {
+          "feature": "spl_excl_ratio",
+          "val": -0.5494,
+          "shap_gia": -0.1534
+        }
+      ],
+      "text_preview": "The Umstead definitely exceeded my expectations in all areas.  The doorman always opened the door and greeted me by name each time.  The front desk staff we most helpful and effici"
+    }
+  ],
+  "lime_t2_sample_rows": [
+    {
+      "sample_no": 1,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_pos_t_james_2",
+      "domain": "hotel",
+      "entity": "james",
+      "polarity": "pos",
+      "len_bin": "trung_binh",
+      "char_len": 814,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.9556,
+      "p_pp6_5seed": 0.9912,
+      "pp6_w_lex": 0.7727,
+      "pp6_w_psy": 0.2273,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0397,
+      "spl_excl_ratio": 0.0025,
+      "root_cause": "T2_FP_Affective_Prose (khach ke cam xuc chung giong khuon mau PR)",
+      "lime_pp2a_svc_top": "[{\"token\": \"husband\", \"lime_weight_gia\": 0.0494}, {\"token\": \"and\", \"lime_weight_gia\": 0.0488}, {\"token\": \"chicago\", \"lime_weight_gia\": 0.0476}, {\"token\": \"wanted\", \"lime_weight_gia\": 0.0365}, {\"token\": \"my\", \"lime_weight_gia\": 0.0254}, {\"token\": \"looking\", \"lime_weight_gia\": 0.024}]",
+      "lime_pp6_attr_top": "[{\"token\": \"husband\", \"lime_weight_gia\": 0.0206}, {\"token\": \"my\", \"lime_weight_gia\": 0.0153}, {\"token\": \"and\", \"lime_weight_gia\": 0.0146}, {\"token\": \"weekend\", \"lime_weight_gia\": 0.0144}, {\"token\": \"the\", \"lime_weight_gia\": 0.0113}, {\"token\": \"anniversary\", \"lime_weight_gia\": 0.0108}]",
+      "text_snippet": "My husband and I wanted to spend the weekend in Chicago to celebrate our anniversary, and I had been looking at the James for awhile because it was attached to David Burke's Primehouse. From the moment I called to make m"
+    },
+    {
+      "sample_no": 2,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_pos_t_james_13",
+      "domain": "hotel",
+      "entity": "james",
+      "polarity": "pos",
+      "len_bin": "ngan",
+      "char_len": 377,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.846,
+      "p_pp6_5seed": 0.9299,
+      "pp6_w_lex": 0.6662,
+      "pp6_w_psy": 0.3338,
+      "psy_superlative_ratio": 0.0303,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0455,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FP_Superlative_Excl (khach that khen cuc doan / nhieu dau cham than)",
+      "lime_pp2a_svc_top": "[{\"token\": \"my\", \"lime_weight_gia\": 0.1723}, {\"token\": \"designed\", \"lime_weight_gia\": 0.0896}, {\"token\": \"bar\", \"lime_weight_gia\": -0.0729}, {\"token\": \"pretty\", \"lime_weight_gia\": 0.0651}, {\"token\": \"friendly\", \"lime_weight_gia\": -0.061}, {\"token\": \"look\", \"lime_weight_gia\": 0.0471}]",
+      "lime_pp6_attr_top": "[{\"token\": \"my\", \"lime_weight_gia\": 0.2638}, {\"token\": \"bar\", \"lime_weight_gia\": -0.0715}, {\"token\": \"at\", \"lime_weight_gia\": 0.0572}, {\"token\": \"the\", \"lime_weight_gia\": 0.052}, {\"token\": \"stay\", \"lime_weight_gia\": 0.0467}, {\"token\": \"perfect\", \"lime_weight_gia\": 0.0428}]",
+      "text_snippet": "My stay at the The James was perfect. My room was thoughtfully designed: the lighting, the storage space, the bar area, the eating nook and everything else in the room was purposeful and pretty to look at. The staff was "
+    },
+    {
+      "sample_no": 3,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_t_sofitel_7",
+      "domain": "hotel",
+      "entity": "sofitel",
+      "polarity": "neg",
+      "len_bin": "trung_binh",
+      "char_len": 697,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.5803,
+      "p_pp6_5seed": 0.8929,
+      "pp6_w_lex": 0.6947,
+      "pp6_w_psy": 0.3053,
+      "psy_superlative_ratio": 0.0163,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0732,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FP_Affective_Prose (khach ke cam xuc chung giong khuon mau PR)",
+      "lime_pp2a_svc_top": "[{\"token\": \"concierge\", \"lime_weight_gia\": -0.1415}, {\"token\": \"reviews\", \"lime_weight_gia\": -0.0971}, {\"token\": \"although\", \"lime_weight_gia\": -0.0804}, {\"token\": \"advisor\", \"lime_weight_gia\": -0.0636}, {\"token\": \"was\", \"lime_weight_gia\": 0.0529}, {\"token\": \"reading\", \"lime_weight_gia\": -0.0525}]",
+      "lime_pp6_attr_top": "[{\"token\": \"not\", \"lime_weight_gia\": 0.0762}, {\"token\": \"reading\", \"lime_weight_gia\": -0.0732}, {\"token\": \"i\", \"lime_weight_gia\": 0.051}, {\"token\": \"advisor\", \"lime_weight_gia\": -0.0506}, {\"token\": \"was\", \"lime_weight_gia\": 0.0497}, {\"token\": \"overall\", \"lime_weight_gia\": 0.0408}]",
+      "text_snippet": "After reading the Trip Advisor reviews, I was expecting an exceptional stay. I was not impressed overall. The concierge, the view, and the hotel resturant were the highlights. The bed, although not horrible, was not near"
+    },
+    {
+      "sample_no": 13,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_pos_d_sofitel_18",
+      "domain": "hotel",
+      "entity": "sofitel",
+      "polarity": "pos",
+      "len_bin": "ngan",
+      "char_len": 501,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "That",
+      "p_pp2a_5seed": 0.3349,
+      "p_pp6_5seed": 0.0764,
+      "pp6_w_lex": 0.8207,
+      "pp6_w_psy": 0.1793,
+      "psy_superlative_ratio": 0.0227,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Measured_Narrative (review gia van phong trung tinh it tu cuc doan)",
+      "lime_pp2a_svc_top": "[{\"token\": \"chicago\", \"lime_weight_gia\": 0.1335}, {\"token\": \"hotel\", \"lime_weight_gia\": 0.1141}, {\"token\": \"museum\", \"lime_weight_gia\": 0.0764}, {\"token\": \"boutiques\", \"lime_weight_gia\": -0.0746}, {\"token\": \"lake\", \"lime_weight_gia\": -0.0699}, {\"token\": \"michigan\", \"lime_weight_gia\": -0.0692}]",
+      "lime_pp6_attr_top": "[{\"token\": \"tower\", \"lime_weight_gia\": -0.0504}, {\"token\": \"michigan\", \"lime_weight_gia\": -0.0497}, {\"token\": \"water\", \"lime_weight_gia\": -0.0387}, {\"token\": \"hotel\", \"lime_weight_gia\": 0.0369}, {\"token\": \"upscale\", \"lime_weight_gia\": 0.0256}, {\"token\": \"chicago\", \"lime_weight_gia\": 0.0247}]",
+      "text_snippet": "Sofitel Chicago Water Tower is a four star hotel that is minutes aways from the Magnificent mile, Navy Peir, The museum of contemperary art, lake michigan and upscale boutiques. This hotel is great for tourest. it has 45"
+    },
+    {
+      "sample_no": 14,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_neg_d_monaco_3",
+      "domain": "hotel",
+      "entity": "monaco",
+      "polarity": "neg",
+      "len_bin": "trung_binh",
+      "char_len": 677,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "That",
+      "p_pp2a_5seed": 0.0061,
+      "p_pp6_5seed": 0.1269,
+      "pp6_w_lex": 0.7808,
+      "pp6_w_psy": 0.2192,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0071,
+      "psy_pron_1sg_ratio": 0.0213,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Measured_Narrative (review gia van phong trung tinh it tu cuc doan)",
+      "lime_pp2a_svc_top": "[{\"token\": \"we\", \"lime_weight_gia\": -0.0046}, {\"token\": \"a\", \"lime_weight_gia\": -0.0044}, {\"token\": \"holiday\", \"lime_weight_gia\": -0.0038}, {\"token\": \"bad\", \"lime_weight_gia\": -0.0034}, {\"token\": \"when\", \"lime_weight_gia\": 0.0033}, {\"token\": \"my\", \"lime_weight_gia\": 0.0029}]",
+      "lime_pp6_attr_top": "[{\"token\": \"to\", \"lime_weight_gia\": 0.0261}, {\"token\": \"my\", \"lime_weight_gia\": 0.026}, {\"token\": \"our\", \"lime_weight_gia\": 0.0226}, {\"token\": \"we\", \"lime_weight_gia\": 0.0226}, {\"token\": \"very\", \"lime_weight_gia\": -0.0223}, {\"token\": \"family\", \"lime_weight_gia\": 0.0209}]",
+      "text_snippet": "My Family and I went to this hotel on holiday last month. It was a very bad hotel. When we got there we imediatly checked in and went up to our room. The view from the window was a brick wall. Really? We even asked the L"
+    },
+    {
+      "sample_no": 15,
+      "benchmark": "v1_opspam",
+      "review_id": "S1_pos_d_james_1",
+      "domain": "hotel",
+      "entity": "james",
+      "polarity": "pos",
+      "len_bin": "dai",
+      "char_len": 1479,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.4257,
+      "p_pp6_5seed": 0.5827,
+      "pp6_w_lex": 0.598,
+      "pp6_w_psy": 0.402,
+      "psy_superlative_ratio": 0.0254,
+      "psy_temporal_real_ratio": 0.0036,
+      "psy_pron_1sg_ratio": 0.0652,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Mimic_1sg_Temporal (review gia gia lap ngoi 1 + moc thoi gian that)",
+      "lime_pp2a_svc_top": "[{\"token\": \"location\", \"lime_weight_gia\": -0.1138}, {\"token\": \"walk\", \"lime_weight_gia\": -0.055}, {\"token\": \"my\", \"lime_weight_gia\": 0.0535}, {\"token\": \"i\", \"lime_weight_gia\": 0.0341}, {\"token\": \"at\", \"lime_weight_gia\": 0.0293}, {\"token\": \"for\", \"lime_weight_gia\": -0.0209}]",
+      "lime_pp6_attr_top": "[{\"token\": \"i\", \"lime_weight_gia\": 0.2376}, {\"token\": \"my\", \"lime_weight_gia\": 0.1989}, {\"token\": \"location\", \"lime_weight_gia\": -0.1115}, {\"token\": \"it\", \"lime_weight_gia\": 0.1106}, {\"token\": \"loved\", \"lime_weight_gia\": -0.1043}, {\"token\": \"stay\", \"lime_weight_gia\": 0.0909}]",
+      "text_snippet": "Let me just preface this by saying that I absolutely loved my stay at this hotel. I chose it largely for location as I don't really love to walk that much and I was incredibly pleased with its situation in the city. It w"
+    },
+    {
+      "sample_no": 26,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_1499",
+      "domain": "hotel",
+      "entity": "monaco",
+      "polarity": "neg",
+      "len_bin": "ngan",
+      "char_len": 215,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "That",
+      "p_pp2a_5seed": 0.5651,
+      "p_pp6_5seed": 0.2146,
+      "pp6_w_lex": 0.8467,
+      "pp6_w_psy": 0.1533,
+      "psy_superlative_ratio": 0.0286,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0,
+      "spl_excl_ratio": 0.0047,
+      "root_cause": "T2_FP_Superlative_Excl (khach that khen cuc doan / nhieu dau cham than)",
+      "lime_pp2a_svc_top": "[{\"token\": \"definitely\", \"lime_weight_gia\": 0.1678}, {\"token\": \"location\", \"lime_weight_gia\": -0.1402}, {\"token\": \"we\", \"lime_weight_gia\": -0.0898}, {\"token\": \"especially\", \"lime_weight_gia\": 0.0693}, {\"token\": \"great\", \"lime_weight_gia\": -0.0581}, {\"token\": \"so\", \"lime_weight_gia\": -0.0578}]",
+      "lime_pp6_attr_top": "[{\"token\": \"enjoyed\", \"lime_weight_gia\": -0.1896}, {\"token\": \"location\", \"lime_weight_gia\": -0.1473}, {\"token\": \"definitely\", \"lime_weight_gia\": 0.1291}, {\"token\": \"great\", \"lime_weight_gia\": -0.1122}, {\"token\": \"we\", \"lime_weight_gia\": -0.0987}, {\"token\": \"walking\", \"lime_weight_gia\": -0.0952}]",
+      "text_snippet": "We enjoyed the Hotel Monaco. Great location for walking and beautiful rooms. The staff was so friendly and we especially enjoyed the wine reception and getting to meet other guests. Will definitely stay there again!"
+    },
+    {
+      "sample_no": 27,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_1524",
+      "domain": "hotel",
+      "entity": "monaco",
+      "polarity": "neg",
+      "len_bin": "dai",
+      "char_len": 852,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.6311,
+      "p_pp6_5seed": 0.6616,
+      "pp6_w_lex": 0.8513,
+      "pp6_w_psy": 0.1487,
+      "psy_superlative_ratio": 0.0184,
+      "psy_temporal_real_ratio": 0.0061,
+      "psy_pron_1sg_ratio": 0.0491,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FP_Affective_Prose (khach ke cam xuc chung giong khuon mau PR)",
+      "lime_pp2a_svc_top": "[{\"token\": \"terrible\", \"lime_weight_gia\": 0.0461}, {\"token\": \"they\", \"lime_weight_gia\": 0.0345}, {\"token\": \"that\", \"lime_weight_gia\": 0.0301}, {\"token\": \"should\", \"lime_weight_gia\": 0.0274}, {\"token\": \"fact\", \"lime_weight_gia\": -0.0229}, {\"token\": \"5\", \"lime_weight_gia\": -0.0212}]",
+      "lime_pp6_attr_top": "[{\"token\": \"they\", \"lime_weight_gia\": 0.1982}, {\"token\": \"the\", \"lime_weight_gia\": 0.1207}, {\"token\": \"away\", \"lime_weight_gia\": 0.0805}, {\"token\": \"and\", \"lime_weight_gia\": -0.0637}, {\"token\": \"night\", \"lime_weight_gia\": -0.0589}, {\"token\": \"should\", \"lime_weight_gia\": 0.0498}]",
+      "text_snippet": "Over-hyped and over-priced. The fact that they have a complimentary wine reception every night at 5 doesnt take away from the fact that they have terrible beds and the place isnt as clean as it should be for a 4 star hot"
+    },
+    {
+      "sample_no": 28,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_1512",
+      "domain": "hotel",
+      "entity": "monaco",
+      "polarity": "neg",
+      "len_bin": "dai",
+      "char_len": 867,
+      "y_true": "That",
+      "y_pred_pp2a": "Gia",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.6167,
+      "p_pp6_5seed": 0.6943,
+      "pp6_w_lex": 0.7741,
+      "pp6_w_psy": 0.2259,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0745,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FP_Affective_Prose (khach ke cam xuc chung giong khuon mau PR)",
+      "lime_pp2a_svc_top": "[{\"token\": \"my\", \"lime_weight_gia\": 0.1324}, {\"token\": \"seemed\", \"lime_weight_gia\": 0.0915}, {\"token\": \"well...they\", \"lime_weight_gia\": -0.0688}, {\"token\": \"location\", \"lime_weight_gia\": -0.0672}, {\"token\": \"i\", \"lime_weight_gia\": 0.0553}, {\"token\": \"the\", \"lime_weight_gia\": -0.0552}]",
+      "lime_pp6_attr_top": "[{\"token\": \"my\", \"lime_weight_gia\": 0.3429}, {\"token\": \"location\", \"lime_weight_gia\": -0.137}, {\"token\": \"in\", \"lime_weight_gia\": 0.09}, {\"token\": \"but\", \"lime_weight_gia\": -0.0853}, {\"token\": \"that\", \"lime_weight_gia\": 0.0735}, {\"token\": \"seemed\", \"lime_weight_gia\": 0.0666}]",
+      "text_snippet": "The service was reasonably well...they seemed to have my reservation and checked me in fairly easily. The location was fine being that it was central to the city but I found out that it was also a tremendous drawback. It"
+    },
+    {
+      "sample_no": 38,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0959",
+      "domain": "hotel",
+      "entity": "nan",
+      "polarity": "neg",
+      "len_bin": "ngan",
+      "char_len": 366,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "That",
+      "p_pp2a_5seed": 0.2947,
+      "p_pp6_5seed": 0.2814,
+      "pp6_w_lex": 0.6166,
+      "pp6_w_psy": 0.3834,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0263,
+      "psy_pron_1sg_ratio": 0.1184,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Mimic_1sg_Temporal (review gia gia lap ngoi 1 + moc thoi gian that)",
+      "lime_pp2a_svc_top": "[{\"token\": \"i\", \"lime_weight_gia\": 0.1557}, {\"token\": \"time\", \"lime_weight_gia\": 0.0529}, {\"token\": \"us\", \"lime_weight_gia\": -0.0462}, {\"token\": \"one\", \"lime_weight_gia\": -0.0401}, {\"token\": \"stay\", \"lime_weight_gia\": 0.0362}, {\"token\": \"regular\", \"lime_weight_gia\": -0.0361}]",
+      "lime_pp6_attr_top": "[{\"token\": \"i\", \"lime_weight_gia\": 0.189}, {\"token\": \"us\", \"lime_weight_gia\": -0.1753}, {\"token\": \"is\", \"lime_weight_gia\": -0.0964}, {\"token\": \"on\", \"lime_weight_gia\": -0.0811}, {\"token\": \"time\", \"lime_weight_gia\": 0.0506}, {\"token\": \"week\", \"lime_weight_gia\": -0.0484}]",
+      "text_snippet": "I stay on a regular basis. At least one week every other month. Every time I check in I get asked the same question, \"Is this your first stay with us?\" No, in fact it's my 100th. Please implement some sort system so that"
+    },
+    {
+      "sample_no": 39,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_0996",
+      "domain": "hotel",
+      "entity": "nan",
+      "polarity": "neg",
+      "len_bin": "ngan",
+      "char_len": 312,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "Gia",
+      "p_pp2a_5seed": 0.3396,
+      "p_pp6_5seed": 0.6859,
+      "pp6_w_lex": 0.7271,
+      "pp6_w_psy": 0.2729,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0769,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Mimic_1sg_Temporal (review gia gia lap ngoi 1 + moc thoi gian that)",
+      "lime_pp2a_svc_top": "[{\"token\": \"i\", \"lime_weight_gia\": 0.1585}, {\"token\": \"upgrade\", \"lime_weight_gia\": -0.1314}, {\"token\": \"anniversary\", \"lime_weight_gia\": 0.0931}, {\"token\": \"lobby\", \"lime_weight_gia\": -0.0878}, {\"token\": \"people\", \"lime_weight_gia\": -0.0775}, {\"token\": \"because\", \"lime_weight_gia\": -0.0762}]",
+      "lime_pp6_attr_top": "[{\"token\": \"i\", \"lime_weight_gia\": 0.1451}, {\"token\": \"on\", \"lime_weight_gia\": -0.0882}, {\"token\": \"lobby\", \"lime_weight_gia\": -0.0837}, {\"token\": \"people\", \"lime_weight_gia\": -0.0697}, {\"token\": \"the\", \"lime_weight_gia\": -0.0652}, {\"token\": \"anniversary\", \"lime_weight_gia\": 0.0595}]",
+      "text_snippet": "I know the hotel was slow because I didn't see a lot of people in the lobby and got the room on a discount on Expedia. I asked for an upgrade because it was our anniversary and I was told no because of the rate. For a sp"
+    },
+    {
+      "sample_no": 40,
+      "benchmark": "v1_deception",
+      "review_id": "S1b_1053",
+      "domain": "hotel",
+      "entity": "nan",
+      "polarity": "neg",
+      "len_bin": "ngan",
+      "char_len": 184,
+      "y_true": "Gia",
+      "y_pred_pp2a": "That",
+      "y_pred_pp6": "That",
+      "p_pp2a_5seed": 0.3274,
+      "p_pp6_5seed": 0.4693,
+      "pp6_w_lex": 0.8896,
+      "pp6_w_psy": 0.1104,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0333,
+      "spl_excl_ratio": 0.0,
+      "root_cause": "T2_FN_Measured_Narrative (review gia van phong trung tinh it tu cuc doan)",
+      "lime_pp2a_svc_top": "[{\"token\": \"elevators\", \"lime_weight_gia\": -0.1651}, {\"token\": \"accommodations\", \"lime_weight_gia\": 0.1581}, {\"token\": \"5\", \"lime_weight_gia\": -0.1198}, {\"token\": \"claustrophobic...the\", \"lime_weight_gia\": -0.1006}, {\"token\": \"rated\", \"lime_weight_gia\": -0.0779}, {\"token\": \"i\", \"lime_weight_gia\": 0.0759}]",
+      "lime_pp6_attr_top": "[{\"token\": \"stayed\", \"lime_weight_gia\": -0.2045}, {\"token\": \"elevators\", \"lime_weight_gia\": -0.1681}, {\"token\": \"have\", \"lime_weight_gia\": -0.1171}, {\"token\": \"accommodations\", \"lime_weight_gia\": 0.113}, {\"token\": \"felt\", \"lime_weight_gia\": 0.0905}, {\"token\": \"much\", \"lime_weight_gia\": -0.0546}]",
+      "text_snippet": "Felt claustrophobic...The ceilings are low, the elevators are miniscule and the accommodations are average. Rated a 5 star, I have stayed in much better hotels in the City, rated less."
+    }
+  ]
+}
