@@ -1,0 +1,4 @@
+y_true,Human_Authentic,Human_Fake,AI_Generated
+Human_Authentic,133,26,0
+Human_Fake,20,139,1
+AI_Generated,23,10,2991
