@@ -16,12 +16,17 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from src.data.build import DedupResult, _UnionFind, _resolve_groups, dedup_exact, norm_text, shingles
 from src.data.split import content_sha256, load_split, sha256_file
 from src.paths import PROCESSED_DATA, RESULTS
 from src.quality import psi
 from src.quality.dq import (
+    DEDUP_DEFAULT,
     DIMENSIONS,
+    add_labels,
+    duplicate_flags,
     harmonize_category,
+    impute_column,
     normalize_text,
     score_quality,
     simulated_batches,
@@ -322,18 +327,115 @@ def compute_current_kpis(
 
 def coerce_batch_schema(df: pd.DataFrame) -> pd.DataFrame:
     """Validate minimal batch columns and fill optional `v1` metadata columns with NaN."""
-    missing_req = [c for c in REQUIRED_BATCH_COLS if c not in df.columns]
-    if missing_req:
-        raise KeyError(f"Batch missing required columns: {missing_req}")
     out = df.copy()
+    out.columns = [str(c).strip() for c in out.columns]
+    missing_req = [c for c in REQUIRED_BATCH_COLS if c not in out.columns]
+    if missing_req:
+        raise KeyError(
+            f"Lô CSV thiếu cột bắt buộc `v1`: {missing_req}. Cần đủ 4 cột: {list(REQUIRED_BATCH_COLS)}."
+        )
+    out["review_id"] = out["review_id"].astype(str)
+    out["source"] = out["source"].astype(str).str.strip()
+    out["label_raw"] = out["label_raw"].astype(str).str.strip()
     for c in OPTIONAL_BATCH_COLS:
         if c not in out.columns:
             out[c] = np.nan
     return out
 
 
+def _near_duplicate_pairs_exact_fallback(
+    df: pd.DataFrame,
+    k: int = 5,
+    threshold: float = 0.9,
+) -> pd.DataFrame:
+    """Deterministic inverted-index k-shingle Jaccard fallback when `datasketch` is unavailable."""
+    ids = df["review_id"].astype(str).tolist()
+    sh_sets = [shingles(norm_text(t), k) for t in df["text"].fillna("")]
+    inv: dict[str, list[int]] = {}
+    for idx, sh_s in enumerate(sh_sets):
+        for token in sh_s:
+            inv.setdefault(token, []).append(idx)
+
+    # Skip overly ubiquitous stopword-like shingles (> 35% of batch) just for pruning,
+    # keeping all pair overlaps across informative k-shingles.
+    max_postings = max(int(0.35 * len(ids)), 25)
+    cand_pairs: set[tuple[int, int]] = set()
+    for posting in inv.values():
+        if 1 < len(posting) <= max_postings:
+            for a_pos in range(len(posting)):
+                ia = posting[a_pos]
+                for b_pos in range(a_pos + 1, len(posting)):
+                    ib = posting[b_pos]
+                    cand_pairs.add((ia, ib) if ia < ib else (ib, ia))
+
+    pairs = []
+    for ia, ib in sorted(cand_pairs):
+        sa, sb = sh_sets[ia], sh_sets[ib]
+        if not sa or not sb:
+            continue
+        union_n = len(sa | sb)
+        if union_n == 0:
+            continue
+        jac = len(sa & sb) / union_n
+        if jac >= threshold:
+            id_a, id_b = sorted((ids[ia], ids[ib]))
+            pairs.append((id_a, id_b, round(float(jac), 4)))
+    if not pairs:
+        return pd.DataFrame(columns=["id_a", "id_b", "jaccard"])
+    return (
+        pd.DataFrame(pairs, columns=["id_a", "id_b", "jaccard"])
+        .drop_duplicates(subset=["id_a", "id_b"])
+        .sort_values(["id_a", "id_b"])
+        .reset_index(drop=True)
+    )
+
+
+def _dedup_near_safe(df: pd.DataFrame) -> DedupResult:
+    """Run Lên's `dedup_near` (MinHashLSH) or exact Jaccard fallback if `datasketch` is not installed."""
+    p = DEDUP_DEFAULT
+    if len(df) == 0:
+        empty = df.iloc[:0].copy()
+        return DedupResult(df.copy(), empty, empty, {"gan_trung_so_cap": 0})
+    try:
+        from src.data.build import dedup_near
+
+        return dedup_near(df, p["k"], p["threshold"], p["num_perm"], p["seed"])
+    except ModuleNotFoundError:
+        pairs = _near_duplicate_pairs_exact_fallback(df, k=p["k"], threshold=p["threshold"])
+        uf = _UnionFind(sorted(df["review_id"].astype(str)))
+        for a, b in zip(pairs["id_a"], pairs["id_b"]):
+            uf.union(a, b)
+        work = df.copy()
+        work["_cluster"] = [uf.find(str(r)) for r in work["review_id"]]
+        res = _resolve_groups(work, "_cluster", "gan_trung")
+        for part in (res.kept, res.removed, res.conflict):
+            part.drop(columns="_cluster", inplace=True)
+        res.stats.update({"gan_trung_so_cap": int(len(pairs)), "fallback_exact_jaccard": True})
+        res.pairs = pairs
+        return res
+
+
+def safe_duplicate_flags(df: pd.DataFrame, near: bool = True) -> pd.DataFrame:
+    """Compute Uniqueness/Consistency duplicate flags safely even without `datasketch` installed."""
+    if len(df) == 0:
+        return pd.DataFrame(False, index=df.index, columns=["trung_chinh_xac", "gan_trung", "mau_thuan"])
+    try:
+        return duplicate_flags(df, near=near)
+    except ModuleNotFoundError:
+        d = add_labels(df.reset_index().rename(columns={"index": "_idx"}))
+        ex = dedup_exact(d)
+        flags = pd.DataFrame(False, index=df.index, columns=["trung_chinh_xac", "gan_trung", "mau_thuan"])
+        flags.loc[ex.removed["_idx"].to_numpy(), "trung_chinh_xac"] = True
+        flags.loc[ex.conflict["_idx"].to_numpy(), "mau_thuan"] = True
+        if near and len(ex.kept):
+            nr = _dedup_near_safe(ex.kept)
+            flags.loc[nr.removed["_idx"].to_numpy(), "gan_trung"] = True
+            flags.loc[nr.conflict["_idx"].to_numpy(), "mau_thuan"] = True
+        return flags
+
+
 def clean_batch_for_comparison(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply non-destructive Step 4 cleaning (`normalize_text`, `harmonize_category`) for Before/After."""
+    """Apply Step 4 Improvement #1 (`normalize_text`, `harmonize_category`) non-destructively."""
     cleaned = df.copy()
     cleaned["text"] = cleaned["text"].map(normalize_text)
     if "review_title" in cleaned.columns:
@@ -341,6 +443,200 @@ def clean_batch_for_comparison(df: pd.DataFrame) -> pd.DataFrame:
     if "category_raw" in cleaned.columns:
         cleaned["category_raw"] = harmonize_category(cleaned["category_raw"])
     return cleaned
+
+
+def _row_has_polarity_mask(df: pd.DataFrame) -> pd.Series:
+    if "polarity" not in df.columns:
+        return pd.Series(False, index=df.index)
+    s = df["polarity"]
+    return s.notna() & (s.astype(str).str.strip() != "")
+
+
+def apply_stepwise_four_improvements(
+    df_batch: pd.DataFrame,
+    benchmark: str = "v1_opspam",
+    seed: int = 317,
+    near_dup: bool = True,
+) -> dict[str, Any]:
+    """Run Lên's 4 cumulative CLDL improvements on a live batch (`A7`), scoring after each step.
+
+    Steps follow Plan §7.4 & Step 4 (`truoc_sau_cai_thien.csv`):
+    0. `V0 (Thô)`: raw uploaded batch scored across all 6 dimensions.
+    1. `+ (1) Chuẩn hoá văn bản & danh mục`: `normalize_text` + `harmonize_category` (`_5` removal).
+    2. `+ (2) Khử trùng chính xác (+ bỏ mâu thuẫn)`: `dedup_exact` dropping exact duplicates/conflicts.
+    3. `+ (3) Khử gần trùng (Jaccard >= 0.9, k=5)`: `dedup_near` (or exact shingle Jaccard fallback).
+    4. `+ (4) Điền khuyết polarity S2 (tu_rating / phân phối S1)`: fills missing `polarity` while
+       preserving model-level leak blocking (`s_leak = 0.500`).
+    """
+    raw_df = _with_inferred_dq_metadata(coerce_batch_schema(df_batch), benchmark_hint=benchmark)
+
+    def _score_row(buoc_label: str, frame: pd.DataFrame, note: str, use_near: bool) -> tuple[dict[str, Any], pd.DataFrame]:
+        flags = safe_duplicate_flags(frame, near=use_near)
+        sc = score_quality(frame, near_dup=use_near, flags=flags)
+        smean = summarize(sc)
+        active = float(pd.Series([smean[d] for d in DIMENSIONS if d != "Timeliness"]).dropna().mean())
+        row = {
+            "buoc": buoc_label,
+            "so_dong": int(len(frame)),
+            **{d: (float(smean[d]) if pd.notna(smean[d]) else np.nan) for d in DIMENSIONS},
+            "DQ_5dim_van_hanh": active,
+            "ghi_chu": note,
+        }
+        return row, sc
+
+    rows: list[dict[str, Any]] = []
+    # Step 0: V0 raw
+    row0, scores_v0 = _score_row("V0 (Lô thô)", raw_df, "Dữ liệu gốc chưa áp cải thiện", use_near=near_dup)
+    rows.append(row0)
+
+    # Step 1: Text & category normalization
+    step1_df = clean_batch_for_comparison(raw_df)
+    n_text_norm = int((raw_df["text"].fillna("") != step1_df["text"].fillna("")).sum())
+    n_cat_norm = int(
+        (raw_df["category_raw"].fillna("") != step1_df["category_raw"].fillna("")).sum()
+        if "category_raw" in raw_df.columns
+        else 0
+    )
+    row1, _ = _score_row(
+        "+ (1) Chuẩn hoá văn bản & danh mục",
+        step1_df,
+        f"Sửa {n_text_norm} text, {n_cat_norm} danh mục _5",
+        use_near=near_dup,
+    )
+    rows.append(row1)
+
+    # Step 2: Exact dedup
+    d1_lab = add_labels(step1_df)
+    ex = dedup_exact(d1_lab)
+    step2_df = ex.kept.reset_index(drop=True)
+    n_ex_rem = int(len(ex.removed) + len(ex.conflict))
+    row2, _ = _score_row(
+        "+ (2) Khử trùng chính xác",
+        step2_df,
+        f"Loại {len(ex.removed)} trùng + {len(ex.conflict)} mâu thuẫn",
+        use_near=near_dup,
+    )
+    rows.append(row2)
+
+    # Step 3: Near dedup
+    if near_dup and len(step2_df):
+        nr = _dedup_near_safe(step2_df)
+        step3_df = nr.kept.reset_index(drop=True)
+        n_near_rem = int(len(nr.removed) + len(nr.conflict))
+    else:
+        step3_df = step2_df.copy()
+        n_near_rem = 0
+    row3, _ = _score_row(
+        "+ (3) Khử gần trùng (Jaccard>=0.9)",
+        step3_df,
+        f"Loại {n_near_rem} dòng gần trùng" if near_dup else "Bỏ qua gần trùng (chỉ chính xác)",
+        use_near=near_dup,
+    )
+    rows.append(row3)
+
+    # Step 4: Impute missing S2 polarity safely (from rating if valid 1..5, else S1 donor distribution)
+    step4_df = step3_df.copy()
+    miss_pol = ~_row_has_polarity_mask(step4_df)
+    n_miss = int(miss_pol.sum())
+    impute_method = "khong_thieu"
+    if n_miss > 0:
+        has_valid_rating = pd.to_numeric(step4_df.loc[miss_pol, "rating"], errors="coerce").isin([1, 2, 3, 4, 5]).any()
+        donor_vals = step4_df.loc[~miss_pol, "polarity"]
+        if has_valid_rating:
+            step4_df["polarity"] = impute_column(step4_df, "polarity", method="tu_rating", seed=seed)
+            impute_method = "tu_rating (cô lập model_input để s_leak=0.5)"
+        elif len(donor_vals) > 0:
+            step4_df["polarity"] = impute_column(step4_df, "polarity", method="phan_phoi_nguon_co", seed=seed, donor=donor_vals)
+            impute_method = "phan_phoi_nguon_co (tránh rò nguồn)"
+        else:
+            step4_df["polarity"] = pd.Series(np.random.default_rng(seed).choice(["pos", "neg"], len(step4_df)), index=step4_df.index, dtype="object")
+            impute_method = "phan_phoi_50_50 (không có cột rating)"
+
+    row4, scores_v4 = _score_row(
+        "+ (4) Điền khuyết polarity S2",
+        step4_df,
+        f"Điền {n_miss} dòng qua {impute_method}" if n_miss else "Không có dòng khuyết polarity",
+        use_near=False,  # Step 3 already resolved near-duplicates
+    )
+    rows.append(row4)
+
+    stepwise_df = pd.DataFrame(rows)
+    return {
+        "stepwise_df": stepwise_df,
+        "raw_for_dq": raw_df,
+        "cleaned_final_df": step4_df,
+        "scores_v0": scores_v0,
+        "scores_v4": scores_v4,
+        "summary_counts": {
+            "n_raw": int(len(raw_df)),
+            "n_final": int(len(step4_df)),
+            "n_text_normalized": n_text_norm,
+            "n_category_harmonized": n_cat_norm,
+            "n_exact_removed": n_ex_rem,
+            "n_near_removed": n_near_rem,
+            "n_polarity_imputed": n_miss,
+            "impute_method": impute_method,
+        },
+    }
+
+
+def build_sample_upload_csv(
+    benchmark: str = "v1_opspam",
+    n_rows: int = 120,
+    seed: int = 317,
+) -> pd.DataFrame:
+    """Create a realistic sample CSV from locked `val` (never `test`) with simulated noise for A7 testing."""
+    bench = _validate_benchmark(benchmark)
+    val_df = load_safe_split_df("val", benchmark=bench)
+    if bench == "v1_opspam":
+        s1_part = val_df[val_df["source"] == "S1"].sample(n=min(40, (val_df["source"] == "S1").sum()), random_state=seed)
+        s2_part = val_df[val_df["source"] == "S2"].sample(n=min(max(n_rows - len(s1_part), 40), (val_df["source"] == "S2").sum()), random_state=seed)
+        sample = pd.concat([s1_part, s2_part], ignore_index=True)
+    else:
+        sample = val_df.sample(n=min(n_rows, len(val_df)), random_state=seed).reset_index(drop=True)
+
+    keep_cols = [
+        c
+        for c in (
+            "review_id",
+            "source",
+            "benchmark",
+            "domain",
+            "entity",
+            "polarity",
+            "rating",
+            "category_raw",
+            "writer_type",
+            "ott_fold",
+            "label_raw",
+            "text",
+        )
+        if c in sample.columns
+    ]
+    out = sample[keep_cols].copy().reset_index(drop=True)
+
+    # Inject mild reversible noise on first rows so evaluator sees Before -> After improvements live
+    if len(out) >= 12:
+        for idx in range(0, min(12, len(out))):
+            out.loc[idx, "text"] = f"  {out.loc[idx, 'text']} &amp; “sample”  "
+        if "category_raw" in out.columns:
+            mask_cat = out["category_raw"].notna()
+            out.loc[mask_cat, "category_raw"] = out.loc[mask_cat, "category_raw"].astype(str).str.rstrip("_5") + "_5"
+
+        # Add 2 exact duplicates + 1 near-duplicate (pick clean >= 55-word review so 5-shingle Jaccard >= 0.90)
+        dup_exact = out.iloc[[0, 1]].copy()
+        dup_exact["review_id"] = ["A7_DUP_EXACT_1", "A7_DUP_EXACT_2"]
+        tail_pool = out.iloc[12:] if len(out) > 12 else out
+        long_cands = tail_pool[tail_pool["text"].astype(str).str.split().str.len() >= 55]
+        if len(long_cands) == 0:
+            long_cands = tail_pool[tail_pool["text"].astype(str).str.split().str.len() >= 25]
+        base_near = (long_cands.iloc[[0]] if len(long_cands) else out.iloc[[2]]).copy()
+        base_words = str(base_near["text"].iloc[0]).split()
+        base_near["review_id"] = ["A7_DUP_NEAR_1"]
+        base_near["text"] = " ".join(base_words[:-1]) if len(base_words) > 20 else f"{base_near['text'].iloc[0]} copy"
+        out = pd.concat([out, dup_exact, base_near], ignore_index=True)
+
+    return out
 
 
 def _with_inferred_dq_metadata(df: pd.DataFrame, benchmark_hint: str = "v1_opspam") -> pd.DataFrame:
@@ -434,16 +730,27 @@ def evaluate_live_batch(
     ref_df: pd.DataFrame | None = None,
     near_dup: bool = False,
     benchmark: str = "v1_opspam",
+    apply_four_improvements: bool = True,
 ) -> dict[str, Any]:
-    """Run Lên's `score_quality`, `summarize`, and `psi` on a live batch + 5 BI dimensions breakdown."""
-    raw_batch = coerce_batch_schema(df_batch)
-    cleaned_batch = clean_batch_for_comparison(raw_batch)
-
-    raw_for_dq = _with_inferred_dq_metadata(raw_batch, benchmark_hint=benchmark)
-    clean_for_dq = _with_inferred_dq_metadata(cleaned_batch, benchmark_hint=benchmark)
-
-    scores_before = score_quality(raw_for_dq, near_dup=near_dup)
-    scores_after = score_quality(clean_for_dq, near_dup=near_dup)
+    """Run Lên's `score_quality`, 4 cumulative improvements, `psi`, and 5 BI dimensions breakdown."""
+    if apply_four_improvements:
+        step_res = apply_stepwise_four_improvements(df_batch, benchmark=benchmark, near_dup=near_dup)
+        raw_batch = step_res["raw_for_dq"]
+        cleaned_batch = step_res["cleaned_final_df"]
+        clean_for_dq = cleaned_batch
+        scores_before = step_res["scores_v0"]
+        scores_after = step_res["scores_v4"]
+        stepwise_df = step_res["stepwise_df"]
+        improvement_summary = step_res["summary_counts"]
+    else:
+        raw_batch = coerce_batch_schema(df_batch)
+        cleaned_batch = clean_batch_for_comparison(raw_batch)
+        raw_for_dq = _with_inferred_dq_metadata(raw_batch, benchmark_hint=benchmark)
+        clean_for_dq = _with_inferred_dq_metadata(cleaned_batch, benchmark_hint=benchmark)
+        scores_before = score_quality(raw_for_dq, near_dup=False, flags=safe_duplicate_flags(raw_for_dq, near=near_dup))
+        scores_after = score_quality(clean_for_dq, near_dup=False, flags=safe_duplicate_flags(clean_for_dq, near=near_dup))
+        stepwise_df = pd.DataFrame()
+        improvement_summary = {}
 
     sum_before = summarize(scores_before)
     sum_after = summarize(scores_after)
@@ -518,7 +825,11 @@ def evaluate_live_batch(
 
     return {
         "n_rows": int(len(raw_batch)),
+        "n_rows_after": int(len(cleaned_batch)),
         "comparison": comparison_df,
+        "stepwise_improvements": stepwise_df,
+        "improvement_summary": improvement_summary,
+        "cleaned_batch_df": cleaned_batch,
         "by_source": by_source,
         "by_dimensions": by_dimensions,
         "psi_table": psi_df,

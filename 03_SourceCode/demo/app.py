@@ -119,8 +119,8 @@ workspace_pages = [
         "pages/04_BI_KPI_va_CLDL.py",
         "04 · Dashboard BI v1: KPI & CLDL 5 Chiều (A7)",
         "chart-bar",
-        "5 KPI v1 (`KPI-03 <= 10%`), CLDL `V0->V2`, `AccTEMPO M1`, phân rã 5 chiều mới trên `v1_opspam` & `v1_deception` + PSI trực tiếp.",
-        "Cập nhật v1 (Task 43)",
+        "5 KPI v1 (`KPI-03 <= 10%`), CLDL `V0->V2`, tải CSV chấm 6 khía cạnh & PSI trước/sau đủ 4 cải thiện của Lên (Task 43 + 48).",
+        "Đạt A7 (Task 43 + 48)",
         "success",
     ),
     (
