@@ -1,0 +1,9 @@
+scope,context,s_leak,max_psi_drift,S_perf_MacroF1,status
+T1_S2_v1_opspam,D0_Raw (DeBERTa-CE),1.0,0.0,0.9802,An toan & Toi uu
+T1_S2_v1_opspam,D1_+E_Nhom_6cols (U1),0.347,0.013,0.9782,Qua G1/G4 nhung khong tang S_perf tren SOTA
+T1_S2_v1_opspam,U3_LM_Style (khong cong),0.062,0.025,0.964,BI CHAN G1 (probe y_t1 AUC=0.9375>=0.90)
+T2_v1_opspam,D0_Raw (Qwen2.5-3B),1.0,0.0,0.9248,An toan & Dat KPI-01..03 (FPR=7.55%)
+T2_v1_opspam,D1_+E_Nhom_6cols,0.455,0.056,0.9279,CI95 chua 0 (sig=False)
+T2_v1_opspam,E_Nhom_old (co fake_rate),0.455,5.51,0.8559,BI LOAI G4 (PSI=3.95-5.51 >> 0.10)
+T2_v1_deception,D0_Raw (Qwen2.5-3B),1.0,0.0,0.9082,An toan & Toi uu
+T2_v1_deception,D1_+E_Nhom_6cols,0.012,0.089,0.9083,CANH BAO G1 (probe domain=0.9875)
