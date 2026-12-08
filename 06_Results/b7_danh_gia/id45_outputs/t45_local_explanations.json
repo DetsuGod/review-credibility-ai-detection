@@ -1,0 +1,306 @@
+{
+  "lgbm_treeshap_errors": [
+    {
+      "review_id": "S2_33785",
+      "source": "S2",
+      "y_true": "AI",
+      "y_pred": "Nguoi",
+      "p_ai": 0.0313,
+      "top_treeshap_ai": [
+        {
+          "feature": "sty_has_terminal_punct",
+          "val": 1.0,
+          "shap_ai": -1.6394
+        },
+        {
+          "feature": "sty_char_count",
+          "val": 91.0,
+          "shap_ai": 1.3476
+        },
+        {
+          "feature": "sty_word_count",
+          "val": 18.0,
+          "shap_ai": 0.8529
+        },
+        {
+          "feature": "svd_3",
+          "val": 0.0202,
+          "shap_ai": 0.7941
+        },
+        {
+          "feature": "sty_type_token_ratio",
+          "val": 0.8889,
+          "shap_ai": -0.7186
+        }
+      ],
+      "text_preview": "My grandson loves these keys.  He uses them as part of a puzzle for a variety of activities. "
+    },
+    {
+      "review_id": "S2_36162",
+      "source": "S2",
+      "y_true": "AI",
+      "y_pred": "Nguoi",
+      "p_ai": 0.2276,
+      "top_treeshap_ai": [
+        {
+          "feature": "sty_has_terminal_punct",
+          "val": 1.0,
+          "shap_ai": -2.1764
+        },
+        {
+          "feature": "svd_0",
+          "val": 0.2224,
+          "shap_ai": 1.5962
+        },
+        {
+          "feature": "sty_type_token_ratio",
+          "val": 0.6383,
+          "shap_ai": 1.4925
+        },
+        {
+          "feature": "svd_3",
+          "val": -0.0884,
+          "shap_ai": -1.1876
+        },
+        {
+          "feature": "sty_char_count",
+          "val": 702.0,
+          "shap_ai": -1.0196
+        }
+      ],
+      "text_preview": "This isn't risk in the grand scheme of things, but I'm not sure how the person who is supposed to be the best at it will be able to outlive the great experiment"
+    },
+    {
+      "review_id": "S2_19980",
+      "source": "S2",
+      "y_true": "AI",
+      "y_pred": "Nguoi",
+      "p_ai": 0.3753,
+      "top_treeshap_ai": [
+        {
+          "feature": "sty_char_count",
+          "val": 78.0,
+          "shap_ai": 1.7453
+        },
+        {
+          "feature": "sty_has_terminal_punct",
+          "val": 1.0,
+          "shap_ai": -1.55
+        },
+        {
+          "feature": "sty_avg_word_len",
+          "val": 3.3889,
+          "shap_ai": 1.3303
+        },
+        {
+          "feature": "sty_word_count",
+          "val": 18.0,
+          "shap_ai": 0.8099
+        },
+        {
+          "feature": "sty_type_token_ratio",
+          "val": 0.8889,
+          "shap_ai": -0.6815
+        }
+      ],
+      "text_preview": "I put a few in the back and let them rest for a while before using the vacuum. "
+    },
+    {
+      "review_id": "S2_09448",
+      "source": "S2",
+      "y_true": "AI",
+      "y_pred": "Nguoi",
+      "p_ai": 0.0455,
+      "top_treeshap_ai": [
+        {
+          "feature": "sty_has_terminal_punct",
+          "val": 1.0,
+          "shap_ai": -1.7534
+        },
+        {
+          "feature": "svd_3",
+          "val": 0.0119,
+          "shap_ai": 0.9534
+        },
+        {
+          "feature": "svd_4",
+          "val": 0.0635,
+          "shap_ai": 0.9321
+        },
+        {
+          "feature": "sty_type_token_ratio",
+          "val": 0.8636,
+          "shap_ai": -0.7543
+        },
+        {
+          "feature": "svd_0",
+          "val": 0.0834,
+          "shap_ai": -0.6741
+        }
+      ],
+      "text_preview": "Nice filter - good price. I love the look. The filter is a little fuzzy and doesn't fit snugly around the edges."
+    }
+  ],
+  "lime_sample_rows": [
+    {
+      "sample_no": 1,
+      "review_id": "S1_pos_t_james_14",
+      "source": "S1",
+      "entity": "james",
+      "polarity": "pos",
+      "char_len": 362,
+      "y_true": "Human_Authentic",
+      "y_pred": "Human_Fake",
+      "action_code": "queue",
+      "p_t1_ce": 0.0002,
+      "p_t2_svc": 0.6519,
+      "psy_superlative_ratio": 0.0152,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0455,
+      "root_cause": "Ca vùng xám (bất định biên, được hàng đợi A6 giữ lại)",
+      "lime_target": "T2_Gia",
+      "lime_surrogate_top": "[{\"token\": \"$203\", \"lime_weight_ai\": -0.1873}, {\"token\": \"chicago\", \"lime_weight_ai\": 0.1455}, {\"token\": \"we\", \"lime_weight_ai\": -0.0768}, {\"token\": \"needed\", \"lime_weight_ai\": 0.0285}, {\"token\": \"this\", \"lime_weight_ai\": -0.0263}, {\"token\": \"is\", \"lime_weight_ai\": -0.0208}]",
+      "text_snippet": "We needed an extra night in Chicago after a gratus stay at The Penninsula and won a SkyAuction bid for The James @ $203. This is one of the nicest hotels that I've ever stayed in. Bathroom aside, we felt it equalled The "
+    },
+    {
+      "sample_no": 2,
+      "review_id": "S1_pos_t_james_2",
+      "source": "S1",
+      "entity": "james",
+      "polarity": "pos",
+      "char_len": 814,
+      "y_true": "Human_Authentic",
+      "y_pred": "Human_Fake",
+      "action_code": "block_fake",
+      "p_t1_ce": 0.0001,
+      "p_t2_svc": 0.9683,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0397,
+      "root_cause": "T2 tố oan Thật→Giả (khách kể cảm xúc chung, ít neo thời gian/không gian)",
+      "lime_target": "T2_Gia",
+      "lime_surrogate_top": "[{\"token\": \"husband\", \"lime_weight_ai\": 0.0366}, {\"token\": \"my\", \"lime_weight_ai\": 0.036}, {\"token\": \"chicago\", \"lime_weight_ai\": 0.0351}, {\"token\": \"i\", \"lime_weight_ai\": 0.0342}, {\"token\": \"anniversary\", \"lime_weight_ai\": 0.0201}, {\"token\": \"wanted\", \"lime_weight_ai\": 0.0165}]",
+      "text_snippet": "My husband and I wanted to spend the weekend in Chicago to celebrate our anniversary, and I had been looking at the James for awhile because it was attached to David Burke's Primehouse. From the moment I called to make m"
+    },
+    {
+      "sample_no": 3,
+      "review_id": "S1_pos_t_sofitel_1",
+      "source": "S1",
+      "entity": "sofitel",
+      "polarity": "pos",
+      "char_len": 436,
+      "y_true": "Human_Authentic",
+      "y_pred": "Human_Fake",
+      "action_code": "block_fake",
+      "p_t1_ce": 0.0001,
+      "p_t2_svc": 0.9071,
+      "psy_superlative_ratio": 0.0227,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0568,
+      "root_cause": "T2 tố oan Thật→Giả (review ngắn thiếu chi tiết xác thực)",
+      "lime_target": "T2_Gia",
+      "lime_surrogate_top": "[{\"token\": \"chicago\", \"lime_weight_ai\": 0.1286}, {\"token\": \"i\", \"lime_weight_ai\": 0.0807}, {\"token\": \"recent\", \"lime_weight_ai\": 0.0509}, {\"token\": \"to\", \"lime_weight_ai\": 0.0365}, {\"token\": \"staying\", \"lime_weight_ai\": 0.0309}, {\"token\": \"attend\", \"lime_weight_ai\": 0.029}]",
+      "text_snippet": "On a recent trip to Chicago to attend a major trade show I had the pleasure of staying with the Sofitel Chicago Water Tower. I say stay with as that is how they make you feel, from check in to check out they go above and"
+    },
+    {
+      "sample_no": 4,
+      "review_id": "S1_pos_t_monaco_5",
+      "source": "S1",
+      "entity": "monaco",
+      "polarity": "pos",
+      "char_len": 273,
+      "y_true": "Human_Authentic",
+      "y_pred": "Human_Fake",
+      "action_code": "block_fake",
+      "p_t1_ce": 0.0007,
+      "p_t2_svc": 0.9116,
+      "psy_superlative_ratio": 0.0612,
+      "psy_temporal_real_ratio": 0.0204,
+      "psy_pron_1sg_ratio": 0.0204,
+      "root_cause": "T2 tố oan Thật→Giả (khách thật khen mạnh / chấm than nhiều)",
+      "lime_target": "T2_Gia",
+      "lime_surrogate_top": "[{\"token\": \"husband\", \"lime_weight_ai\": 0.1344}, {\"token\": \"my\", \"lime_weight_ai\": 0.1021}, {\"token\": \"we\", \"lime_weight_ai\": -0.0774}, {\"token\": \"planning\", \"lime_weight_ai\": 0.0556}, {\"token\": \"highly\", \"lime_weight_ai\": 0.0433}, {\"token\": \"already\", \"lime_weight_ai\": -0.0423}]",
+      "text_snippet": "A friend highly recommended this hotel and we couldn't have been happier! It was wonderful ~ my husband and kids were already planning our next trip there before we had even left the hotel. The kids loved the goldfish in"
+    },
+    {
+      "sample_no": 31,
+      "review_id": "S2_09032",
+      "source": "S2",
+      "entity": "Electronics_5",
+      "polarity": "unk",
+      "char_len": 105,
+      "y_true": "AI_Generated",
+      "y_pred": "Human_Authentic",
+      "action_code": "allow",
+      "p_t1_ce": 0.4041,
+      "p_t2_svc": 0.5258,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0667,
+      "root_cause": "T1 bỏ sót AI (review AI ngắn, ít dấu hiệu ngôn ngữ mô hình)",
+      "lime_target": "T1_AI",
+      "lime_surrogate_top": "[{\"token\": \"great\", \"lime_weight_ai\": 0.167}, {\"token\": \"doesn't\", \"lime_weight_ai\": 0.1571}, {\"token\": \"and\", \"lime_weight_ai\": 0.1436}, {\"token\": \"extension\", \"lime_weight_ai\": -0.1322}, {\"token\": \"lightweight\", \"lime_weight_ai\": 0.1301}, {\"token\": \"product\", \"lime_weight_ai\": 0.0944}]",
+      "text_snippet": "this eyepiece extension works great, it's lightweight and doesn't slip around my eyepiece. Great product."
+    },
+    {
+      "sample_no": 32,
+      "review_id": "S2_33274",
+      "source": "S2",
+      "entity": "Toys_and_Games_5",
+      "polarity": "unk",
+      "char_len": 106,
+      "y_true": "AI_Generated",
+      "y_pred": "Human_Authentic",
+      "action_code": "allow",
+      "p_t1_ce": 0.3221,
+      "p_t2_svc": 0.5275,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0,
+      "root_cause": "T1 bỏ sót AI (review AI ngắn, ít dấu hiệu ngôn ngữ mô hình)",
+      "lime_target": "T1_AI",
+      "lime_surrogate_top": "[{\"token\": \"addition\", \"lime_weight_ai\": 0.2028}, {\"token\": \"an\", \"lime_weight_ai\": 0.1896}, {\"token\": \"our\", \"lime_weight_ai\": -0.1497}, {\"token\": \"impressive\", \"lime_weight_ai\": 0.1347}, {\"token\": \"is\", \"lime_weight_ai\": 0.1215}, {\"token\": \"together\", \"lime_weight_ai\": -0.097}]",
+      "text_snippet": "Putting together animal family sets, this is an impressive addition to our collection of interactive toys."
+    },
+    {
+      "sample_no": 33,
+      "review_id": "S2_24472",
+      "source": "S2",
+      "entity": "Kindle_Store_5",
+      "polarity": "unk",
+      "char_len": 97,
+      "y_true": "AI_Generated",
+      "y_pred": "Human_Authentic",
+      "action_code": "allow",
+      "p_t1_ce": 0.4007,
+      "p_t2_svc": 0.2573,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0526,
+      "root_cause": "T1 bỏ sót AI (review AI ngắn, ít dấu hiệu ngôn ngữ mô hình)",
+      "lime_target": "T1_AI",
+      "lime_surrogate_top": "[{\"token\": \"end..can't\", \"lime_weight_ai\": -0.3321}, {\"token\": \"till\", \"lime_weight_ai\": -0.1741}, {\"token\": \"book..kept\", \"lime_weight_ai\": 0.1456}, {\"token\": \"the\", \"lime_weight_ai\": 0.0784}, {\"token\": \"to\", \"lime_weight_ai\": -0.0613}, {\"token\": \"loved\", \"lime_weight_ai\": 0.0489}]",
+      "text_snippet": "ohhh I loved this book..kept reading till the end..can't wait to read the next book..Great story."
+    },
+    {
+      "sample_no": 34,
+      "review_id": "S2_36632",
+      "source": "S2",
+      "entity": "Clothing_Shoes_and_Jewelry_5",
+      "polarity": "unk",
+      "char_len": 61,
+      "y_true": "AI_Generated",
+      "y_pred": "Human_Authentic",
+      "action_code": "allow",
+      "p_t1_ce": 0.1931,
+      "p_t2_svc": 0.3299,
+      "psy_superlative_ratio": 0.0,
+      "psy_temporal_real_ratio": 0.0,
+      "psy_pron_1sg_ratio": 0.0,
+      "root_cause": "T1 bỏ sót AI (review AI ngắn, ít dấu hiệu ngôn ngữ mô hình)",
+      "lime_target": "T1_AI",
+      "lime_surrogate_top": "[{\"token\": \"feels\", \"lime_weight_ai\": -0.1552}, {\"token\": \"comfortable\", \"lime_weight_ai\": 0.1026}, {\"token\": \"fast\", \"lime_weight_ai\": -0.0943}, {\"token\": \"good\", \"lime_weight_ai\": 0.0621}, {\"token\": \"looks\", \"lime_weight_ai\": 0.0523}, {\"token\": \"delivered\", \"lime_weight_ai\": -0.0351}]",
+      "text_snippet": "Delivered fast. Fits well, looks good, and feels comfortable."
+    }
+  ]
+}

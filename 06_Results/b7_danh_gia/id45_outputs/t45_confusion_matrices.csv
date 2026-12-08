@@ -1,0 +1,7 @@
+model,split,n,TP,FP,FN,TN,s1_fp_ai
+T1_DeBERTa_CE_seed2026,v1_opspam_val_all,6376,2991,91,33,3261,1
+T1_DeBERTa_CE_seed2026,v1_opspam_val_s2,6057,2991,90,33,2943,0
+T1_DeBERTa_CoCoDet_seed2030,v1_opspam_val_all,6376,3000,88,24,3264,6
+T1_DeBERTa_CoCoDet_seed2030,v1_opspam_val_s2,6057,3000,82,24,2951,0
+T1_LightGBM_v1,v1_opspam_val_all,6376,2854,148,170,3204,1
+T1_LightGBM_v1,v1_opspam_val_s2,6057,2854,147,170,2886,0
