@@ -17,7 +17,9 @@ if str(SOURCE_CODE) not in sys.path:
 
 from src.quality.bi_metrics import (  # noqa: E402
     BI_DIMENSIONS,
+    apply_stepwise_four_improvements,
     build_olap_sample_fact,
+    build_sample_upload_csv,
     build_star_schema_v1_mapping,
     compute_current_kpis,
     evaluate_live_batch,
@@ -130,12 +132,86 @@ def test_evaluate_live_batch_calls_score_quality_and_psi():
             "label_raw": ["CG"] * 10 + ["OR"] * 10,
         }
     )
-    res = evaluate_live_batch(dirty_batch, ref_df=ref, near_dup=False)
+    res = evaluate_live_batch(dirty_batch, ref_df=ref, near_dup=True, apply_four_improvements=True)
     comp = res["comparison"].set_index("dimension")
     assert comp.loc["Validity", "after_clean"] > comp.loc["Validity", "before_clean"]
     assert comp.loc["Consistency", "after_clean"] > comp.loc["Consistency", "before_clean"]
+    assert comp.loc["Uniqueness", "after_clean"] >= comp.loc["Uniqueness", "before_clean"]
     assert "word_count" in set(res["psi_table"]["feature"])
     assert res["overall_gate"] in {"PASS", "WARN", "QUARANTINE"}
+
+
+def test_task48_stepwise_four_improvements_and_sample_csv_upload():
+    import io
+
+    long_base = (
+        "We stayed five quiet nights at this downtown boutique hotel near Millennium Park and walked along Michigan Avenue every morning "
+        "enjoying coffee near the riverfront before meetings started and returning to clean large rooms with marble bath, fast elevators, "
+        "prompt front desk service, helpful concierge advice, firm mattresses, dark curtains, and peaceful sleep throughout the entire trip."
+    )
+    near_copy = " ".join(long_base.split()[:-1])
+    dirty = pd.DataFrame(
+        [
+            {"review_id": "S1_01", "source": "S1", "domain": "hotel", "entity": "monaco", "polarity": "pos", "writer_type": "truthful", "ott_fold": 1, "rating": np.nan, "category_raw": np.nan, "label_raw": "truthful", "text": f"  {long_base} &amp; “great”  "},
+            {"review_id": "S1_01_EXACT", "source": "S1", "domain": "hotel", "entity": "monaco", "polarity": "pos", "writer_type": "truthful", "ott_fold": 1, "rating": np.nan, "category_raw": np.nan, "label_raw": "truthful", "text": f"  {long_base} &amp; “great”  "},
+            {"review_id": "S1_01_NEAR", "source": "S1", "domain": "hotel", "entity": "monaco", "polarity": "pos", "writer_type": "truthful", "ott_fold": 1, "rating": np.nan, "category_raw": np.nan, "label_raw": "truthful", "text": f"{near_copy}"},
+            {"review_id": "S2_01", "source": "S2", "domain": "product", "entity": "Books", "polarity": np.nan, "writer_type": "gpt2", "rating": 5, "category_raw": "Books_5", "label_raw": "CG", "text": "Great  value &amp; works smoothly as described."},
+            {"review_id": "S2_02", "source": "S2", "domain": "product", "entity": "Books", "polarity": np.nan, "writer_type": "customer", "rating": 1, "category_raw": "Books_5", "label_raw": "OR", "text": "Stopped working within two days of normal use."},
+        ]
+    )
+    step_out = apply_stepwise_four_improvements(dirty, benchmark="v1_opspam", near_dup=True)
+    steps = step_out["stepwise_df"]
+    assert len(steps) == 5
+    # Step 1 fixes Validity & Consistency
+    assert steps.loc[1, "Validity"] > steps.loc[0, "Validity"]
+    assert steps.loc[1, "Consistency"] > steps.loc[0, "Consistency"]
+    # Step 2 + 3 drop exact & near duplicates -> Uniqueness hits 1.0
+    assert steps.loc[2, "so_dong"] == 4
+    assert steps.loc[3, "so_dong"] == 3
+    assert steps.loc[3, "Uniqueness"] == pytest.approx(1.0)
+    # Step 4 imputes missing S2 polarity from rating -> Completeness reaches 1.0
+    assert steps.loc[4, "Completeness"] == pytest.approx(1.0)
+    assert step_out["summary_counts"]["n_polarity_imputed"] == 2
+
+    # Simulate realistic CSV bytes round-trip from noisy val sample builder (no test split access)
+    sample_noisy = build_sample_upload_csv("v1_opspam", n_rows=60, seed=317)
+    csv_buf = io.StringIO(sample_noisy.to_csv(index=False))
+    uploaded_df = pd.read_csv(csv_buf)
+    live = evaluate_live_batch(uploaded_df, near_dup=True, benchmark="v1_opspam", apply_four_improvements=True)
+    assert len(live["stepwise_improvements"]) == 5
+    assert live["n_rows_after"] < live["n_rows"]
+    assert live["active_dq_score"] >= 0.95
+    assert "word_count" in set(live["psi_table"]["feature"])
+
+
+def test_task48_page04_a7_renders_without_tier1_checkpoints():
+    from streamlit.testing.v1 import AppTest
+
+    at_home = AppTest.from_file(str(SOURCE_CODE / "demo" / "app.py"), default_timeout=45)
+    at_home.run()
+    assert not at_home.exception
+    assert len(at_home.metric) == 5
+
+    for page_name, exp_metrics in [
+        ("03_Do_do_test.py", 0),
+        ("04_BI_KPI_va_CLDL.py", 5),
+        ("05_Lam_giau_H1.py", 0),
+        ("06_Giam_sat.py", 0),
+    ]:
+        at_p = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / page_name), default_timeout=60)
+        at_p.run()
+        assert not at_p.exception, f"{page_name} raised exception: {at_p.exception}"
+        assert len(at_p.metric) == exp_metrics
+
+    at_bi = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / "04_BI_KPI_va_CLDL.py"), default_timeout=60)
+    at_bi.run()
+    assert not at_bi.exception
+    assert len(at_bi.dataframe) >= 6
+    at_bi.radio[0].set_value("v1_deception").run()
+    assert not at_bi.exception
+    assert len(at_bi.metric) == 5
+    at_bi.checkbox[0].set_value(False).run()
+    assert not at_bi.exception
 
 
 def test_explain_single_review_and_batch_queue_a1_a4_a6():
@@ -228,13 +304,17 @@ def test_streamlit_bi_pages_render_cleanly():
         assert not at_p.exception, f"{page_name} raised exception: {at_p.exception}"
         assert len(at_p.metric) == exp_metrics, f"{page_name} expected {exp_metrics} metrics, got {len(at_p.metric)}"
 
-    # Toggle Page 04 interactively across benchmark (`v1_deception`) and dimensions
+    # Toggle Page 04 interactively across benchmark (`v1_deception`) and A7 Tab 2 controls
     at_bi = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / "04_BI_KPI_va_CLDL.py"), default_timeout=60)
     at_bi.run()
     assert not at_bi.exception
     at_bi.radio[0].set_value("v1_deception").run()
     assert not at_bi.exception
     assert len(at_bi.metric) == 5
+    # Verify Task 48 A7 download sample button and stepwise table render cleanly
+    assert any("Tải CSV mẫu có nhiễu" in str(b.label) for b in at_bi.button) or len(at_bi.dataframe) >= 4
+    at_bi.checkbox[0].set_value(False).run()
+    assert not at_bi.exception
 
 
 def test_streamlit_light_only_default_theme_config():

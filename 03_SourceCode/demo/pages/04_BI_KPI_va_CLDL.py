@@ -22,6 +22,7 @@ from src.quality.bi_metrics import (  # noqa: E402
     DIMENSIONS,
     VALID_BENCHMARKS,
     build_olap_sample_fact,
+    build_sample_upload_csv,
     build_star_schema_v1_mapping,
     compute_cldl_by_dimension,
     compute_current_kpis,
@@ -61,10 +62,16 @@ def _cached_val_dimension_profile(benchmark: str) -> dict[str, pd.DataFrame]:
     return res["by_dimensions"]
 
 
-@st.cache_data(show_spinner="Đang chấm 6 khía cạnh CLDL & PSI bằng hàm src.quality...")
-def _cached_val_batch_eval(benchmark: str, n_rows: int, batch_id: int | None):
+@st.cache_data(show_spinner="Đang chấm 6 khía cạnh CLDL, 4 cải thiện & PSI bằng hàm src.quality...")
+def _cached_val_batch_eval(benchmark: str, n_rows: int, batch_id: int | None, near_dup: bool):
     sample_df = load_reference_val_sample(n_rows=n_rows, seed=317, batch_id=batch_id, benchmark=benchmark)
-    return evaluate_live_batch(sample_df, near_dup=False, benchmark=benchmark)
+    return evaluate_live_batch(sample_df, near_dup=near_dup, benchmark=benchmark, apply_four_improvements=True)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_sample_upload_csv(benchmark: str) -> bytes:
+    df_sample = build_sample_upload_csv(benchmark=benchmark, n_rows=120, seed=317)
+    return df_sample.to_csv(index=False).encode("utf-8")
 
 
 # --------------------------------------------------------------------------- Hero
@@ -255,12 +262,12 @@ with tab_overview:
             st.dataframe(bundle["by_label"].round(4), use_container_width=True, hide_index=True)
 
 with tab_live:
-    render_section_header(f"Chấm trực tiếp `score_quality`, `PSI` & 5 Chiều Mới (`{bench}` — A7)", icon="sliders")
-    mode_col, size_col, batch_col = st.columns([2, 1, 1])
+    render_section_header(f"Chấm trực tiếp CLDL, PSI & 4 Cải thiện của Lên (`{bench}` — Demo A7)", icon="sliders")
+    mode_col, size_col, batch_col, sample_col = st.columns([1.8, 1.0, 1.0, 1.1])
     with mode_col:
         input_mode = st.radio(
             "Nguồn dữ liệu lô:",
-            [f"Lô mẫu khóa từ `val` ({bench})", "Tải lên CSV lô mới"],
+            ["Tải lên CSV lô mới", f"Lô mẫu khóa từ `val` ({bench})"],
             horizontal=True,
         )
     with size_col:
@@ -271,28 +278,57 @@ with tab_live:
             options=[-1, *list(range(10))],
             format_func=lambda x: "Ngẫu nhiên" if x == -1 else f"Lô {x}",
         )
+    with sample_col:
+        st.download_button(
+            label="Tải CSV mẫu có nhiễu (A7)",
+            data=_cached_sample_upload_csv(bench),
+            file_name=f"a7_sample_{bench}_noisy.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+
+    apply_near_dup = st.checkbox(
+        "Bật bước + (3) Khử gần trùng (5-gram Jaccard >= 0.90) trong bộ 4 cải thiện của Lên",
+        value=True,
+    )
 
     live_res = None
     if input_mode == "Tải lên CSV lô mới":
         up = st.file_uploader(
-            "Chọn tệp CSV (cột bắt buộc `v1`: `review_id, source, text, label_raw`; tùy chọn: `domain, entity, polarity, rating`)",
+            "Chọn tệp CSV lô mới (bắt buộc: `review_id, source, text, label_raw`; tùy chọn: `rating, category_raw, domain, entity, polarity`)",
             type=["csv"],
         )
         if up is not None:
             try:
                 up_df = pd.read_csv(up)
-                live_res = evaluate_live_batch(up_df, near_dup=False, benchmark=bench)
+                live_res = evaluate_live_batch(
+                    up_df,
+                    near_dup=bool(apply_near_dup),
+                    benchmark=bench,
+                    apply_four_improvements=True,
+                )
             except Exception as exc:
                 st.error(f"Không thể chấm tệp tải lên: {exc}")
+        else:
+            st.info(
+                "Tải tệp `.csv` lên ở trên hoặc bấm **Tải CSV mẫu có nhiễu (A7)** rồi tải lại để xem 6 khía cạnh CLDL, PSI và diễn biến qua **4 cải thiện cộng dồn của Lên** (hiện đang hiển thị bản xem trước lô mẫu `val`)."
+            )
+            chosen_batch = None if batch_opt == -1 else int(batch_opt)
+            live_res = _cached_val_batch_eval(bench, int(n_sample), chosen_batch, bool(apply_near_dup))
     else:
         chosen_batch = None if batch_opt == -1 else int(batch_opt)
-        live_res = _cached_val_batch_eval(bench, int(n_sample), chosen_batch)
+        live_res = _cached_val_batch_eval(bench, int(n_sample), chosen_batch, bool(apply_near_dup))
 
     if live_res is not None:
         gate = live_res["overall_gate"]
         active_dq = live_res["active_dq_score"]
         max_psi = live_res["max_psi"]
-        gate_msg = f"Quality Gate: {gate} · Benchmark: {bench} · Số dòng: {live_res['n_rows']:,} · DQ vận hành: {active_dq:.4f} · Max PSI: {max_psi:.4f}"
+        n_before = live_res["n_rows"]
+        n_after = live_res.get("n_rows_after", n_before)
+        gate_msg = (
+            f"Quality Gate: {gate} · Benchmark: {bench} · Số dòng: {n_before:,} -> {n_after:,} (sau 4 bước) · "
+            f"DQ vận hành: {active_dq:.4f} · Max PSI: {max_psi:.4f}"
+        )
         if gate == "PASS":
             st.success(gate_msg)
         elif gate == "WARN":
@@ -300,9 +336,19 @@ with tab_live:
         else:
             st.error(gate_msg)
 
+        counts = live_res.get("improvement_summary", {})
+        if counts:
+            st.caption(
+                f"Tóm tắt 4 bước cải thiện: chuẩn hoá **{counts.get('n_text_normalized', 0)}** văn bản & "
+                f"**{counts.get('n_category_harmonized', 0)}** danh mục `_5` · "
+                f"loại **{counts.get('n_exact_removed', 0)}** trùng chính xác + "
+                f"**{counts.get('n_near_removed', 0)}** gần trùng · "
+                f"điền **{counts.get('n_polarity_imputed', 0)}** dòng khuyết `polarity` ({counts.get('impute_method', '')})."
+            )
+
         c_left, c_right = st.columns(2)
         with c_left:
-            render_section_header("Trước / Sau làm sạch (`normalize_text` + `harmonize_category`)", icon="chart-bar")
+            render_section_header("Trước (V0) / Sau đủ 4 cải thiện của Lên", icon="chart-bar")
             comp_df = live_res["comparison"].copy()
             comp_long = comp_df.melt(
                 id_vars="dimension", value_vars=["before_clean", "after_clean"], var_name="Trang_thai", value_name="Diem"
@@ -321,13 +367,13 @@ with tab_live:
                     xOffset="Trang_thai:N",
                     tooltip=["dimension", "Trang_thai", alt.Tooltip("Diem:Q", format=".4f")],
                 )
-                .properties(height=270)
+                .properties(height=265)
             )
             st.altair_chart(style_altair(chart_ba), use_container_width=True)
             st.dataframe(comp_df.round(4), use_container_width=True, hide_index=True)
 
         with c_right:
-            render_section_header("PSI lô mới vs `train` & Breakdown theo chiều mới", icon="alert-triangle")
+            render_section_header("PSI lô tải lên vs `train` & 5 Chiều Mới", icon="alert-triangle")
             st.dataframe(live_res["psi_table"].round(4), use_container_width=True, hide_index=True)
             live_dim = st.selectbox(
                 "Xem bảng CLDL lô trực tiếp theo chiều:",
@@ -335,6 +381,19 @@ with tab_live:
                 format_func=lambda k: dict(BI_DIMENSIONS)[k],
             )
             st.dataframe(live_res["by_dimensions"][live_dim].round(4), use_container_width=True, hide_index=True)
+
+        step_df = live_res.get("stepwise_improvements", pd.DataFrame())
+        if isinstance(step_df, pd.DataFrame) and not step_df.empty:
+            with st.expander("Chi tiết cộng dồn từng bước V0 -> +(1) -> +(2) -> +(3) -> +(4) & Tải lô đã làm sạch", expanded=True):
+                st.dataframe(step_df.round(4), use_container_width=True, hide_index=True)
+                cleaned_out = live_res.get("cleaned_batch_df")
+                if isinstance(cleaned_out, pd.DataFrame) and not cleaned_out.empty:
+                    st.download_button(
+                        label="Tải xuống CSV lô đã áp đủ 4 bước làm sạch",
+                        data=cleaned_out.to_csv(index=False).encode("utf-8"),
+                        file_name=f"a7_cleaned_{bench}.csv",
+                        mime="text/csv",
+                    )
 
 with tab_schema:
     render_section_header("Kho định nghĩa 5 KPI `v1` (`06_Results/b2_kien_truc_bi/KPI.csv`)", icon="database")
