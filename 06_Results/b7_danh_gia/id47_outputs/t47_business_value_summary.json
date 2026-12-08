@@ -1,0 +1,101 @@
+{
+  "task": 47,
+  "eval_source": "val_v1_opspam (T6 se thay bang test sau Task 51)",
+  "assumptions": {
+    "batch_n": 10000,
+    "prevalence_scenarios": [
+      0.05,
+      0.1,
+      0.15
+    ],
+    "share_fake_in_bad": 0.7,
+    "share_ai_in_bad": 0.3,
+    "minutes_per_review": 1.5,
+    "human_queue_accuracy": 0.9,
+    "cost_units": {
+      "C_review": 1.0,
+      "C_FN_base": 10.0,
+      "C_FP_base": 20.0
+    },
+    "retired_rule": "Bo quy tac VP=N theo chot Doi du lieu T2 06/12/2026; dung baseline Task 14"
+  },
+  "system_rates": [
+    {
+      "system_id": "no_moderation",
+      "label": "0. Không kiểm duyệt (Đăng 100%)",
+      "source_note": "Mốc không can thiệp",
+      "auth_block": 0.0,
+      "auth_queue": 0.0,
+      "fake_block": 0.0,
+      "fake_queue": 0.0,
+      "ai_block": 0.0,
+      "ai_queue": 0.0
+    },
+    {
+      "system_id": "random_manual_15pct",
+      "label": "1. Kiểm duyệt thủ công ngẫu nhiên (15% lô)",
+      "source_note": "Hiện trạng lấy mẫu ngẫu nhiên q=15% (KPI-04 <= 20%)",
+      "auth_block": 0.0,
+      "auth_queue": 0.15,
+      "fake_block": 0.0,
+      "fake_queue": 0.15,
+      "ai_block": 0.0,
+      "ai_queue": 0.15
+    },
+    {
+      "system_id": "t14_rule_baseline",
+      "label": "2. Baseline quy tắc 1 đặc trưng (Task 14, thay VP=N)",
+      "source_note": "Task 14 `rule_val` (FPR=45.28%, Recall=62.50%)",
+      "auth_block": 0.4528301886792453,
+      "auth_queue": 0.0,
+      "fake_block": 0.625,
+      "fake_queue": 0.0,
+      "ai_block": 0.625,
+      "ai_queue": 0.0
+    },
+    {
+      "system_id": "baseline_2tier_t13_t14",
+      "label": "3. Baseline 2 tầng v1 (T13 LR + T14 LR text)",
+      "source_note": "Task 13 + Task 14 `val` (τ=0.50)",
+      "auth_block": 0.15360501567398116,
+      "auth_queue": 0.0,
+      "fake_block": 0.8567006269592476,
+      "fake_queue": 0.0,
+      "ai_block": 0.9216269841269841,
+      "ai_queue": 0.0
+    },
+    {
+      "system_id": "t41_pipeline_auto",
+      "label": "4. Pipeline v1 khoá Task 41 (Auto, không vùng xám)",
+      "source_note": "T41_pipeline_v1_final: DeBERTa-CE + T2_HybridSVC (val N=3.343)",
+      "auth_block": 0.16352201257861634,
+      "auth_queue": 0.0,
+      "fake_block": 0.875,
+      "fake_queue": 0.0,
+      "ai_block": 0.9923941798941799,
+      "ai_queue": 0.0
+    },
+    {
+      "system_id": "t41_pipeline_grayzone",
+      "label": "5. Pipeline v1 khoá Task 41 + Hàng đợi vùng xám (±0.05)",
+      "source_note": "T41_pipeline_v1_final + A6 Queue (val N=3.343)",
+      "auth_block": 0.1320754716981132,
+      "auth_queue": 0.06289308176100629,
+      "fake_block": 0.81875,
+      "fake_queue": 0.08125,
+      "ai_block": 0.9914021164021164,
+      "ai_queue": 0.0026455026455026454
+    },
+    {
+      "system_id": "sota_t41_ce_plus_t40_qwen3b",
+      "label": "6. Pipeline SOTA giải tích (T1 DeBERTa-CE + T2 Qwen2.5-3B Ens)",
+      "source_note": "Ghép giải tích T1 Task 41 (seed 2026) + T2 Task 40 Qwen3B @0.530",
+      "auth_block": 0.09717868338557994,
+      "auth_queue": 0.0,
+      "fake_block": 0.9376959247648903,
+      "fake_queue": 0.0,
+      "ai_block": 0.9890873015873016,
+      "ai_queue": 0.0
+    }
+  ]
+}
