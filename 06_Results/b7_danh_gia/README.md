@@ -25,3 +25,10 @@
 3. **Gợi ý hành động cho Demo & Hướng 2:**
    - Bật **hàng đợi vùng xám (`A6`)** giảm ngay `FPR` ca tự động (ví dụ `DeBERTa-CE + T2_LR_text` giảm từ `15.09% -> 10.83%`).
    - Các mô hình T2 Hướng 2 (`M1/M2` của Hải) nên ưu tiên xử lý các ca `neg|ngan` và `pos|ngan` thông qua tín hiệu tâm lý-ngôn ngữ kết hợp.
+
+---
+
+## 3. Quy đổi Giá trị Nghiệp vụ (Task [47])
+
+- **Báo cáo đầy đủ:** [ID_47_gia_tri_nghiep_vu_v1.md](ID_47_gia_tri_nghiep_vu_v1.md) (`id47_outputs/`).
+- **Tóm tắt tại mốc `10%` review xấu / `10.000` review (`C_FP:C_FN = 2:1`):** `T41 + Vùng xám` giảm tố oan từ `1472` xuống `1245` ca (cần `15.6h` kiểm duyệt), còn ghép giải tích `DeBERTa-CE + Qwen2.5-3B Ensemble` đạt chi phí thấp nhất nhóm kiểm duyệt tự động (`17,961.0 CU` ở `2:1`; `9,214.9 CU` ở `1:1` — rẻ hơn Không kiểm duyệt `10,000.0 CU`; `FPR = 9.72% <= 10%`, bắt `95.3%` review xấu).
