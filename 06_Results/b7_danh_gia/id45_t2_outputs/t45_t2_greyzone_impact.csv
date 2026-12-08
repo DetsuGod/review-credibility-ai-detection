@@ -1,0 +1,17 @@
+benchmark,model,margin,n_total,n_queued,queue_rate_pct,auto_n,auto_fpr_pct,auto_macro_f1,errors_total,errors_queued,errors_caught_pct
+v1_opspam,PP2a_5seed_ens,0.0,319,0,0.0,319,18.87,0.8679,42,0,0.0
+v1_opspam,PP2a_5seed_ens,0.05,319,11,3.45,308,18.18,0.873,42,3,7.14
+v1_opspam,PP2a_5seed_ens,0.1,319,26,8.15,293,16.67,0.8835,42,8,19.05
+v1_opspam,PP2a_5seed_ens,0.15,319,38,11.91,281,15.83,0.8893,42,11,26.19
+v1_opspam,PP6_5seed_ens,0.0,319,0,0.0,319,16.98,0.8213,57,0,0.0
+v1_opspam,PP6_5seed_ens,0.05,319,11,3.45,308,13.73,0.8376,57,7,12.28
+v1_opspam,PP6_5seed_ens,0.1,319,25,7.84,294,13.61,0.8366,57,9,15.79
+v1_opspam,PP6_5seed_ens,0.15,319,36,11.29,283,13.19,0.8479,57,14,24.56
+v1_deception,PP2a_5seed_ens,0.0,566,0,0.0,566,23.85,0.8328,91,0,0.0
+v1_deception,PP2a_5seed_ens,0.05,566,36,6.36,530,22.87,0.8465,91,13,14.29
+v1_deception,PP2a_5seed_ens,0.1,566,73,12.9,493,19.7,0.8612,91,26,28.57
+v1_deception,PP2a_5seed_ens,0.15,566,111,19.61,455,15.43,0.8856,91,42,46.15
+v1_deception,PP6_5seed_ens,0.0,566,0,0.0,566,20.92,0.7883,118,0,0.0
+v1_deception,PP6_5seed_ens,0.05,566,25,4.42,541,19.48,0.8032,118,13,11.02
+v1_deception,PP6_5seed_ens,0.1,566,46,8.13,520,17.49,0.8226,118,27,22.88
+v1_deception,PP6_5seed_ens,0.15,566,68,12.01,498,17.67,0.8308,118,35,29.66

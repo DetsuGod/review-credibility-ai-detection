@@ -1,0 +1,205 @@
+benchmark,feature,group,weight_gia,abs_weight
+v1_opspam,dense__spl_digit_ratio,PsyLing_SpLite,-0.716579,0.716579
+v1_opspam,dense__psy_pron_1sg_ratio,PsyLing_SpLite,0.602582,0.602582
+v1_opspam,dense__spl_all_caps_word_ratio,PsyLing_SpLite,-0.330187,0.330187
+v1_opspam,dense__psy_superlative_ratio,PsyLing_SpLite,0.255883,0.255883
+v1_opspam,dense__psy_sent_count,PsyLing_SpLite,-0.227084,0.227084
+v1_opspam,dense__spl_quest_ratio,PsyLing_SpLite,-0.221201,0.221201
+v1_opspam,dense__psy_temporal_real_ratio,PsyLing_SpLite,-0.211361,0.211361
+v1_opspam,dense__psy_pron_1pl_ratio,PsyLing_SpLite,-0.20334,0.20334
+v1_opspam,dense__psy_exclusive_ratio,PsyLing_SpLite,-0.13933,0.13933
+v1_opspam,dense__spl_upper_char_ratio,PsyLing_SpLite,-0.107286,0.107286
+v1_opspam,dense__psy_avg_word_len,PsyLing_SpLite,0.086917,0.086917
+v1_opspam,dense__psy_ttr,PsyLing_SpLite,-0.085442,0.085442
+v1_opspam,dense__spl_excl_ratio,PsyLing_SpLite,0.082826,0.082826
+v1_opspam,dense__spl_quote_ratio,PsyLing_SpLite,-0.078198,0.078198
+v1_opspam,dense__psy_spatial_ratio,PsyLing_SpLite,-0.077869,0.077869
+v1_opspam,dense__psy_char_len,PsyLing_SpLite,-0.06542,0.06542
+v1_opspam,dense__psy_pron_3p_ratio,PsyLing_SpLite,-0.048108,0.048108
+v1_opspam,dense__psy_wc,PsyLing_SpLite,-0.043051,0.043051
+v1_opspam,dense__psy_avg_sent_len,PsyLing_SpLite,0.038645,0.038645
+v1_opspam,dense__psy_pron_2p_ratio,PsyLing_SpLite,-0.023209,0.023209
+v1_opspam,dense__spl_comma_ratio,PsyLing_SpLite,-0.014086,0.014086
+v1_opspam,dense__psy_negation_ratio,PsyLing_SpLite,-0.004672,0.004672
+v1_opspam,char__ - ,TFIDF_Char,-0.708734,0.708734
+v1_opspam,char__...,TFIDF_Char,-0.639267,0.639267
+v1_opspam,char__ i ,TFIDF_Char,0.602343,0.602343
+v1_opspam,char__chic,TFIDF_Char,0.507972,0.507972
+v1_opspam,char__icag,TFIDF_Char,0.506068,0.506068
+v1_opspam,char__cag,TFIDF_Char,0.506068,0.506068
+v1_opspam,char__cago,TFIDF_Char,0.506068,0.506068
+v1_opspam,char__hica,TFIDF_Char,0.505059,0.505059
+v1_opspam,char__ica,TFIDF_Char,0.495568,0.495568
+v1_opspam,char__ago,TFIDF_Char,0.494183,0.494183
+v1_opspam,char__ chi,TFIDF_Char,0.481639,0.481639
+v1_opspam,char__we ,TFIDF_Char,-0.478251,0.478251
+v1_opspam,char__ we ,TFIDF_Char,-0.471523,0.471523
+v1_opspam,char__seem,TFIDF_Char,0.44685,0.44685
+v1_opspam,char__lux,TFIDF_Char,0.439089,0.439089
+v1_opspam,char__luxu,TFIDF_Char,0.429847,0.429847
+v1_opspam,char__uxur,TFIDF_Char,0.429847,0.429847
+v1_opspam,char__xur,TFIDF_Char,0.429847,0.429847
+v1_opspam,char__uxu,TFIDF_Char,0.429847,0.429847
+v1_opspam,char__hic,TFIDF_Char,0.427162,0.427162
+v1_opspam,char__tor,TFIDF_Char,-0.415334,0.415334
+v1_opspam,char__my ,TFIDF_Char,0.408579,0.408579
+v1_opspam,char__flo,TFIDF_Char,-0.406818,0.406818
+v1_opspam,char__ my ,TFIDF_Char,0.404008,0.404008
+v1_opspam,char__ lux,TFIDF_Char,0.403062,0.403062
+v1_opspam,char__ my,TFIDF_Char,0.402893,0.402893
+v1_opspam,char__ago ,TFIDF_Char,0.401528,0.401528
+v1_opspam,char__ see,TFIDF_Char,0.400507,0.400507
+v1_opspam,char__oor,TFIDF_Char,-0.384082,0.384082
+v1_opspam,char__ flo,TFIDF_Char,-0.383554,0.383554
+v1_opspam,char__floo,TFIDF_Char,-0.378927,0.378927
+v1_opspam,char__.. ,TFIDF_Char,-0.375424,0.375424
+v1_opspam,char__see,TFIDF_Char,0.369337,0.369337
+v1_opspam,char__wal,TFIDF_Char,-0.367551,0.367551
+v1_opspam,char__isi,TFIDF_Char,0.36541,0.36541
+v1_opspam,char__... ,TFIDF_Char,-0.353082,0.353082
+v1_opspam,char__eem,TFIDF_Char,0.352626,0.352626
+v1_opspam,char__ 4 ,TFIDF_Char,-0.350608,0.350608
+v1_opspam,char__chi,TFIDF_Char,0.347911,0.347911
+v1_opspam,char__loor,TFIDF_Char,-0.346842,0.346842
+v1_opspam,char__ wal,TFIDF_Char,-0.341331,0.341331
+v1_opspam,char__loc,TFIDF_Char,-0.333922,0.333922
+v1_opspam,char__tat,TFIDF_Char,-0.33146,0.33146
+v1_opspam,char__xury,TFIDF_Char,0.33039,0.33039
+v1_opspam,char__ lu,TFIDF_Char,0.325488,0.325488
+v1_opspam,word__chicago,TFIDF_Word,0.669289,0.669289
+v1_opspam,word__we,TFIDF_Word,-0.61712,0.61712
+v1_opspam,word__my,TFIDF_Word,0.548752,0.548752
+v1_opspam,word__my stay,TFIDF_Word,0.542369,0.542369
+v1_opspam,word__the food,TFIDF_Word,0.490429,0.490429
+v1_opspam,word__location,TFIDF_Word,-0.484635,0.484635
+v1_opspam,word__my room,TFIDF_Word,0.475178,0.475178
+v1_opspam,word__luxury,TFIDF_Word,0.46603,0.46603
+v1_opspam,word__east hotel,TFIDF_Word,0.462067,0.462067
+v1_opspam,word__intercontinental chicago,TFIDF_Word,0.436162,0.436162
+v1_opspam,word__rate,TFIDF_Word,-0.426997,0.426997
+v1_opspam,word__small,TFIDF_Word,-0.417873,0.417873
+v1_opspam,word__on,TFIDF_Word,-0.410241,0.410241
+v1_opspam,word__hotel chicago,TFIDF_Word,0.407167,0.407167
+v1_opspam,word__seemed,TFIDF_Word,0.397008,0.397008
+v1_opspam,word__booked,TFIDF_Word,-0.391289,0.391289
+v1_opspam,word__walk,TFIDF_Word,-0.387021,0.387021
+v1_opspam,word__floor,TFIDF_Word,-0.384652,0.384652
+v1_opspam,word__great,TFIDF_Word,-0.383101,0.383101
+v1_opspam,word__helpful,TFIDF_Word,-0.381507,0.381507
+v1_opspam,word__priceline,TFIDF_Word,-0.372846,0.372846
+v1_opspam,word__bed,TFIDF_Word,-0.367226,0.367226
+v1_opspam,word__talbott hotel,TFIDF_Word,0.362093,0.362093
+v1_opspam,word__still,TFIDF_Word,-0.350308,0.350308
+v1_opspam,word__good,TFIDF_Word,-0.348272,0.348272
+v1_opspam,word__seems,TFIDF_Word,0.346507,0.346507
+v1_opspam,word__husband and,TFIDF_Word,0.345441,0.345441
+v1_opspam,word__this hotel,TFIDF_Word,0.341517,0.341517
+v1_opspam,word__construction,TFIDF_Word,-0.338737,0.338737
+v1_opspam,word__swissotel chicago,TFIDF_Word,0.33779,0.33779
+v1_opspam,word__hilton,TFIDF_Word,0.335896,0.335896
+v1_opspam,word__rock hotel,TFIDF_Word,0.333349,0.333349
+v1_opspam,word__line,TFIDF_Word,-0.331272,0.331272
+v1_opspam,word__star,TFIDF_Word,-0.329295,0.329295
+v1_opspam,word__wanted,TFIDF_Word,0.324905,0.324905
+v1_deception,dense__spl_digit_ratio,PsyLing_SpLite,-1.873192,1.873192
+v1_deception,dense__psy_pron_1sg_ratio,PsyLing_SpLite,1.632956,1.632956
+v1_deception,dense__spl_all_caps_word_ratio,PsyLing_SpLite,-1.174495,1.174495
+v1_deception,dense__spl_quote_ratio,PsyLing_SpLite,-0.685119,0.685119
+v1_deception,dense__psy_pron_3p_ratio,PsyLing_SpLite,-0.583687,0.583687
+v1_deception,dense__psy_temporal_real_ratio,PsyLing_SpLite,-0.547143,0.547143
+v1_deception,dense__psy_exclusive_ratio,PsyLing_SpLite,-0.5195,0.5195
+v1_deception,dense__psy_sent_count,PsyLing_SpLite,-0.497172,0.497172
+v1_deception,dense__psy_negation_ratio,PsyLing_SpLite,0.430446,0.430446
+v1_deception,dense__psy_superlative_ratio,PsyLing_SpLite,0.426577,0.426577
+v1_deception,dense__psy_avg_word_len,PsyLing_SpLite,0.417165,0.417165
+v1_deception,dense__spl_excl_ratio,PsyLing_SpLite,0.25883,0.25883
+v1_deception,dense__psy_spatial_ratio,PsyLing_SpLite,-0.242009,0.242009
+v1_deception,dense__psy_pron_2p_ratio,PsyLing_SpLite,-0.18774,0.18774
+v1_deception,dense__spl_quest_ratio,PsyLing_SpLite,-0.178782,0.178782
+v1_deception,dense__spl_upper_char_ratio,PsyLing_SpLite,0.137541,0.137541
+v1_deception,dense__psy_ttr,PsyLing_SpLite,-0.112509,0.112509
+v1_deception,dense__psy_avg_sent_len,PsyLing_SpLite,-0.073903,0.073903
+v1_deception,dense__psy_pron_1pl_ratio,PsyLing_SpLite,-0.073807,0.073807
+v1_deception,dense__psy_char_len,PsyLing_SpLite,-0.048922,0.048922
+v1_deception,dense__spl_comma_ratio,PsyLing_SpLite,-0.043446,0.043446
+v1_deception,dense__psy_wc,PsyLing_SpLite,0.029375,0.029375
+v1_deception,char__...,TFIDF_Char,-0.964697,0.964697
+v1_deception,char__ - ,TFIDF_Char,-0.941719,0.941719
+v1_deception,char__.. ,TFIDF_Char,-0.585106,0.585106
+v1_deception,char__ i ,TFIDF_Char,0.558584,0.558584
+v1_deception,char__ & ,TFIDF_Char,-0.552347,0.552347
+v1_deception,char__... ,TFIDF_Char,-0.541046,0.541046
+v1_deception,char__seem,TFIDF_Char,0.508816,0.508816
+v1_deception,char__tat,TFIDF_Char,-0.498435,0.498435
+v1_deception,char__!! ,TFIDF_Char,-0.477487,0.477487
+v1_deception,char__ 4 ,TFIDF_Char,-0.46496,0.46496
+v1_deception,char__loc,TFIDF_Char,-0.460723,0.460723
+v1_deception,char__look,TFIDF_Char,0.445611,0.445611
+v1_deception,char__floo,TFIDF_Char,-0.438796,0.438796
+v1_deception,char__cel,TFIDF_Char,-0.437678,0.437678
+v1_deception,char__ati,TFIDF_Char,-0.427689,0.427689
+v1_deception,char__oor,TFIDF_Char,-0.426395,0.426395
+v1_deception,char__ loo,TFIDF_Char,0.425607,0.425607
+v1_deception,char__uxur,TFIDF_Char,0.416713,0.416713
+v1_deception,char__uxu,TFIDF_Char,0.416713,0.416713
+v1_deception,char__luxu,TFIDF_Char,0.416713,0.416713
+v1_deception,char__xur,TFIDF_Char,0.416713,0.416713
+v1_deception,char__we ,TFIDF_Char,-0.413713,0.413713
+v1_deception,char__tati,TFIDF_Char,-0.412587,0.412587
+v1_deception,char__flo,TFIDF_Char,-0.412428,0.412428
+v1_deception,char__lux,TFIDF_Char,0.402414,0.402414
+v1_deception,char__ old,TFIDF_Char,-0.396216,0.396216
+v1_deception,char__eem,TFIDF_Char,0.392733,0.392733
+v1_deception,char__loor,TFIDF_Char,-0.390793,0.390793
+v1_deception,char__ bi,TFIDF_Char,-0.390181,0.390181
+v1_deception,char__ lux,TFIDF_Char,0.389912,0.389912
+v1_deception,char__mpt,TFIDF_Char,-0.385722,0.385722
+v1_deception,char__aug,TFIDF_Char,-0.381936,0.381936
+v1_deception,char__ we ,TFIDF_Char,-0.380576,0.380576
+v1_deception,char__rat,TFIDF_Char,-0.375421,0.375421
+v1_deception,char__opti,TFIDF_Char,0.374403,0.374403
+v1_deception,char__tel ,TFIDF_Char,0.373702,0.373702
+v1_deception,char__!!!,TFIDF_Char,-0.372787,0.372787
+v1_deception,char__dica,TFIDF_Char,0.372069,0.372069
+v1_deception,char__ flo,TFIDF_Char,-0.371982,0.371982
+v1_deception,char__ 2 ,TFIDF_Char,-0.370211,0.370211
+v1_deception,char__ opt,TFIDF_Char,0.367212,0.367212
+v1_deception,char__opt,TFIDF_Char,0.366174,0.366174
+v1_deception,char__ him,TFIDF_Char,-0.36449,0.36449
+v1_deception,char__ 3 ,TFIDF_Char,-0.363288,0.363288
+v1_deception,char__rel,TFIDF_Char,0.36148,0.36148
+v1_deception,char__bin,TFIDF_Char,-0.360785,0.360785
+v1_deception,char__ins,TFIDF_Char,-0.359529,0.359529
+v1_deception,word__him,TFIDF_Word,-0.560141,0.560141
+v1_deception,word__we,TFIDF_Word,-0.52978,0.52978
+v1_deception,word__very,TFIDF_Word,-0.517142,0.517142
+v1_deception,word__location,TFIDF_Word,-0.499982,0.499982
+v1_deception,word__booked,TFIDF_Word,-0.484757,0.484757
+v1_deception,word__construction,TFIDF_Word,-0.461898,0.461898
+v1_deception,word__line,TFIDF_Word,-0.457228,0.457228
+v1_deception,word__he is,TFIDF_Word,-0.454914,0.454914
+v1_deception,word__so,TFIDF_Word,-0.435715,0.435715
+v1_deception,word__small,TFIDF_Word,-0.42532,0.42532
+v1_deception,word__good,TFIDF_Word,-0.424407,0.424407
+v1_deception,word__be back,TFIDF_Word,0.421295,0.421295
+v1_deception,word__go,TFIDF_Word,-0.411505,0.411505
+v1_deception,word__tasty,TFIDF_Word,-0.406152,0.406152
+v1_deception,word__and his,TFIDF_Word,0.397844,0.397844
+v1_deception,word__hotel chicago,TFIDF_Word,0.397801,0.397801
+v1_deception,word__was great,TFIDF_Word,-0.390824,0.390824
+v1_deception,word__my stay,TFIDF_Word,0.387747,0.387747
+v1_deception,word__old,TFIDF_Word,-0.382324,0.382324
+v1_deception,word__quiet,TFIDF_Word,-0.38223,0.38223
+v1_deception,word__luxury,TFIDF_Word,0.381791,0.381791
+v1_deception,word__looking for,TFIDF_Word,0.379893,0.379893
+v1_deception,word__had great,TFIDF_Word,-0.379004,0.379004
+v1_deception,word__floor,TFIDF_Word,-0.377818,0.377818
+v1_deception,word__seemed,TFIDF_Word,0.372284,0.372284
+v1_deception,word__hotel in,TFIDF_Word,0.369165,0.369165
+v1_deception,word__the restaurant,TFIDF_Word,0.368735,0.368735
+v1_deception,word__still,TFIDF_Word,-0.366542,0.366542
+v1_deception,word__no,TFIDF_Word,-0.366128,0.366128
+v1_deception,word__bed,TFIDF_Word,-0.365521,0.365521
+v1_deception,word__looking,TFIDF_Word,0.362502,0.362502
+v1_deception,word__rate,TFIDF_Word,-0.359599,0.359599
+v1_deception,word__this is,TFIDF_Word,-0.358244,0.358244
