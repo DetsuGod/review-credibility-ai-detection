@@ -1,0 +1,27 @@
+scope,model,comparison,case_type,review_id,slice,y_true,p_D0,p_Enriched,char_len,text_snippet
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,fixed,S2_19623,ngan,Nguoi,0.7202,0.152,50,a bit difficult to put on.. the dog fights it back
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,fixed,S2_19595,ngan,Nguoi,0.614,0.0554,51,My dog loved this product. And I would buy it again
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,fixed,S2_36698,ngan,Nguoi,0.6556,0.1564,53,Love love love these!! Will be buying more again soon
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,fixed,S2_19583,ngan,Nguoi,0.6936,0.2188,47,Smells good for a dog food and my dogs love it!
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,broken,S2_12558,ngan,AI,0.682,0.2287,45,LONG TIME DURAN FAN CONCERT (C) Dan Farrow (R
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,broken,S2_12485,ngan,Nguoi,0.2762,0.6613,84,Saw this movie in theaters and it was very funny. This is gonna be a future classic.
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,broken,S2_31063,dai,AI,0.7502,0.3812,328,"Usually in deep dark corners of the world, the voice of a dead man is the only one who is speaking. The people of this world have the power to create a new world that will be en..."
+T1_S2_v1_opspam,M2_HistGBDT_SVD,D1_vs_D0,broken,S2_37239,ngan,AI,0.8118,0.4549,54,"A bit too flimsy for my liking, but it is good enough."
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,fixed,S2_02177,trung_binh,AI,0.4209,0.5015,179,"The entire set up is a mess, the only part I really love is the yellow button that is on the top. The plastic part is also very light and not sturdy. I would definitely buy again."
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,fixed,S2_36895,ngan,Nguoi,0.5356,0.4783,63,"Very tight around the ankle, which is a problem I've never had."
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,fixed,S2_01723,ngan,AI,0.4863,0.5212,122,"This worked great for the first couple of weeks, and then it started to leak. I just washed it before I had to replace it."
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,fixed,S2_20157,ngan,Nguoi,0.5077,0.48,80,Best. Toy. Ever. We put his meals in it and it keeps him going for half an hour.
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,broken,S2_19452,ngan,AI,0.5554,0.4158,59,"He sort of likes it, but it's not very comfortable for him."
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,broken,S2_37041,ngan,AI,0.5706,0.4429,63,Looks great on my wife. She loves the look and fit of this bra.
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,broken,S2_12220,ngan,AI,0.5954,0.4747,59,I SIMPLY LOVE DETECTIVE AND THE MOVIE WILL BE A TEN YEARS O
+T1_S2_v1_opspam,M4_DeBERTa_CE_OOF,D1_vs_D0,broken,S2_05196,ngan,AI,0.5153,0.4156,101,its pretty nice but the material is too thick and thin for my liking. I would recommend this product.
+T2_v1_opspam,M5_Qwen3B_OOF,D3_vs_D0,fixed,S1_neg_d_monaco_11,neg|ngan,Gia,0.4166,0.5911,506,I stayed here last August and I'm truly glad that I will never have to stay here again. The website does a great job of creating an illusion. The rooms are so much smaller than ...
+T2_v1_opspam,M5_Qwen3B_OOF,D3_vs_D0,fixed,S1_neg_d_james_5,neg|ngan,Gia,0.4525,0.5509,393,"We stayed at this hotel for our last vacation to the windy city. Although the hotel looks nice, the service is terrible. The staff was rude and unprofessional and not helpful at..."
+T2_v1_opspam,M5_Qwen3B_OOF,D3_vs_D0,fixed,S1_pos_t_james_1,pos|ngan,That,0.5036,0.4446,311,"Dispite what other are saying, this was one, if not the best Hotel stay in Chicago I have had. I travel to the Big City about three times a year for pleasure and The James rates..."
+T2_v1_opspam,M5_Qwen3B_OOF,D3_vs_D0,broken,S1_pos_t_sofitel_19,pos|ngan,That,0.4702,0.502,367,Striking architecture is only the beginning of what can only be described as one of the best hotel experiences of my professional life. The attention to detail in the room and t...
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,fixed,S1b_1906,pos|ngan,That,0.5543,0.4146,430,"Very helpful, and making sure that his patients get information that they are seeking. He is a wonderful doctor that took me and my son in as clients when there was a shortage. ..."
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,fixed,S1b_2015,pos|dai,That,0.5515,0.4636,861,"Dr. Richards and his staff have surpassed my expectations in countless ways. From my first appointment forward, I felt comfortable and at ease working with this medical team. Th..."
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,broken,S1b_1628,neg|dai,That,0.3657,0.5084,1863,"While overall a decent property, the incident I had with this hotel has been like none other in my history of travel. I recently stayed at the Hotel Monaco for five nights, chec..."
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,broken,S1b_0923,pos|ngan,That,0.3913,0.5104,358,We had our hotel reservations at another hotel set and after we were reading all of the negative reviews we cancelled and made out reservation at the Hilton - I am so glad we di...
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,broken,S1b_0116,pos|ngan,Gia,0.5616,0.4912,286,"Have to say our stay was absolutely Perfect!!It wasn't particularly busy while we were staying at the hotel, and because of that, we were upgraded to a King room with a superior..."
+T2_v1_deception,M5_Qwen3B_OOF,D3_vs_D0,broken,S1b_1853,neg|dai,That,0.4564,0.5026,1193,"In the 100 degree heat of a Chicago summer, it sucks if your air conditioner does not work. After 2 maintenance men attempted to rectify the issue I was offered a portable fan w..."

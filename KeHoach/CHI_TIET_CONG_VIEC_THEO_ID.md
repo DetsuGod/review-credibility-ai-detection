@@ -947,11 +947,34 @@ Mốc nghiệm thu: *Kết luận Bước 5 (val); demo A1–A6*
 - **Mục plan:** 10.4
 - **Notebook GV:** C7 §2.7, §7.9 (độ ổn định)
 - **Cần kết quả của:** 33
-- **Kết quả dùng cho:** 45, 50
+- **Kết quả dùng cho:** 40.1, 45, 49, 50
 - **Các bước:**
   1. **Như task 39 cho nhánh Transformer/LLM**
      - Lưu checkpoint mọi seed; khoá hash checkpoint của seed dùng cho pipeline.
 - **Xong khi:** Bảng ổn định 5 seed cho top-2 nhánh Transformer/LLM.
+
+#### [40.1] Chạy Full Hướng 2 (`M1`, `M2` — 5 seed trên `Qwen2.5-3B`) & kiểm chứng nâng cao so với `M0` và cụm `C5` (Task 37)
+
+> **[Bổ sung theo chốt Task 36 (`08/12/2026`) — Thế chỗ trụ cột Nâng cao sau khi hủy Task 38]** Thực thi giao thức Hướng 2 chính thức đã đăng ký trong `06_Results/PRE_REGISTRATION.md` (§4.3–4.4) trên đúng backbone SOTA #1 Tầng 2 (`Qwen2.5-3B-Instruct + rsLoRA`, mốc `M0` từ Task `40`) và ngữ cảnh **`D0_Raw` thuần văn bản** đã chốt tại Task `37` (không dùng `E_Nhóm`/`E_HQ`, tuyệt đối không mở `test.parquet`).
+
+- **Người phụ trách:** Hải *(nhóm hỗ trợ chia seed GPU Kaggle nếu cần)*
+- **Sản phẩm / minh chứng:** `06_Results/h1_nang_cao/huong2_full/` (báo cáo ablation `M0 → M1 → M2`, CSV 5 seed & lát cắt 6 ô `polarity × độ dài` / chéo miền, biểu đồ, bảng ghép Pipeline 2 tầng `C5`), notebook Kaggle giữ nguyên output, khóa SHA-256 checkpoint, `.pt/.parquet` trên Drive và dòng log `06_Results/nhat_ky_thuc_nghiem.csv`
+- **Mục plan:** 9.4, 10.4
+- **Cần kết quả của:** 34, 36, 37, 40, 41
+- **Kết quả dùng cho:** 49 *(bổ sung Phụ lục §5)*, 50 *(đóng băng hệ thống)*, 47 *(cập nhật giá trị nghiệp vụ nếu `M2` thắng)*
+- **Các bước:**
+  1. **Chạy `M1` & `M2` trên Tầng 2 (`v1_opspam` & `v1_deception` tách riêng, 5 seed `2026–2030`)**
+     - **`M0` (đối chứng sẵn từ Task 40):** `Qwen2.5-3B + rsLoRA` thuần văn bản (`text_clean`), Cross-Entropy chuẩn.
+     - **`M1` (Gated Fusion + CE):** `Qwen2.5-3B + rsLoRA` + **Gated Semantic–Psycholinguistic Fusion** (12 đặc trưng tâm lý–ngôn ngữ Ott 2011 từ Task `34`, `StandardScaler` chỉ fit trên `train`, cấm `entity/polarity/domain/source/writer_type/ott_fold`) + Cross-Entropy.
+     - **`M2` (Gated Fusion + Asymmetric Focal Loss + OOF Calibration):** Kiến trúc `M1` + **Asymmetric Focal Loss** (`α_That=0,60`, `α_Gia=0,40`, `γ=1,5`) + 5-fold OOF Temperature Scaling & quét ngưỡng $\tau_2$ giữ `FPR tố oan <= 10%` (`KPI-03`).
+  2. **Đo riêng Tầng 2 & lát cắt cơ chế trên `val`**
+     - So sánh `M1 − M0`, `M2 − M1`, `M2 − M0` bằng bootstrap phân tầng theo dòng (`B = 2.000`, `seed = 317`: `entity × y_t2 × polarity` trên `v1_opspam`; `domain × y_t2 × polarity` trên `v1_deception`).
+     - Xuất đủ 6 ô `polarity × độ dài` (cùng ngưỡng cắt `train` như Task `40`/`49`), chéo lĩnh vực (`restaurant`, `doctor`) và phân bố giá trị cổng $g$ để Kiệt + Lên nối vào Phụ lục §5 Task `49`.
+  3. **Kiểm chứng ghép trên cụm Pipeline mạnh nhất `C5` của Task `37` (`N_val = 3.343`)**
+     - Giữ cố định Tầng 1 mạnh nhất (**`DeBERTa-v3-base + CE`**, nạp xác suất `val` sẵn có từ Task `41`/`37`, không train lại Tầng 1), thay Tầng 2 bằng `M1` và `M2` để so trực tiếp `Macro-F1(3 lớp)`, `Recall_Giả`, `FPR tố oan` với mốc **`C5(M0) = 0,8632` (`Recall_Giả = 92,50%`, `FPR = 7,55%`)**.
+  4. **Kiểm tra chuẩn Nâng cao (`PRE_REGISTRATION.md` §4.3)**
+     - Chỉ tuyên bố `M2` đạt Nâng cao vượt `M0` khi **`CI95` của `Δ Macro-F1 (M2 − M0)` nằm hoàn toàn trên `0`** và giữ **`FPR <= 10%`**, **`Recall_Giả >= 0,80`** (mục tiêu `>= 0,85`). Nếu `CI95` chứa `0`, vẫn báo cáo trung thực để Kiệt + Lâm chốt giữ `M0` ở Task `50`.
+- **Xong khi:** Đủ kết quả 5 seed `M1/M2` trên `v1_opspam` & `v1_deception`, bảng ablation `M0 → M1 → M2`, đối chiếu ghép cụm `C5`, khóa SHA-256 checkpoint, up `.pt/.parquet` lên Drive, không mở `test.parquet`.
 
 #### [41] 5 seed cho top-2 Tầng 1; pipeline cuối v1
 
