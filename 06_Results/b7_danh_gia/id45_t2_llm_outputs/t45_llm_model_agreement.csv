@@ -1,0 +1,16 @@
+benchmark,model_a,model_b,n,both_correct,both_wrong,a_only_correct_broken_by_b,b_only_correct_fixed_by_b,net_gain_b_minus_a,union_oracle_acc
+v1_opspam,DeBERTa_v3,Qwen3B_M0_at05,319,264,19,6,30,24,0.940439
+v1_opspam,Qwen3B_M0_at05,H2_M1_GatedCE,319,290,19,4,6,2,0.940439
+v1_opspam,Qwen3B_M0_at05,H2_M2_cal_toof,319,290,19,4,6,2,0.940439
+v1_opspam,Qwen3B_M0_toof,H2_M2_cal_toof,319,290,19,4,6,2,0.940439
+v1_opspam,H2_M1_GatedCE,H2_M2_cal_toof,319,294,21,2,2,0,0.934169
+v1_deception,DeBERTa_v3,Qwen3B_M0_at05,566,476,37,7,46,39,0.934629
+v1_deception,Qwen3B_M0_at05,H2_M1_GatedCE,566,514,33,8,11,3,0.941696
+v1_deception,Qwen3B_M0_at05,H2_M2_cal_toof,566,507,33,15,11,-4,0.941696
+v1_deception,Qwen3B_M0_toof,H2_M2_cal_toof,566,510,32,16,8,-8,0.943463
+v1_deception,H2_M1_GatedCE,H2_M2_cal_toof,566,515,38,10,3,-7,0.932862
+cross_domain,DeBERTa_v3,Qwen3B_M0_at05,191,142,23,3,23,20,0.879581
+cross_domain,Qwen3B_M0_at05,H2_M1_GatedCE,191,161,17,4,9,5,0.910995
+cross_domain,Qwen3B_M0_at05,H2_M2_cal_toof,191,159,16,6,10,4,0.91623
+cross_domain,Qwen3B_M0_toof,H2_M2_cal_toof,191,158,16,6,11,5,0.91623
+cross_domain,H2_M1_GatedCE,H2_M2_cal_toof,191,165,17,5,4,-1,0.910995
