@@ -613,7 +613,7 @@ def build_core_tables(merged: dict[str, pd.DataFrame], out_dir: Path) -> dict[st
             "upper_word_rate": round(float(r["upper_word_rate"]), 2),
             "root_cause": rc,
             "manual_note": note,
-            "text_snippet": r["text_clean"][:260],
+            "text_snippet": r["text_clean"][:260].strip(),
         })
 
     tables = {
