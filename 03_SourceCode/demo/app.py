@@ -135,9 +135,9 @@ workspace_pages = [
         "pages/06_Giam_sat.py",
         "06 · Giám sát Drift PSI & Lỗi (Bước 8)",
         "activity",
-        "Theo dõi trôi phân phối PSI từng đặc trưng/xác suất theo lô và cảnh báo 4+ chế độ lỗi.",
-        "Khung chờ Task 46",
-        "warn",
+        "Giám sát PSI/JSD/KS theo lô giả lập, khách sạn, lĩnh vực & xác suất `p_AI`/`p_Gia`, 6 chế độ lỗi + cơ chế Retrain.",
+        "Đạt Bước 8 (Task 46)",
+        "success",
     ),
 ]
 
