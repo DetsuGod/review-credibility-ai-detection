@@ -1,0 +1,9 @@
+pillar,scope,model,delta_5seed_F1,CI95_gt_0_5seed,FPR_val,ECE_val,mechanism_note
+Huong 1 (Late Fusion bang — Task 37),T2_v1_opspam,Qwen3B + D3 (E_Nhom + E_HQ),0.0063,False,0.0755,,"Logit LLM ap dao 25x; chi sua +2 ca neg|ngan, 4/6 o bat dong"
+Huong 1 (Late Fusion bang — Task 37),T2_v1_deception,Qwen3B + D3 (E_Nhom + E_HQ),-0.0056,False,,,"Logit LLM ap dao 364x; lo rong -2 ca, probe domain=0.9875"
+Huong 2 (Deep Gated Fusion — Task 40.1),v1_opspam,M1_raw05,0.01945,True,0.09811,0.05567,"Thang 5/5 seed, giam std 6.6x; cong g=0.6194 (Gia 0.6143 vs That 0.6245)"
+Huong 2 (Deep Gated Fusion — Task 40.1),v1_opspam,M2_cal_toof,0.01382,False,0.08302,0.04526,"Ep FPR 5-seed 11.82%->8.30% (Ens 8.81%), ECE 0.0319 tot nhat do an"
+Huong 2 (Deep Gated Fusion — Task 40.1),v1_deception,M1_raw05,0.00674,False,0.11046,0.05775,Thang 4/5 seed; cong g tach Gia 0.6122 vs That 0.6282 (>2.2 std)
+Huong 2 (Deep Gated Fusion — Task 40.1),cross_domain,M2_raw05,0.0351,True,0.185,0.08516,Vuot M0 CI95>0 (+0.0351); cat FPR doctor 45.0%->30.0% (M2cal: 27.5%)
+Huong 2 (Pipeline 2 tang C5 — Task 40.1),C5_3class_N3343,C5_M1_05,0.01211,True,0.09811,,"C5 2 tang (N=3343): CI95>0 (+0.01211), std giam 6.3x, FPR 9.81%<=10%"
+Huong 2 (Pipeline 2 tang C5 — Task 40.1),C5_3class_N3343,C5_M2_cal_toof,0.00965,True,0.08302,,"C5 2 tang (N=3343): CI95>0 (+0.00965), Ens 0.90733 (T37Proto 0.8682), FPR 8.81%"
