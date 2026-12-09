@@ -163,10 +163,41 @@ Chính thức kích hoạt giao thức ablation 3 cấu hình từ Task `34` (`0
 
 ---
 
-## 5. Đóng băng cuối T5 *(Chờ cuối T5 trước khi mở `test`)*
+## 5. Đóng băng cuối T5 *(Task 50 — Chốt ngày 09/12/2026 trước khi mở `test` ở Task 51)*
 
-- **Hệ thống chọn cho Tầng 1:** *(Chờ T5)*
-- **Hệ thống chọn cho Tầng 2 (thuần văn bản — `v1_opspam` & `v1_deception`):** *(Chờ T5)*
-- **Ngưỡng ghép `tau1`, `tau2` tối ưu trên OOF:** *(Chờ T5)*
-- **Quyết định nhánh nâng cao:** `[ ] Hướng 1 Đạt` / `[ ] Chuyển Hướng 2` *(Chờ T5)*
-- **SHA-256 của `PRE_REGISTRATION.md` khi đóng băng:** *(Điền cuối T5)*
+> **CẢNH BÁO ĐÓNG BĂNG (Plan §10.5 & Task 50):** Mục 5 này chốt hoàn toàn dựa trên kết quả `val/OOF` (`Task 31, 36, 37, 39, 40, 40.1, 41, 49`), **tuyệt đối chưa mở `test.parquet`**. Sau khi tính SHA-256 đóng băng và ghi vào `06_Results/PRE_REGISTRATION_SHA256.txt` + `08_QuanLyNhom/BienBanHop/BB_Task50_Chot_Huong2_Dong_Bang_PreRegistration_20261209.md`, **tuyệt đối không sửa file này nữa** trước khi Lâm chạy `scripts/90_final_test.py` (Task `51`).
+
+- **Quyết định nhánh nâng cao:** `[ ] Hướng 1 Đạt` / **`[x] Chuyển Hướng 2`** *(Đóng Hướng 1 tại Task `36`; xác nhận cơ chế đầy đủ Deep Gated Fusion + Asymmetric Focal Loss + OOF Calibration tại Task `40.1` & `49` Đợt 2).*
+- **Ngữ cảnh dữ liệu đầu vào (chốt Task `37`):** **`D0_Raw` (thuần văn bản 100%, không ghép `E_Nhóm`/`E_HQ`)**.
+- **Hệ thống chọn cho Tầng 1 (cố định cho mọi cụm SOTA):** **`DeBERTa-v3-base + CE`** (`T41_t1_deberta_ce_5seed_rep`, `seed = 2026`, `checkpoint_sha256 = 043b82d305c49e3a1bca6c3854f8b96a77d840d93227552857690b248c48fce9` trong `05_Model/checkpoint_lock.json`; `Val S2 = 0,9809`, `FPR_S1 = 1,00% <= 1%`; lưu kèm bản đối chứng `T25 seed_317` `6f3ded02d681...`).
+- **Hệ thống chọn cho Tầng 2 (Primary — thuần văn bản `v1_opspam` & `v1_deception`):** **`H2-M2_cal` (`Qwen2.5-3B-Instruct + rsLoRA 4-bit` + Gated 12 đặc trưng tâm lý–ngôn ngữ Ott 2011 + Asymmetric Focal Loss `α_Thật=0,60, α_Giả=0,40, γ=1,5` + 5-fold OOF Calibration)** — 5-seed Ensemble `2026–2030` (khóa đủ 20 SHA-256 trong `05_Model/tier2/huong2_m1_m2_lock_task40_1.json`, `58/58` file trên Drive).
+- **Hệ thống chính thức (Primary Full Pipeline 2 tầng 3 lớp):** **`SYS-05: C5(M2_cal)` = `DeBERTa-v3-base CE (T1)` + `H2-M2_cal (T2)`** (`Val 3 lớp N=3.343`: `Ens Macro-F1 = 0,90733`, `Recall_Giả = 93,75%`, `FPR tố oan = 8,81% <= 10%`, `ECE = 0,0319`, chéo miền `doctor FPR` cắt `45,0% → 27,5%`).
+- **Ngưỡng ghép & hiệu chuẩn khóa cứng trên OOF (`train` only):**
+  - Tầng 1: `tau1 = 0,50`, biên vùng xám `margin_t1 = 0,05` (`03_SourceCode/configs/thresholds.yaml`, `sha256 = 880436484834...`).
+  - Tầng 2 (`H2-M2_cal`):
+    - `v1_opspam` (benchmark chính): **`T* = 0,7696`**, **`tau2* = 0,550`**, biên vùng xám `margin_t2 = 0,05`.
+    - `v1_deception` (benchmark đa miền, đo riêng): **`T* = 0,7517`**, **`tau2* = 0,605`**.
+  - Các mốc đối chứng cùng chấm: `M0` (`@0,50` & `@t*_oof = 0,530` OpSpam / `0,580` Deception), `M1` (`@0,50`), `T41 HybridSVC #2a` (`tau2 = 0,61`), `Baseline LR` (`tau2 = 0,50`).
+
+### 5.1 Danh sách 5 hệ thống Full Pipeline 2 tầng 3 lớp đăng ký chấm `test` CÙNG 1 LẦN (Task `51` — `scripts/90_final_test.py`)
+
+> **Quy định bắt buộc cho Task `51`:** Chấm chính trên **Full Pipeline 2 tầng 3 lớp end-to-end** (`AI_Generated / Human_Fake / Human_Authentic` trên `v1_opspam/test`, đi qua đúng cổng định tuyến T1 $\tau_1$ → T2 $\tau_2$ + vùng xám). Từ **cùng 1 lượt inference duy nhất** (không mở `test` lần 2), xuất kèm bảng chẩn đoán phân rã Tầng 1 (`F1_AI`, `FPR_S1`) và Tầng 2 (`v1_opspam/test`, `v1_deception/test`, chéo miền `restaurant + doctor`) vào `06_Results/so_lieu_chot.json` và ghi `TEST_ACCESS_LOG.csv`.
+
+| Mã hệ thống | Cấu hình Full Pipeline 2 tầng (nạp checkpoint đã khóa, cấm train lại) | Ngưỡng khóa trên OOF | Vai trò đăng ký trước |
+|---|---|---|---|
+| **`SYS-01`** | `Baseline 2 tầng`: `TF-IDF+LR (T1)` + `TF-IDF+LR (T2)` | `tau1=0,50, tau2=0,50` | Mốc Baseline thấp nhất (Task `13, 14, 26`) |
+| **`SYS-02`** | `Pipeline nhẹ T41`: `DeBERTa-v3 CE (T1)` + `Hybrid CalibLinearSVC #2a (T2)` | `tau1=0,50, tau2=0,61` | Mốc Pipeline nhẹ không cần GPU T2 (Task `39, 41`) |
+| **`SYS-03`** | `C5(M0)`: `DeBERTa-v3 CE (T1)` + `Qwen2.5-3B rsLoRA CE (M0, 5-seed)` | `tau1=0,50, tau2=0,50 & 0,530` | Mốc SOTA Cơ bản đối chứng Hướng 2 (Task `37, 40`) |
+| **`SYS-04`** | `C5(M1)`: `DeBERTa-v3 CE (T1)` + `Qwen2.5-3B Gated + CE (M1, 5-seed)` | `tau1=0,50, tau2=0,50` | Ablation Hướng 2 — tách đóng góp **Kiến trúc Gated** (Task `40.1`) |
+| **`SYS-05`** | **`C5(M2_cal)`**: `DeBERTa-v3 CE (T1)` + `Qwen2.5-3B Gated + AsymFocal + OOF (M2, 5-seed)` | **`tau1=0,50, T*=0,7696, tau2*=0,550`** | **HỆ THỐNG CHÍNH THỨC (PRIMARY)** — Hướng 2 đầy đủ (Task `40.1`) |
+
+### 5.2 Độ đo, Ngưỡng chấp nhận, Luật kết luận & Khóa đóng băng
+
+- **Độ đo & Bootstrap trên `test`:** `Macro-F1` 3 lớp (chính), `F1` từng lớp (`Thật / Giả / AI`), `Recall_Giả`, `FPR tố oan`, `ECE`, `ROC-AUC`, kèm paired bootstrap phân tầng (`B = 2.000`, `seed = 317`: `source × y_3lop × polarity` cho 3 lớp; `entity × y_t2 × polarity` cho T2 OpSpam; `domain × y_t2 × polarity` cho T2 Deception).
+- **Ngưỡng chấp nhận `KPI-01..04` (giữ nguyên không đổi từ Task `20`):** `KPI-01 Macro-F1 >= 0,85` (mục tiêu `>= 0,88`), `KPI-02 Recall_Giả >= 0,80` (mục tiêu `>= 0,85`), `KPI-03 FPR tố oan <= 10%`, `KPI-04 F1_AI >= 0,95 & FPR_S1 <= 1%`.
+- **Luật kết luận trên `test`:**
+  1. Lấy kết quả của **`SYS-05 (C5-M2_cal)`** làm số liệu chính thức của hệ thống cuối cùng (không thay đổi Primary hay chỉnh lại ngưỡng sau khi mở `test`).
+  2. Báo cáo đầy đủ toàn bộ bảng ablation `SYS-01..05` trên `test`; chỉ tuyên bố `M1/M2` vượt `M0` có ý nghĩa thống kê trên `test` tại các phép so sánh có `CI95(Δ) > 0`; nếu `CI95` chứa `0` trên `test`, báo cáo trung thực kèm phân tích cỡ mẫu và đối chiếu chéo miền.
+- **File khóa checkpoint bắt buộc kiểm trước khi chạy Task `51`:** `05_Model/checkpoint_lock.json`, `05_Model/tier2/stability_5seed_lock_task40.json`, `05_Model/tier2/huong2_m1_m2_lock_task40_1.json`, `04_Data/processed/v1_opspam/HASHES.json`, `04_Data/processed/v1_deception/HASHES.json`.
+- **SHA-256 đóng băng của `06_Results/PRE_REGISTRATION.md`:** Được tính trên đúng phiên bản bất biến này và lưu đồng bộ tại **`06_Results/PRE_REGISTRATION_SHA256.txt`** và **`08_QuanLyNhom/BienBanHop/BB_Task50_Chot_Huong2_Dong_Bang_PreRegistration_20261209.md`** *(không ghi ngược hash vào chính file này để bảo toàn tính bất biến SHA-256)*.
+- **Người chốt & đóng băng:** Kiệt (nhóm trưởng) & Lâm (phụ trách tích hợp & Task `51`) — **Ngày đóng băng:** `09/12/2026`.

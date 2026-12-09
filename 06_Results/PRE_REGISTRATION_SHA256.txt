@@ -1,0 +1,7 @@
+file=06_Results/PRE_REGISTRATION.md
+frozen_date=2026-12-09
+task=50
+decision=CHUYEN_HUONG_2
+primary_system=SYS-05_C5_DeBERTa_CE_plus_H2_M2_cal
+sha256_lf=adf2478810edb48db12429efc3b6ae37993eca6b1db1c421e6b914a484a3e068
+sha256_crlf=13409c593b766db4368c09b580fd0f4994dba60877d69a45ef5e3c17d77d166f
