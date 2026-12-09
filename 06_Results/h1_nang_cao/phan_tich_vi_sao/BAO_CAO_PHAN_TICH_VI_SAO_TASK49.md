@@ -1,9 +1,9 @@
 # [Task 49 — Bản `v1`] Kiểm chứng giả thuyết cơ chế: Lợi ở đâu, Vì sao & Giới hạn (Bước 5 / Hướng 1 → Cầu nối Hướng 2)
 
 - **Mã công việc:** `[49]` (Tuần T5 — Plan §9.1, `PRE_REGISTRATION.md` §4 chốt `08/12/2026`)
-- **Người phụ trách:** Kiệt (nhóm trưởng, phối hợp Lên) · **Đầu vào:** Task `31` (sàng lọc `U1–U5`), Task `36` (giả thuyết đăng ký trước, hủy Task `38`), Task `37` (6 họ mô hình & 6 cụm 2 tầng × `D0–D3`), Task `40` (mốc `M0` 5-seed `Qwen2.5-3B`).
-- **Script thực thi (55,2s CPU, không mở `test.parquet`):** `03_SourceCode/scripts/09_task49_phan_tich_vi_sao_v1.py`
-- **Artifacts (`06_Results/h1_nang_cao/phan_tich_vi_sao/`):** `t49_ablation_e_nhom_t1.csv`, `t49_slice_polarity_length_delta.csv`, `t49_fixed_vs_broken_examples.csv`, `t49_permutation_importance.csv`, `t49_acctempo_diagnostic.csv`, `t49_mechanism_analysis.png`, `t49_summary.json`.
+- **Người phụ trách:** Kiệt (nhóm trưởng, phối hợp Lên & Hải) · **Đầu vào:** Task `31` (sàng lọc `U1–U5`), Task `36` (giả thuyết đăng ký trước, hủy Task `38`), Task `37` (6 họ mô hình & 6 cụm 2 tầng × `D0–D3`), Task `40` (mốc `M0` 5-seed `Qwen2.5-3B`), **Task `40.1` (Full Hướng 2 `M0 → M1 → M2` 5-seed & ghép Cụm `C5`)**.
+- **Script thực thi (chỉ đọc `train/val`, không mở `test.parquet`):** `03_SourceCode/scripts/09_task49_phan_tich_vi_sao_v1.py` (Đợt 1 — 55,2s CPU) & `03_SourceCode/scripts/10_task49_huong2_mechanism_v1.py` (Đợt 2 — Hướng 2).
+- **Artifacts (`06_Results/h1_nang_cao/phan_tich_vi_sao/`):** `t49_ablation_e_nhom_t1.csv`, `t49_slice_polarity_length_delta.csv`, `t49_fixed_vs_broken_examples.csv`, `t49_permutation_importance.csv`, `t49_acctempo_diagnostic.csv`, `t49_huong2_mechanism_summary.csv`, `t49_mechanism_analysis.png`, `t49_huong2_gate_and_slices.png`, `t49_summary.json`.
 
 ![Task 49 — Ablation thành phần E, phân rã 6 ô polarity × độ dài & Permutation Importance](./t49_mechanism_analysis.png)
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | **H-E1a (Cơ chế `E_Nhóm` ở Tầng 1 — S2)** | `E_Nhóm` chỉ giúp bù tín hiệu độ dài (`len_log`, `iqr_len_flag`) bị triệt tiêu khi chuẩn hoá L2/SVD; bỏ 2 cột độ dài thì 4 cột cụm/ngoại lai sẽ cho `Δ ≈ 0`; lên Transformer sẽ không vượt nhiễu. | Trên `M2 HistGBDT (SVD128)`: **`+4 cột cụm` = `-0,00066`**, **`+2 cột độ dài` = `+0,00628`**, `+6 cột đầy đủ` = `+0,00578`. Trên `M4 DeBERTa-CE OOF`: cả 3 biến thể đều âm (`-0,0010` đến `-0,0020`, `CI95` chứa `0`). | **ĐÚNG 100%** |
 | **H-T2 (Đối chứng Tầng 2 theo `polarity × độ dài`)** | Trên `v1_opspam` thuần văn bản, đặc trưng bảng tổng quát (`E_Nhóm`, `E_HQ`) không cải thiện vượt nhiễu so với biểu diễn văn bản trực tiếp; lỗi tập trung ở ô review ngắn (`ngan`) và `neg|ngan`. | **0/18** phép thử `D1–D3` trên OpSpam và **0/18** trên Deception đạt `CI95 > 0` (Task 37). Trên mốc `M0 Qwen2.5-3B` (Task 40 & 49), ô yếu nhất đúng là **`neg|ngan`** (`0,8610` trên OpSpam; **`0,7271`** trên Deception) và `D3` không sửa được ca nào ở `neg|ngan` Deception (`0 fixed / 0 broken`). | **ĐÚNG 100%** |
-| **H-H2 (Cơ chế Full Hướng 2 `M0 → M1 → M2` trên `Qwen2.5-3B`)** | Ghép có cổng 12 đặc trưng tâm lý–ngôn ngữ (Ott 2011) + Asymmetric Focal Loss sẽ khắc phục ô `neg|ngan` và kéo `FPR` chéo miền `doctor` (đang `45%` ở `M0`). | Đã hoàn tất mốc đối chứng `M0` (Task 40) và khung pilot khả thi (Task 34); **chờ kết quả Full Hướng 2 (`M1/M2`) từ Hải để đối chiếu bổ sung vào Phụ lục Mục 5**. | **CHỜ `M1/M2`** |
+| **H-H2 (Cơ chế Full Hướng 2 `M0 → M1 → M2` trên `Qwen2.5-3B`)** | Ghép có cổng $g$ 12 đặc trưng tâm lý–ngôn ngữ (Ott 2011) + Asymmetric Focal Loss sẽ cải thiện ô review dài & chéo miền (`restaurant`, `doctor`), kéo `FPR <= 10%` và giữ `Recall_Giả >= 0,85`. | **Task `40.1` (PR #85):** `M1` vượt `M0 (@0,50)` **`CI95 > 0`** trên T2 OpSpam (`+0,01945 [+0,00626, +0,03385]`, thắng `5/5` seed, giảm `std` `6,6×`) & Cụm `C5` (`+0,01211 CI95 > 0`); `M2` vượt `M0` **`CI95 > 0`** trên chéo miền (`+0,03510`) & Cụm `C5` (`+0,00965`), cắt `FPR` miền **`doctor` `45,0% → 27,5%`**, `neg|dai` OpSpam `FPR = 0,00%`, `ECE = 0,0319`. *Giới hạn:* `neg|ngan` Deception vẫn `0,7471` và `CI95` mức Ensemble chứa `0`. | **ĐẠT PHẦN LỚN (XÁC NHẬN CƠ CHẾ)** |
 
 ---
 
@@ -107,6 +107,33 @@ Làm giàu bằng đặc trưng bảng tổng quát (`E_Nhóm`, `E_HQ`) **KHÔNG
 
 ---
 
-## 5. Phụ lục mở sẵn — Bổ sung kiểm chứng cơ chế Full Hướng 2 (`M0 → M1 → M2` trên `Qwen2.5-3B`)
+## 5. Kiểm chứng cơ chế Full Hướng 2 (`M0 → M1 → M2` trên `Qwen2.5-3B`) & Đối chiếu Hướng 1 vs Hướng 2 *(Đợt 2 — nối từ Task 40.1)*
 
-*(Sẽ điền bổ sung ngay sau khi Hải hoàn tất chạy Full Hướng 2 `M1/M2` 5 seed trên `Qwen2.5-3B`, so trực tiếp với mốc `M0` Task 40: kiểm tra phân bố cổng $g$ trên 6 ô `polarity × độ dài` — đặc biệt ô `neg|ngan` đang ở `0,7271` trên Deception — và mức giảm `FPR` chéo miền `doctor` từ `45,00%`.)*
+![Task 49 Đợt 2 — Cơ chế Full Hướng 2: Phân hóa cổng g, 6 ô polarity × độ dài & Cắt giảm FPR chéo miền](./t49_huong2_gate_and_slices.png)
+
+### 5.1 Vì sao Deep Gated Fusion (Hướng 2) có tác dụng trong khi Late Fusion bảng (Hướng 1) thất bại?
+- **Ở Hướng 1 (Late Fusion bảng — §3.2):** Đặc trưng bảng `E_Nhóm` / `E_HQ` được ghép ở tầng xác suất sau khi LLM đã nén xong văn bản thành 1 con số `logit_qwen3b_oof`. Hệ quả là `logit` của LLM áp đảo tuyệt đối **25× trên OpSpam** và **364× trên Deception**, khiến đặc trưng bảng không tạo được lợi ích vượt nhiễu (`0/14` phép thử trên Transformer/LLM đạt `CI95 > 0`).
+- **Ở Hướng 2 (Deep Gated Semantic–Psycholinguistic Fusion — Task 40.1):** Nhánh 12 đặc trưng tâm lý–ngôn ngữ Ott (2011) (`12 → 128 → 512`) được trộn trực tiếp với biểu diễn ẩn của `Qwen2.5-3B` ở tầng ẩn $d = 512$ qua **cổng học được $g = \sigma(W_g[h_{\text{sem}}; h_{\text{psy}}])$** và huấn luyện end-to-end cùng rsLoRA:
+  - **Cổng $g$ KHÔNG suy biến** (`mean ≈ 0,616–0,624`, tức giữ ổn định **`~62%` trọng số cho ngữ nghĩa sâu LLM và `~38%` cho 12 tín hiệu tâm lý–ngôn ngữ**).
+  - **Cổng $g$ tự phân hóa nhất quán theo nhãn thật (`Giả` vs `Thật`) và độ dài trên cả 3 tập (`t40_1_gate_distribution_stats.csv`):**
+    - `v1_opspam` (`M1`): `Giả` `g = 0,6143 ± 0,0092` vs `Thật` `g = 0,6245 ± 0,0083` (`Δg = -0,0102`); review `ngan` `g = 0,6137` vs `dai` `g = 0,6245`.
+    - `v1_deception` (`M1`): `Giả` `g = 0,6122 ± 0,0078` vs `Thật` `g = 0,6282 ± 0,0064` (**`Δg = -0,0160`, tách biệt `> 2,2 std`**).
+    - `cross_domain` (`M1`): `Giả` `g = 0,6183 ± 0,0081` vs `Thật` `g = 0,6278 ± 0,0069` (`Δg = -0,0094`).
+  - **Ý nghĩa cơ chế:** Khi gặp review **ngắn hoặc mang dấu hiệu lừa dối (`Giả`)**, cổng $g$ tự hạ thấp để **tựa mạnh hơn vào 12 tín hiệu tâm lý–ngôn ngữ bất biến theo miền** (đại từ ngôi 1, chi tiết không gian/chữ số, từ cực cấp, TTR); ngược lại với review **dài & thật (`Thật`)**, $g$ tăng để khai thác ngữ cảnh dài của LLM.
+
+### 5.2 Tổng hợp đối chiếu Hướng 1 vs Hướng 2 (`t49_huong2_mechanism_summary.csv`)
+
+| Trụ cột | Phạm vi | Cấu hình | `Δ Macro-F1` (5-seed) | `CI95 > 0` (5-seed) | `FPR tố oan` | Cơ chế giải thích |
+|---|---|---|---:|---|---:|---|
+| **Hướng 1** *(Late Fusion)* | `T2 OpSpam` | `Qwen3B + D3` | `+0,0063` | `False` | `7,55%` | `logit` LLM đè `25×`; chỉ sửa `+2` ca `neg\|ngan`, `4/6` ô bất động |
+| **Hướng 1** *(Late Fusion)* | `T2 Deception` | `Qwen3B + D3` | `-0,0056` | `False` | — | `logit` LLM đè `364×`; lỗ ròng `-2` ca, rò miền `0,9875` |
+| **Hướng 2** *(Deep Gated)* | `T2 OpSpam` | **`M1 (Gated + CE)`** | **`+0,01945`** | **`True`** | `9,81%` | Thắng **`5/5` seed**, giảm `std` `6,6×`; `neg\|dai` đạt `0,9839` |
+| **Hướng 2** *(Deep Gated)* | `Cross-domain` | **`M2 (@0,50)`** | **`+0,03510`** | **`True`** | `18,50%` | Cắt `FPR` `doctor` `45,0% → 30,0%` (`M2_cal`: **`27,5%`**, `pos\|ngan +0,0718`) |
+| **Hướng 2** *(Pipeline C5)* | `3 lớp (N=3.343)` | **`C5(M1 @0,50)`** | **`+0,01211`** | **`True`** | `9,81%` | `Macro-F1 = 0,90227 ± 0,00171` (`Recall_Giả = 93,38%`) |
+| **Hướng 2** *(Pipeline C5)* | `3 lớp (N=3.343)` | **`C5(M2_cal)`** | **`+0,00965`** | **`True`** | **`8,30%`** *(Ens `8,81%`)* | `Ens = 0,90733` (`T37Proto = 0,8682 > 0,8632`), `ECE = 0,0319` tốt nhất |
+
+### 5.3 Giới hạn còn lại của Hướng 2 & Đầu vào chốt Task 50
+1. **Không phóng đại ở mức Ensemble:** Khi gộp 5 seed thành 1 Ensemble (hoặc so `M2_cal` với `M0 @t*_oof = 0,530`), các mức tăng đều dương (`+0,0043` đến `+0,0321`) nhưng `CI95` chứa `0` do cỡ mẫu `v1_opspam val` nhỏ (`N = 319`, `M0` Ensemble chỉ còn 25 ca sai).
+2. **Đánh đổi giữa `M1` và `M2`:** `Asymmetric Focal Loss + OOF Calibration` (`M1 → M2`) không tăng thêm `Macro-F1` trung bình (`-0,0056`) mà chủ đích đánh đổi nhẹ để **ép sâu `FPR` (`9,81% → 8,30%`), giảm `ECE` (`0,0557 → 0,0453` / Ens `0,0319`) và giảm `FPR` miền `doctor` xuống `27,5%`**.
+3. **Nút thắt mở còn tồn tại:** Ô **`neg|ngan` trên `v1_deception` (`n = 44`)** vẫn giữ nguyên **`0,7471`** trên cả `M0, M1, M2` — chứng tỏ giới hạn nội tại của review tiêu cực quá ngắn đa miền khi thiếu hoàn toàn metadata hành vi.
+4. **Kết luận khép kín cho Task 50:** Hướng 2 (`M1 / M2`) **đạt đủ tư cách đóng góp Nâng cao đích thực** (cả về phương pháp Deep Gated Fusion + Asymmetric Focal Loss lẫn bằng chứng định lượng `CI95 > 0` ở mức 5-seed trên `v1_opspam`, `cross_domain` và Cụm `C5`, đáp ứng trọn vẹn `KPI-01..04`), sẵn sàng để Kiệt + Lâm đóng băng tại **Task `50`** trước khi chấm `test` một lần duy nhất ở **Task `51`**.

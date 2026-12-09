@@ -1,6 +1,6 @@
 {
   "task": 49,
-  "version": "v1_dot1_h1_b5_and_m0",
+  "version": "v1_full_h1_and_h2",
   "t1_length_tertile_cuts_chars": [
     130.0,
     321.0
@@ -17,5 +17,21 @@
   },
   "elapsed_sec": 55.17,
   "n_fixed_total": 140,
-  "n_broken_total": 117
+  "n_broken_total": 117,
+  "huong2_dot2": {
+    "m1_opspam_5seed_delta": 0.01945,
+    "m1_opspam_5seed_sig": true,
+    "m2_cross_5seed_delta": 0.0351,
+    "m2_cross_5seed_sig": true,
+    "c5_m1_5seed_delta": 0.01211,
+    "c5_m2cal_5seed_delta": 0.00965,
+    "doctor_fpr_m0_to_m2cal": [
+      0.45,
+      0.275
+    ],
+    "gate_m1_gia_vs_that_deception": [
+      0.612183,
+      0.628204
+    ]
+  }
 }
