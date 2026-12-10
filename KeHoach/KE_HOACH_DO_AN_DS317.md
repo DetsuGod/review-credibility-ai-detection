@@ -756,30 +756,31 @@ DoAnFinal/
 
 ### 17.1 Báo cáo (30–50 trang; A4; Times New Roman 13; giãn dòng 1,5; lề trái 3 cm, các lề khác 2 cm)
 
-| Chương | Người viết chính | Số trang |
+| Phần / Chương | Người viết chính | Số trang |
 |---|---|---|
-| 1. Tổng quan (bối cảnh, 5 thành phần bài toán, phạm vi, đóng góp) | Kiệt + Lâm | 4 |
-| 2. Cơ sở lý thuyết và công trình liên quan (≥ 5 công trình so sánh) | Mỗi người phần phương pháp của mình; Kiệt tổng hợp | 8 |
-| 3. Dữ liệu (nguồn, từ điển, CLDL, tiền xử lý, EDA) | Lên | 8 |
-| 4. Phương pháp đề xuất (2 tầng, Tầng 1, Tầng 2, làm giàu, Hướng 1, kịch bản) | Lâm, Khánh, Hải, Lên, Kiệt | 8 |
-| 5. Kết quả và bàn luận (so sánh, ổn định, lỗi, giải thích, nghiệp vụ, ngưỡng) | Lâm tổng hợp; mỗi người phần mình | 10 |
-| 6. Ứng dụng và triển khai (demo, kiến trúc, BI, giám sát, rủi ro, thiên lệch, quyền riêng tư) | Lâm (demo, rủi ro, thiên lệch, quyền riêng tư); Khánh (kiến trúc dữ liệu lớn, BI, giám sát, chế độ lỗi) | 5 |
+| Phần đầu: Bìa chính & bìa phụ (mẫu UIT), Lời cảm ơn, Nhận xét GV (để trống), Mục lục, Danh mục bảng/hình/từ viết tắt, Bảng phân công & đánh giá nhóm | Kiệt (tự động dựng qua `92_build_bao_cao_cuoi_ky_docx_pdf.py`) | *(đánh số La Mã `i, ii...`, không tính vào 30–50 trang)* |
+| 1. Tổng quan (bối cảnh, 5 thành phần bài toán, phạm vi, đóng góp, bố cục) | Kiệt + Lâm | 4 |
+| 2. Cơ sở lý thuyết và công trình liên quan (nguyên lý, ưu/nhược, độ phức tạp, ≥ 5 công trình so sánh, lý thuyết làm giàu & Hướng 2) | Mỗi người phần phương pháp của mình; Kiệt tổng hợp | 8 |
+| 3. Dữ liệu (nguồn, từ điển, CLDL 6 khía cạnh, tiền xử lý, EDA) | Lên | 8 |
+| 4. Phương pháp đề xuất (2 tầng, Tầng 1, Tầng 2, làm giàu Bước 5, Hướng 1 đóng có bằng chứng & Hướng 2 `SYS-05 C5-M2_cal`, kịch bản thực nghiệm) | Lâm, Khánh, Hải, Lên, Kiệt | 8 |
+| 5. Kết quả thực nghiệm và bàn luận (so sánh trên `so_lieu_chot.json`, ổn định 5 seed, phân tích lỗi, giải thích mô hình, giá trị nghiệp vụ, đối chiếu ngưỡng KPI) | Lâm tổng hợp; mỗi người phần mình | 10 |
+| 6. Ứng dụng và triển khai (demo A1–A9, kiến trúc 7 thành phần, BI, giám sát PSI, 6 chế độ lỗi, rủi ro, thiên lệch, quyền riêng tư) | Lâm (demo, rủi ro, thiên lệch, quyền riêng tư); Khánh (kiến trúc dữ liệu lớn, BI, giám sát, chế độ lỗi) | 5 |
 | 7. Kết luận và hướng phát triển | Kiệt | 2 |
-| Phụ lục: cài đặt và chạy, cấu trúc mã, nhật ký thực nghiệm, nhật ký thay đổi, khai báo AI | Lâm + cả nhóm | — |
+| Tài liệu tham khảo (≥ 10 tài liệu, chuẩn IEEE nhất quán toàn báo cáo) | Kiệt + cả nhóm | — |
+| Phụ lục: hướng dẫn cài đặt & chạy, cấu trúc mã nguồn, nhật ký thực nghiệm, nhật ký thay đổi so với Thuyết minh (đổi S1 `v0→v1`, chốt Hướng 2), khai báo công cụ AI | Lâm + cả nhóm | — |
 
 ### 17.2 Slide (bố cục 10 mục của cô; mỗi thành viên trình bày một phần)
 
 | Mục | Người trình bày |
 |---|---|
-| Bìa, bối cảnh, bài toán | Kiệt |
-| Dữ liệu, CLDL | Lên |
-| Làm giàu Bước 5 (4 ngữ cảnh) | Kiệt |
-| Phương pháp: kiến trúc 2 tầng và Tầng 1 | Lâm |
-| Kết quả Tầng 2 | Khánh, Hải |
-| Hướng 1 | Kiệt (lý do chọn, cơ chế vì sao) + Lên (kết quả) |
-| Giá trị nghiệp vụ, demo chạy thật | Lâm |
-| Kiến trúc dữ liệu lớn, BI | Khánh |
-| Kết luận, phân công | Kiệt |
+| 1. Bìa, bối cảnh doanh nghiệp, bài toán & mục tiêu | Kiệt |
+| 2. Dữ liệu, CLDL 6 khía cạnh & tiền xử lý | Lên |
+| 3. Phân tích & Làm giàu Bước 5 (`D0–D3`) + kết quả đóng Hướng 1 (`G1–G4`) | Kiệt + Lên |
+| 4. Phương pháp: kiến trúc 2 tầng, Tầng 1 (`DeBERTa-v3`) & Tầng 2 (`ML/DL`, `Qwen2.5-3B` Hướng 2 `M1/M2`) | Lâm, Khánh, Hải |
+| 5. Kết quả thực nghiệm chốt `TEST` (`SYS-05 = 0,92651`, `FPR = 5,06%`), ổn định 5 seed & phân tích lỗi | Lâm, Hải |
+| 6. Giá trị nghiệp vụ & Demo chương trình chạy thật (`A1–A9`, `< 3` phút) | Lâm |
+| 7. Kiến trúc dữ liệu lớn, BI 7 thành phần & kế hoạch giám sát PSI | Khánh |
+| 8. Kết luận, hạn chế, hướng phát triển & phân công nhóm | Kiệt |
 
 ---
 
