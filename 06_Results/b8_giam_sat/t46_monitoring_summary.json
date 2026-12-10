@@ -1,0 +1,22 @@
+{
+  "task": "Task 46 v1 — Step 8 Model Monitoring Plan, Failure Modes, Retraining & Empirical PSI",
+  "strict_val_only": true,
+  "thresholds": {
+    "psi_warn": 0.1,
+    "psi_alert_retrain": 0.25
+  },
+  "counts": {
+    "monitoring_metrics": 6,
+    "failure_modes": 6,
+    "retraining_policies": 3,
+    "simulated_batches_checked": 20,
+    "hotels_checked": 4,
+    "domains_checked": 3
+  },
+  "highlights": {
+    "opspam_s2_max_feature_psi": 0.0025300412212972603,
+    "opspam_s1_max_feature_psi": 0.04955993449767169,
+    "deception_max_feature_psi": 0.02637486368451219,
+    "cross_domain_max_feature_psi": 0.32752294115161773
+  }
+}

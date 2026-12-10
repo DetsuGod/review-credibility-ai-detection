@@ -196,7 +196,7 @@ def test_task48_page04_a7_renders_without_tier1_checkpoints():
     for page_name, exp_metrics in [
         ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
-        ("05_Lam_giau_H1.py", 0),
+        ("05_Lam_giau_H1.py", 13),  # Task 53: 4 cụm C5 + 3 cổng + 4 đếm review + 2 xác suất
         ("06_Giam_sat.py", 0),
     ]:
         at_p = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / page_name), default_timeout=60)
@@ -298,7 +298,7 @@ def test_streamlit_bi_pages_render_cleanly():
         ("02_Lo_kiem_duyet.py", 5),
         ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
-        ("05_Lam_giau_H1.py", 0),
+        ("05_Lam_giau_H1.py", 13),  # Task 53: 4 cụm C5 + 3 cổng + 4 đếm review + 2 xác suất
         ("06_Giam_sat.py", 0),
     ]:
         at_p = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / page_name), default_timeout=60)
