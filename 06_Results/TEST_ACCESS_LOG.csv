@@ -1,0 +1,2 @@
+timestamp_utc,ngay,nguoi_thuc_hien,task_id,ly_do,pre_registration_sha256_lf,v1_opspam_test_sha256,v1_deception_test_sha256,script_va_notebook
+2026-12-10T09:10:01.770961+00:00,10/12/2026,Lâm,51,Task 51 — Mo test chinh thuc lan 1 theo PRE_REGISTRATION.md dong bang 09/12/2026,adf2478810edb48db12429efc3b6ae37993eca6b1db1c421e6b914a484a3e068,eb315cdc2ebf72dd4ba2d4c1dc62a3e0ff2bbc7070b7b5e57d413b0df4313c39,95ff1f01dbd176b871c44d6673d0e8b3857b20fd4e0115ca1a6dc8f6236f7294,03_SourceCode/scripts/90_final_test.py + 03_SourceCode/kaggle/ID_51_final_test_gpu_inference_v1.ipynb
