@@ -256,8 +256,13 @@ def fig06_hotels(tr: pd.DataFrame, out_dir: Path) -> dict:
 
 
 def fig07_sentiment(tr: pd.DataFrame, out_dir: Path) -> dict:
+    import nltk
     from nltk.sentiment import SentimentIntensityAnalyzer
-    sia = SentimentIntensityAnalyzer()
+    try:
+        sia = SentimentIntensityAnalyzer()
+    except LookupError:
+        nltk.download("vader_lexicon", quiet=True)
+        sia = SentimentIntensityAnalyzer()
     s1 = _s1(tr)
     s1["compound"] = s1.text.map(lambda t: sia.polarity_scores(t)["compound"])
     fig, ax = plt.subplots(figsize=(7, 4))

@@ -72,7 +72,12 @@ def main_v1(args) -> dict:
     src = ROOT / cfg["input"]
     got = sha256_file(src)
     if got != cfg["input_sha256"]:
-        raise SystemExit(f"[dừng] {cfg['input']} sha256={got} khác configs/data.yaml ({cfg['input_sha256']}).")
+        raise SystemExit(
+            f"[dừng] {cfg['input']} sha256={got} khác configs/data.yaml ({cfg['input_sha256']}). "
+            "Lưu ý: nếu chạy lại 01_build_dataset trên phiên bản pandas/pyarrow khác lúc khóa "
+            "(pandas==2.3.3, pyarrow==25.0.1), byte footer Parquet sẽ đổi dù nội dung dòng khớp; "
+            "hãy dùng đúng bộ split đã khóa tải từ Drive theo 04_Data/processed/README.md."
+        )
     df = pd.read_parquet(src)
     log(f"[input] {len(df)} dòng, sha256 khớp")
     # S2: split từ sổ hash v0 (không mở test.parquet), fold từ train.parquet v0.
@@ -127,7 +132,12 @@ def main_deception(args) -> dict:
     src = ROOT / cfg["input"]
     got = sha256_file(src)
     if got != cfg["input_sha256"]:
-        raise SystemExit(f"[dừng] {cfg['input']} sha256={got} khác configs/data.yaml ({cfg['input_sha256']}).")
+        raise SystemExit(
+            f"[dừng] {cfg['input']} sha256={got} khác configs/data.yaml ({cfg['input_sha256']}). "
+            "Lưu ý: nếu chạy lại 01_build_dataset trên phiên bản pandas/pyarrow khác lúc khóa "
+            "(pandas==2.3.3, pyarrow==25.0.1), byte footer Parquet sẽ đổi dù nội dung dòng khớp; "
+            "hãy dùng đúng bộ split đã khóa tải từ Drive theo 04_Data/processed/README.md."
+        )
     df = pd.read_parquet(src)
     log(f"[input] {len(df)} dòng, sha256 khớp")
     # Tập của OpSpam lấy từ sổ hash v1-opspam (không mở test.parquet), fold từ train.parquet v1-opspam.
