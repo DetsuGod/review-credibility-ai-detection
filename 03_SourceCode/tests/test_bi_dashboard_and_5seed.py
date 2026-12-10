@@ -192,8 +192,9 @@ def test_task48_page04_a7_renders_without_tier1_checkpoints():
     assert not at_home.exception
     assert len(at_home.metric) == 5
 
+    exp_p03 = 5 if (REPO_ROOT / "06_Results" / "so_lieu_chot.json").exists() else 0
     for page_name, exp_metrics in [
-        ("03_Do_do_test.py", 0),
+        ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
         ("05_Lam_giau_H1.py", 0),
         ("06_Giam_sat.py", 0),
@@ -291,10 +292,11 @@ def test_streamlit_bi_pages_render_cleanly():
     assert not at_home.exception
     assert len(at_home.metric) == 5
 
+    exp_p03 = 5 if (REPO_ROOT / "06_Results" / "so_lieu_chot.json").exists() else 0
     for page_name, exp_metrics in [
         ("01_Du_doan.py", 3),
         ("02_Lo_kiem_duyet.py", 5),
-        ("03_Do_do_test.py", 0),
+        ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
         ("05_Lam_giau_H1.py", 0),
         ("06_Giam_sat.py", 0),

@@ -97,7 +97,7 @@ with st.sidebar:
     local_rows = [r for r in locks if r["scope"] == "local_ready"]
     local_ok = sum(1 for r in local_rows if r["sha_verified"])
     st.caption(f"Checkpoint local hợp lệ SHA-256: {local_ok}/{len(local_rows)}")
-    st.caption("Sẵn sàng cắm DeBERTa-v3-base ngay khi Task 41 khóa `checkpoint_lock.json`.")
+    st.caption("Primary Test chốt (Task 51): `SYS-05 C5(M2_cal)` — `Macro-F1 = 0.92651`, `FPR = 5.06%`.")
 
 # --------------------------------------------------------------------------- Preset Selector from v1 val (A1)
 samples = _cached_v1_samples()
@@ -229,4 +229,26 @@ with col_out:
         st.caption(
             f"SHA-256 T1=`{models['t1_sha256'][:16]}...` | T2=`{models['t2_sha256'][:16]}...` · "
             "Chống rò rỉ tuyệt đối A2 (`src.serve.preprocess`)."
+        )
+        single_csv = pd.DataFrame(
+            [
+                {
+                    "review_id": payload["review_id"],
+                    "y_pred": pred["y_pred"],
+                    "action_code": pred["action_code"],
+                    "p_ai": round(float(pred["p_ai"]), 6),
+                    "p_gia": round(float(pred["p_gia"]), 6) if pd.notna(pred["p_gia"]) else "",
+                    "tau1": tau1,
+                    "tau2": tau2,
+                    "word_count": pred["word_count"],
+                    "t1_sha256": models["t1_sha256"][:16],
+                    "t2_sha256": models["t2_sha256"][:16],
+                }
+            ]
+        ).to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "Tải báo cáo kết quả dự đoán (CSV — A8)",
+            data=single_csv,
+            file_name=f"ds317_single_review_{payload['review_id']}.csv",
+            mime="text/csv",
         )

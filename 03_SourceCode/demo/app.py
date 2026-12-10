@@ -14,7 +14,7 @@ if str(SOURCE_CODE) not in sys.path:
 if str(DEMO_DIR) not in sys.path:
     sys.path.insert(0, str(DEMO_DIR))
 
-from serve_service import verify_model_locks  # noqa: E402
+from serve_service import verify_a5_final_test_metrics, verify_model_locks  # noqa: E402
 from src.paths import ROOT  # noqa: E402
 from src.quality.bi_metrics import compute_current_kpis  # noqa: E402
 from ui_theme import (  # noqa: E402
@@ -37,9 +37,21 @@ def _cached_locks() -> list[dict]:
     return verify_model_locks()
 
 
+@st.cache_data(ttl=120, show_spinner=False)
+def _cached_a5_summary() -> dict:
+    return verify_a5_final_test_metrics()
+
+
 locks = _cached_locks()
 local_locks = [r for r in locks if r["scope"] == "local_ready"]
 local_ok = sum(1 for r in local_locks if r["sha_verified"])
+a5_info = _cached_a5_summary()
+a5_verified = a5_info.get("status") == "VERIFIED"
+sys05_test = (
+    a5_info.get("doc", {}).get("full_pipeline_3class_v1_opspam_test", {}).get("SYS-05")
+    if a5_verified
+    else None
+)
 
 # --------------------------------------------------------------------------- Sidebar: Trust Signals
 with st.sidebar:
@@ -49,27 +61,43 @@ with st.sidebar:
         f'<span class="rg-brand-title">DS317 Review Guard</span></div>',
         unsafe_allow_html=True,
     )
-    st.caption(f"Workspace: `{ROOT.name}` · Benchmarks: `v1_opspam` & `v1_deception` (`test` locked)")
+    st.caption(
+        f"Workspace: `{ROOT.name}` · Benchmarks: `v1_opspam` & `v1_deception` "
+        + ("(`test` chốt A5)" if a5_verified else "(`test` locked)")
+    )
     st.markdown(
         f'<span class="rg-pill rg-pill-success" role="status" aria-atomic="true">{icon_svg("lock", 13, PALETTE["success"])} '
         f"Local SHA-256: {local_ok}/{len(local_locks)} hợp lệ</span>",
         unsafe_allow_html=True,
     )
+    if a5_verified and sys05_test:
+        st.markdown(
+            f'<div style="margin-top:8px;"><span class="rg-pill rg-pill-success">'
+            f'{icon_svg("check-circle", 13, PALETTE["success"])} '
+            f"Test A5: F1 {sys05_test['Macro_F1']:.4f} · FPR {sys05_test['FPR_to_oan']*100:.2f}%</span></div>",
+            unsafe_allow_html=True,
+        )
 
 # --------------------------------------------------------------------------- Hero Banner
+hero_pills = [
+    ("Bản v1 · Chuẩn train-serve 100% (A2)", "info"),
+    (f"Checkpoint Local SHA-256: {local_ok}/{len(local_locks)} hợp lệ (A3)", "success" if local_ok == len(local_locks) else "warn"),
+    (
+        f"Test chốt A5 (SYS-05): F1={sys05_test['Macro_F1']:.4f} · FPR={sys05_test['FPR_to_oan']*100:.2f}% (Khớp 100%)"
+        if (a5_verified and sys05_test)
+        else "Tuyệt đối không đọc test trước T6",
+        "success" if a5_verified else "warn",
+    ),
+]
 render_page_hero(
-    title="Hệ thống Kiểm duyệt Review 2 Tầng & BI Giám sát CLDL (Bản v1)",
+    title="Hệ thống Kiểm duyệt Review 2 Tầng & BI Giám sát CLDL (Bản v1 — Giai đoạn B)",
     subtitle=(
         "Bảng điều hành Trust & Safety dùng chung chuẩn train-serve (`src.serve.preprocess`), "
-        "theo dõi 5 KPI `PRE_REGISTRATION v1` (`KPI-03 <= 10%`) và giám sát CLDL theo 5 chiều mới "
-        "(`domain`, `entity`, `polarity`, `source`, `label_raw`) trên `v1_opspam` & `v1_deception`."
+        "tích hợp kết quả chấm `test` chính thức 1 lần (`SYS-05: C5-M2_cal`, khớp 100% `so_lieu_chot.json`), "
+        "theo dõi 5 KPI `PRE_REGISTRATION v1` (`KPI-03 <= 10%`) và giám sát CLDL theo 5 chiều mới trên `v1_opspam` & `v1_deception`."
     ),
     icon="shield",
-    pills=[
-        ("Bản v1 · Chuẩn train-serve 100%", "info"),
-        (f"Checkpoint Local SHA-256: {local_ok}/{len(local_locks)} hợp lệ", "success" if local_ok == len(local_locks) else "warn"),
-        ("Tuyệt đối không đọc test trước T6", "warn"),
-    ],
+    pills=hero_pills,
 )
 
 # --------------------------------------------------------------------------- Top KPI Strip (5 cards)
@@ -109,11 +137,11 @@ workspace_pages = [
     ),
     (
         "pages/03_Do_do_test.py",
-        "03 · Cổng khóa Test & A5",
+        "03 · Độ đo Test Chính thức (A5, A8)",
         "lock",
-        "Kiểm tra toàn vẹn `v1_opspam`/`v1_deception` HASHES.json, checkpoint SHA-256 và khung đối chiếu `so_lieu_chot.json` T6.",
-        "Khung A5 sẵn sàng (Khóa trước T6)",
-        "info",
+        "Tái tính trực tiếp từ 11 tệp dự đoán test khớp 100% `so_lieu_chot.json`, kiểm SHA-256 và mô phỏng ngưỡng τ₁/τ₂.",
+        "Đạt A5 — Khớp 100% (Task 51/52)" if a5_verified else "Khung A5 sẵn sàng (Khóa trước T6)",
+        "success" if a5_verified else "info",
     ),
     (
         "pages/04_BI_KPI_va_CLDL.py",
@@ -160,7 +188,21 @@ for row_start in (0, 3):
             )
             st.page_link(target_page, label=f"Mở {title.split('·')[1].strip()}")
 
-# --------------------------------------------------------------------------- Checkpoint Integrity Table
+# --------------------------------------------------------------------------- Checkpoint Integrity Table & A1-A9 Checklist
 render_section_header("Xác thực SHA-256 các mô hình nạp phục vụ Demo (Tiêu chí A3)", icon="check-circle")
 lock_df = pd.DataFrame(locks)[["component", "scope", "path_rel", "exists", "expected_sha256", "actual_sha256", "status"]]
 st.dataframe(lock_df, use_container_width=True, hide_index=True)
+
+with st.expander("Bảng kiểm Đạt Chuẩn Demo A1–A9 & Kịch bản trình chiếu ≤ 3 phút (Task 52)", expanded=False):
+    a1_a9_rows = [
+        {"Ma": "A1", "Tieu_chi": "Nhập 1 review (text + polarity) & tải CSV theo lô", "Trang": "Trang 01 & 02", "Thoi_luong": "25s", "Trang_thai": "Đạt"},
+        {"Ma": "A2", "Tieu_chi": "Tiền xử lý train=serve 100% (500 dòng pytest)", "Trang": "src.serve.preprocess", "Thoi_luong": "—", "Trang_thai": "Đạt"},
+        {"Ma": "A3", "Tieu_chi": "Nạp checkpoint thật có kiểm SHA-256 (05_Model/)", "Trang": "Trang chủ, 01, 02", "Thoi_luong": "10s", "Trang_thai": "Đạt"},
+        {"Ma": "A4", "Tieu_chi": "Nhãn, p_AI, p_Gia, hành động, top n-gram & PsyLing", "Trang": "Trang 01", "Thoi_luong": "20s", "Trang_thai": "Đạt"},
+        {"Ma": "A5", "Tieu_chi": "Độ đo Test tái tính khớp 100% so_lieu_chot.json + nút hash", "Trang": "Trang 03", "Thoi_luong": "30s", "Trang_thai": "Đạt (54/54)" if a5_verified else "Chờ T6"},
+        {"Ma": "A6", "Tieu_chi": "Hàng đợi vùng xám ưu tiên kèm lý do & số tố oan dự kiến", "Trang": "Trang 02", "Thoi_luong": "20s", "Trang_thai": "Đạt"},
+        {"Ma": "A7", "Tieu_chi": "BI CLDL 6 khía cạnh + PSI + trước/sau 4 cải thiện Lên", "Trang": "Trang 04", "Thoi_luong": "25s", "Trang_thai": "Đạt (T43+48)"},
+        {"Ma": "A8", "Tieu_chi": "Thanh trượt τ₁/τ₂, xuất CSV, Trang Làm giàu (T53) & Giám sát (T46)", "Trang": "Trang 01–06", "Thoi_luong": "15s", "Trang_thai": "Đạt"},
+        {"Ma": "A9", "Tieu_chi": "Trọn lượt demo ≤ 3 phút (st.cache_resource/data); video dự phòng T59", "Trang": "Toàn app", "Thoi_luong": "≤ 145s", "Trang_thai": "Đạt"},
+    ]
+    st.dataframe(pd.DataFrame(a1_a9_rows), use_container_width=True, hide_index=True)

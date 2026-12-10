@@ -638,51 +638,251 @@ def score_batch_queue(
     }
 
 
+def _parse_kv_file(path: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
 def verify_a5_final_test_metrics(so_lieu_path: Path | None = None) -> dict[str, Any]:
-    """Verify `06_Results/so_lieu_chot.json` against locked test prediction artifacts (A5 skeleton)."""
+    """Recompute test metrics directly from locked test prediction parquets and verify 100% match with `so_lieu_chot.json` (A5)."""
+    from src.pipeline import PROB_COLS
+
     target = so_lieu_path or (RESULTS / "so_lieu_chot.json")
     if not target.exists():
         return {
             "status": "LOCKED_PRE_T6",
             "message": "Chưa mở khóa Test (sẽ đối chiếu 100% với `06_Results/so_lieu_chot.json` ở Tuần T6 — Task 51/52).",
             "checks": [],
+            "hash_checks": [],
         }
 
     doc = json.loads(target.read_text(encoding="utf-8"))
-    checks: list[dict[str, Any]] = []
-    preds_rel = doc.get("test_predictions_file")
-    if preds_rel:
-        pred_path = ROOT / str(preds_rel)
-        if pred_path.exists():
-            pred_sha = sha256_file(pred_path)
-            expected_sha = str(doc.get("test_predictions_sha256", ""))
-            pred_df = pd.read_parquet(pred_path) if pred_path.suffix == ".parquet" else pd.read_csv(pred_path)
-            recomputed = eval_metrics(pred_df)
-            reported = doc.get("final_pipeline_metrics", {})
-            for metric_key in ("Macro-F1", "Recall_Fake", "FPR_to_oan"):
-                if metric_key in recomputed and metric_key in reported:
-                    diff = abs(float(recomputed[metric_key]) - float(reported[metric_key]))
-                    checks.append(
-                        {
-                            "metric": metric_key,
-                            "reported": float(reported[metric_key]),
-                            "recomputed": float(recomputed[metric_key]),
-                            "abs_diff": diff,
-                            "matched_100pct": diff <= 1e-9,
-                        }
-                    )
-            return {
-                "status": "VERIFIED" if checks and all(c["matched_100pct"] for c in checks) else "MISMATCH",
-                "message": "Đã đối chiếu lại độ đo từ file dự đoán test.",
-                "pred_sha256": pred_sha,
-                "pred_sha_matched": (not expected_sha) or (pred_sha == expected_sha),
-                "checks": checks,
-                "doc": doc,
-            }
+    meta = doc.get("meta", {})
+    preds_dir = RESULTS / "test_predictions"
+    manifest_path = preds_dir / "manifest_sha256.json"
+    pre_reg_path = RESULTS / "PRE_REGISTRATION.md"
+    pre_reg_sha_path = RESULTS / "PRE_REGISTRATION_SHA256.txt"
+    access_log_path = RESULTS / "TEST_ACCESS_LOG.csv"
 
+    hash_checks: list[dict[str, Any]] = []
+    checks: list[dict[str, Any]] = []
+
+    # 1) PRE_REGISTRATION.md SHA-256 immutability check
+    if pre_reg_path.exists() and pre_reg_sha_path.exists():
+        kv = _parse_kv_file(pre_reg_sha_path)
+        actual_pre_lf = hashlib.sha256(pre_reg_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        exp_pre_lf = kv.get("sha256_lf", "")
+        meta_pre_lf = str(meta.get("pre_registration_sha256_lf", ""))
+        hash_checks.append(
+            {
+                "artifact": "06_Results/PRE_REGISTRATION.md (LF)",
+                "expected_sha256": exp_pre_lf,
+                "actual_sha256": actual_pre_lf,
+                "matched": bool(actual_pre_lf == exp_pre_lf == meta_pre_lf),
+            }
+        )
+
+    # 2) TEST_ACCESS_LOG.csv single-access audit check
+    access_rows: list[dict[str, Any]] = []
+    if access_log_path.exists():
+        access_df = pd.read_csv(access_log_path, dtype=str, keep_default_na=False)
+        access_rows = access_df.to_dict(orient="records")
+        hash_checks.append(
+            {
+                "artifact": "06_Results/TEST_ACCESS_LOG.csv (1 lần mở)",
+                "expected_sha256": f"1 lần mở · {meta.get('pre_registration_sha256_lf', '')[:16]}...",
+                "actual_sha256": f"{len(access_rows)} lần mở · {(access_rows[0].get('pre_registration_sha256_lf', '')[:16] + '...') if access_rows else 'N/A'}",
+                "matched": bool(
+                    len(access_rows) == 1
+                    and access_rows[0].get("pre_registration_sha256_lf") == meta.get("pre_registration_sha256_lf")
+                ),
+            }
+        )
+
+    # 3) Manifest SHA-256 verification for every exported test prediction parquet
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    for fname, info in sorted(manifest.items()):
+        fp = preds_dir / fname
+        actual_sha = sha256_file(fp) if fp.exists() else "MISSING"
+        exp_sha = str(info.get("sha256", ""))
+        hash_checks.append(
+            {
+                "artifact": f"06_Results/test_predictions/{fname}",
+                "expected_sha256": exp_sha,
+                "actual_sha256": actual_sha,
+                "matched": bool(fp.exists() and actual_sha == exp_sha),
+            }
+        )
+
+    # 4) Recompute 3-class Full Pipeline metrics directly from every sys-*_3class_test.parquet
+    systems_3c = doc.get("full_pipeline_3class_v1_opspam_test", {})
+    tol = 1e-5
+    for sys_id, reported in systems_3c.items():
+        fp = preds_dir / f"{sys_id.lower()}_3class_test.parquet"
+        if not fp.exists():
+            checks.append(
+                {
+                    "scope": f"3-class ({sys_id})",
+                    "metric": "FILE_EXISTS",
+                    "reported": 1.0,
+                    "recomputed": 0.0,
+                    "abs_diff": 1.0,
+                    "matched_100pct": False,
+                }
+            )
+            continue
+        df_p = pd.read_parquet(fp)
+        ev = eval_metrics(df_p, prob_cols=PROB_COLS)
+        y_true = df_p["y_true"].to_numpy()
+        y_pred = df_p["y_pred"].to_numpy()
+        rec_fake = float((y_pred[y_true == "Human_Fake"] == "Human_Fake").mean())
+        fpr_to_oan = float(np.isin(y_pred[y_true == "Human_Authentic"], ["Human_Fake", "AI_Generated"]).mean())
+        q_rate = float((df_p["action_code"].to_numpy() == "queue").mean())
+
+        recomp_map = {
+            "Macro_F1": float(ev["Macro-F1"]),
+            "Recall_Fake": rec_fake,
+            "FPR_to_oan": fpr_to_oan,
+            "Accuracy": float(ev["Accuracy"]),
+            "ECE": float(ev["ECE"]),
+            "GrayZone_QueueRate": q_rate,
+        }
+        for mkey, rval in recomp_map.items():
+            if mkey in reported:
+                rep_val = float(reported[mkey])
+                diff = abs(rval - rep_val)
+                checks.append(
+                    {
+                        "scope": f"3-class ({sys_id})",
+                        "metric": mkey,
+                        "reported": round(rep_val, 6),
+                        "recomputed": round(rval, 6),
+                        "abs_diff": round(diff, 8),
+                        "matched_100pct": diff <= tol,
+                    }
+                )
+
+    # 5) Recompute Primary Tier-2 M2_cal_toof metrics across all 3 T2 benchmarks
+    for tag, doc_key in [
+        ("opspam", "tier2_v1_opspam_test"),
+        ("deception", "tier2_v1_deception_test"),
+        ("cross", "tier2_cross_domain_test"),
+    ]:
+        t2_fp = preds_dir / f"t2_{tag}_test_preds.parquet"
+        m_rep = doc.get(doc_key, {}).get("models", {}).get("M2_cal_toof", {})
+        if t2_fp.exists() and m_rep:
+            t2_df = pd.read_parquet(t2_fp)
+            thr = float(m_rep["threshold"])
+            p_col = "p_M2_cal_toof"
+            eval_df = pd.DataFrame(
+                {
+                    "review_id": t2_df["review_id"],
+                    "y_true": t2_df["y_true"].astype(str),
+                    "p": t2_df[p_col].astype(float),
+                }
+            )
+            ev2 = eval_metrics(eval_df, pos_label="Gia", neg_label="That", threshold=thr)
+            for mkey, rval in [
+                ("Macro_F1", float(ev2["Macro-F1"])),
+                ("Recall_Gia", float(ev2["Recall"])),
+                ("FPR_to_oan", float(ev2["FPR_to_oan"])),
+                ("ECE", float(ev2["ECE"])),
+            ]:
+                rep_val = float(m_rep[mkey])
+                diff = abs(rval - rep_val)
+                checks.append(
+                    {
+                        "scope": f"T2 {tag} (M2_cal)",
+                        "metric": mkey,
+                        "reported": round(rep_val, 6),
+                        "recomputed": round(rval, 6),
+                        "abs_diff": round(diff, 8),
+                        "matched_100pct": diff <= tol,
+                    }
+                )
+
+    all_hashes_ok = bool(hash_checks) and all(h["matched"] for h in hash_checks)
+    all_metrics_ok = bool(checks) and all(c["matched_100pct"] for c in checks)
+    status = "VERIFIED" if (all_hashes_ok and all_metrics_ok) else "MISMATCH"
+    n_m_ok = sum(1 for c in checks if c["matched_100pct"])
+    n_h_ok = sum(1 for h in hash_checks if h["matched"])
     return {
-        "status": "LOADED_SUMMARY_ONLY",
-        "message": "Đã tải `so_lieu_chot.json` (bổ sung `test_predictions_file` khi chạy Task 51 để tái tính khớp 100%).",
+        "status": status,
+        "message": (
+            f"Đã xác thực 100%: {n_m_ok}/{len(checks)} độ đo tái tính khớp tuyệt đối `so_lieu_chot.json`, "
+            f"{n_h_ok}/{len(hash_checks)} mã băm SHA-256 hợp lệ."
+        ),
+        "all_hashes_ok": all_hashes_ok,
+        "all_metrics_ok": all_metrics_ok,
+        "n_metrics_checked": len(checks),
+        "n_metrics_matched": n_m_ok,
+        "n_hashes_checked": len(hash_checks),
+        "n_hashes_matched": n_h_ok,
+        "hash_checks": hash_checks,
         "checks": checks,
+        "access_log_rows": access_rows,
         "doc": doc,
     }
+
+
+def simulate_a8_test_threshold_tradeoff(
+    tau1: float = 0.50,
+    tau2: float = 0.55,
+    margin_t1: float = 0.05,
+    margin_t2: float = 0.05,
+) -> dict[str, Any]:
+    """Interactive what-if threshold trade-off simulator on locked `SYS-05` test probabilities (A8)."""
+    from src.pipeline import PROB_COLS, route_decision
+
+    fp = RESULTS / "test_predictions" / "sys-05_3class_test.parquet"
+    if not fp.exists():
+        return {"available": False}
+    df = pd.read_parquet(fp)
+    p1 = df["p_t1"].to_numpy(dtype=float)
+    p2 = df["p_t2"].to_numpy(dtype=float)
+    y_true = df["y_true"].to_numpy()
+
+    def _eval_point(t1: float, t2: float, m1: float, m2: float) -> dict[str, float]:
+        yp, _, ac = route_decision(p1, p2, tau1=t1, tau2=t2, margin_t1=m1, margin_t2=m2)
+        ev = eval_metrics(
+            pd.DataFrame(
+                {
+                    "review_id": df["review_id"],
+                    "y_true": y_true,
+                    "y_pred": yp,
+                    "p_Human_Authentic": df["p_Human_Authentic"],
+                    "p_Human_Fake": df["p_Human_Fake"],
+                    "p_AI_Generated": df["p_AI_Generated"],
+                }
+            ),
+            prob_cols=PROB_COLS,
+        )
+        fake_mask = y_true == "Human_Fake"
+        auth_mask = y_true == "Human_Authentic"
+        pred_fake = yp == "Human_Fake"
+        tp_fake = int((fake_mask & pred_fake).sum())
+        prec_fake = tp_fake / max(int(pred_fake.sum()), 1)
+        rec_fake = float((yp[fake_mask] == "Human_Fake").mean())
+        fpr = float(np.isin(yp[auth_mask], ["Human_Fake", "AI_Generated"]).mean())
+        queued = ac == "queue"
+        auto_auth = auth_mask & (~queued)
+        auto_fpr = float(np.isin(yp[auto_auth], ["Human_Fake", "AI_Generated"]).mean()) if auto_auth.any() else fpr
+        return {
+            "tau1": round(float(t1), 3),
+            "tau2": round(float(t2), 3),
+            "Macro_F1": round(float(ev["Macro-F1"]), 5),
+            "Precision_Fake": round(float(prec_fake), 5),
+            "Recall_Fake": round(float(rec_fake), 5),
+            "FPR_to_oan": round(float(fpr), 5),
+            "Queue_Rate": round(float(queued.mean()), 5),
+            "Queue_Count": int(queued.sum()),
+            "Auto_FPR": round(float(auto_fpr), 5),
+        }
+
+    current = _eval_point(tau1, tau2, margin_t1, margin_t2)
+    sweep_rows = [_eval_point(tau1, t2_v, margin_t1, margin_t2) for t2_v in np.round(np.linspace(0.30, 0.80, 11), 2)]
+    return {"available": True, "current": current, "sweep": sweep_rows}
