@@ -38,5 +38,12 @@
 
 ## 3. Quy đổi Giá trị Nghiệp vụ (Task [47])
 
-- **Báo cáo đầy đủ:** [ID_47_gia_tri_nghiep_vu_v1.md](ID_47_gia_tri_nghiep_vu_v1.md) (`id47_outputs/`).
-- **Tóm tắt tại mốc `10%` review xấu / `10.000` review (`C_FP:C_FN = 2:1`):** `T41 + Vùng xám` giảm tố oan từ `1472` xuống `1245` ca (cần `15.6h` kiểm duyệt), còn ghép giải tích `DeBERTa-CE + Qwen2.5-3B Ensemble` đạt chi phí thấp nhất nhóm kiểm duyệt tự động (`17,961.0 CU` ở `2:1`; `9,214.9 CU` ở `1:1` — rẻ hơn Không kiểm duyệt `10,000.0 CU`; `FPR = 9.72% <= 10%`, bắt `95.3%` review xấu).
+- **Báo cáo đầy đủ (đã cập nhật số `TEST` chính thức Bước 3 T6):** [ID_47_gia_tri_nghiep_vu_v1.md](ID_47_gia_tri_nghiep_vu_v1.md) (`id47_outputs/`).
+- **Tóm tắt tại mốc `10%` xấu / `10.000` review (`C_FP:C_FN = 2:1`):** Hệ thống chính thức **`SYS-05: C5(M2_cal)`** đạt **`9,529.5 CU`** (bắt `95.8%` xấu, `FPR = 5.06%`) — **rẻ hơn cả Không kiểm duyệt (`10,000.0 CU`) ngay ở tỷ số `2:1`** và giảm `88.8%` so với quy tắc `T14`.
+
+---
+
+## 4. Kết quả Mở `TEST` Chính thức 1 Lần (Task [51]) & Hoàn thiện Demo A5/A1–A9 (Task [52])
+
+- **Task [51] — Chấm `TEST` chính thức:** [ID_51_ket_qua_test_chot_v1.md](ID_51_ket_qua_test_chot_v1.md) (`id51_outputs/`), nguồn duy nhất [so_lieu_chot.json](../so_lieu_chot.json), nhật ký [TEST_ACCESS_LOG.csv](../TEST_ACCESS_LOG.csv) (`1` lần mở duy nhất). Primary **`SYS-05: C5(M2_cal)`** đạt **`Macro-F1 = 0.92651`**, **`Recall_Giả = 93.75%`**, **`FPR = 5.06%`**, **`F1_AI = 0.9937`**, **`ECE = 0.0046`** (đạt đủ `KPI-01..04`).
+- **Task [52] — Demo A5 (khớp 100%) & A1–A9:** [ID_52_demo_a5_va_checklist_a1_a9_v1.md](ID_52_demo_a5_va_checklist_a1_a9_v1.md) — tái tính khớp `54/54` độ đo & `13/13` SHA-256 (`0.21s`), đạt trọn bộ `A1–A9` (`≤ 3 phút`) sẵn sàng cho Task `56` & Task `59`.

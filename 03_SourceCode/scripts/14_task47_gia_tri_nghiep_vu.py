@@ -1,12 +1,13 @@
-"""Task 47 (v1) — Business Value Conversion on per-10,000-review scale (val; T6-ready).
+"""Task 47 (v1 — T6 Official TEST Update) — Business Value Conversion on per-10,000-review scale.
 
 Usage (from repository root):
     py 03_SourceCode/scripts/14_task47_gia_tri_nghiep_vu.py
 
-Reads ONLY verified `val` summaries & predictions (Task 13, 14, 40, 41 — NEVER touches `test.parquet`).
-Converts model performance into per-10,000-review operational metrics under explicit real-world
-prevalence assumptions (5%, 10%, 15% bad reviews) and explicit cost/time assumptions (C_FN, C_FP,
-C_review, moderation hours), plus sensitivity analysis over C_FP / C_FN ratios.
+Completes Task 47 Step 3 (T6): replaces pre-T6 `val` rates with official 1-shot `TEST` results
+from `06_Results/so_lieu_chot.json` and `06_Results/test_predictions/sys-*_3class_test.parquet`
+(never re-opens raw `test.parquet`), comparing `SYS-01..SYS-05` (Primary `SYS-05: C5-M2_cal`,
+auto & grey-zone `±0.05`) against No Moderation, Random 15%, and Task 14 single-feature rule
+(replaces retired `VP=N`) across 3 prevalence scenarios (5%, 10%, 15%) and C_FP/C_FN ratios (1:1..5:1).
 """
 from __future__ import annotations
 
@@ -28,69 +29,54 @@ if str(SOURCE_CODE) not in sys.path:
     sys.path.insert(0, str(SOURCE_CODE))
 
 from src.logger import get_logger  # noqa: E402
-from src.paths import INTERIM_DATA, RESULTS  # noqa: E402
+from src.paths import RESULTS  # noqa: E402
 
 OUT_DIR = RESULTS / "b7_danh_gia" / "id47_outputs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_PATH = RESULTS / "b7_danh_gia" / "ID_47_gia_tri_nghiep_vu_v1.md"
 HUB_README_PATH = RESULTS / "b7_danh_gia" / "README.md"
+TEST_PREDS_DIR = RESULTS / "test_predictions"
+SO_LIEU_CHOT_PATH = RESULTS / "so_lieu_chot.json"
 
-logger = get_logger("task47_v1")
+logger = get_logger("task47_t6_test")
 
 # --------------------------------------------------------------------------- Explicit Business Assumptions
 BATCH_N = 10_000
 PREVALENCE_SCENARIOS = [0.05, 0.10, 0.15]  # 5%, 10%, 15% total bad reviews (Human_Fake + AI_Generated)
-SHARE_FAKE_IN_BAD = 0.70  # Within bad reviews: 70% Human_Fake, 30% AI_Generated (explicit assumption)
+SHARE_FAKE_IN_BAD = 0.70  # Within bad reviews: 70% Human_Fake, 30% AI_Generated
 SHARE_AI_IN_BAD = 0.30
 
-MINUTES_PER_REVIEW = 1.5  # Human moderator average inspection time (minutes/review => 40 reviews/hour)
+MINUTES_PER_REVIEW = 1.5  # Human moderator average inspection time (40 reviews/hour)
 HUMAN_QUEUE_ACCURACY = 0.90  # Human moderator resolves 90% of grey-zone cases accurately
 
-# Cost matrix in standardized Cost Units (CU) aligned with C4 §8.2 (1-10-100 escalation logic):
-# 1 CU = cost of manually reviewing 1 grey-zone review (e.g., ~$0.50 at $20/hr & 40 rev/hr).
+# Cost matrix in standardized Cost Units (CU) aligned with C4 §8.2 (1-10-100 logic):
 C_REVIEW = 1.0  # Manual review cost per queued item
-C_FN_BASE = 10.0  # Missed fake/AI review published on platform (10x prevention cost)
-C_FP_BASE = 20.0  # Authentic customer falsely blocked/accused (20x prevention cost; ratio C_FP/C_FN = 2:1)
-SENSITIVITY_FP_RATIOS = [1.0, 2.0, 3.0, 5.0]  # C_FP / C_FN ratio sweep at 10% prevalence
+C_FN_BASE = 10.0  # Missed fake/AI review published on platform
+C_FP_BASE = 20.0  # Authentic customer falsely blocked/accused (C_FP : C_FN = 2 : 1)
+SENSITIVITY_FP_RATIOS = [1.0, 2.0, 3.0, 5.0]
 
 
 @dataclass(frozen=True)
 class SystemRates:
-    """Conditional decision probabilities per true class (estimated from `val`, never `test`)."""
+    """Conditional decision probabilities per true class (measured on official `TEST` predictions)."""
 
     system_id: str
     label: str
+    short_label: str
     source_note: str
-    # Human_Authentic -> auto_block (FP), queue, allow
     auth_block: float
     auth_queue: float
-    # Human_Fake -> auto_block (TP), queue, allow (FN)
     fake_block: float
     fake_queue: float
-    # AI_Generated -> auto_block (TP), queue, allow (FN)
     ai_block: float
     ai_queue: float
 
 
-def load_system_rates_from_val() -> list[SystemRates]:
-    """Build exact per-class action rates from verified `val` artifacts (Task 13, 14, 40, 41)."""
-    t13 = json.loads((RESULTS / "b6_mo_hinh/id13_outputs/tier1_baseline_v1_summary.json").read_text(encoding="utf-8"))
-    t14 = json.loads((RESULTS / "b6_mo_hinh/id14_outputs/tier2_baseline_v1_summary.json").read_text(encoding="utf-8"))
-    t40 = json.loads((RESULTS / "b6_mo_hinh/id40_outputs/summary_t40_t2_qwen3b_rslora.json").read_text(encoding="utf-8"))
-    t41_df = pd.read_parquet(INTERIM_DATA / "id41_v1/val_pipeline_v1_final_3class.parquet")
+def _rates_from_3c_parquet(parquet_path: Path, use_gray_zone: bool) -> tuple[float, float, float, float, float, float]:
+    df = pd.read_parquet(parquet_path)
 
-    # Task 13 v1 Tier-1 LR baseline rates
-    t13_rec_ai = float(t13["v1_opspam"]["val_s2"]["Recall"])
-    t13_fpr_s1 = float(t13["v1_opspam"]["s1_opspam_domain_shift_fpr"]["fpr"])
-
-    # Task 14 v1 Tier-2 rule baseline (replaces retired VP=N) & LR text baseline
-    t14_rule_rec = float(t14["v1_opspam"]["models"]["rule_val"]["Recall"])
-    t14_rule_fpr = float(t14["v1_opspam"]["models"]["rule_val"]["FPR_to_oan"])
-    t14_lr_rec = float(t14["v1_opspam"]["models"]["tfidf_text_val"]["Recall"])
-    t14_lr_fpr = float(t14["v1_opspam"]["models"]["tfidf_text_val"]["FPR_to_oan"])
-
-    # Task 41 locked pipeline v1 (`DeBERTa-CE seed_2026 + T2_HybridSVC`, val N=3,343)
-    def _class_rates(sub: pd.DataFrame, use_gray_zone: bool) -> tuple[float, float]:
+    def _cls(lbl: str) -> tuple[float, float]:
+        sub = df[df["y_true"] == lbl]
         if use_gray_zone:
             blk = float(sub["action_code"].isin(["block_ai", "block_fake"]).mean())
             q = float((sub["action_code"] == "queue").mean())
@@ -98,113 +84,68 @@ def load_system_rates_from_val() -> list[SystemRates]:
         blk = float(sub["y_pred"].isin(["AI_Generated", "Human_Fake"]).mean())
         return blk, 0.0
 
-    auth_df = t41_df[t41_df["y_true"] == "Human_Authentic"]
-    fake_df = t41_df[t41_df["y_true"] == "Human_Fake"]
-    ai_df = t41_df[t41_df["y_true"] == "AI_Generated"]
+    ab, aq = _cls("Human_Authentic")
+    fb, fq = _cls("Human_Fake")
+    aib, aiq = _cls("AI_Generated")
+    return ab, aq, fb, fq, aib, aiq
 
-    t41_auto_auth_b, _ = _class_rates(auth_df, False)
-    t41_auto_fake_b, _ = _class_rates(fake_df, False)
-    t41_auto_ai_b, _ = _class_rates(ai_df, False)
 
-    t41_gz_auth_b, t41_gz_auth_q = _class_rates(auth_df, True)
-    t41_gz_fake_b, t41_gz_fake_q = _class_rates(fake_df, True)
-    t41_gz_ai_b, t41_gz_ai_q = _class_rates(ai_df, True)
+def load_system_rates_from_official_test() -> list[SystemRates]:
+    """Load official 1-shot TEST per-class rates from `06_Results/test_predictions/` + Task 14 rule benchmark."""
+    if not SO_LIEU_CHOT_PATH.exists():
+        raise FileNotFoundError(f"Missing official Task 51 output: {SO_LIEU_CHOT_PATH}")
+    t14 = json.loads((RESULTS / "b6_mo_hinh/id14_outputs/tier2_baseline_v1_summary.json").read_text(encoding="utf-8"))
+    t14_rule_rec = float(t14["v1_opspam"]["models"]["rule_val"]["Recall"])
+    t14_rule_fpr = float(t14["v1_opspam"]["models"]["rule_val"]["FPR_to_oan"])
 
-    # Task 41 T1 CE seed_2026 rates + Task 40 T2 Qwen2.5-3B 5-seed Ensemble @ t*_oof = 0.530 (analytical pairing)
-    ce_rec_ai = float((ai_df["p_t1"] >= 0.50).mean())
-    ce_fpr_s1 = float((t41_df[t41_df["source"] == "S1"]["p_t1"] >= 0.50).mean())
-    q40_rec_gia = float(t40["opspam"]["ensemble_5seed_toof"]["Recall_Gia"])
-    q40_fpr_t2 = float(t40["opspam"]["ensemble_5seed_toof"]["FPR_to_oan"])
+    specs = [
+        ("sys01_baseline_lr", "3. SYS-01 Baseline 2 tầng (LR + LR, TEST)", "SYS-01 LR", "sys-01_3class_test.parquet", False, "Task 51 TEST (N=3.342)"),
+        ("sys02_t41_auto", "4. SYS-02 Pipeline nhẹ T41 (CE + HybridSVC, Auto, TEST)", "SYS-02 T41 Auto", "sys-02_3class_test.parquet", False, "Task 51 TEST (N=3.342)"),
+        ("sys02_t41_grayzone", "5. SYS-02 Pipeline nhẹ T41 + Vùng xám (±0.05, TEST)", "SYS-02 + Vùng xám", "sys-02_3class_test.parquet", True, "Task 51 TEST + A6 (N=3.342)"),
+        ("sys03_c5_m0", "6. SYS-03 C5(M0 @0.530 — SOTA Cơ bản, TEST)", "SYS-03 C5(M0)", "sys-03_toof_3class_test.parquet", False, "Task 51 TEST (N=3.342)"),
+        ("sys04_c5_m1", "7. SYS-04 C5(M1 @0.50 — Hướng 2 Gated+CE, TEST)", "SYS-04 C5(M1)", "sys-04_3class_test.parquet", False, "Task 51 TEST (N=3.342)"),
+        ("sys05_c5_m2_cal_auto", "8. SYS-05 [PRIMARY] C5(M2_cal @0.550, Auto, TEST)", "SYS-05 M2_cal", "sys-05_3class_test.parquet", False, "Task 51 PRIMARY TEST (N=3.342)"),
+        ("sys05_c5_m2_cal_grayzone", "9. SYS-05 [PRIMARY] C5(M2_cal) + Vùng xám (±0.05, TEST)", "SYS-05 + Vùng xám", "sys-05_3class_test.parquet", True, "Task 51 PRIMARY TEST + A6 (N=3.342)"),
+    ]
 
-    # Analytical 2-tier composition: blocked if T1 flags AI OR (T1 passes & T2 flags Fake)
-    def _compose_2tier(fpr_t1_s1: float, rec_t2: float, fpr_t2: float, rec_ai: float) -> tuple[float, float, float]:
-        auth_blk = fpr_t1_s1 + (1.0 - fpr_t1_s1) * fpr_t2
-        fake_blk = fpr_t1_s1 + (1.0 - fpr_t1_s1) * rec_t2
-        ai_blk = rec_ai  # conservative lower bound (ignoring extra AI caught at T2)
-        return auth_blk, fake_blk, ai_blk
-
-    b14_auth, b14_fake, b14_ai = _compose_2tier(t13_fpr_s1, t14_lr_rec, t14_lr_fpr, t13_rec_ai)
-    sota_auth, sota_fake, sota_ai = _compose_2tier(ce_fpr_s1, q40_rec_gia, q40_fpr_t2, ce_rec_ai)
-
-    return [
+    systems: list[SystemRates] = [
         SystemRates(
             system_id="no_moderation",
             label="0. Không kiểm duyệt (Đăng 100%)",
+            short_label="Không kiểm duyệt",
             source_note="Mốc không can thiệp",
-            auth_block=0.0,
-            auth_queue=0.0,
-            fake_block=0.0,
-            fake_queue=0.0,
-            ai_block=0.0,
-            ai_queue=0.0,
+            auth_block=0.0, auth_queue=0.0, fake_block=0.0, fake_queue=0.0, ai_block=0.0, ai_queue=0.0,
         ),
         SystemRates(
             system_id="random_manual_15pct",
             label="1. Kiểm duyệt thủ công ngẫu nhiên (15% lô)",
+            short_label="Ngẫu nhiên 15%",
             source_note="Hiện trạng lấy mẫu ngẫu nhiên q=15% (KPI-04 <= 20%)",
-            auth_block=0.0,
-            auth_queue=0.15,
-            fake_block=0.0,
-            fake_queue=0.15,
-            ai_block=0.0,
-            ai_queue=0.15,
+            auth_block=0.0, auth_queue=0.15, fake_block=0.0, fake_queue=0.15, ai_block=0.0, ai_queue=0.15,
         ),
         SystemRates(
             system_id="t14_rule_baseline",
             label="2. Baseline quy tắc 1 đặc trưng (Task 14, thay VP=N)",
-            source_note="Task 14 `rule_val` (FPR=45.28%, Recall=62.50%)",
-            auth_block=t14_rule_fpr,
-            auth_queue=0.0,
-            fake_block=t14_rule_rec,
-            fake_queue=0.0,
-            ai_block=t14_rule_rec,  # conservative proxy when no T1 detector is deployed
-            ai_queue=0.0,
-        ),
-        SystemRates(
-            system_id="baseline_2tier_t13_t14",
-            label="3. Baseline 2 tầng v1 (T13 LR + T14 LR text)",
-            source_note="Task 13 + Task 14 `val` (τ=0.50)",
-            auth_block=b14_auth,
-            auth_queue=0.0,
-            fake_block=b14_fake,
-            fake_queue=0.0,
-            ai_block=b14_ai,
-            ai_queue=0.0,
-        ),
-        SystemRates(
-            system_id="t41_pipeline_auto",
-            label="4. Pipeline v1 khoá Task 41 (Auto, không vùng xám)",
-            source_note="T41_pipeline_v1_final: DeBERTa-CE + T2_HybridSVC (val N=3.343)",
-            auth_block=t41_auto_auth_b,
-            auth_queue=0.0,
-            fake_block=t41_auto_fake_b,
-            fake_queue=0.0,
-            ai_block=t41_auto_ai_b,
-            ai_queue=0.0,
-        ),
-        SystemRates(
-            system_id="t41_pipeline_grayzone",
-            label="5. Pipeline v1 khoá Task 41 + Hàng đợi vùng xám (±0.05)",
-            source_note="T41_pipeline_v1_final + A6 Queue (val N=3.343)",
-            auth_block=t41_gz_auth_b,
-            auth_queue=t41_gz_auth_q,
-            fake_block=t41_gz_fake_b,
-            fake_queue=t41_gz_fake_q,
-            ai_block=t41_gz_ai_b,
-            ai_queue=t41_gz_ai_q,
-        ),
-        SystemRates(
-            system_id="sota_t41_ce_plus_t40_qwen3b",
-            label="6. Pipeline SOTA giải tích (T1 DeBERTa-CE + T2 Qwen2.5-3B Ens)",
-            source_note="Ghép giải tích T1 Task 41 (seed 2026) + T2 Task 40 Qwen3B @0.530",
-            auth_block=sota_auth,
-            auth_queue=0.0,
-            fake_block=sota_fake,
-            fake_queue=0.0,
-            ai_block=sota_ai,
-            ai_queue=0.0,
+            short_label="Quy tắc T14",
+            source_note="Mốc quy tắc lịch sử Task 14 `rule_val` (FPR=45.28%, Recall=62.50%)",
+            auth_block=t14_rule_fpr, auth_queue=0.0, fake_block=t14_rule_rec, fake_queue=0.0, ai_block=t14_rule_rec, ai_queue=0.0,
         ),
     ]
+
+    for sid, lbl, slbl, fname, use_gz, note in specs:
+        ab, aq, fb, fq, aib, aiq = _rates_from_3c_parquet(TEST_PREDS_DIR / fname, use_gray_zone=use_gz)
+        systems.append(
+            SystemRates(
+                system_id=sid,
+                label=lbl,
+                short_label=slbl,
+                source_note=note,
+                auth_block=ab, auth_queue=aq,
+                fake_block=fb, fake_queue=fq,
+                ai_block=aib, ai_queue=aiq,
+            )
+        )
+    return systems
 
 
 def simulate_business_value(
@@ -223,17 +164,13 @@ def simulate_business_value(
     n_ai = n_bad * SHARE_AI_IN_BAD
     n_auth = batch_n - n_bad
 
-    # Auto decisions + queued items
     q_auth = n_auth * sys_rates.auth_queue
     q_fake = n_fake * sys_rates.fake_queue
     q_ai = n_ai * sys_rates.ai_queue
     queue_size = q_auth + q_fake + q_ai
 
-    # Final effective outcomes after human moderators inspect the queue with `human_queue_acc`
-    fake_caught_auto = n_fake * sys_rates.fake_block
-    ai_caught_auto = n_ai * sys_rates.ai_block
-    fake_caught_total = fake_caught_auto + q_fake * human_queue_acc
-    ai_caught_total = ai_caught_auto + q_ai * human_queue_acc
+    fake_caught_total = n_fake * sys_rates.fake_block + q_fake * human_queue_acc
+    ai_caught_total = n_ai * sys_rates.ai_block + q_ai * human_queue_acc
     bad_caught_total = fake_caught_total + ai_caught_total
     bad_missed_fn = n_bad - bad_caught_total
 
@@ -274,30 +211,13 @@ def simulate_business_value(
     }
 
 
-def _plot_business_value(df_main: pd.DataFrame, df_sens: pd.DataFrame) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.2), dpi=160)
+def _plot_business_value(systems: list[SystemRates], df_main: pd.DataFrame, df_sens: pd.DataFrame) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.8), dpi=160)
 
-    # Panel A: Total Cost (CU) across 5%, 10%, 15% prevalence for key systems
-    show_ids = [
-        "no_moderation",
-        "random_manual_15pct",
-        "t14_rule_baseline",
-        "baseline_2tier_t13_t14",
-        "t41_pipeline_auto",
-        "t41_pipeline_grayzone",
-        "sota_t41_ce_plus_t40_qwen3b",
-    ]
-    short_lbls = {
-        "no_moderation": "Không kiểm duyệt",
-        "random_manual_15pct": "Ngẫu nhiên 15%",
-        "t14_rule_baseline": "Quy tắc T14",
-        "baseline_2tier_t13_t14": "Baseline 2T (T13+14)",
-        "t41_pipeline_auto": "T41 Auto",
-        "t41_pipeline_grayzone": "T41 + Vùng xám",
-        "sota_t41_ce_plus_t40_qwen3b": "SOTA CE + Qwen3B",
-    }
-    sub10 = df_main[(df_main["prevalence_bad"] == 0.10) & (df_main["system_id"].isin(show_ids))].copy()
-    sub10["ord"] = sub10["system_id"].map({k: i for i, k in enumerate(show_ids)})
+    short_map = {s.system_id: s.short_label for s in systems}
+    order_ids = [s.system_id for s in systems]
+    sub10 = df_main[df_main["prevalence_bad"] == 0.10].copy()
+    sub10["ord"] = sub10["system_id"].map({k: i for i, k in enumerate(order_ids)})
     sub10 = sub10.sort_values("ord")
 
     y = np.arange(len(sub10))
@@ -310,30 +230,32 @@ def _plot_business_value(df_main: pd.DataFrame, df_sens: pd.DataFrame) -> None:
         color="#3B82F6",
         label="Chi phí kiểm duyệt hàng đợi (C_mod)",
     )
+    ax1.axvline(10_000.0, color="#0F172A", linestyle=":", linewidth=1.3, label="Mốc Không kiểm duyệt (10.000 CU)")
     ax1.set_yticks(y)
-    ax1.set_yticklabels([short_lbls[s] for s in sub10["system_id"]], fontsize=8.5)
-    ax1.set_xlabel("Tổng chi phí nghiệp vụ / 10.000 review (Cost Units — thấp hơn là tốt hơn)")
-    ax1.set_title("A. Cơ cấu chi phí tại tỷ lệ Giả/AI = 10% (C_FP : C_FN = 2 : 1)")
+    ax1.set_yticklabels([short_map[s] for s in sub10["system_id"]], fontsize=8.3)
+    ax1.set_xlabel("Tổng chi phí nghiệp vụ / 10.000 review (CU — thấp hơn là tốt hơn)")
+    ax1.set_title("A. Cơ cấu chi phí trên TEST (10% Giả/AI, C_FP : C_FN = 2 : 1)")
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
-    ax1.legend(loc="lower right", fontsize=8)
+    ax1.legend(loc="lower right", fontsize=7.8)
 
-    # Panel B: Sensitivity to C_FP / C_FN ratio at 10% prevalence
     palette = {
         "no_moderation": "#64748B",
         "random_manual_15pct": "#8B5CF6",
-        "baseline_2tier_t13_t14": "#F59E0B",
-        "t41_pipeline_auto": "#EF4444",
-        "t41_pipeline_grayzone": "#2563EB",
-        "sota_t41_ce_plus_t40_qwen3b": "#10B981",
+        "sys01_baseline_lr": "#F59E0B",
+        "sys02_t41_auto": "#EF4444",
+        "sys03_c5_m0": "#06B6D4",
+        "sys04_c5_m1": "#2563EB",
+        "sys05_c5_m2_cal_auto": "#10B981",
     }
     for sid, col in palette.items():
         s = df_sens[df_sens["system_id"] == sid].sort_values("fp_fn_ratio")
-        ax2.plot(s["fp_fn_ratio"], s["total_cost_cu"], marker="o", linewidth=2.0, color=col, label=short_lbls[sid])
+        lw = 2.8 if sid == "sys05_c5_m2_cal_auto" else 1.8
+        ax2.plot(s["fp_fn_ratio"], s["total_cost_cu"], marker="o", linewidth=lw, color=col, label=short_map[sid])
     ax2.set_xlabel("Tỷ số chi phí tố oan / bỏ sót (C_FP / C_FN)")
     ax2.set_ylabel("Tổng chi phí / 10.000 review (CU)")
-    ax2.set_title("B. Độ nhạy tổng chi phí theo C_FP / C_FN (tỷ lệ xấu = 10%)")
+    ax2.set_title("B. Độ nhạy tổng chi phí theo C_FP / C_FN trên TEST (10% xấu)")
     ax2.grid(True, linestyle="--", alpha=0.35)
-    ax2.legend(fontsize=8, loc="upper left")
+    ax2.legend(fontsize=8.0, loc="upper left")
 
     fig.tight_layout()
     fig.savefig(OUT_DIR / "t47_business_value_cost_analysis.png", bbox_inches="tight")
@@ -341,18 +263,13 @@ def _plot_business_value(df_main: pd.DataFrame, df_sens: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    systems = load_system_rates_from_val()
+    systems = load_system_rates_from_official_test()
 
-    # 1) Main scenario table (5%, 10%, 15% bad prevalence)
-    main_rows: list[dict[str, Any]] = []
-    for prev in PREVALENCE_SCENARIOS:
-        for s in systems:
-            main_rows.append(simulate_business_value(s, prevalence_bad=prev))
+    main_rows = [simulate_business_value(s, prevalence_bad=prev) for prev in PREVALENCE_SCENARIOS for s in systems]
     df_main = pd.DataFrame(main_rows)
     df_main.to_csv(OUT_DIR / "t47_business_value_10k_scenarios.csv", index=False, encoding="utf-8")
 
-    # 2) Sensitivity analysis over C_FP / C_FN at 10% prevalence
-    sens_rows: list[dict[str, Any]] = []
+    sens_rows = []
     for ratio in SENSITIVITY_FP_RATIOS:
         for s in systems:
             rec = simulate_business_value(s, prevalence_bad=0.10, c_fn=C_FN_BASE, c_fp=C_FN_BASE * ratio)
@@ -361,10 +278,12 @@ def main() -> None:
     df_sens = pd.DataFrame(sens_rows)
     df_sens.to_csv(OUT_DIR / "t47_cost_sensitivity_ratios.csv", index=False, encoding="utf-8")
 
-    # 3) Save full JSON summary + assumptions (for T6 reproducibility)
+    so_lieu = json.loads(SO_LIEU_CHOT_PATH.read_text(encoding="utf-8"))
     summary = {
         "task": 47,
-        "eval_source": "val_v1_opspam (T6 se thay bang test sau Task 51)",
+        "stage": "T6_official_test_updated_after_Task51",
+        "eval_source": "06_Results/so_lieu_chot.json + 06_Results/test_predictions/ (Task 51, 1-shot official test)",
+        "pre_registration_sha256_lf": so_lieu["meta"]["pre_registration_sha256_lf"],
         "assumptions": {
             "batch_n": BATCH_N,
             "prevalence_scenarios": PREVALENCE_SCENARIOS,
@@ -373,54 +292,57 @@ def main() -> None:
             "minutes_per_review": MINUTES_PER_REVIEW,
             "human_queue_accuracy": HUMAN_QUEUE_ACCURACY,
             "cost_units": {"C_review": C_REVIEW, "C_FN_base": C_FN_BASE, "C_FP_base": C_FP_BASE},
-            "retired_rule": "Bo quy tac VP=N theo chot Doi du lieu T2 06/12/2026; dung baseline Task 14",
+            "retired_rule": "Bo quy tac VP=N theo chot Doi du lieu T2 06/12/2026; dung baseline Task 14 + 5 he thong TEST SYS-01..05",
         },
         "system_rates": [s.__dict__ for s in systems],
     }
     (OUT_DIR / "t47_business_value_summary.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    _plot_business_value(df_main, df_sens)
+    _plot_business_value(systems, df_main, df_sens)
 
-    # 4) Write Task 47 Report
     today_str = date.today().strftime("%d/%m/%Y")
-    df10 = df_main[df_main["prevalence_bad"] == 0.10].copy()
-    df05 = df_main[df_main["prevalence_bad"] == 0.05].copy()
-    df15 = df_main[df_main["prevalence_bad"] == 0.15].copy()
+    df05 = df_main[df_main["prevalence_bad"] == 0.05]
+    df10 = df_main[df_main["prevalence_bad"] == 0.10]
+    df15 = df_main[df_main["prevalence_bad"] == 0.15]
 
     def _by_id(df: pd.DataFrame, sid: str) -> pd.Series:
         return df[df["system_id"] == sid].iloc[0]
 
-    r_rule10 = _by_id(df10, "t14_rule_baseline")
-    r_b14_10 = _by_id(df10, "baseline_2tier_t13_t14")
-    r_t41a_10 = _by_id(df10, "t41_pipeline_auto")
-    r_t41g_10 = _by_id(df10, "t41_pipeline_grayzone")
-    r_sota_10 = _by_id(df10, "sota_t41_ce_plus_t40_qwen3b")
+    r_nomod10 = _by_id(df10, "no_moderation")
     r_rand10 = _by_id(df10, "random_manual_15pct")
+    r_rule10 = _by_id(df10, "t14_rule_baseline")
+    r_s02a_10 = _by_id(df10, "sys02_t41_auto")
+    r_s02g_10 = _by_id(df10, "sys02_t41_grayzone")
+    r_s03_10 = _by_id(df10, "sys03_c5_m0")
+    r_s05a_10 = _by_id(df10, "sys05_c5_m2_cal_auto")
+    r_s05g_10 = _by_id(df10, "sys05_c5_m2_cal_grayzone")
+    r_s05a_15 = _by_id(df15, "sys05_c5_m2_cal_auto")
+    r_nomod15 = _by_id(df15, "no_moderation")
+
+    s05_1to1 = float(df_sens[(df_sens["system_id"] == "sys05_c5_m2_cal_auto") & (df_sens["fp_fn_ratio"] == 1.0)].iloc[0]["total_cost_cu"])
+    nomod_1to1 = float(df_sens[(df_sens["system_id"] == "no_moderation") & (df_sens["fp_fn_ratio"] == 1.0)].iloc[0]["total_cost_cu"])
 
     lines = [
-        "# Báo cáo Task [47] — Quy đổi Giá trị Nghiệp vụ trên `val` (`v1_opspam`, quy mô 10.000 review)",
+        "# Báo cáo Task [47] — Quy đổi Giá trị Nghiệp vụ trên `TEST` Chính thức (`v1_opspam`, quy mô 10.000 review)",
         "",
-        f"> **Ngày lập:** {today_str} | **Người phụ trách:** Lâm | **Nguồn số liệu:** Chỉ dùng kết quả `val` (Task `13`, `14`, `40`, `41`, `45`; **tuyệt đối không mở `test.parquet`** — sẽ cập nhật bằng số `test` ở Tuần T6 sau Task `51`).",
-        "",
-        "---",
-        "",
-        "## 1. Các giả định nghiệp vụ & chi phí (ghi rõ minh bạch theo `06/12/2026` & `C4 §8.2`)",
-        "",
-        "Do bộ OpSpam có tỷ lệ nhãn Giả/Thật cân bằng `50%/50%` (khác thực tế vận hành sàn thương mại điện tử / du lịch), bài toán quy đổi áp dụng định lý xác suất có điều kiện từ tỷ lệ thực đo trên `val` sang **3 kịch bản tỷ lệ review xấu thực tế** trên mỗi **`N = 10.000` review mới**:",
-        "",
-        "- **Tỷ lệ review xấu giả định (`Human_Fake + AI_Generated`):** **`5%`** (`500` ca), **`10%`** (`1.000` ca — mốc phân tích chính), và **`15%`** (`1.500` ca — đợt tấn công). Trong nhóm review xấu giả định tỷ trọng **`70%` Người viết giả + `30%` AI tạo sinh**.",
-        "- **Bỏ mốc `VP = N`** theo quyết định Đổi dữ liệu T2 (`06/12/2026`); dùng **quy tắc 1 đặc trưng Task 14 (`rule_val`)**, **kiểm duyệt thủ công ngẫu nhiên (`15%` lô)** và **Baseline 2 tầng `T13 + T14` (`LR text`)** làm mốc đối chứng.",
-        "- **Thời gian kiểm duyệt thủ công (giả định):** **`1,5` phút / review** (`40` review/giờ); độ chính xác của kiểm duyệt viên xử lý ca biên vùng xám giả định **`90%`**.",
-        "- **Ma trận chi phí chuẩn hoá theo quy tắc `1-10-100` (`C4 §8.2`, đơn vị `CU` — Cost Unit; ví dụ `1 CU ≈ $0,50` chi phí kiểm duyệt 1 ca biên):**",
-        "  - `C_review = 1 CU` / review đưa vào hàng đợi kiểm duyệt thủ công.",
-        "  - `C_FN = 10 CU` / review giả hoặc AI bị bỏ sót được đăng công khai (làm sai lệch xếp hạng, mất niềm tin khách hàng).",
-        "  - `C_FP = 20 CU` / khách hàng thật bị chặn oan (`C_FP : C_FN = 2 : 1` — phản ánh đúng lý do siết trần `KPI-03: FPR <= 10%`).",
+        f"> **Cập nhật Bước 3 (Tuần T6):** {today_str} | **Người phụ trách:** Lâm | **Nguồn số liệu:** Số `TEST` chính thức 1 lần từ **`06_Results/so_lieu_chot.json`** & `06_Results/test_predictions/` (Task `51`; giữ mốc quy tắc lịch sử Task `14` thay `VP = N`).",
         "",
         "---",
         "",
-        "## 2. Bảng quy đổi trên mỗi `10.000` review tại kịch bản chuẩn (`10%` review xấu = `700` Giả + `300` AI; `9.000` Thật)",
+        "## 1. Các giả định nghiệp vụ & chi phí (theo chốt `06/12/2026` & `C4 §8.2`)",
+        "",
+        "Do bộ OpSpam có tỷ lệ nhãn Giả/Thật cân bằng `50%/50%` khác thực tế vận hành sàn thương mại điện tử / du lịch, bài toán áp dụng xác suất có điều kiện từ kết quả `TEST` chính thức sang **3 kịch bản tỷ lệ review xấu thực tế** trên mỗi **`N = 10.000` review mới**:",
+        "",
+        "- **Tỷ lệ review xấu giả định (`Human_Fake + AI_Generated`):** **`5%`** (`500` ca), **`10%`** (`1.000` ca — mốc phân tích chính), và **`15%`** (`1.500` ca — đợt tấn công), với tỷ trọng **`70%` Người viết giả + `30%` AI tạo sinh**.",
+        "- **Bỏ quy tắc `VP = N`** theo quyết định Đổi dữ liệu T2 (`06/12/2026`); dùng **quy tắc 1 đặc trưng Task 14 (`rule_val`)**, **kiểm duyệt ngẫu nhiên (`15%` lô)** và **5 hệ thống `TEST` chính thức `SYS-01..SYS-05`** làm đối chứng.",
+        "- **Thời gian kiểm duyệt thủ công (giả định):** **`1,5` phút / review** (`40` review/giờ); độ chính xác của kiểm duyệt viên vùng xám giả định **`90%`**.",
+        "- **Ma trận chi phí chuẩn hoá theo `C4 §8.2` (`1-10-100`, đơn vị `CU` — Cost Unit; ví dụ `1 CU ≈ $0,50`):** `C_review = 1 CU`, `C_FN = 10 CU` (lọt Giả/AI), `C_FP = 20 CU` (tố oan khách thật — tỷ số chuẩn `C_FP : C_FN = 2 : 1`).",
+        "",
+        "---",
+        "",
+        "## 2. Bảng quy đổi trên mỗi `10.000` review tại kịch bản chuẩn (`10%` xấu = `700` Giả + `300` AI; `9.000` Thật)",
         "",
         "| Hệ thống kiểm duyệt | Giả/AI bắt được (`/1.000`) | Tỷ lệ bắt xấu | Khách thật bị tố oan (`/9.000`) | `FPR` hiệu dụng | Hàng đợi (`review`) | Giờ kiểm duyệt | Tổng chi phí (`CU`, `2:1`) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -462,63 +384,52 @@ def main() -> None:
         ]
     )
     for s in systems:
-        vals = {}
-        for ratio in SENSITIVITY_FP_RATIOS:
-            sub = df_sens[(df_sens["system_id"] == s.system_id) & (df_sens["fp_fn_ratio"] == ratio)]
-            vals[ratio] = float(sub.iloc[0]["total_cost_cu"])
+        vals = {
+            ratio: float(df_sens[(df_sens["system_id"] == s.system_id) & (df_sens["fp_fn_ratio"] == ratio)].iloc[0]["total_cost_cu"])
+            for ratio in SENSITIVITY_FP_RATIOS
+        }
         lines.append(
             f"| {s.label} | `{vals[1.0]:,.1f}` | **`{vals[2.0]:,.1f}`** | `{vals[3.0]:,.1f}` | `{vals[5.0]:,.1f}` |"
         )
-
-    sota_1to1 = float(
-        df_sens[(df_sens["system_id"] == "sota_t41_ce_plus_t40_qwen3b") & (df_sens["fp_fn_ratio"] == 1.0)].iloc[0][
-            "total_cost_cu"
-        ]
-    )
-    nomod_1to1 = float(
-        df_sens[(df_sens["system_id"] == "no_moderation") & (df_sens["fp_fn_ratio"] == 1.0)].iloc[0]["total_cost_cu"]
-    )
-    rand_1to1 = float(
-        df_sens[(df_sens["system_id"] == "random_manual_15pct") & (df_sens["fp_fn_ratio"] == 1.0)].iloc[0][
-            "total_cost_cu"
-        ]
-    )
 
     lines.extend(
         [
             "",
             "---",
             "",
-            "## 4. Nhận định nghiệp vụ & Hàm ý ra quyết định (`C7 §8`)",
+            "## 4. Nhận định nghiệp vụ & Hàm ý ra quyết định từ số `TEST` chính thức (`C7 §8`)",
             "",
-            f"1. **Vượt trội hoàn toàn so với hiện trạng quy tắc đơn giản (`Task 14 rule_val`):** Tại mốc `10%` review xấu (`C_FP:C_FN = 2:1`), quy tắc đơn giản tố oan tới **`{r_rule10['auth_fp_total']:.0f}` khách thật** (`FPR = {r_rule10['effective_fpr']*100:.2f}%`, chi phí `{r_rule10['total_cost_cu']:,.1f} CU`), trong khi kiểm duyệt thủ công ngẫu nhiên `15%` tốn **`{r_rand10['moderation_hours']:.1f}` giờ công / 10k review** (`1.500` ca) nhưng bỏ sót tới `{(1 - r_rand10['bad_catch_rate'])*100:.1f}%` review xấu.",
-            f"2. **Tác động trực tiếp của hàng đợi vùng xám (`A6`) trên `T41_pipeline_v1_final`:** Kích hoạt vùng xám `±0,05` chỉ cần **`{r_t41g_10['moderation_hours']:.1f}` giờ kiểm duyệt** (`{r_t41g_10['queue_size']:.0f}` ca = `{r_t41g_10['queue_rate']*100:.1f}%` lô, nằm xa dưới trần `KPI-04 <= 20%`), nhưng cắt giảm số khách bị tố oan từ **`{r_t41a_10['auth_fp_total']:.0f}` xuống `{r_t41g_10['auth_fp_total']:.0f}` ca** (`FPR` hiệu dụng giảm từ `{r_t41a_10['effective_fpr']*100:.2f}%` còn `{r_t41g_10['effective_fpr']*100:.2f}%`), tiết kiệm **`{r_t41a_10['total_cost_cu'] - r_t41g_10['total_cost_cu']:,.1f} CU`** so với chặn tự động thuần (`{r_t41g_10['total_cost_cu']:,.1f}` vs `{r_t41a_10['total_cost_cu']:,.1f} CU`) và thấp hơn cả Baseline `T13+T14` (`{r_b14_10['total_cost_cu']:,.1f} CU`).",
-            f"3. **Giá trị kinh tế của việc nâng cấp Tầng 2 lên `Qwen2.5-3B + rsLoRA` (`Task 40`):** Ghép giải tích `T1 DeBERTa-CE + T2 Qwen2.5-3B Ensemble @ 0,530` đạt đồng thời tỷ lệ bắt xấu **`{r_sota_10['bad_catch_rate']*100:.1f}%`** (`{r_sota_10['bad_caught_total']:.0f}/1.000` ca) và giảm tố oan xuống **`{r_sota_10['auth_fp_total']:.0f}` ca** (`FPR = {r_sota_10['effective_fpr']*100:.2f}% <= 10%`), đạt **chi phí thấp nhất trong nhóm các hệ thống kiểm duyệt tự động** (`{r_sota_10['total_cost_cu']:,.1f} CU` ở `2:1`, giảm **`{(1 - r_sota_10['total_cost_cu']/r_rule10['total_cost_cu'])*100:.1f}%`** so với quy tắc `T14` và giảm **`{(1 - r_sota_10['total_cost_cu']/r_t41a_10['total_cost_cu'])*100:.1f}%`** so với `T41 Auto`). Tại mức chi phí đối xứng `1:1`, `SOTA CE + Qwen2.5-3B` đạt **`{sota_1to1:,.1f} CU`** — **rẻ hơn cả Không kiểm duyệt (`{nomod_1to1:,.1f} CU`) lẫn Ngẫu nhiên 15% (`{rand_1to1:,.1f} CU`)**.",
-            "4. **Điểm hoà vốn kinh tế & khuyến nghị vận hành thực tế (`5%` xấu hoặc `C_FP / C_FN >= 2:1`):** Do lớp Khách thật chiếm đa số áp đảo (`9.000` vs `1.000` ca ở mốc `10%`), khi phạt tố oan gấp đôi bỏ sót (`C_FP:C_FN = 2:1`), ngưỡng hoà vốn toán học để *chặn tự động cứng* rẻ hơn *Không kiểm duyệt* đòi hỏi `FPR < (p_xấu / p_thật) × (Recall × C_FN / C_FP) ≈ 5,3%`. Vì vậy, ở chế độ vận hành thực tế (`C_FP:C_FN >= 2:1` hoặc tỷ lệ xấu thấp `5%`), **không nên chặn cứng tự động toàn bộ ca dự đoán Giả ở `FPR ~ 10–16%`**, mà cần triển khai **hành động mềm + hàng đợi vùng xám (`C_review = 1 CU << C_FP = 20 CU`)**: chỉ chặn cứng các ca xác suất cực cao (`FPR <= 3–5%`) và chuyển ca trung bình-cao cho kiểm duyệt viên / gắn cờ hạ thứ hạng.",
-            "5. **Kế hoạch cập nhật ở Tuần T6 (sau Task `51`):** Toàn bộ bảng trên hiện dựa trên tập `val` (`v1_opspam`). Khi mở `test` đúng 1 lần ở Task `51` (`06_Results/so_lieu_chot.json`), sẽ thay thế số `val` bằng số `test` chính thức trên cùng kịch bản giả định.",
+            f"1. **Đột phá kinh tế của Hệ thống Chính thức `SYS-05 [PRIMARY]: C5(M2_cal)` trên `TEST`:** Với `FPR` chỉ **`{r_s05a_10['effective_fpr']*100:.2f}%`** (`{r_s05a_10['auth_fp_total']:.0f}/9.000` khách thật) và tỷ lệ bắt xấu **`{r_s05a_10['bad_catch_rate']*100:.1f}%`** (`{r_s05a_10['bad_caught_total']:.0f}/1.000` ca), **`SYS-05` đạt tổng chi phí `{r_s05a_10['total_cost_cu']:,.1f} CU` — RẺ HƠN CẢ KHÔNG KIỂM DUYỆT (`{r_nomod10['total_cost_cu']:,.1f} CU`) NGAY TẠI TỶ SỐ PHẠT TỐ OAN GẤP ĐÔI (`C_FP:C_FN = 2:1`)!** Đây là **hệ thống duy nhất trong cả 5 hệ thống `SYS-01..SYS-05`** vượt qua điểm hoà vốn `FPR < 5,3%` ở tỷ số `2:1` (giảm **`{(1 - r_s05a_10['total_cost_cu']/r_rule10['total_cost_cu'])*100:.1f}%`** so với quy tắc `T14`, giảm **`{(1 - r_s05a_10['total_cost_cu']/r_s02a_10['total_cost_cu'])*100:.1f}%`** so với `SYS-02 T41`, và tiết kiệm **`{r_s03_10['total_cost_cu'] - r_s05a_10['total_cost_cu']:,.1f} CU`** so với SOTA Cơ bản `SYS-03 M0`).",
+            f"2. **Tại mức chi phí đối xứng `1:1` (`C_FP = C_FN = 10 CU`):** `SYS-05` chỉ tốn **`{s05_1to1:,.1f} CU`** — giảm gần một nửa (`{(1 - s05_1to1/nomod_1to1)*100:.1f}%`) so với Không kiểm duyệt (`{nomod_1to1:,.1f} CU`), trong khi kiểm duyệt ngẫu nhiên `15%` tốn **`{r_rand10['moderation_hours']:.1f}h`** mà bỏ sót tới **`{(1 - r_rand10['bad_catch_rate'])*100:.1f}%`** review xấu.",
+            f"3. **Hiệu quả hàng đợi vùng xám (`A6`, `±0,05`):** Trên `SYS-02 (T41)`, bật vùng xám giảm khách bị tố oan từ **`{r_s02a_10['auth_fp_total']:.0f}` → `{r_s02g_10['auth_fp_total']:.0f}` ca** (tiết kiệm **`{r_s02a_10['total_cost_cu'] - r_s02g_10['total_cost_cu']:,.1f} CU`** với `{r_s02g_10['moderation_hours']:.1f}h` duyệt). Trên `SYS-05`, nhờ xác suất đã hiệu chuẩn rất sắc nét (`ECE = 0,0046`), vùng xám `±0,05` cực gọn (`{r_s05g_10['queue_size']:.0f}` ca = `{r_s05g_10['queue_rate']*100:.1f}%`, chỉ `{r_s05g_10['moderation_hours']:.1f}h` kiểm duyệt) vẫn giữ tổng chi phí **`{r_s05g_10['total_cost_cu']:,.1f} CU < 10.000 CU`**.",
+            f"4. **Khuyến nghị vận hành theo ngữ cảnh (`5%` xấu hoặc `C_FP/C_FN >= 3:1`):** Tại đợt tấn công `15%` review xấu, `SYS-05` tiết kiệm tới **`{r_nomod15['total_cost_cu'] - r_s05a_15['total_cost_cu']:,.1f} CU`** so với Không kiểm duyệt (`{r_s05a_15['total_cost_cu']:,.1f}` vs `{r_nomod15['total_cost_cu']:,.1f} CU`). Ngược lại, khi tỷ lệ xấu thấp (`5%`) hoặc sàn phạt tố oan rất nặng (`>= 3:1`), nên mở rộng vùng xám (`±0,10` theo khuyến nghị Task 45) và dùng hành động mềm (gắn cờ / hạ thứ hạng chờ kiểm duyệt) thay vì chặn cứng tự động.",
             "",
-            "![Phân tích chi phí và độ nhạy nghiệp vụ Task 47](id47_outputs/t47_business_value_cost_analysis.png)",
+            "![Phân tích chi phí và độ nhạy nghiệp vụ Task 47 (TEST chính thức)](id47_outputs/t47_business_value_cost_analysis.png)",
             "",
         ]
     )
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
 
-    # 5) Link Task 47 cleanly inside 06_Results/b7_danh_gia/README.md (idempotent replace)
+    # Sync 06_Results/b7_danh_gia/README.md with Task 47 (TEST), Task 51, and Task 52
     if HUB_README_PATH.exists():
         hub_txt = HUB_README_PATH.read_text(encoding="utf-8")
         t47_marker = "## 3. Quy đổi Giá trị Nghiệp vụ (Task [47])"
-        t47_block = (
+        tail_block = (
             f"{t47_marker}\n\n"
-            + "- **Báo cáo đầy đủ:** [ID_47_gia_tri_nghiep_vu_v1.md](ID_47_gia_tri_nghiep_vu_v1.md) (`id47_outputs/`).\n"
-            + f"- **Tóm tắt tại mốc `10%` review xấu / `10.000` review (`C_FP:C_FN = 2:1`):** `T41 + Vùng xám` giảm tố oan từ `{r_t41a_10['auth_fp_total']:.0f}` xuống `{r_t41g_10['auth_fp_total']:.0f}` ca (cần `{r_t41g_10['moderation_hours']:.1f}h` kiểm duyệt), còn ghép giải tích `DeBERTa-CE + Qwen2.5-3B Ensemble` đạt chi phí thấp nhất nhóm kiểm duyệt tự động (`{r_sota_10['total_cost_cu']:,.1f} CU` ở `2:1`; `{sota_1to1:,.1f} CU` ở `1:1` — rẻ hơn Không kiểm duyệt `{nomod_1to1:,.1f} CU`; `FPR = {r_sota_10['effective_fpr']*100:.2f}% <= 10%`, bắt `{r_sota_10['bad_catch_rate']*100:.1f}%` review xấu).\n"
+            + "- **Báo cáo đầy đủ (đã cập nhật số `TEST` chính thức Bước 3 T6):** [ID_47_gia_tri_nghiep_vu_v1.md](ID_47_gia_tri_nghiep_vu_v1.md) (`id47_outputs/`).\n"
+            + f"- **Tóm tắt tại mốc `10%` xấu / `10.000` review (`C_FP:C_FN = 2:1`):** Hệ thống chính thức **`SYS-05: C5(M2_cal)`** đạt **`{r_s05a_10['total_cost_cu']:,.1f} CU`** (bắt `{r_s05a_10['bad_catch_rate']*100:.1f}%` xấu, `FPR = {r_s05a_10['effective_fpr']*100:.2f}%`) — **rẻ hơn cả Không kiểm duyệt (`10,000.0 CU`) ngay ở tỷ số `2:1`** và giảm `{(1 - r_s05a_10['total_cost_cu']/r_rule10['total_cost_cu'])*100:.1f}%` so với quy tắc `T14`.\n\n"
+            + "---\n\n"
+            + "## 4. Kết quả Mở `TEST` Chính thức 1 Lần (Task [51]) & Hoàn thiện Demo A5/A1–A9 (Task [52])\n\n"
+            + "- **Task [51] — Chấm `TEST` chính thức:** [ID_51_ket_qua_test_chot_v1.md](ID_51_ket_qua_test_chot_v1.md) (`id51_outputs/`), nguồn duy nhất [so_lieu_chot.json](../so_lieu_chot.json), nhật ký [TEST_ACCESS_LOG.csv](../TEST_ACCESS_LOG.csv) (`1` lần mở duy nhất). Primary **`SYS-05: C5(M2_cal)`** đạt **`Macro-F1 = 0.92651`**, **`Recall_Giả = 93.75%`**, **`FPR = 5.06%`**, **`F1_AI = 0.9937`**, **`ECE = 0.0046`** (đạt đủ `KPI-01..04`).\n"
+            + "- **Task [52] — Demo A5 (khớp 100%) & A1–A9:** [ID_52_demo_a5_va_checklist_a1_a9_v1.md](ID_52_demo_a5_va_checklist_a1_a9_v1.md) — tái tính khớp `54/54` độ đo & `13/13` SHA-256 (`0.21s`), đạt trọn bộ `A1–A9` (`≤ 3 phút`) sẵn sàng cho Task `56` & Task `59`.\n"
         )
         if t47_marker in hub_txt:
-            hub_txt = hub_txt[: hub_txt.index(t47_marker)].rstrip() + "\n\n" + t47_block
+            hub_txt = hub_txt[: hub_txt.index(t47_marker)].rstrip() + "\n\n" + tail_block
         else:
-            hub_txt = hub_txt.rstrip() + "\n\n---\n\n" + t47_block
+            hub_txt = hub_txt.rstrip() + "\n\n---\n\n" + tail_block
         HUB_README_PATH.write_text(hub_txt, encoding="utf-8")
 
-    logger.info("Completed Task 47 business-value analysis -> %s", REPORT_PATH)
+    logger.info("Completed Task 47 (T6 TEST update) -> %s", REPORT_PATH)
 
 
 if __name__ == "__main__":
