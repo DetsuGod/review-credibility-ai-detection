@@ -40,6 +40,11 @@ def _cached_models(tier1_family: str, tier2_family: str):
     return load_serving_models(tier1_family=tier1_family, tier2_family=tier2_family, verify_sha=True)
 
 
+@st.cache_data(ttl=120, show_spinner=False)
+def _cached_val_sample(benchmark: str, n_rows: int) -> pd.DataFrame:
+    return load_v1_val_sample(benchmark=benchmark, n_rows=n_rows, seed=317)
+
+
 render_page_hero(
     title="Chấm Lô CSV & Hàng đợi Kiểm duyệt Ưu tiên (`v1`, A1 & A6)",
     subtitle=(
@@ -101,9 +106,9 @@ if batch_source == "Tải lên tệp CSV theo lô":
     if up is not None:
         batch_df = pd.read_csv(up)
 elif "v1_deception" in batch_source:
-    batch_df = load_v1_val_sample(benchmark="v1_deception", n_rows=int(n_rows), seed=317)
+    batch_df = _cached_val_sample(benchmark="v1_deception", n_rows=int(n_rows))
 else:
-    batch_df = load_v1_val_sample(benchmark="v1_opspam", n_rows=int(n_rows), seed=317)
+    batch_df = _cached_val_sample(benchmark="v1_opspam", n_rows=int(n_rows))
 
 if batch_df is not None and len(batch_df) > 0:
     models = _cached_models(t1_choice, t2_choice)
