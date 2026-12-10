@@ -1,0 +1,46 @@
+{
+  "sys-01_3class_test.parquet": {
+    "sha256": "9bb7c28302bf063f3160c3c6c8db163c136a9a594f66f6d05edb6b8414b831eb",
+    "size_bytes": 210410
+  },
+  "sys-02_3class_test.parquet": {
+    "sha256": "2e23ea84880ac30cefd6ac2af33f64d59a3795c5b34ce6b7a1c4584ef2453e63",
+    "size_bytes": 170863
+  },
+  "sys-03_050_3class_test.parquet": {
+    "sha256": "60d3d10d196133ce9003bfcc667048ced8e321dfa2fc7a24c8338d2ef54f3af7",
+    "size_bytes": 106585
+  },
+  "sys-03_toof_3class_test.parquet": {
+    "sha256": "98f7ddfdfcd75b1bf6322d07207fdaf7146c1bec67b369e9509d95dfcc8ecba3",
+    "size_bytes": 106579
+  },
+  "sys-04_3class_test.parquet": {
+    "sha256": "ede40a06553b50f2a6dc7135fac2bc4692cc1c3816f1e53061c30ebd74ba0db5",
+    "size_bytes": 107255
+  },
+  "sys-05_3class_test.parquet": {
+    "sha256": "f5dc16699caab78d4644a91f5e623275f87a63675639090d6a39f477192d1341",
+    "size_bytes": 107283
+  },
+  "sys-05_raw050_3class_test.parquet": {
+    "sha256": "6de50c374ed2c2cb5a5dee0cf38a317abd062f9337f4a92caea8f7fe1f538fbd",
+    "size_bytes": 107307
+  },
+  "t1_opspam_test_preds.parquet": {
+    "sha256": "397104b8edf204a7ca155b63ea800ebdd70feafa6d1090d8c6f61b3d0fb98818",
+    "size_bytes": 132230
+  },
+  "t2_cross_test_preds.parquet": {
+    "sha256": "c36973a2784b6de9485f6eda7f93bcb6de282e8f6d20e5586f0f66b17c58611b",
+    "size_bytes": 24566
+  },
+  "t2_deception_test_preds.parquet": {
+    "sha256": "4ea9282ad5358d5b4e0a0851b0fe848c2d461548bea60dbc9c236806d1a4a08d",
+    "size_bytes": 41432
+  },
+  "t2_opspam_test_preds.parquet": {
+    "sha256": "b04201a8b10c0ad8d026de906829820cbf0ec68402f3ba5df365001cd0418401",
+    "size_bytes": 34761
+  }
+}
