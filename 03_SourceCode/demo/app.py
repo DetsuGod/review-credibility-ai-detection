@@ -125,11 +125,11 @@ workspace_pages = [
     ),
     (
         "pages/05_Lam_giau_H1.py",
-        "05 · Đánh giá Làm giàu H1 (A8)",
+        "05 · Làm giàu: Bước 5 & Hướng 1 (A8)",
         "database",
-        "Đối chiếu Raw vs +E1/+E2 và trạng thái 4 cổng kiểm định G1–G4 trên dữ liệu `v1`.",
-        "Khung chờ Task 53",
-        "warn",
+        "D0–D3 trên 6 họ mô hình và 6 cụm C0–C5, trạng thái 4 cổng G1–G4 và đối chứng (`v1`), chọn 1 review xem làm giàu đổi dự đoán ra sao.",
+        "Sẵn sàng (Task 53, số val)",
+        "success",
     ),
     (
         "pages/06_Giam_sat.py",
