@@ -204,7 +204,13 @@ def enc(texts):
 
 def _u4(d, texts):
     def fn():
+        import nltk
         from nltk.sentiment import SentimentIntensityAnalyzer
+        try:
+            sia = SentimentIntensityAnalyzer()
+        except LookupError:
+            nltk.download("vader_lexicon", quiet=True)
+            sia = SentimentIntensityAnalyzer()
         E = enc(texts)
         key = entity_key(d["entity"], d["review_id"])
         tr = (d["split"] == "train").to_numpy()
@@ -212,7 +218,7 @@ def _u4(d, texts):
         ms = np.empty(len(d), dtype=np.float32)
         ms[tr] = max_sim_other_entity(E[tr], key[tr], f[tr], E[tr], key[tr], f[tr])
         ms[~tr] = max_sim_other_entity(E[~tr], key[~tr], None, E[tr], key[tr], f[tr])
-        psy = psycholinguistic(texts, SentimentIntensityAnalyzer())
+        psy = psycholinguistic(texts, sia)
         return pd.concat([pd.DataFrame({"sem_max_sim_other_entity": ms}), psy.reset_index(drop=True)], axis=1)
     return fn
 
