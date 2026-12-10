@@ -193,7 +193,7 @@ with tab_h1:
         "Kết luận chính thức của Hướng 1 thuộc task 36 / PRE_REGISTRATION §4.1, không do trang này tính."
     )
     gt = _gates()
-    gt["g4_psi_lon_nhat"] = pd.to_numeric(gt["g4_psi_lon_nhat"], errors="coerce")
+    gt = gt.assign(g4_psi_lon_nhat=gt["g4_psi_lon_nhat"].map(lambda v: "—" if pd.isna(v) else f"{v:.3f}"))
     gshow = gt[["ma", "tang", "g1", "g1_auc_lon_nhat", "g2", "g4", "g4_psi_lon_nhat", "macro_f1_val",
                 "delta_vs_raw", "ci95", "doi_chung", "delta_doi_chung_vs_raw", "e_hon_doi_chung",
                 "ket_luan_thu_nhanh"]].rename(columns={
@@ -214,7 +214,7 @@ with tab_h1:
 
     st.dataframe(
         gshow.style.map(_tone, subset=["G1", "G2", "G4", "Kết luận thử nhanh"]).format(
-            {"AUC probe": "{:.4f}", "PSI lớn nhất": "{:.3f}", "Macro-F1": "{:.4f}", "Δ vs Raw": "{:+.4f}",
+            {"AUC probe": "{:.4f}","Macro-F1": "{:.4f}", "Δ vs Raw": "{:+.4f}",
              "Δ đối chứng": "{:+.4f}"}, na_rep="—"),
         use_container_width=True, hide_index=True,
     )
@@ -224,9 +224,16 @@ with tab_h1:
     m2.metric("Qua đủ cổng (thử nhanh)", n_pass)
     m3.metric("Tầng 2 qua đủ cổng", int(((gt["ket_luan_thu_nhanh"] == "Qua thử nhanh 1 seed")
                                           & gt["tang"].str.startswith("T2")).sum()))
+    _ct_all = _contrasts()
+    _r = _ct_all[_ct_all["context"].str.startswith("U1 bỏ 2 cột độ dài")].iloc[0]
+    u1_nolen = f"{_f(_r['delta_vs_raw'], sign=True)} [{_f(_r['ci_low'], sign=True)}; {_f(_r['ci_high'], sign=True)}]"
+    _abl = ld.load_t49_ablation()
+    abl_cluster = _f(_abl.loc["E_Nhom_cluster_only", "Delta_F1"], sign=True)
+    abl_len = _f(_abl.loc["E_Nhom_len_only", "Delta_F1"], sign=True)
     st.markdown(
-        "- **U1 Tầng 1** là ứng viên duy nhất qua thử nhanh; task 37 (5 seed) và task 49 cho thấy phần lợi đến "
-        "từ 2 cột độ dài (`len_log`, `iqr_len_flag`), bỏ 2 cột này thì Δ không còn vượt nhiễu.\n"
+        f"- **U1 Tầng 1** là ứng viên duy nhất qua thử nhanh. Phần lợi đến từ 2 cột độ dài: task 31 (1 seed, "
+        f"LightGBM) bỏ `len_log`, `iqr_len_flag` thì Δ còn {u1_nolen}, CI95 chứa 0; task 49 (HistGBDT) chỉ 4 cột "
+        f"cụm/ngoại lai cho Δ {abl_cluster}, chỉ 2 cột độ dài cho Δ {abl_len}.\n"
         "- **U1 Tầng 2:** PSI lớn do 2 cột `cluster_fake_rate_*`. Task 37 thay E_Nhóm bằng 6 cột liên tục sạch "
         "và ghi rõ lý do loại 2 cột này. G1 chỉ trượt trên **Deception** (probe lĩnh vực); trên OpSpam G1 đạt.\n"
         "- **U3** tăng mạnh nhưng bị G1 chặn: đặc trưng mô hình ngôn ngữ đoán thẳng được nhãn AI/Người.\n"
@@ -314,8 +321,10 @@ with tab_tt:
     texts = _val_text()
     pos_vi = ld.LABEL_VI.get(sv["pos_label"].iloc[0], sv["pos_label"].iloc[0])
 
+    pool_idx = pool.set_index("review_id")
+
     def _opt(rid: str) -> str:
-        r = pool.loc[pool["review_id"] == rid].iloc[0]
+        r = pool_idx.loc[rid]
         t = texts.get(str(rid), "")
         t = (t[:70] + "…") if len(t) > 70 else t
         return f"{rid} · {ld.LABEL_VI.get(r['y_true'], r['y_true'])} · {r['p_D0']:.2f}→{r['p_lam_giau']:.2f} · {t}"

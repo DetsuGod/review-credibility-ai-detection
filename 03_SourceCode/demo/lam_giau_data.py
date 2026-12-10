@@ -135,6 +135,12 @@ def load_g3_contrasts() -> pd.DataFrame:
     return df
 
 
+def load_t49_ablation() -> pd.DataFrame:
+    """Ablation E_Nhóm Tầng 1 của task 49 (HistGBDT SVD128): chỉ cột cụm/ngoại lai so với chỉ cột độ dài."""
+    df = pd.read_csv(RESULTS / "h1_nang_cao" / "phan_tich_vi_sao" / "t49_ablation_e_nhom_t1.csv")
+    return df[df["model"] == "M2_HistGBDT_SVD"].set_index("variant")
+
+
 # --------------------------------------------------------------------------- Tương tác
 def load_review_predictions() -> pd.DataFrame | None:
     p = DEMO53_DIR / "t53_du_doan_tung_review_val.parquet"
