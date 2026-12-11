@@ -12,8 +12,8 @@
   - Đo 6 khía cạnh: `03_SourceCode/src/quality/dq.py`
   - AccTEMPO: `03_SourceCode/src/quality/acctempo.py`
   - Script chạy: `03_SourceCode/scripts/03_cldl.py --data-version {opspam, deception}`
-  - Notebook: `notebooks/04_cldl.ipynb`
-  - Kiểm thử bằng số tính tay: `tests/test_quality.py`
+  - Notebook: `03_SourceCode/notebooks/04_cldl.ipynb`
+  - Kiểm thử bằng số tính tay: `03_SourceCode/tests/test_quality.py`
 - **Nguồn số liệu:** `06_Results/b4_cldl/v1_opspam/` và `06_Results/b4_cldl/v1_deception/`. Mọi con số dưới đây lấy từ các file CSV trong hai thư mục này.
 - **Phạm vi:** chỉ đọc train và val qua `load_split`, có kiểm hash. **Không mở test.**
 
@@ -55,7 +55,7 @@
 | | Q-23 | Mỗi ô OpSpam khách sạn × cực tính × nhãn đủ 20 review | = 1,0 | warn | report_only |
 | | Q-24 | Kiểu người viết khớp nhãn gốc | = 1,0 | block | investigate |
 
-**Ba khía cạnh được đo khác với bản E4 cũ:**
+**Ba điểm khác với bản E4 cũ** (hai khía cạnh đo theo cách mới và một quy tắc mới):
 - **Timeliness:** dùng công thức max(0; 1 − tuổi/độ biến động).
   - Tuổi tính từ năm thu thập: OpSpam 2011, Deception 2013, S2 2018 và 2019.
   - Độ biến động là chu kỳ thế hệ LLM, khoảng 2,0 năm (GPT-2 02/2019, GPT-3 05/2020, GPT-4 03/2023).
@@ -79,7 +79,7 @@
 | **Completeness** | 0,8397 | 1,0000 | Q-04 WARN: S2 thiếu `polarity` ở 100% dòng (điểm hạt 5/6 = 0,8333) |
 | **Uniqueness** | 0,9985 | 0,9986 | 31 dòng trùng chính xác và 33 dòng gần trùng (opspam); 4 dòng trùng (deception); vẫn qua ngưỡng ≥ 0,99 |
 | **Timeliness** | 0,0000 | 0,0000 | Q-09 và Q-20 WARN: mọi nguồn cũ hơn một chu kỳ LLM |
-| **Validity** | 0,9274 | 0,9900 | Q-15 WARN: 21.180 dòng (opspam, toàn bộ ở S2) và 170 dòng (deception) có khoảng trắng đôi, xuống dòng hoặc nháy cong; Q-13 WARN: 167 dòng còn HTML entity |
+| **Validity** | 0,9274 | 0,9900 | Q-15 WARN: 21.180 dòng (opspam, toàn bộ ở S2) và 170 dòng (deception) có khoảng trắng đôi, xuống dòng hoặc nháy cong; Q-13 WARN chỉ ở opspam: 167 dòng còn HTML entity (deception: 0) |
 | **Accuracy** | 0,9914 | 0,9697 | Q-19 **BLOCK** ở cả hai bộ (s_leak = 0); Q-25 WARN ở deception (0,9494 < 0,95) |
 | **Consistency** | 0,7595 | 1,0000 | Q-18 WARN: cả 40.432 dòng S2 ghi danh mục kèm hậu tố `_5` |
 
@@ -220,13 +220,26 @@ Mỗi lô dữ liệu mới được chấm lại bằng 25 quy tắc. Kết qu�
 | **warn** | Tự sửa (`normalize`, `harmonize`) hoặc ghi vào báo cáo (`report_only`, `report_limitation`) | Q-03, Q-04, Q-09, Q-13, Q-14, Q-15, Q-18, Q-20, Q-21, Q-23, Q-25 |
 | **info** | Chỉ gắn cờ (`flag_dup`, `normalize`) | Q-05, Q-06, Q-22 |
 
-**Cách gộp thành trạng thái của lô:**
-- Có ít nhất 1 quy tắc block không đạt: lô không được đưa vào huấn luyện hay chấm điểm.
-- Chỉ có quy tắc warn không đạt: lô đi tiếp, kèm cảnh báo.
+**Mỗi quy tắc block xử lý ở phạm vi riêng của nó**, không phải lúc nào cũng chặn cả lô:
+- `reject_row` bỏ dòng vi phạm.
+- `reject_split` và `investigate` dừng cả tập để kiểm tra.
+- `drop_group` bỏ cả nhóm trùng mâu thuẫn nhãn.
+- `route_or_drop_feature` cắt cột khỏi đầu vào mô hình.
 
 **Áp vào hai bộ dữ liệu:**
-- V0 của cả hai bộ bị chặn vì Q-19.
-- V2 chỉ còn WARN. Các WARN còn lại đều đã có lý do: Timeliness là giới hạn của nguồn; Q-21 và Q-23 là đặc điểm thiết kế của OpSpam; Q-25 phản ánh độ yếu của baseline trên bộ đa lĩnh vực.
+- **V0:** BLOCK duy nhất là Q-19, với hành động `route_or_drop_feature`. Vì vậy dữ liệu không bị bỏ. Cột `writer_type` (cùng `entity`, `polarity`) bị cắt khỏi đầu vào mô hình bằng `model_input()`, như mục 4.
+- **V2:** chỉ còn WARN, và các WARN còn lại đều đã có lý do:
+  - Timeliness là giới hạn của nguồn.
+  - Q-21 và Q-23 là đặc điểm thiết kế của OpSpam.
+  - Q-25 phản ánh độ yếu của baseline trên bộ đa lĩnh vực.
+
+**Cổng chất lượng trên demo đơn giản hơn chính sách theo quy tắc ở trên.** Hàm `evaluate_live_batch` trong `src/quality/bi_metrics.py` (task 48) chấm theo điểm khía cạnh và PSI, không theo từng quy tắc:
+- **Từng khía cạnh sau làm sạch:** PASS nếu ≥ 0,95; WARN nếu từ 0,85 đến dưới 0,95; QUARANTINE nếu dưới 0,85.
+- **Cả lô:** lấy trung bình 5 khía cạnh (bỏ Timeliness vì luôn bằng 0) và PSI lớn nhất so với train.
+  - QUARANTINE nếu trung bình < 0,85 hoặc PSI ≥ 0,25.
+  - WARN nếu trung bình < 0,95 hoặc PSI ≥ 0,10.
+  - Còn lại là PASS.
+- **Hệ quả:** cổng demo không thấy Q-19. Lối tắt theo cột được chặn ở chỗ khác, bằng `model_input()` trước khi dữ liệu vào mô hình.
 
 ### 6.2 Theo dõi theo lô
 
@@ -266,7 +279,7 @@ Sáu khía cạnh đo dữ liệu. AccTEMPO đo dữ liệu thông qua một h�
 | v1-deception | V0, V1 | 1,0000 | 0,0000 | 0,0 | **0,0000** | 24/24 điểm ở Q2 |
 | v1-deception | V2 | 0,7131 | 0,6553 | 0,5 | **0,6853** | 2 điểm Q1, 7 điểm Q2, 1 điểm Q3, 2 điểm Q4 |
 
-![Hình 4. Mặt phẳng chẩn đoán AccTEMPO trên v1-opspam, ngưỡng (0,75; 0,70)](../../06_Results/b4_cldl/v1_opspam/acctempo_mat_phang_chan_doan.png)
+![Hình 4. AccTEMPO trên v1-opspam: mặt phẳng chẩn đoán, ngưỡng (0,75; 0,70) (trái) và M2 theo pha (phải); điểm V0 nằm dưới điểm V1 ở góc (0; 1)](../../06_Results/b4_cldl/v1_opspam/acctempo_mat_phang_chan_doan.png)
 
 **Mặt phẳng chẩn đoán:** trục hoành là S_san+, ngưỡng 0,75; trục tung là S_perf, ngưỡng 0,70.
 
@@ -287,8 +300,8 @@ Sáu khía cạnh đo dữ liệu. AccTEMPO đo dữ liệu thông qua một h�
 
 Các hàm `score_quality`, `summarize`, `psi` của bước này được dùng lại ở trang BI CLDL của demo (trang `04_BI_KPI_va_CLDL`, task 43 và 48 do Khánh làm). Trên trang này, người dùng tải lên một lô CSV và xem:
 - 6 khía cạnh của lô, trước và sau 4 bước cải thiện ở mục 3;
-- cổng chất lượng PASS / WARN / QUARANTINE;
-- PSI của lô so với train, với ngưỡng 0,10 (theo dõi) và 0,25 (cảnh báo) theo kế hoạch giám sát của task 46.
+- cổng chất lượng PASS / WARN / QUARANTINE như mục 6.1;
+- PSI của lô so với train trên `word_count`, `char_len` và `rating`.
 
 Phần giám sát mô hình và chế độ lỗi thuộc BT2.
 
