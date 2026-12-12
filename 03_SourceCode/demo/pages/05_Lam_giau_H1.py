@@ -20,6 +20,8 @@ import lam_giau_data as ld
 from serve_service import load_huong2_summary_bundle
 from ui_theme import (
     PALETTE,
+    clean_task_refs,
+    clean_task_refs_df,
     inject_design_system,
     render_intro_box,
     render_page_hero,
@@ -122,8 +124,8 @@ tab_b5, tab_h1, tab_tt = st.tabs(["1 · Bước 5 (D0–D3)", "2 · Hướng 1 v
 
 # =========================================================================== 1. Bước 5
 with tab_b5:
-    render_section_header("Diễn Giải Nghiệp Vụ Tóm Tắt (Từ Task 54)", icon="check-circle")
-    st.markdown(ld.load_handoff_text().replace("`", ""))
+    render_section_header("Diễn Giải Nghiệp Vụ Tóm Tắt", icon="check-circle")
+    st.markdown(clean_task_refs(ld.load_handoff_text().replace("`", "")))
 
     render_section_header("Δ Macro-F1 so với D0 theo tầng và họ mô hình (5 seed, CI95 bootstrap)", icon="chart-bar")
     pt = _per_tier()
@@ -196,18 +198,18 @@ with tab_b5:
             lambda v: f"color:{PALETTE['danger']};font-weight:600" if v > 0.10 else f"color:{PALETTE['success']}"),
         use_container_width=True,
     )
-    with st.expander("Bảng đầy đủ C0–C5 và biểu đồ của task 37"):
+    with st.expander("Bảng đầy đủ C0–C5 và biểu đồ so sánh"):
         st.dataframe(cl.drop(columns=["context_label"]), use_container_width=True, hide_index=True)
         if ld.IMAGES["clusters"].exists():
             st.image(str(ld.IMAGES["clusters"]), use_container_width=True)
 
 # =========================================================================== 2. Hướng 1
 with tab_h1:
-    render_section_header("Trạng thái 4 cổng của từng ứng viên làm giàu (task 31, bản v1)", icon="shield")
+    render_section_header("Trạng thái 4 cổng của từng ứng viên làm giàu (bản v1)", icon="shield")
     st.caption(
         "G1: probe rò nhãn/miền (chặn khi AUC ≥ 0,90). G2: chất lượng dòng sinh (chỉ ứng viên dọc U5). "
         "G3: thử nhanh **1 seed (317)**, đạt khi cận dưới CI95 > 0. G4: PSI train→val < 0,10 (chỉ ứng viên ngang). "
-        "Kết luận chính thức của Hướng 1 thuộc task 36 / PRE_REGISTRATION §4.1, không do trang này tính."
+        "Kết luận chính thức của Hướng 1 theo PRE_REGISTRATION §4.1, không do trang này tính."
     )
     gt = _gates()
     gt = gt.assign(g4_psi_lon_nhat=gt["g4_psi_lon_nhat"].map(lambda v: "—" if pd.isna(v) else f"{v:.3f}"))
@@ -278,10 +280,10 @@ with tab_h1:
     zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=PALETTE["danger"], strokeDash=[4, 3]).encode(x="x:Q")
     st.altair_chart(style_altair((rules + pts + zero).properties(height=26 * len(order) + 40)), use_container_width=True)
 
-    render_section_header("Chuyển tiếp Hướng 1 → Hướng 2 (task 37, 40.1, 49)", icon="layers")
+    render_section_header("Chuyển tiếp Hướng 1 → Hướng 2", icon="layers")
     h12 = ld.load_h1_vs_h2()
     st.dataframe(
-        h12.rename(columns={"pillar": "Trụ cột", "scope": "Phạm vi", "model": "Mô hình",
+        clean_task_refs_df(h12).rename(columns={"pillar": "Trụ cột", "scope": "Phạm vi", "model": "Mô hình",
                             "delta_5seed_F1": "Δ Macro-F1 (5 seed)", "CI95_gt_0_5seed": "CI95 > 0",
                             "FPR_val": "FPR val", "ECE_val": "ECE val", "mechanism_note": "Cơ chế"}),
         use_container_width=True, hide_index=True,
@@ -296,10 +298,6 @@ with tab_h1:
     h2 = _huong2()
     if h2.get("available"):
         render_section_header("Chi Tiết Bước Nhảy Kiến Trúc Hướng 2: M0 → M1 (Cổng Tâm Lý) → M2 (Hiệu Chuẩn)", icon="shield")
-        st.caption(
-            "Bảng tổng hợp từ bộ kết quả Task 40.1 trên máy: đưa 12 tín hiệu tâm lý-ngôn ngữ Ott qua cổng học (giá trị trung bình g ≈ 0,62) "
-            "cộng hàm mất mát bất đối xứng giúp nâng Macro-F1 và giảm mạnh tỷ lệ tố oan."
-        )
         c_h2_tbl, c_h2_boot = st.columns([1.35, 1.0])
         with c_h2_tbl:
             abl = h2["ablation"]
@@ -332,7 +330,7 @@ with tab_h1:
                 )
                 st.dataframe(show_boot.round(4), width="stretch", hide_index=True)
         if h2.get("chart_path") and h2["chart_path"].exists():
-            with st.expander("Xem biểu đồ đối chứng M0 → M1 → M2 của Hướng 2 (Task 40.1)"):
+            with st.expander("Xem biểu đồ đối chứng M0 → M1 → M2 của Hướng 2"):
                 st.image(str(h2["chart_path"]), width="stretch")
 
 # =========================================================================== 3. Tương tác
@@ -345,9 +343,9 @@ with tab_tt:
 
     render_section_header("Chọn 1 review val: đặc trưng làm giàu và dự đoán thay đổi ra sao", icon="search")
     st.caption(
-        "Mô hình minh họa: **HistGBDT trên TF-IDF-SVD(128)** của task 37 (họ duy nhất mà làm giàu có Δ CI95 > 0 ở "
+        "Mô hình minh họa: **HistGBDT trên TF-IDF-SVD(128)** (họ duy nhất mà làm giàu có Δ CI95 > 0 ở "
         f"Tầng 1), seed {meta.get('seed', 2026)}, ngưỡng 0,5. Hệ chốt (C5, D0 Raw) không dùng làm giàu, nên đây là "
-        "minh họa cơ chế, không phải dự đoán của hệ thống. Macro-F1 tính lại khớp task 37 "
+        "minh họa cơ chế, không phải dự đoán của hệ thống. Macro-F1 tính lại khớp số liệu gốc "
         f"(lệch tối đa {meta.get('lech_toi_da_vs_t37', float('nan')):.1e})."
     )
 

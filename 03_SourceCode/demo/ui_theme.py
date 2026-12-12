@@ -10,10 +10,12 @@ Implements Light-only Data-Dense Dashboard tokens (`Variance=4/10`, `Motion=3/10
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 from typing import Literal
 
 import altair as alt
+import pandas as pd
 import streamlit as st
 from streamlit.runtime.scriptrunner_utils.script_run_context import get_script_run_ctx
 
@@ -449,3 +451,33 @@ def style_altair(chart: alt.Chart | alt.LayerChart) -> alt.Chart | alt.LayerChar
             orient="top",
         )
     )
+
+
+def clean_task_refs(text: object) -> object:
+    """Loại bỏ các mã 'Task XX' khỏi chuỗi hiển thị trên giao diện người dùng."""
+    if not isinstance(text, str):
+        return text
+    cleaned = re.sub(r"\btask\s*\d+(?:\.\d+)?\s*[—–:-]+\s*", "", text, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"(?:\s*(?:—|–|-|,|/|;|\b(?:của|từ|như|bên|ở|theo)\b))*\s*\btask\s*\d+(?:\.\d+)?(?:\s*[,/&]\s*\d+(?:\.\d+)?)*\s*,?\s*",
+        lambda m: ", "
+        if (m.group(0).rstrip().endswith(",") and not m.group(0).lstrip().startswith((",", "—", "–", "-")))
+        else ("" if re.match(r"^\s*[,—–/-]", m.group(0)) else " "),
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\(\s*[,;—–/\-\s]*\)", "", cleaned)
+    cleaned = re.sub(r"\(\s*[,;—–/-]*\s*", "(", cleaned)
+    cleaned = re.sub(r"\s*[,;—–/-]+\s*\)", ")", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\s+([,.;:?!])", r"\1", cleaned)
+    return cleaned.strip()
+
+
+def clean_task_refs_df(df: pd.DataFrame) -> pd.DataFrame:
+    """Trả về bản sao DataFrame đã làm sạch mọi cụm 'Task XX' ở cột chuỗi và tiêu đề cột."""
+    out = df.copy()
+    out.columns = [clean_task_refs(c) if isinstance(c, str) else c for c in out.columns]
+    for col in out.select_dtypes(include=["object", "string"]).columns:
+        out[col] = out[col].map(clean_task_refs)
+    return out

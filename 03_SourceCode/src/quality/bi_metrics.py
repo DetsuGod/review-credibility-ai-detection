@@ -225,7 +225,7 @@ def compute_current_kpis(
 
             kpi1_note = f"Hệ thống chính thức SYS-05 trên tập Test (N=3.342); tập kiểm chứng nhẹ đạt {val_f1:.4f}"
             kpi2_note = "Bắt đúng 150/160 đánh giá giả trên tập Test (chỉ bỏ sót 10 ca)"
-            kpi3_note = f"Chỉ nhận nhầm 8/158 khách thật trên tập Test (nhẹ Task 35 val là {val_fpr:.1%})"
+            kpi3_note = f"Chỉ nhận nhầm 8/158 khách thật trên tập Test (tập kiểm chứng là {val_fpr:.1%})"
             kpi4_delta = f"F1 AI {f1_ai:.4f} | Tố oan S1 {fpr_s1:.2%}"
             kpi4_note = f"Hàng đợi vùng xám ±0.05 chỉ chiếm {queue_rate:.2%} (6 ca); Tầng 1 F1 AI đạt {f1_ai:.4f}"
         else:
@@ -245,9 +245,9 @@ def compute_current_kpis(
 
             kpi1_note = f"2 tầng trên tập kiểm chứng (N=3.343); T2 Qwen2.5-3B={qwen_f1:.4f}, PP2a 5-seed={svc_f1:.4f}"
             kpi2_note = (
-                f"2 tầng Task 35 (tau2=0.61); T2 Qwen2.5-3B đạt Recall={qwen_rec:.1%}"
+                f"2 tầng (tau2=0.61); T2 Qwen2.5-3B đạt Recall={qwen_rec:.1%}"
                 if np.isfinite(qwen_rec)
-                else "2 tầng Task 35 (tau2=0.61)"
+                else "2 tầng (tau2=0.61)"
             )
             kpi3_note = (
                 f"Chốt cứng {fpr_val:.1%} (nếu bật vùng xám ±0.05: {auto_fpr:.1%}); T2 Qwen2.5-3B đạt {qwen_fpr:.1%}"
@@ -899,7 +899,7 @@ def load_model_performance_by_dimensions(benchmark: str = "v1_opspam") -> dict[s
                 }
             )
     if bench == "v1_opspam":
-        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+        for model_name, doc in [("Qwen2.5-3B rsLoRA", qwen_sum), ("DeBERTa-v3-base", deb_sum)]:
             v = doc.get("opspam", {}).get("val", {})
             if v:
                 domain_rows.append(
@@ -914,7 +914,7 @@ def load_model_performance_by_dimensions(benchmark: str = "v1_opspam") -> dict[s
                     }
                 )
     else:
-        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+        for model_name, doc in [("Qwen2.5-3B rsLoRA", qwen_sum), ("DeBERTa-v3-base", deb_sum)]:
             dmap = doc.get("deception", {}).get("by_domain", {})
             for dom_k, m in dmap.items():
                 domain_rows.append(
@@ -947,7 +947,7 @@ def load_model_performance_by_dimensions(benchmark: str = "v1_opspam") -> dict[s
                 }
             )
     if bench == "v1_opspam":
-        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+        for model_name, doc in [("Qwen2.5-3B rsLoRA", qwen_sum), ("DeBERTa-v3-base", deb_sum)]:
             for pk, m in doc.get("opspam", {}).get("by_polarity", {}).items():
                 pol_rows.append(
                     {
@@ -963,7 +963,7 @@ def load_model_performance_by_dimensions(benchmark: str = "v1_opspam") -> dict[s
 
     ent_rows: list[dict[str, Any]] = []
     if bench == "v1_opspam":
-        for model_name, doc in [("Qwen2.5-3B rsLoRA (Task 33)", qwen_sum), ("DeBERTa-v3-base (Task 33)", deb_sum)]:
+        for model_name, doc in [("Qwen2.5-3B rsLoRA", qwen_sum), ("DeBERTa-v3-base", deb_sum)]:
             for hk, m in doc.get("opspam", {}).get("by_hotel", {}).items():
                 ent_rows.append(
                     {

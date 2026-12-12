@@ -24,6 +24,7 @@ from serve_service import (  # noqa: E402
 from src.paths import PROCESSED_DATA  # noqa: E402
 from ui_theme import (  # noqa: E402
     PALETTE,
+    clean_task_refs_df,
     inject_design_system,
     render_intro_box,
     render_page_hero,
@@ -98,40 +99,6 @@ render_intro_box(
     ),
 )
 
-# --------------------------------------------------------------------------- 5 Primary Test KPI Cards (exact 5 metrics)
-render_section_header("Chỉ Số Hệ Thống Chính Thức (SYS-05) Trên Tập Test Khách Sạn + S2 (N = 3.342)", icon="shield")
-st.caption(
-    "Kiến trúc & Seed của SYS-05: Tầng 1 DeBERTa-v3-base + CE (checkpoint best_deberta_v3_ce_seed_2026.pt — đại diện Seed 2026 "
-    "trong bộ 5 seed 2026–2030) + Tầng 2 Qwen2.5-3B Hướng 2 M2 hiệu chuẩn nhiệt độ (tổ hợp 5 seed 2026, 2027, 2028, 2029, 2030) · "
-    "Bootstrap Test: 2.000 lần với Seed 317 · Trang này tái tính từ 11 tệp dự đoán đã khóa do checkpoint xuất ra."
-)
-k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric(
-    "KPI-01: Macro-F1 (3 lớp)",
-    f"{p_sys['Macro_F1']:.5f}",
-    delta=f"Khoảng tin cậy [{p_ci['ci_low']:.4f}, {p_ci['ci_high']:.4f}] · Đạt >= 0,88",
-)
-k2.metric(
-    "KPI-02: Tỷ lệ bắt bài Giả",
-    f"{p_sys['Recall_Fake']*100:.2f}%",
-    delta="Vượt mục tiêu >= 85%",
-)
-k3.metric(
-    "KPI-03: Tỷ lệ tố oan khách thật",
-    f"{p_sys['FPR_to_oan']*100:.2f}%",
-    delta=f"Thấp hơn trần 10% tới {(0.10 - p_sys['FPR_to_oan'])*100:.2f}%",
-)
-k4.metric(
-    "KPI-04: F1 AI & Tố oan Tầng 1",
-    f"{p_sys['F1_AI_Generated']:.4f}",
-    delta=f"Tầng 1 chỉ nhầm {t1_ce['opspam_s1_FPR_human']*100:.2f}% (<= 1%)",
-)
-k5.metric(
-    "Độ lệch xác suất & Hàng đợi",
-    f"ECE {p_sys['ECE']:.4f}",
-    delta=f"Cần duyệt vùng xám: {p_sys['GrayZone_QueueRate']*100:.2f}% ({p_sys['GrayZone_QueueCount']} bài)",
-)
-
 # --------------------------------------------------------------------------- Action Bar: 1-Click Recompute & Hash Verify (A5) + CSV Export (A8)
 sys_order = ["SYS-01", "SYS-02", "SYS-03_050", "SYS-03_toof", "SYS-04", "SYS-05_raw050", "SYS-05"]
 summary_rows = []
@@ -169,7 +136,7 @@ for sid in sys_order:
     )
 df_sys = pd.DataFrame(summary_rows)
 
-btn_c1, btn_c2, btn_c3 = st.columns([1.3, 1.1, 2.0])
+btn_c1, btn_c2 = st.columns([1.3, 1.1])
 with btn_c1:
     if st.button("Kiểm Tra Hash & Tái Tính 100% Độ Đo Test", type="primary", use_container_width=True):
         _cached_a5.clear()
@@ -182,17 +149,12 @@ with btn_c2:
     st.download_button(
         "Tải CSV Báo Cáo Test Chính Thức",
         data=df_sys.to_csv(index=False).encode("utf-8-sig"),
-        file_name="ds317_task51_so_lieu_chot_summary.csv",
+        file_name="ds317_so_lieu_chot_summary.csv",
         mime="text/csv",
         use_container_width=True,
     )
-with btn_c3:
-    if verified_ok:
-        st.success(a5["message"])
-    else:
-        st.error(a5["message"])
 
-# --------------------------------------------------------------------------- 5 Structured Tabs (including Task 47 ROI)
+# --------------------------------------------------------------------------- 5 Structured Tabs
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [
         "1. Bảng 5 Hệ Thống & Nhầm Lẫn",
@@ -288,7 +250,7 @@ with tab2:
     with c_h2:
         render_section_header("Nhật Ký Mở Tập Test Duy Nhất", icon="shield")
         if a5.get("access_log_rows"):
-            st.dataframe(pd.DataFrame(a5["access_log_rows"]), width="stretch", hide_index=True)
+            st.dataframe(clean_task_refs_df(pd.DataFrame(a5["access_log_rows"])), width="stretch", hide_index=True)
         render_section_header("Thông Số Khóa Chia Tập Dữ Liệu (Train / Val / Test)", icon="database")
         hash_rows = []
         for bench in ("v1_opspam", "v1_deception"):
@@ -400,7 +362,7 @@ with tab4:
         st.dataframe(sw_df, width="stretch", hide_index=True)
 
 with tab5:
-    render_section_header("Quy Đổi Giá Trị Nghiệp Vụ & Chi Phí Vận Hành Trên 10.000 Đánh Giá (Task 47)", icon="chart-bar")
+    render_section_header("Quy Đổi Giá Trị Nghiệp Vụ & Chi Phí Vận Hành Trên 10.000 Đánh Giá", icon="chart-bar")
     if not roi.get("available"):
         st.info("Chưa có dữ liệu mô phỏng chi phí trên máy.")
     else:
@@ -408,8 +370,8 @@ with tab5:
             "Quy ước tính điểm chi phí vận hành (1 điểm = chi phí thuê nhân viên duyệt tay 1 bài, khoảng 1,5 phút công): "
             "nếu bỏ lọt 1 bài giả/AI chịu thiệt hại 10 điểm, còn tố oan nhầm 1 khách thật chịu thiệt hại gấp đôi là 20 điểm (tỷ lệ phạt 2:1)."
         )
-        sc_df = roi["scenarios_10k"].copy()
-        sens_df = roi["sensitivity"].copy()
+        sc_df = clean_task_refs_df(roi["scenarios_10k"].copy())
+        sens_df = clean_task_refs_df(roi["sensitivity"].copy())
 
         c_prev, c_ratio = st.columns(2)
         prev_pick = c_prev.radio(
@@ -481,5 +443,5 @@ with tab5:
         )
         st.dataframe(view_sens, width="stretch", hide_index=True)
         if roi.get("chart_path") and roi["chart_path"].exists():
-            with st.expander("Xem biểu đồ phân tích chi phí tổng hợp của Task 47"):
+            with st.expander("Xem biểu đồ phân tích chi phí tổng hợp"):
                 st.image(str(roi["chart_path"]), width="stretch")

@@ -213,17 +213,6 @@ with col_out:
     if "Đa lĩnh vực" not in str(models["tier2_label"]):
         t2_display = t2_display.split("(")[0].strip()
 
-    t1_ckpt = str(models.get("t1_checkpoint", ""))
-    t2_ckpt = str(models.get("t2_checkpoint", ""))
-    t1_seed = models.get("t1_seed", 317)
-    t2_seed = models.get("t2_seed", 317)
-
-    with st.sidebar:
-        st.caption(
-            f"Checkpoint đang chạy · T1: {t1_ckpt} (Seed {t1_seed}) · "
-            f"T2: {t2_ckpt} (Seed {t2_seed})"
-        )
-
     st.markdown(
         f'<div class="rg-verdict {verdict_cls}">'
         f'<div style="font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">'
@@ -232,9 +221,6 @@ with col_out:
         f'<div style="font-size:0.88rem;">Phân loại: <strong>{y_pred_vn}</strong> · '
         f"Luồng xử lý: <strong>{branch_txt}</strong> · Số từ sạch: <strong>{pred['word_count']}</strong> · "
         f"Sắc thái: <strong>{pol_vi}</strong></div>"
-        f'<div style="font-size:0.82rem;margin-top:4px;opacity:0.9;">'
-        f"Checkpoint: <strong>{t1_ckpt}</strong> (Seed <strong>{t1_seed}</strong>) · "
-        f"<strong>{t2_ckpt}</strong> (Seed <strong>{t2_seed}</strong>)</div>"
         f"</div>",
         unsafe_allow_html=True,
     )

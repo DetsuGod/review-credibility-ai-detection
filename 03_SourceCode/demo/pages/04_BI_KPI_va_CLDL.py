@@ -36,6 +36,7 @@ from src.quality.bi_metrics import (  # noqa: E402
 )
 from ui_theme import (  # noqa: E402
     PALETTE,
+    clean_task_refs_df,
     inject_design_system,
     render_intro_box,
     render_page_hero,
@@ -435,7 +436,7 @@ with tab_schema:
         st.dataframe(build_star_schema_v1_mapping(), width="stretch", hide_index=True)
 
     with st.expander("Danh Sách Đầy Đủ 25 Quy Tắc Kiểm Tra Chất Lượng Dữ Liệu (Q-01..Q-25)"):
-        st.dataframe(bundle["rules"], width="stretch", hide_index=True)
+        st.dataframe(clean_task_refs_df(bundle["rules"]), width="stretch", hide_index=True)
 
 with tab_eda:
     render_section_header("Khám Phá Dữ Liệu Gốc (EDA) Trên Hai Bộ Dữ Liệu (Chỉ Tính Từ Train)", icon="search")

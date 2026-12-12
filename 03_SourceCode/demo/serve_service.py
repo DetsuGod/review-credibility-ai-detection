@@ -257,42 +257,42 @@ def verify_model_locks() -> list[dict[str, Any]]:
             str(lock_main.get("pipeline_v1_baselines", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_opspam PP #2a Hybrid SVC (Task 32)",
+            "T2 v1_opspam PP #2a Hybrid SVC",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp2a_hybrid_svc.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
             str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_opspam PP #2b Hybrid LGBM (Task 32)",
+            "T2 v1_opspam PP #2b Hybrid LGBM",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp2b_hybrid_lgbm.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
             str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_opspam PP #6 Attr-Attn DL (Task 32)",
+            "T2 v1_opspam PP #6 Attr-Attn DL",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp6_inductive_attr.joblib",
             str(lock_t2.get("t32_v1_opspam_pp6_inductive_attr", {}).get("checkpoint_sha256", "")),
             str(lock_t2.get("t32_v1_opspam_pp6_inductive_attr", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_deception PP #2a Hybrid SVC (Task 32)",
+            "T2 v1_deception PP #2a Hybrid SVC",
             "lock_registry",
             MODEL / "tier2/v1_v1_deception_pp2a_hybrid_svc.joblib",
             str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
             str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_deception PP #2b Hybrid LGBM (Task 32)",
+            "T2 v1_deception PP #2b Hybrid LGBM",
             "lock_registry",
             MODEL / "tier2/v1_v1_deception_pp2b_hybrid_lgbm.joblib",
             str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
             str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("seed", 317)),
         ),
         (
-            "T2 v1_deception PP #6 Attr-Attn DL (Task 32)",
+            "T2 v1_deception PP #6 Attr-Attn DL",
             "lock_registry",
             MODEL / "tier2/v1_v1_deception_pp6_inductive_attr.joblib",
             str(lock_t2.get("t32_v1_deception_pp6_inductive_attr", {}).get("checkpoint_sha256", "")),
@@ -335,7 +335,7 @@ def verify_model_locks() -> list[dict[str, Any]]:
             status = "Sẵn sàng (Local, tính SHA trực tiếp)"
         elif expected_sha:
             matched = False
-            status = "Đã khóa SHA (chờ tải/Task 41)"
+            status = "Đã khóa SHA (chờ tải)"
         else:
             matched = False
             status = "Chưa có tệp"
@@ -503,7 +503,7 @@ def load_serving_models(
             raise FileNotFoundError("Không tìm thấy checkpoint Tier-2 v1 (kể cả `pipeline_v1_baselines.joblib`).")
         g2_text = baseline_bundle["g2_text"]
         t2_actual = sha256_file(baseline_bundle_path)
-        t2_label = "TF-IDF + LogisticRegression (v1 Baseline — chờ tải PP #2a / Task 41)"
+        t2_label = "TF-IDF + LogisticRegression (v1 Baseline — chờ tải PP #2a)"
         t2_sha_verified = True
         t2_ckpt_name = baseline_bundle_path.name
         t2_seed = int(baseline_bundle.get("seed", 317))

@@ -145,20 +145,6 @@ if batch_df is not None and len(batch_df) > 0:
             "(khoảng vài chục giây tùy số lượng bài)."
         )
     models = _cached_models(t1_choice, t2_choice)
-    t1_disp = str(models["tier1_label"]).split("(")[0].strip()
-    t2_disp = str(models["tier2_label"]).split("·")[0].strip()
-    t1_ckpt = str(models.get("t1_checkpoint", ""))
-    t2_ckpt = str(models.get("t2_checkpoint", ""))
-    t1_seed = models.get("t1_seed", 317)
-    t2_seed = models.get("t2_seed", 317)
-    with st.sidebar:
-        st.caption(f"Checkpoint đang chạy · T1: {t1_ckpt} (Seed {t1_seed}) · T2: {t2_ckpt} (Seed {t2_seed})")
-    st.caption(
-        f"Mô hình & Checkpoint đang chạy trực tiếp: "
-        f"Tầng 1: {t1_disp} ({t1_ckpt}, Seed {t1_seed}) · "
-        f"Tầng 2: {t2_disp} ({t2_ckpt}, Seed {t2_seed}) · "
-        f"Seed lấy mẫu kiểm chứng: 317"
-    )
     res = score_batch_queue(
         batch_df, models, tau1=tau1, tau2=tau2, margin_t1=margin_t1, margin_t2=margin_t2
     )

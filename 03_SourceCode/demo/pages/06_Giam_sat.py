@@ -350,10 +350,10 @@ with tab_plan:
             st.dataframe(sc_view.round(4), width="stretch", hide_index=True)
 
 with tab_errors:
-    render_section_header("Phân Tích Lỗi Chuyên Sâu, Hồ Sơ 4 Góc & Điểm Mù Mô Hình (Task 45 — Tập Kiểm Chứng)", icon="alert-triangle")
+    render_section_header("Phân Tích Lỗi Chuyên Sâu, Hồ Sơ 4 Góc & Điểm Mù Mô Hình (Tập Kiểm Chứng)", icon="alert-triangle")
     err45 = _cached_err45()
     if not err45.get("available"):
-        st.info("Chưa có dữ liệu phân tích lỗi Task 45 trên máy.")
+        st.info("Chưa có dữ liệu phân tích lỗi trên máy.")
     else:
         st.caption(
             "Tổng hợp phát hiện giải thích vì sao hệ thống vẫn tố oan một số ít khách thật hoặc bỏ sót vài bài giả tinh vi — "
@@ -450,7 +450,7 @@ with tab_errors:
 
         err_imgs = [(p, lbl) for lbl, p in err45.get("images", {}).items() if p.exists()]
         if err_imgs:
-            with st.expander("Xem các biểu đồ phân tích lỗi và độ quan trọng đặc trưng (Task 45)"):
+            with st.expander("Xem các biểu đồ phân tích lỗi và độ quan trọng đặc trưng"):
                 e_cols = st.columns(2)
                 lbl_map_img = {
                     "t1_shap": "Mức độ tác động đặc trưng Tầng 1 (TreeSHAP)",

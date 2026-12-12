@@ -23,6 +23,7 @@ from src.paths import RESULTS  # noqa: E402
 from src.quality.bi_metrics import compute_current_kpis  # noqa: E402
 from ui_theme import (  # noqa: E402
     PALETTE,
+    clean_task_refs_df,
     icon_svg,
     inject_design_system,
     render_intro_box,
@@ -228,7 +229,7 @@ lock_df = pd.DataFrame(locks)[["component", "seed", "path_rel", "exists", "expec
         "status": "Trạng thái",
     }
 )
-st.dataframe(lock_df, width="stretch", hide_index=True)
+st.dataframe(clean_task_refs_df(lock_df), width="stretch", hide_index=True)
 
 arch_img = RESULTS / "b2_kien_truc_bi" / "kien_truc_7_thanh_phan.png"
 with st.expander("Sơ Đồ Kiến Trúc Tổng Thể Hệ Thống & Kịch Bản Trình Chiếu Nhanh", expanded=False):
