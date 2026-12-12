@@ -1,7 +1,7 @@
-# Báo cáo EDA v1-opspam — Bước 3 (task 12)
+# Báo cáo EDA v1-opspam: Bước 3 (task 12)
 
 - Người thực hiện: Lên
-- Dữ liệu: train v1-opspam (29.218 dòng; S1 959 dòng, 12 khách sạn). Hình 1 dùng số đếm 3 split từ `split_strata.csv` (task 11). Không đọc test.
+- Dữ liệu: train v1-opspam (29.218 dòng; S1 959 dòng, 12 khách sạn). Hình phân bố nhãn dùng số đếm 3 split từ `split_strata.csv` (task 11). Không đọc test.
 - Hash train: `6211af39f0e0df82083f68430678705a9f1fb92b445a073502f85e78495b620b`
 - Thư viện: Python 3.12.10, pandas 2.3.3, scikit-learn 1.6.1, matplotlib 3.11.2, nltk 3.10.3 (VADER)
 - File do `src/eda/eda_v1.py::build_report` sinh ra, không sửa tay.

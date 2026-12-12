@@ -1,4 +1,4 @@
-# Báo cáo EDA — v1-deception (Li 2014), train
+# Báo cáo EDA v1-deception (Li 2014), train
 
 Sinh tự động bởi `src/eda/eda_deception.py`. Chỉ dùng train (hình 1 dùng số đếm split).
 
