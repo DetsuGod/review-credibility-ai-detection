@@ -106,7 +106,7 @@ def main() -> None:
     plt.rcParams.update({"font.size": 9.5, "axes.titlesize": 10.5, "axes.labelsize": 9.5})
     fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.2), dpi=180)
     fig.suptitle(
-        "Task 49 (Dot 2) — Co che Full Huong 2 (M0 -> M1 -> M2): Phan hoa cong g, 6 o polarity x do dai & Cheo mien",
+        "Cơ chế Hướng 2 (M0 → M1 → M2): Phân hóa cổng g, phân rã 6 ô polarity × độ dài và chéo miền",
         fontsize=12.2,
         fontweight="bold",
         y=0.98,
@@ -123,8 +123,8 @@ def main() -> None:
     g_that = [float(gates[(gates["benchmark"] == b) & (gates["variant"] == "M1") & (gates["group_type"] == "y_true") & (gates["group_value"] == "That")]["mean"].iloc[0]) for b in bms]
     s_that = [float(gates[(gates["benchmark"] == b) & (gates["variant"] == "M1") & (gates["group_type"] == "y_true") & (gates["group_value"] == "That")]["std"].iloc[0]) for b in bms]
 
-    b1 = ax.bar(x - w / 2, g_gia, w, yerr=s_gia, capsize=3, color="#E07A5F", edgecolor="#333333", linewidth=0.7, label="Nhan Gia (g thap -> tang 12 tin hieu Ott)")
-    b2 = ax.bar(x + w / 2, g_that, w, yerr=s_that, capsize=3, color="#3D5A80", edgecolor="#333333", linewidth=0.7, label="Nhan That (g cao -> tang ngu nghia LLM)")
+    b1 = ax.bar(x - w / 2, g_gia, w, yerr=s_gia, capsize=3, color="#E07A5F", edgecolor="#333333", linewidth=0.7, label="Nhãn Giả (g thấp → tăng 12 tín hiệu Ott)")
+    b2 = ax.bar(x + w / 2, g_that, w, yerr=s_that, capsize=3, color="#3D5A80", edgecolor="#333333", linewidth=0.7, label="Nhãn Thật (g cao → tăng ngữ nghĩa LLM)")
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
@@ -132,8 +132,8 @@ def main() -> None:
     ax.set_ylim(0.585, 0.652)
     ax.set_xticks(x)
     ax.set_xticklabels(bm_labels)
-    ax.set_ylabel("Gia tri cong g (M1, TB +- Std)")
-    ax.set_title("A. Cong g tu phan hoa Gia vs That\n(~62% LLM + ~38% 12 dac trung Ott)")
+    ax.set_ylabel("Giá trị cổng g (M1, TB ± Std)")
+    ax.set_title("A. Cổng g tự phân hóa Giả và Thật\n(~62% LLM + ~38% 12 đặc trưng Ott)")
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.legend(loc="lower center", fontsize=7.8, framealpha=0.92)
 
@@ -165,14 +165,14 @@ def main() -> None:
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels_b, fontsize=8.3)
     ax.set_xlim(-0.055, 0.095)
-    ax.set_xlabel("Delta Macro-F1 (Ensemble)")
-    ax.set_title("B. Loi o dau theo o polarity x do dai\n(Bat manh o neg|dai & pos|ngan cheo mien)")
+    ax.set_xlabel("Δ Macro-F1 (Ensemble)")
+    ax.set_title("B. Cải thiện theo ô polarity × độ dài\n(Tăng mạnh ở neg|dài và pos|ngắn chéo miền)")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     ax.legend(loc="lower left", fontsize=7.6, framealpha=0.95)
 
     # Panel C: FPR reduction across Cross-domain (Doctor, Restaurant) & C5 2-tier
     ax = axes[2]
-    cats = ["Cross: doctor\n(n=111)", "Cross: restaurant\n(n=80)", "Pipeline C5\n(3 lop, N=3.343)"]
+    cats = ["Chéo miền: bác sĩ\n(n=111)", "Chéo miền: nhà hàng\n(n=80)", "Pipeline C5\n(3 lớp, N=3.343)"]
     doc = slices[(slices["benchmark"] == "cross_domain") & (slices["slice_type"] == "domain") & (slices["slice_value"] == "doctor")].iloc[0]
     res = slices[(slices["benchmark"] == "cross_domain") & (slices["slice_type"] == "domain") & (slices["slice_value"] == "restaurant")].iloc[0]
     c5_m0 = c5[c5["c5_id"] == "C5_M0_05"].iloc[0]
@@ -188,7 +188,7 @@ def main() -> None:
     r0 = ax.bar(xc - wc, fpr_m0, wc, color="#8D99AE", edgecolor="#333333", linewidth=0.6, label="M0 (Qwen3B CE)")
     r1 = ax.bar(xc, fpr_m1, wc, color="#2A9D8F", edgecolor="#333333", linewidth=0.6, label="M1 (Gated + CE)")
     r2 = ax.bar(xc + wc, fpr_m2, wc, color="#E76F51", edgecolor="#333333", linewidth=0.6, label="M2 (+ AsymFocal + OOF)")
-    ax.axhline(10.0, color="#B00020", linestyle="--", linewidth=1.1, label="Tran KPI-03 (<= 10%)")
+    ax.axhline(10.0, color="#B00020", linestyle="--", linewidth=1.1, label="Trần KPI-03 (<= 10%)")
     for bars in (r0, r1, r2):
         for bar in bars:
             h = bar.get_height()
@@ -196,8 +196,8 @@ def main() -> None:
     ax.set_ylim(0, 52)
     ax.set_xticks(xc)
     ax.set_xticklabels(cats)
-    ax.set_ylabel("FPR to oan (%) — Thap hon tot hon")
-    ax.set_title("C. Cat giam FPR to oan cheo mien & C5\n(Doctor giam -17.5 diem %; C5 dat 8.8%)")
+    ax.set_ylabel("FPR tố oan (%) (thấp hơn tốt hơn)")
+    ax.set_title("C. Cắt giảm FPR tố oan chéo miền và C5\n(Bác sĩ giảm -17,5 điểm %; C5 đạt 8,8%)")
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.legend(loc="upper right", fontsize=7.6, framealpha=0.92)
 

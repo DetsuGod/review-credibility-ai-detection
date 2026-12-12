@@ -452,9 +452,9 @@ def _run_scope(
 
 def _plot_summary(sum_df: pd.DataFrame, out_path: Path) -> None:
     scopes = [
-        ("T1_S2_v1_opspam", "Tầng 1 — S2 (v1-opspam, N_val=6.057)", ["D0_Raw", "D1_E_Nhom"]),
-        ("T2_v1_opspam", "Tầng 2 — OpSpam Chính (N_val=319)", ["D0_Raw", "D1_E_Nhom", "D2_E_HQ", "D3_E_Nhom_E_HQ"]),
-        ("T2_v1_deception", "Tầng 2 — Deception Đa miền (N_val=566)", ["D0_Raw", "D1_E_Nhom", "D2_E_HQ", "D3_E_Nhom_E_HQ"]),
+        ("T1_S2_v1_opspam", "Tầng 1: S2 (OpSpam, N_val = 6.057)", ["D0_Raw", "D1_E_Nhom"]),
+        ("T2_v1_opspam", "Tầng 2: OpSpam Chính (N_val = 319)", ["D0_Raw", "D1_E_Nhom", "D2_E_HQ", "D3_E_Nhom_E_HQ"]),
+        ("T2_v1_deception", "Tầng 2: Deception Đa miền (N_val = 566)", ["D0_Raw", "D1_E_Nhom", "D2_E_HQ", "D3_E_Nhom_E_HQ"]),
     ]
     colors = {
         "D0_Raw": "#4C78A8",
@@ -508,7 +508,7 @@ def _plot_summary(sum_df: pd.DataFrame, out_path: Path) -> None:
         ax.grid(axis="y", linestyle="--", alpha=0.45)
         ax.legend(fontsize=8, loc="lower right", framealpha=0.9)
 
-    fig.suptitle("Task 37 (v1) — So sánh 4 ngữ cảnh Bước 5 (D0–D3) trên 6 họ mô hình × 5 seed (2026–2030)  [* = CI95 > 0]",
+    fig.suptitle("So sánh 4 ngữ cảnh làm giàu (D0 đến D3) trên 6 họ mô hình × 5 seed (2026 đến 2030)  [* = CI95 > 0]",
                  fontsize=12.5, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(out_path, bbox_inches="tight")
