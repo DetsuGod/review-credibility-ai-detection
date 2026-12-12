@@ -221,8 +221,8 @@ def _plot_2tier(df: pd.DataFrame, out_path: Path) -> None:
         ("C1_ML_CalibSVC", "C1: ML Linear\nSVC + SVC"),
         ("C2_ML_HistGBDT", "C2: ML GBDT\nGBDT + GBDT"),
         ("C3_DL_MLP", "C3: DL\nMLP + MLP"),
-        ("C4_Transf_DeBERTa", "C4: Transformer\nDeBERTa + DeBERTa"),
-        ("C5_SOTA_DeBERTa_Qwen3B", "C5: SOTA #1\nDeBERTa + Qwen3B"),
+        ("C4_Transf_DeBERTa", "C4: Transformer\nDeBERTa+DeBERTa"),
+        ("C5_SOTA_DeBERTa_Qwen3B", "C5: SOTA #1\nDeBERTa+Qwen3B"),
     ]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 5.4), dpi=160)
     x = np.arange(len(clusters))
@@ -243,24 +243,24 @@ def _plot_2tier(df: pd.DataFrame, out_path: Path) -> None:
         ax2.bar(x + off, fprs, width=w * 0.92, color=colors[ctx], label=labels_ctx[ctx], edgecolor="#222", linewidth=0.5)
 
     ax1.axhline(0.85, color="#1B5E20", linestyle="--", linewidth=1.1, label="KPI-01 (>=0.85)")
-    ax1.set_title("Pipeline 2 tầng kết hợp (3 lớp, N=3.343) — Macro-F1 (5 seed)", fontsize=11, fontweight="bold")
+    ax1.set_title("Pipeline 2 tầng kết hợp (3 lớp, N = 3.343): Macro-F1 (5 seed)", fontsize=11, fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for _, lbl in clusters], fontsize=8.5)
+    ax1.set_xticklabels([lbl for _, lbl in clusters], fontsize=8.0)
     ax1.set_ylabel("Macro-F1 (3 lớp, mean ± std)")
     ax1.set_ylim(0.55, 1.00)
     ax1.grid(axis="y", linestyle="--", alpha=0.45)
     ax1.legend(fontsize=8, loc="lower right")
 
     ax2.axhline(10.0, color="#B22222", linestyle="--", linewidth=1.2, label="KPI-03 (FPR <= 10%)")
-    ax2.set_title("Pipeline 2 tầng kết hợp — Tỷ lệ tố oan FPR (%)", fontsize=11, fontweight="bold")
+    ax2.set_title("Pipeline 2 tầng kết hợp: Tỷ lệ tố oan FPR (%)", fontsize=11, fontweight="bold")
     ax2.set_xticks(x)
-    ax2.set_xticklabels([lbl for _, lbl in clusters], fontsize=8.5)
-    ax2.set_ylabel("FPR tố oan (%) — Thấp hơn tốt hơn")
+    ax2.set_xticklabels([lbl for _, lbl in clusters], fontsize=8.0)
+    ax2.set_ylabel("FPR tố oan (%) (thấp hơn tốt hơn)")
     ax2.set_ylim(0, 35)
     ax2.grid(axis="y", linestyle="--", alpha=0.45)
     ax2.legend(fontsize=8, loc="upper right")
 
-    fig.suptitle("Task 37 (v1) — 6 Cụm Pipeline 2 tầng kết hợp × 4 Ngữ cảnh (D0–D3) × 5 seed (2026–2030)", fontsize=12.5, fontweight="bold", y=0.99)
+    fig.suptitle("6 Cụm Pipeline 2 tầng kết hợp × 4 Ngữ cảnh làm giàu (D0 đến D3) × 5 seed (2026 đến 2030)", fontsize=12.5, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)

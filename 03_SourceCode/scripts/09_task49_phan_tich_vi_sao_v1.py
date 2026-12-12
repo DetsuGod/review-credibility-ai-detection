@@ -219,7 +219,7 @@ def _plot_task49(ablation_df: pd.DataFrame, slice_df: pd.DataFrame, perm_df: pd.
     ax.set_title("C. Tầm quan trọng đặc trưng (Qwen3B + D3, OpSpam)", fontsize=10.8, fontweight="bold")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
 
-    fig.suptitle("Task 49 (v1) — Kiểm chứng cơ chế: Ablation thành phần E, phân rã 6 ô polarity × độ dài & Permutation Importance",
+    fig.suptitle("Kiểm chứng cơ chế: Ablation thành phần E, phân rã 6 ô polarity × độ dài và Permutation Importance",
                  fontsize=12.5, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(out_path, bbox_inches="tight")
