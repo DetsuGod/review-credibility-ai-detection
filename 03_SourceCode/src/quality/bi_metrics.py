@@ -35,8 +35,8 @@ from src.quality.dq import (
 
 VALID_BENCHMARKS: tuple[str, str] = ("v1_opspam", "v1_deception")
 BENCHMARK_LABELS: dict[str, str] = {
-    "v1_opspam": "v1_opspam (Benchmark chính: OpSpam S1 + S2)",
-    "v1_deception": "v1_deception (Đa lĩnh vực: Hotel + Doctor + Restaurant)",
+    "v1_opspam": "Bộ chuẩn chính · Khách sạn OpSpam + S2 (AI & Người)",
+    "v1_deception": "Bộ đa lĩnh vực · Khách sạn, Nhà hàng & Bác sĩ (Deception)",
 }
 B2_DIR = RESULTS / "b2_kien_truc_bi"
 B4_DIRS: dict[str, Path] = {b: RESULTS / "b4_cldl" / b for b in VALID_BENCHMARKS}
@@ -44,11 +44,11 @@ B4_DIR = B4_DIRS["v1_opspam"]
 B6_DIR = RESULTS / "b6_mo_hinh"
 
 BI_DIMENSIONS: tuple[tuple[str, str], ...] = (
-    ("domain", "Lĩnh vực (domain)"),
-    ("entity", "Khách sạn / Danh mục (entity)"),
-    ("polarity", "Cực tính (polarity)"),
-    ("source", "Nguồn dữ liệu (source)"),
-    ("label_raw", "Nhãn gốc (label_raw)"),
+    ("domain", "Lĩnh vực (Khách sạn / Nhà hàng / Bác sĩ)"),
+    ("entity", "Tên địa điểm / Danh mục"),
+    ("polarity", "Cảm xúc ban đầu (Tích cực / Tiêu cực)"),
+    ("source", "Nguồn thu thập dữ liệu"),
+    ("label_raw", "Nhãn phân loại gốc"),
 )
 
 REQUIRED_BATCH_COLS = ("review_id", "source", "text", "label_raw")
@@ -202,69 +202,97 @@ def compute_current_kpis(
     t39_sum = _safe_read_json(B6_DIR / "id39_outputs" / "t39_v1_summary.json") or {}
     qwen_sum = _safe_read_json(B6_DIR / "id33_outputs" / "summary_t2_qwen3b_rslora.json") or {}
     t35_sum = _safe_read_json(B6_DIR / "id35_outputs" / "task35_v1_summary.json") or {}
+    so_lieu_chot = _safe_read_json(RESULTS / "so_lieu_chot.json") or {}
 
     if bench == "v1_opspam":
+        sys05 = so_lieu_chot.get("full_pipeline_3class_v1_opspam_test", {}).get("SYS-05")
+        t1_ce = so_lieu_chot.get("tier1_test", {}).get("T1_DeBERTa_v3_CE_seed2026", {})
         val_rows = t35_sum.get("val_comparison_two_tier_vs_flat", [])
         chosen = next(
             (r for r in val_rows if "CoCoDet + T2_HybridCalibSVC" in str(r.get("Model", ""))),
             val_rows[0] if val_rows else {},
         )
-        macro_f1 = float(chosen.get("Val_MacroF1", np.nan))
-        recall_fake = float(chosen.get("Recall_Fake", np.nan))
-        fpr_val = float(chosen.get("FPR_to_oan", np.nan))
-        auto_fpr = float(chosen.get("GrayZone05_AutoFPR", np.nan))
-        queue_rate = float(chosen.get("GrayZone05_QueueRate", np.nan))
-        f1_ai = float(chosen.get("F1_AI", np.nan))
+        val_f1 = float(chosen.get("Val_MacroF1", np.nan))
+        val_fpr = float(chosen.get("FPR_to_oan", np.nan))
 
-        svc_s = t39_sum.get("benchmarks", {}).get("v1_opspam", {}).get("candidates", {}).get("pp2a_hybrid_svc", {}).get("stability_summary", {})
-        svc_f1 = float(svc_s.get("MacroF1_mean", np.nan))
-        qwen_val = qwen_sum.get("opspam", {}).get("val", {})
-        qwen_f1 = float(qwen_val.get("Macro-F1", np.nan))
-        qwen_fpr = float(qwen_val.get("FPR_to_oan", np.nan))
-        qwen_rec = _extract_qwen_recall(qwen_sum.get("opspam", {}))
+        if sys05:
+            macro_f1 = float(sys05.get("Macro_F1", val_f1))
+            recall_fake = float(sys05.get("Recall_Fake", np.nan))
+            fpr_val = float(sys05.get("FPR_to_oan", np.nan))
+            queue_rate = float(sys05.get("GrayZone_QueueRate", 0.0))
+            f1_ai = float(sys05.get("F1_AI_Generated", np.nan))
+            fpr_s1 = float(t1_ce.get("opspam_s1_FPR_human", sys05.get("T1_FPR_S1", 0.003145)))
 
-        kpi1_note = f"2 tầng Task 35 (DeBERTa+CoCoDet+#2a, N=3.343); T2 Qwen2.5-3B={qwen_f1:.4f}, #2a 5-seed={svc_f1:.4f}"
-        kpi2_note = (
-            f"2 tầng Task 35 v1 (tau2=0.61); T2 Qwen2.5-3B đạt Recall={qwen_rec:.1%}"
-            if np.isfinite(qwen_rec)
-            else "2 tầng Task 35 v1 (tau2=0.61)"
-        )
-        kpi3_note = (
-            f"Hard @tau2=0.61: {fpr_val:.1%} (Auto @xám±0.05: {auto_fpr:.1%}); "
-            f"T2 Qwen2.5-3B đạt {qwen_fpr:.1%} (Đạt alpha<=10%)"
-        )
-        kpi4_delta = f"T1 F1_AI={f1_ai:.4f} | Vùng xám ±0.05"
-        kpi4_note = f"Vùng xám ±0.05 ở tau1/tau2={queue_rate:.2%} | T1 F1_AI={f1_ai:.4f} (>=0.95)"
+            kpi1_note = f"Hệ thống chính thức SYS-05 trên tập Test (N=3.342); tập kiểm chứng nhẹ đạt {val_f1:.4f}"
+            kpi2_note = "Bắt đúng 150/160 đánh giá giả trên tập Test (chỉ bỏ sót 10 ca)"
+            kpi3_note = f"Chỉ nhận nhầm 8/158 khách thật trên tập Test (nhẹ Task 35 val là {val_fpr:.1%})"
+            kpi4_delta = f"F1 AI {f1_ai:.4f} | Tố oan S1 {fpr_s1:.2%}"
+            kpi4_note = f"Hàng đợi vùng xám ±0.05 chỉ chiếm {queue_rate:.2%} (6 ca); Tầng 1 F1 AI đạt {f1_ai:.4f}"
+        else:
+            macro_f1 = val_f1
+            recall_fake = float(chosen.get("Recall_Fake", np.nan))
+            fpr_val = val_fpr
+            auto_fpr = float(chosen.get("GrayZone05_AutoFPR", np.nan))
+            queue_rate = float(chosen.get("GrayZone05_QueueRate", np.nan))
+            f1_ai = float(chosen.get("F1_AI", np.nan))
+
+            svc_s = t39_sum.get("benchmarks", {}).get("v1_opspam", {}).get("candidates", {}).get("pp2a_hybrid_svc", {}).get("stability_summary", {})
+            svc_f1 = float(svc_s.get("MacroF1_mean", np.nan))
+            qwen_val = qwen_sum.get("opspam", {}).get("val", {})
+            qwen_f1 = float(qwen_val.get("Macro-F1", np.nan))
+            qwen_fpr = float(qwen_val.get("FPR_to_oan", np.nan))
+            qwen_rec = _extract_qwen_recall(qwen_sum.get("opspam", {}))
+
+            kpi1_note = f"2 tầng trên tập kiểm chứng (N=3.343); T2 Qwen2.5-3B={qwen_f1:.4f}, PP2a 5-seed={svc_f1:.4f}"
+            kpi2_note = (
+                f"2 tầng Task 35 (tau2=0.61); T2 Qwen2.5-3B đạt Recall={qwen_rec:.1%}"
+                if np.isfinite(qwen_rec)
+                else "2 tầng Task 35 (tau2=0.61)"
+            )
+            kpi3_note = (
+                f"Chốt cứng {fpr_val:.1%} (nếu bật vùng xám ±0.05: {auto_fpr:.1%}); T2 Qwen2.5-3B đạt {qwen_fpr:.1%}"
+            )
+            kpi4_delta = f"T1 F1 AI {f1_ai:.4f} | Vùng xám ±0.05"
+            kpi4_note = f"Vùng xám ±0.05 chiếm {queue_rate:.2%} | Tầng 1 F1 AI đạt {f1_ai:.4f}"
         kpi1_target = ">= 0.85 (sàn >= 0.82)"
         kpi1_title = "Macro-F1 (3 lớp)"
     else:
+        t2_dec_m2 = so_lieu_chot.get("tier2_v1_deception_test", {}).get("models", {}).get("M2_cal_toof")
         svc_dec = t39_sum.get("benchmarks", {}).get("v1_deception", {}).get("candidates", {}).get("pp2a_hybrid_svc", {})
         ens = svc_dec.get("ensemble_val", {})
-        macro_f1 = float(ens.get("Macro-F1", np.nan))
-        recall_fake = float(ens.get("Recall", np.nan))
-        fpr_val = float(ens.get("FPR_to_oan", np.nan))
-        counts = ens.get("tp_fp_fn_tn", [0, 0, 0, 0])
-        tp_f, fp_a, fn_f, tn_a = [int(x) for x in counts]
         qwen_dec = qwen_sum.get("deception", {}).get("val", {})
         qwen_f1 = float(qwen_dec.get("Macro-F1", np.nan))
-        qwen_fpr = float(qwen_dec.get("FPR_to_oan", np.nan))
-        qwen_rec = _extract_qwen_recall(qwen_sum.get("deception", {}))
         t1_tbl = t35_sum.get("full_table_6_3_tier1", [])
         t1_lr = next((r for r in t1_tbl if "Task 13" in str(r.get("Nguon_task", ""))), {})
         t1_fpr_dec = float(t1_lr.get("FPR_Deception", 0.00353))
         queue_rate = 0.0
 
-        kpi1_note = f"T2 #2a 5-seed trên v1_deception (N=566); Qwen2.5-3B đạt {qwen_f1:.4f} (đo riêng)"
-        kpi2_note = (
-            f"SUM(TP)/Fake = {tp_f}/{tp_f + fn_f} (PP #2a; Qwen2.5-3B={qwen_rec:.1%})"
-            if np.isfinite(qwen_rec)
-            else f"SUM(TP)/Fake = {tp_f}/{tp_f + fn_f} (PP #2a 5-seed v1_deception)"
-        )
-        kpi3_note = f"PP #2a ({fp_a}/{fp_a + tn_a}); Qwen2.5-3B đạt {qwen_fpr:.1%}; chú ý lệch miền"
-        kpi4_delta = f"T1 FPR lệch miền={t1_fpr_dec:.2%} (<=1%)"
-        kpi4_note = f"v1_deception toàn bộ là review Người; T1 LR FPR lệch miền = {t1_fpr_dec:.2%} (<=1.0%)"
+        if t2_dec_m2:
+            macro_f1 = float(t2_dec_m2.get("Macro_F1", np.nan))
+            recall_fake = float(t2_dec_m2.get("Recall_Gia", np.nan))
+            fpr_val = float(t2_dec_m2.get("FPR_to_oan", np.nan))
+            kpi1_note = f"Hệ thống chính thức M2 hiệu chuẩn trên Test đa lĩnh vực (N=565); bản val đạt 0.9130 (Qwen M0={qwen_f1:.4f})"
+            kpi2_note = "Tỷ lệ bắt đúng đánh giá giả qua 3 lĩnh vực (Khách sạn, Nhà hàng, Bác sĩ)"
+            kpi3_note = "Tỷ lệ tố oan đa lĩnh vực dưới ngưỡng 10%; bản nhẹ HybridSVC trên val là 23.8%"
+        else:
+            macro_f1 = float(ens.get("Macro-F1", np.nan))
+            recall_fake = float(ens.get("Recall", np.nan))
+            fpr_val = float(ens.get("FPR_to_oan", np.nan))
+            counts = ens.get("tp_fp_fn_tn", [0, 0, 0, 0])
+            tp_f, fp_a, fn_f, tn_a = [int(x) for x in counts]
+            qwen_fpr = float(qwen_dec.get("FPR_to_oan", np.nan))
+            qwen_rec = _extract_qwen_recall(qwen_sum.get("deception", {}))
+            kpi1_note = f"T2 HybridSVC 5-seed trên tập kiểm chứng (N=566); Qwen2.5-3B đạt {qwen_f1:.4f}"
+            kpi2_note = (
+                f"Tổng TP/Giả = {tp_f}/{tp_f + fn_f} (HybridSVC; Qwen2.5-3B={qwen_rec:.1%})"
+                if np.isfinite(qwen_rec)
+                else f"Tổng TP/Giả = {tp_f}/{tp_f + fn_f}"
+            )
+            kpi3_note = f"HybridSVC ({fp_a}/{fp_a + tn_a}); Qwen2.5-3B đạt {qwen_fpr:.1%}; cần theo dõi lệch lĩnh vực"
+        kpi4_delta = f"T1 nhận nhầm đa miền {t1_fpr_dec:.2%} (<=1%)"
+        kpi4_note = f"Bộ Deception 100% do người viết; Tầng 1 chỉ nhận nhầm {t1_fpr_dec:.2%} thành AI"
         kpi1_target = ">= 0.82 (theo dõi đa miền)"
-        kpi1_title = "Macro-F1 (T2 Đa miền)"
+        kpi1_title = "Macro-F1 (Đa lĩnh vực)"
 
     return [
         KPICardData(

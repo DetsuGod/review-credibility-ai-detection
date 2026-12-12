@@ -17,19 +17,23 @@ if str(DEMO_DIR) not in sys.path:
     sys.path.insert(0, str(DEMO_DIR))
 
 import lam_giau_data as ld
+from serve_service import load_huong2_summary_bundle
 from ui_theme import (
     PALETTE,
     inject_design_system,
+    render_intro_box,
     render_page_hero,
     render_section_header,
+    render_sidebar_navigation,
     style_altair,
 )
 
 from src.data.split import load_split
 from src.paths import PROCESSED_DATA
 
-st.set_page_config(page_title="Làm giàu — DS317", layout="wide")
+st.set_page_config(page_title="05 · Làm Giàu Dữ Liệu & Hướng 2 | DS317 Review Guard", layout="wide")
 inject_design_system()
+render_sidebar_navigation("pages/05_Lam_giau_H1.py")
 
 
 @st.cache_data(show_spinner=False)
@@ -66,6 +70,11 @@ def _val_text() -> dict[str, str]:
     return texts
 
 
+@st.cache_data(show_spinner=False)
+def _huong2() -> dict:
+    return load_huong2_summary_bundle()
+
+
 def _pct(x: float) -> str:
     return f"{x:.2%}".replace(".", ",")
 
@@ -78,35 +87,43 @@ def _f(x: float, nd: int = 4, sign: bool = False) -> str:
 # --------------------------------------------------------------------------- Hero
 so_lieu = ld.load_so_lieu_chot()
 render_page_hero(
-    title="Làm giàu dữ liệu: Bước 5 (D0–D3) và Hướng 1 (4 cổng G1–G4)",
+    title="Kiểm Chứng Làm Giàu Dữ Liệu Bảng & Bước Chuyển Hướng 2",
     subtitle=(
-        "Phần Cơ bản: 4 ngữ cảnh làm giàu D0–D3 trên 6 họ mô hình × 5 seed (task 37, bàn giao task 54). "
-        "Phần Hướng 1: Raw so với có làm giàu, trạng thái 4 cổng và đối chứng (task 31 bản v1). "
-        "Cuối trang: chọn 1 review để xem đặc trưng làm giàu và dự đoán thay đổi ra sao."
+        "So sánh dữ liệu văn bản gốc (D0) với 3 kịch bản ghép thêm đặc trưng thống kê bên ngoài (D1–D3), "
+        "kiểm định qua 4 cổng chống rò rỉ (G1–G4) và lý giải vì sao kiến trúc ghép sâu Hướng 2 mang lại đột phá."
     ),
     icon="database",
     pills=[
-        ("Chốt Cơ bản: D0 Raw", "success"),
-        ("Hướng 1 đã đóng → Hướng 2", "info"),
-        ("Đã có so_lieu_chot.json" if so_lieu else "Số val — chờ so_lieu_chot.json (task 51)",
-         "success" if so_lieu else "warn"),
+        ("Kết luận Cơ bản: Giữ văn bản gốc D0", "success"),
+        ("Kết luận Nâng cao: Chuyển sang Hướng 2", "info"),
+        (
+            "Đã đồng bộ số liệu Test chốt chính thức" if so_lieu else "Đang dùng tập kiểm chứng (chờ Test)",
+            "success" if so_lieu else "warn",
+        ),
     ],
+)
+render_intro_box(
+    what_it_shows=(
+        "Trang này giải thích một kết quả rất quan trọng của nhóm: không phải cứ thêm nhiều cột số liệu bên ngoài "
+        "(như khoảng cách cụm hay điểm ngoại lai) thì mô hình càng thông minh hơn — với mô hình ngôn ngữ lớn, "
+        "cách ghép nông ở cuối thậm chí còn gây nhiễu."
+    ),
+    takeaway=(
+        "Ở phần Cơ bản nhóm giữ nguyên văn bản gốc (D0) vì sạch và ổn định nhất; ở phần Nâng cao (Hướng 2), "
+        "nhóm đưa 12 tín hiệu tâm lý-ngôn ngữ vào sâu bên trong mạng nơ-ron của Qwen2.5-3B qua cổng học g ≈ 0,62."
+    ),
 )
 if so_lieu is None:
     st.info(
-        "Mọi số trên trang là số **val/OOF**. `06_Results/so_lieu_chot.json` sẽ có sau task 51 "
-        "(mở test đúng 1 lần); khi đó trang Độ đo test đối chiếu số test chính thức."
+        "Các số liệu so sánh ở trang này được tính trên tập kiểm chứng (val) để giữ bảo mật tuyệt đối cho tập Test."
     )
-else:
-    with st.expander("Nội dung `so_lieu_chot.json` (task 51)"):
-        st.json(so_lieu)
 
 tab_b5, tab_h1, tab_tt = st.tabs(["1 · Bước 5 (D0–D3)", "2 · Hướng 1 và 4 cổng", "3 · Xem từng review"])
 
 # =========================================================================== 1. Bước 5
 with tab_b5:
-    render_section_header("Diễn giải nghiệp vụ (Kiệt, task 54)", icon="check-circle")
-    st.markdown(ld.load_handoff_text())
+    render_section_header("Diễn Giải Nghiệp Vụ Tóm Tắt (Từ Task 54)", icon="check-circle")
+    st.markdown(ld.load_handoff_text().replace("`", ""))
 
     render_section_header("Δ Macro-F1 so với D0 theo tầng và họ mô hình (5 seed, CI95 bootstrap)", icon="chart-bar")
     pt = _per_tier()
@@ -231,13 +248,12 @@ with tab_h1:
     abl_cluster = _f(_abl.loc["E_Nhom_cluster_only", "Delta_F1"], sign=True)
     abl_len = _f(_abl.loc["E_Nhom_len_only", "Delta_F1"], sign=True)
     st.markdown(
-        f"- **U1 Tầng 1** là ứng viên duy nhất qua thử nhanh. Phần lợi đến từ 2 cột độ dài: task 31 (1 seed, "
-        f"LightGBM) bỏ `len_log`, `iqr_len_flag` thì Δ còn {u1_nolen}, CI95 chứa 0; task 49 (HistGBDT) chỉ 4 cột "
-        f"cụm/ngoại lai cho Δ {abl_cluster}, chỉ 2 cột độ dài cho Δ {abl_len}.\n"
-        "- **U1 Tầng 2:** PSI lớn do 2 cột `cluster_fake_rate_*`. Task 37 thay E_Nhóm bằng 6 cột liên tục sạch "
-        "và ghi rõ lý do loại 2 cột này. G1 chỉ trượt trên **Deception** (probe lĩnh vực); trên OpSpam G1 đạt.\n"
-        "- **U3** tăng mạnh nhưng bị G1 chặn: đặc trưng mô hình ngôn ngữ đoán thẳng được nhãn AI/Người.\n"
-        "- **U5** (tăng cường dọc) không hơn bản nhân bản đối chứng; dịch ngược còn trượt G2."
+        f"- Chỉ duy nhất ứng viên **U1 ở Tầng 1** vượt qua thử nhanh ban đầu, chủ yếu nhờ 2 chỉ số độ dài "
+        f"(bỏ 2 cột độ dài này thì mức tăng chỉ còn {u1_nolen}, không chắc chắn hơn ngẫu nhiên; thử nghiệm tách riêng "
+        f"cụm/ngoại lai cho chênh lệch {abl_cluster}, trong khi chỉ 2 cột độ dài cho {abl_len}).\n"
+        "- **U1 ở Tầng 2:** Trượt cổng ổn định phân phối (PSI lớn ở 2 cột tỷ lệ theo cụm) và bị chặn tại cổng rò rỉ G1 trên bộ Deception.\n"
+        "- **U3 (Đặc trưng mô hình ngôn ngữ GPT-2):** Điểm tăng nhưng bị cổng G1 chặn vì đoán lộ trực tiếp nhãn AI/Người.\n"
+        "- **U5 (Sinh thêm dữ liệu văn bản):** Không vượt trội so với việc nhân bản đơn giản; dịch ngược còn làm giảm độ trung thực nhãn."
     )
 
     render_section_header("Raw so với có làm giàu: Δ của ứng viên và bản đối chứng (seed 317)", icon="activity")
@@ -272,18 +288,59 @@ with tab_h1:
         column_config={"Δ Macro-F1 (5 seed)": st.column_config.NumberColumn(format="%+.4f")},
     )
     i1, i2 = st.columns(2)
-    for col, key, cap in ((i1, "h1_mechanism", "Cơ chế Hướng 1 (task 49)"), (i2, "h2_gate", "Cổng g Hướng 2 (task 49)")):
+    for col, key, cap in ((i1, "h1_mechanism", "Cơ chế Hướng 1 (Phân tích lý do)"), (i2, "h2_gate", "Cổng học g của Hướng 2")):
         if ld.IMAGES[key].exists():
             with col.expander(cap):
-                st.image(str(ld.IMAGES[key]), use_container_width=True)
+                st.image(str(ld.IMAGES[key]), width="stretch")
+
+    h2 = _huong2()
+    if h2.get("available"):
+        render_section_header("Chi Tiết Bước Nhảy Kiến Trúc Hướng 2: M0 → M1 (Cổng Tâm Lý) → M2 (Hiệu Chuẩn)", icon="shield")
+        st.caption(
+            "Bảng tổng hợp từ bộ kết quả Task 40.1 trên máy: đưa 12 tín hiệu tâm lý-ngôn ngữ Ott qua cổng học (giá trị trung bình g ≈ 0,62) "
+            "cộng hàm mất mát bất đối xứng giúp nâng Macro-F1 và giảm mạnh tỷ lệ tố oan."
+        )
+        c_h2_tbl, c_h2_boot = st.columns([1.35, 1.0])
+        with c_h2_tbl:
+            abl = h2["ablation"]
+            if not abl.empty:
+                show_abl = abl[
+                    [c for c in ["benchmark", "label", "threshold", "Macro-F1_mean", "Ens_Macro-F1", "Ens_FPR_to_oan", "Ens_ECE"] if c in abl.columns]
+                ].rename(
+                    columns={
+                        "benchmark": "Bộ dữ liệu",
+                        "label": "Cấu hình Hướng 2",
+                        "threshold": "Ngưỡng",
+                        "Macro-F1_mean": "TB 5 seed Macro-F1",
+                        "Ens_Macro-F1": "Tổ hợp 5 seed",
+                        "Ens_FPR_to_oan": "Tố oan (FPR)",
+                        "Ens_ECE": "Độ lệch ECE",
+                    }
+                )
+                st.dataframe(show_abl.round(4), width="stretch", hide_index=True)
+        with c_h2_boot:
+            boot = h2["c5_bootstrap"]
+            if not boot.empty:
+                show_boot = boot[["comparison", "delta_5seed", "CI95_low_5seed", "CI95_high_5seed", "Sig_gt_0_5seed"]].rename(
+                    columns={
+                        "comparison": "Phép so sánh",
+                        "delta_5seed": "Chênh lệch TB",
+                        "CI95_low_5seed": "Cận dưới CI95",
+                        "CI95_high_5seed": "Cận trên CI95",
+                        "Sig_gt_0_5seed": "Vượt nhiễu rõ rệt",
+                    }
+                )
+                st.dataframe(show_boot.round(4), width="stretch", hide_index=True)
+        if h2.get("chart_path") and h2["chart_path"].exists():
+            with st.expander("Xem biểu đồ đối chứng M0 → M1 → M2 của Hướng 2 (Task 40.1)"):
+                st.image(str(h2["chart_path"]), width="stretch")
 
 # =========================================================================== 3. Tương tác
 with tab_tt:
     rv = _reviews()
     meta = ld.load_review_meta()
     if rv is None:
-        st.warning("Chưa có `demo_task53/t53_du_doan_tung_review_val.parquet`. "
-                   "Chạy `python 03_SourceCode/scripts/16_task53_tuong_tac_lam_giau_v1.py`.")
+        st.warning("Chưa có dữ liệu mô phỏng từng bài đánh giá trên máy.")
         st.stop()
 
     render_section_header("Chọn 1 review val: đặc trưng làm giàu và dự đoán thay đổi ra sao", icon="search")
@@ -372,5 +429,4 @@ with tab_tt:
     g2.dataframe(fr, use_container_width=True, hide_index=True,
                  column_config={"Giá trị": st.column_config.NumberColumn(format="%.4f"),
                                 "Phân vị so với train": st.column_config.NumberColumn(format="%.3f")})
-    st.caption("Phân vị gần 0 hoặc 1 nghĩa là review nằm ở rìa phân phối train cho cột đó, ví dụ `len_log` "
-               "phân vị thấp là review rất ngắn so với train.")
+    st.caption("Phân vị gần 0 hoặc 1 nghĩa là bài viết nằm ở rìa phân bố của tập huấn luyện cho chỉ số đó — ví dụ phân vị độ dài thấp nghĩa là bài đánh giá rất ngắn.")

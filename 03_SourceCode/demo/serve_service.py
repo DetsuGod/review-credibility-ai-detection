@@ -181,20 +181,32 @@ def get_v1_sample_reviews() -> dict[str, dict[str, Any]]:
     return samples
 
 
-def _read_experiment_sha_map() -> dict[str, str]:
+def _read_experiment_meta_map() -> dict[str, dict[str, Any]]:
     if not LOG_PATH.exists():
         return {}
     try:
         nk = pd.read_csv(LOG_PATH)
-        if "run_id" not in nk.columns or "checkpoint_sha256" not in nk.columns:
+        if "run_id" not in nk.columns:
             return {}
-        return {
-            str(r["run_id"]): str(r["checkpoint_sha256"]).strip()
-            for _, r in nk.iterrows()
-            if pd.notna(r["run_id"]) and pd.notna(r["checkpoint_sha256"])
-        }
+        out: dict[str, dict[str, Any]] = {}
+        for _, r in nk.iterrows():
+            rid = r.get("run_id")
+            if pd.isna(rid):
+                continue
+            sha = r.get("checkpoint_sha256")
+            seed_val = r.get("seed")
+            out[str(rid)] = {
+                "sha256": str(sha).strip() if pd.notna(sha) else "",
+                "seed": str(int(seed_val)) if pd.notna(seed_val) and str(seed_val).strip().isdigit() else (str(seed_val).strip() if pd.notna(seed_val) else ""),
+            }
+        return out
     except Exception:
         return {}
+
+
+def _read_experiment_sha_map() -> dict[str, str]:
+    meta = _read_experiment_meta_map()
+    return {k: str(v.get("sha256", "")) for k, v in meta.items() if v.get("sha256")}
 
 
 def _read_lock_json(path: Path) -> dict[str, Any]:
@@ -207,50 +219,84 @@ def verify_model_locks() -> list[dict[str, Any]]:
     """Verify SHA-256 hashes of `v1` serving & registry checkpoints against locks and experiment log."""
     lock_main = _read_lock_json(CKPT_LOCK_MAIN)
     lock_t2 = _read_lock_json(CKPT_LOCK_T2)
-    sha_map = _read_experiment_sha_map()
+    exp_meta = _read_experiment_meta_map()
 
-    specs: list[tuple[str, str, Path, str]] = [
+    def _exp_sha(rid: str) -> str:
+        return str(exp_meta.get(rid, {}).get("sha256", ""))
+
+    def _exp_seed(rid: str, fallback: str = "317") -> str:
+        return str(exp_meta.get(rid, {}).get("seed") or fallback)
+
+    specs: list[tuple[str, str, Path, str, str]] = [
         (
             "T1 LightGBM SVD+Stylometry (v1 Local SOTA)",
             "local_ready",
             MODEL / "tier1/t1_lightgbm_v1.joblib",
-            sha_map.get("T24_t1_lightgbm_val_v1_opspam_s2", ""),
+            _exp_sha("T24_t1_lightgbm_val_v1_opspam_s2"),
+            _exp_seed("T24_t1_lightgbm_val_v1_opspam_s2"),
         ),
         (
             "T1 Calibrated LinearSVC (v1)",
             "local_ready",
             MODEL / "tier1/t1_linear_svc_v1.joblib",
-            sha_map.get("T24_t1_linear_svc_val_v1_opspam_s2", ""),
+            _exp_sha("T24_t1_linear_svc_val_v1_opspam_s2"),
+            _exp_seed("T24_t1_linear_svc_val_v1_opspam_s2"),
         ),
         (
             "T1 NBSVM (v1)",
             "local_ready",
             MODEL / "tier1/t1_nbsvm_v1.joblib",
-            sha_map.get("T24_t1_nbsvm_val_v1_opspam_s2", ""),
+            _exp_sha("T24_t1_nbsvm_val_v1_opspam_s2"),
+            _exp_seed("T24_t1_nbsvm_val_v1_opspam_s2"),
         ),
         (
             "Pipeline v1 Baselines (TF-IDF+LR T1/T2 Fallback)",
             "local_ready",
             MODEL / "pipeline_v1_baselines.joblib",
             str(lock_main.get("pipeline_v1_baselines", {}).get("checkpoint_sha256", "")),
+            str(lock_main.get("pipeline_v1_baselines", {}).get("seed", 317)),
         ),
         (
             "T2 v1_opspam PP #2a Hybrid SVC (Task 32)",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp2a_hybrid_svc.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("seed", 317)),
         ),
         (
             "T2 v1_opspam PP #2b Hybrid LGBM (Task 32)",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp2b_hybrid_lgbm.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("seed", 317)),
         ),
         (
             "T2 v1_opspam PP #6 Attr-Attn DL (Task 32)",
             "lock_registry",
             MODEL / "tier2/v1_v1_opspam_pp6_inductive_attr.joblib",
             str(lock_t2.get("t32_v1_opspam_pp6_inductive_attr", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_opspam_pp6_inductive_attr", {}).get("seed", 317)),
+        ),
+        (
+            "T2 v1_deception PP #2a Hybrid SVC (Task 32)",
+            "lock_registry",
+            MODEL / "tier2/v1_v1_deception_pp2a_hybrid_svc.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("seed", 317)),
+        ),
+        (
+            "T2 v1_deception PP #2b Hybrid LGBM (Task 32)",
+            "lock_registry",
+            MODEL / "tier2/v1_v1_deception_pp2b_hybrid_lgbm.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("seed", 317)),
+        ),
+        (
+            "T2 v1_deception PP #6 Attr-Attn DL (Task 32)",
+            "lock_registry",
+            MODEL / "tier2/v1_v1_deception_pp6_inductive_attr.joblib",
+            str(lock_t2.get("t32_v1_deception_pp6_inductive_attr", {}).get("checkpoint_sha256", "")),
+            str(lock_t2.get("t32_v1_deception_pp6_inductive_attr", {}).get("seed", 317)),
         ),
     ]
 
@@ -259,6 +305,12 @@ def verify_model_locks() -> list[dict[str, Any]]:
         if key.startswith(("T25_t1_deberta", "T41_")) and isinstance(entry, dict):
             ckpt_rel = str(entry.get("checkpoint_file") or entry.get("tier1_checkpoint_file", ""))
             exp_sha = str(entry.get("checkpoint_sha256") or entry.get("tier1_checkpoint_sha256", ""))
+            if entry.get("rep_seed") is not None:
+                seed_str = f"{entry['rep_seed']} (5-seed: 2026–2030)"
+            elif key == "T41_pipeline_v1_final":
+                seed_str = "T1: 2026 | T2: 317"
+            else:
+                seed_str = str(entry.get("seed", 317))
             if ckpt_rel:
                 specs.append(
                     (
@@ -266,11 +318,12 @@ def verify_model_locks() -> list[dict[str, Any]]:
                         "lock_registry",
                         ROOT / ckpt_rel,
                         exp_sha,
+                        seed_str,
                     )
                 )
 
     rows: list[dict[str, Any]] = []
-    for name, scope, path, expected_sha in specs:
+    for name, scope, path, expected_sha, seed_str in specs:
         exists = path.exists()
         actual_sha = sha256_file(path) if exists else ""
         if exists and expected_sha:
@@ -291,12 +344,13 @@ def verify_model_locks() -> list[dict[str, Any]]:
             {
                 "component": name,
                 "scope": scope,
+                "seed": seed_str,
                 "path_rel": path.as_posix().split("ds317-nhom4/")[-1]
                 if "ds317-nhom4/" in path.as_posix()
                 else str(path.name),
                 "exists": exists,
-                "expected_sha256": expected_sha[:16] + ("..." if expected_sha else "(chưa ghim)"),
-                "actual_sha256": actual_sha[:16] + ("..." if actual_sha else ""),
+                "expected_sha256": expected_sha if expected_sha else "(chưa ghim)",
+                "actual_sha256": actual_sha if actual_sha else "",
                 "full_actual_sha256": actual_sha,
                 "sha_verified": matched,
                 "status": status,
@@ -323,24 +377,40 @@ def load_serving_models(
 ) -> dict[str, Any]:
     """Load and SHA-verify active `v1` Tier-1 and Tier-2 serving checkpoints."""
     sha_map = _read_experiment_sha_map()
+    lock_main = _read_lock_json(CKPT_LOCK_MAIN)
     lock_t2 = _read_lock_json(CKPT_LOCK_T2)
 
     t1_catalog = {
         "t1_lightgbm_v1": (
             MODEL / "tier1/t1_lightgbm_v1.joblib",
             sha_map.get("T24_t1_lightgbm_val_v1_opspam_s2", ""),
-            "LightGBM SVD128 + Stylometry (Task 24 v1 Local SOTA)",
+            "LightGBM SVD128 + Stylometry",
         ),
         "t1_linear_svc_v1": (
             MODEL / "tier1/t1_linear_svc_v1.joblib",
             sha_map.get("T24_t1_linear_svc_val_v1_opspam_s2", ""),
-            "Calibrated LinearSVC (Task 24 v1)",
+            "Calibrated LinearSVC",
         ),
         "t1_nbsvm_v1": (
             MODEL / "tier1/t1_nbsvm_v1.joblib",
             sha_map.get("T24_t1_nbsvm_val_v1_opspam_s2", ""),
-            "NBSVM (Salminen 2022, Task 24 v1)",
+            "NBSVM",
         ),
+        "t1_deberta_v3_ce_v1": (
+            MODEL / "tier1/best_deberta_v3_ce.pt",
+            str(lock_main.get("T25_t1_deberta_v3_ce_v1", {}).get("checkpoint_sha256", "")),
+            "DeBERTa-v3-base + CE",
+        ),
+        "t1_deberta_cocodet_v1": (
+            MODEL / "tier1/best_deberta_cocodet.pt",
+            str(lock_main.get("T25_t1_deberta_cocodet_v1", {}).get("checkpoint_sha256", "")),
+            "DeBERTa-v3-base + CoCoDet",
+        ),
+    }
+
+    t1_tok_dirs = {
+        "t1_deberta_v3_ce_v1": MODEL / "tier1/tokenizer_deberta_v3_ce",
+        "t1_deberta_cocodet_v1": MODEL / "tier1/tokenizer_deberta_cocodet",
     }
 
     baseline_bundle_path = MODEL / "pipeline_v1_baselines.joblib"
@@ -352,13 +422,29 @@ def load_serving_models(
 
     if tier1_family in t1_catalog and t1_catalog[tier1_family][0].exists():
         t1_path, t1_expected, t1_label = t1_catalog[tier1_family]
-        g1, t1_actual = _load_and_verify(t1_path, t1_expected, verify_sha=verify_sha)
-        t1_sha_verified = bool(t1_expected and t1_actual == t1_expected)
+        if t1_path.suffix == ".pt":
+            from src.models.tier1.deberta_infer import load_deberta_t1_checkpoint
+
+            t1_actual = sha256_file(t1_path)
+            if verify_sha and t1_expected and t1_actual != t1_expected:
+                raise ValueError(
+                    f"SHA-256 mismatch cho {t1_path.name}: thực tế={t1_actual[:16]}... != khóa={t1_expected[:16]}..."
+                )
+            g1, t1_seed = load_deberta_t1_checkpoint(t1_path, tokenizer_dir=t1_tok_dirs.get(tier1_family))
+            t1_sha_verified = bool(t1_expected and t1_actual == t1_expected)
+            t1_ckpt_name = t1_path.name
+        else:
+            g1, t1_actual = _load_and_verify(t1_path, t1_expected, verify_sha=verify_sha)
+            t1_sha_verified = bool(t1_expected and t1_actual == t1_expected)
+            t1_ckpt_name = t1_path.name
+            t1_seed = 317
     elif baseline_bundle is not None and "g1" in baseline_bundle:
         g1 = baseline_bundle["g1"]
         t1_actual = sha256_file(baseline_bundle_path)
-        t1_label = "TF-IDF + LogisticRegression (Baseline v1)"
+        t1_label = "TF-IDF + Logistic Regression"
         t1_sha_verified = True
+        t1_ckpt_name = baseline_bundle_path.name
+        t1_seed = int(baseline_bundle.get("seed", 317))
     else:
         raise FileNotFoundError("Không tìm thấy checkpoint Tier-1 v1 hợp lệ trong `05_Model/`.")
 
@@ -367,17 +453,31 @@ def load_serving_models(
         "v1_opspam_pp2a_hybrid_svc": (
             MODEL / "tier2/v1_v1_opspam_pp2a_hybrid_svc.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
-            "PP #2a Hybrid Calibrated LinearSVC (Task 32 v1_opspam)",
+            "Hybrid Calibrated LinearSVC",
+            int(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("seed", 317)),
         ),
         "v1_opspam_pp2b_hybrid_lgbm": (
             MODEL / "tier2/v1_v1_opspam_pp2b_hybrid_lgbm.joblib",
             str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
-            "PP #2b Hybrid LightGBM (Task 32 v1_opspam)",
+            "Hybrid LightGBM",
+            int(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("seed", 317)),
+        ),
+        "v1_deception_pp2a_hybrid_svc": (
+            MODEL / "tier2/v1_v1_deception_pp2a_hybrid_svc.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
+            "Hybrid Calibrated LinearSVC (Đa lĩnh vực)",
+            int(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("seed", 317)),
+        ),
+        "v1_deception_pp2b_hybrid_lgbm": (
+            MODEL / "tier2/v1_v1_deception_pp2b_hybrid_lgbm.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
+            "Hybrid LightGBM (Đa lĩnh vực)",
+            int(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("seed", 317)),
         ),
     }
 
     selected_t2_keys = (
-        ["v1_opspam_pp2a_hybrid_svc", "v1_opspam_pp2b_hybrid_lgbm"]
+        ["v1_opspam_pp2a_hybrid_svc", "v1_opspam_pp2b_hybrid_lgbm", "v1_deception_pp2a_hybrid_svc"]
         if tier2_family == "auto"
         else ([tier2_family] if tier2_family in t2_candidates else [])
     )
@@ -386,12 +486,16 @@ def load_serving_models(
     t2_label = ""
     t2_actual = ""
     t2_sha_verified = False
+    t2_ckpt_name = ""
+    t2_seed = 317
     for k in selected_t2_keys:
-        t2_path, t2_expected, label_cand = t2_candidates[k]
+        t2_path, t2_expected, label_cand, seed_cand = t2_candidates[k]
         if t2_path.exists():
             g2_text, t2_actual = _load_and_verify(t2_path, t2_expected, verify_sha=verify_sha)
             t2_label = label_cand
             t2_sha_verified = bool(t2_expected and t2_actual == t2_expected)
+            t2_ckpt_name = t2_path.name
+            t2_seed = seed_cand
             break
 
     if g2_text is None:
@@ -401,6 +505,8 @@ def load_serving_models(
         t2_actual = sha256_file(baseline_bundle_path)
         t2_label = "TF-IDF + LogisticRegression (v1 Baseline — chờ tải PP #2a / Task 41)"
         t2_sha_verified = True
+        t2_ckpt_name = baseline_bundle_path.name
+        t2_seed = int(baseline_bundle.get("seed", 317))
 
     lock_main = _read_lock_json(CKPT_LOCK_MAIN)
     t41_ready = any(k.startswith("T41_") for k in lock_main)
@@ -412,6 +518,10 @@ def load_serving_models(
         "t1_lex_explainer": lex_explainer,
         "tier1_label": t1_label,
         "tier2_label": t2_label,
+        "t1_checkpoint": t1_ckpt_name,
+        "t2_checkpoint": t2_ckpt_name,
+        "t1_seed": t1_seed,
+        "t2_seed": t2_seed,
         "t1_sha256": t1_actual,
         "t2_sha256": t2_actual,
         "t1_sha_verified": t1_sha_verified,
@@ -441,9 +551,23 @@ def build_pipeline(
 
 def _extract_t1_explanation(text_clean: str, models: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Extract top lexical log-odds drivers + pure-text stylometry signals for Tier 1."""
+    sty_labels = {
+        "word_count": "Số từ trong đánh giá",
+        "log_word_count": "Độ dài từ (thang log)",
+        "char_count": "Tổng số ký tự",
+        "avg_word_len": "Độ dài trung bình mỗi từ",
+        "upper_ratio": "Tỷ lệ chữ viết hoa",
+        "digit_ratio": "Tỷ lệ chữ số (chi tiết cụ thể)",
+        "excl_ratio": "Tỷ lệ dấu chấm than (!)",
+        "quest_ratio": "Tỷ lệ dấu hỏi (?)",
+        "period_ratio": "Tỷ lệ dấu chấm câu (.)",
+        "comma_ratio": "Tỷ lệ dấu phẩy (,)",
+        "type_token_ratio": "Độ đa dạng từ vựng (TTR)",
+        "has_terminal_punct": "Có dấu câu kết thúc bài",
+    }
     sty_vals = extract_pure_text_stylometry([text_clean])[0]
     t1_stylometry = [
-        {"Chi_so": name, "Gia_tri": round(float(val), 4)}
+        {"Chi_so": sty_labels.get(name, name), "Gia_tri": round(float(val), 4)}
         for name, val in zip(STYLOMETRY_FEATURE_NAMES, sty_vals.tolist())
     ]
 
@@ -518,19 +642,19 @@ def explain_single_review(
     dense_df = extract_dense_tier2_features(pre_df, "text_only")
     psy_row = dense_df.iloc[0].to_dict()
     highlights = [
-        {"Chi_so": "Số từ thân bài (psy_wc)", "Gia_tri": round(float(psy_row.get("psy_wc", 0)), 1)},
+        {"Chi_so": "Tổng số từ trong đánh giá", "Gia_tri": round(float(psy_row.get("psy_wc", 0)), 1)},
         {
-            "Chi_so": "Tỷ lệ từ dùng thật/thời gian (psy_temporal_real_ratio)",
+            "Chi_so": "Tỷ lệ từ chỉ thời gian / trải nghiệm thật",
             "Gia_tri": round(float(psy_row.get("psy_temporal_real_ratio", 0)), 4),
         },
-        {"Chi_so": "Tỷ lệ đại từ ngôi 1 (psy_pron_1sg_ratio)", "Gia_tri": round(float(psy_row.get("psy_pron_1sg_ratio", 0)), 4)},
-        {"Chi_so": "Tỷ lệ từ không gian (psy_spatial_ratio)", "Gia_tri": round(float(psy_row.get("psy_spatial_ratio", 0)), 4)},
+        {"Chi_so": "Tỷ lệ đại từ ngôi thứ nhất (tôi / chúng tôi)", "Gia_tri": round(float(psy_row.get("psy_pron_1sg_ratio", 0)), 4)},
+        {"Chi_so": "Tỷ lệ từ mô tả không gian, vị trí cụ thể", "Gia_tri": round(float(psy_row.get("psy_spatial_ratio", 0)), 4)},
         {
-            "Chi_so": "Tỷ lệ từ cực đoan/khen quá mức (psy_superlative_ratio)",
+            "Chi_so": "Tỷ lệ từ khen chê tột bậc / phóng đại",
             "Gia_tri": round(float(psy_row.get("psy_superlative_ratio", 0)), 4),
         },
-        {"Chi_so": "Đa dạng từ vựng TTR (psy_ttr)", "Gia_tri": round(float(psy_row.get("psy_ttr", 0)), 4)},
-        {"Chi_so": "Tỷ lệ dấu chấm than (spl_excl_ratio)", "Gia_tri": round(float(psy_row.get("spl_excl_ratio", 0)), 4)},
+        {"Chi_so": "Độ đa dạng từ vựng (không lặp từ)", "Gia_tri": round(float(psy_row.get("psy_ttr", 0)), 4)},
+        {"Chi_so": "Tỷ lệ dấu chấm than cảm thán (!)", "Gia_tri": round(float(psy_row.get("spl_excl_ratio", 0)), 4)},
     ]
 
     stripped_leak_cols = [c for c in FORBIDDEN_LEAK_COLS if c in raw_df.columns and raw_df[c].notna().any()]
@@ -578,17 +702,15 @@ def score_batch_queue(
     for _, r in out.iterrows():
         if r["action_code"] == "queue":
             if abs(float(r["p_ai"]) - tau1) <= margin_t1:
-                reasons.append("Ca biên Tầng 1 (nghi AI)")
+                reasons.append("Nằm gần ranh giới Tầng 1 (cần kiểm tra AI/Người)")
             else:
-                reasons.append(f"Ca biên Tầng 2 ({r['t2_branch']})")
+                reasons.append("Nằm gần ranh giới Tầng 2 (cần kiểm tra Thật/Giả)")
         elif r["action_code"] == "block_ai":
-            reasons.append("Vượt ngưỡng p_AI >= tau1")
+            reasons.append("Vượt ngưỡng nghi ngờ văn bản do AI viết")
         elif r["action_code"] == "block_fake":
-            reasons.append("Vượt ngưỡng p_Gia >= tau2")
-        elif r["t2_branch"] == "fallback_text":
-            reasons.append("Thuần văn bản (text_only) -> Cho phép đăng")
+            reasons.append("Vượt ngưỡng nghi ngờ đánh giá giả mạo")
         else:
-            reasons.append("Tin cậy thấp rủi ro -> Cho phép đăng")
+            reasons.append("Mức rủi ro thấp — An toàn cho phép đăng")
 
     out["moderation_reason"] = reasons
     out["priority_score"] = np.round(1.0 - uncertainty, 4)
@@ -600,7 +722,7 @@ def score_batch_queue(
     n_allow = int((out["action_code"] == "allow").sum())
     n_fallback = int((out["t2_branch"] == "fallback_text").sum())
 
-    est_fp_note = "Ước lượng dựa trên mục tiêu KPI-03 (<=10%) vì chưa có nhãn hậu kiểm"
+    est_fp_note = "Mục tiêu <= 10% (chưa có nhãn đối chứng)"
     actual_fpr = None
     if "y_3lop" in batch_df.columns:
         yt = batch_df["y_3lop"].astype(str).to_numpy()
@@ -655,7 +777,7 @@ def verify_a5_final_test_metrics(so_lieu_path: Path | None = None) -> dict[str, 
     if not target.exists():
         return {
             "status": "LOCKED_PRE_T6",
-            "message": "Chưa mở khóa Test (sẽ đối chiếu 100% với `06_Results/so_lieu_chot.json` ở Tuần T6 — Task 51/52).",
+            "message": "Chưa mở khóa tập Test chính thức (sẽ đối chiếu với tệp chốt ở Tuần T6).",
             "checks": [],
             "hash_checks": [],
         }
@@ -813,7 +935,7 @@ def verify_a5_final_test_metrics(so_lieu_path: Path | None = None) -> dict[str, 
     return {
         "status": status,
         "message": (
-            f"Đã xác thực 100%: {n_m_ok}/{len(checks)} độ đo tái tính khớp tuyệt đối `so_lieu_chot.json`, "
+            f"Đã xác thực 100%: {n_m_ok}/{len(checks)} độ đo tái tính khớp tuyệt đối tệp chốt Test, "
             f"{n_h_ok}/{len(hash_checks)} mã băm SHA-256 hợp lệ."
         ),
         "all_hashes_ok": all_hashes_ok,
@@ -886,3 +1008,76 @@ def simulate_a8_test_threshold_tradeoff(
     current = _eval_point(tau1, tau2, margin_t1, margin_t2)
     sweep_rows = [_eval_point(tau1, t2_v, margin_t1, margin_t2) for t2_v in np.round(np.linspace(0.30, 0.80, 11), 2)]
     return {"available": True, "current": current, "sweep": sweep_rows}
+
+
+def _safe_csv(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path) if path.exists() else pd.DataFrame()
+
+
+def _safe_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def load_task47_business_value() -> dict[str, Any]:
+    """Load precomputed Task 47 Business Value & ROI simulations (`id47_outputs/`)."""
+    d = RESULTS / "b7_danh_gia" / "id47_outputs"
+    return {
+        "available": (d / "t47_business_value_10k_scenarios.csv").exists(),
+        "summary": _safe_json(d / "t47_business_value_summary.json"),
+        "scenarios_10k": _safe_csv(d / "t47_business_value_10k_scenarios.csv"),
+        "sensitivity": _safe_csv(d / "t47_cost_sensitivity_ratios.csv"),
+        "chart_path": d / "t47_business_value_cost_analysis.png",
+    }
+
+
+def load_task45_error_analysis() -> dict[str, Any]:
+    """Load precomputed Task 45 error breakdowns, blind spots, and explainability tables (val-only)."""
+    b7 = RESULTS / "b7_danh_gia"
+    d_t1 = b7 / "id45_outputs"
+    d_t2 = b7 / "id45_t2_outputs"
+    d_llm = b7 / "id45_t2_llm_outputs"
+    return {
+        "available": d_llm.exists() or d_t1.exists(),
+        "t1_slices": _safe_csv(d_t1 / "t45_slice_breakdowns.csv"),
+        "t1_shap": _safe_csv(d_t1 / "t45_lgbm_shap_and_perm.csv"),
+        "t1_errors50": _safe_csv(d_t1 / "t45_50_misclassified_samples.csv"),
+        "t2_mldl_slices": _safe_csv(d_t2 / "t45_t2_slice_breakdowns.csv"),
+        "t2_mldl_errors50": _safe_csv(d_t2 / "t45_t2_50_misclassified_samples.csv"),
+        "llm_slices": _safe_csv(d_llm / "t45_llm_slice_breakdowns.csv"),
+        "llm_profiles": _safe_csv(d_llm / "t45_llm_outcome_profiles.csv"),
+        "llm_greyzone": _safe_csv(d_llm / "t45_llm_greyzone_impact.csv"),
+        "llm_agreement": _safe_csv(d_llm / "t45_llm_model_agreement.csv"),
+        "llm_errors50": _safe_csv(d_llm / "t45_llm_50_misclassified_samples.csv"),
+        "images": {
+            "t1_shap": d_t1 / "t45_lgbm_treeshap_summary.png",
+            "t1_confusion": d_t1 / "t45_confusion_and_slices.png",
+            "llm_confusion": d_llm / "t45_llm_confusion_and_slices.png",
+            "llm_causes": d_llm / "t45_llm_outcome_and_causes.png",
+        },
+    }
+
+
+def load_eda_summary_bundle() -> dict[str, Any]:
+    """Load precomputed Step 3 EDA summaries and charts for v1_opspam and v1_deception (train-only stats)."""
+    op_dir = RESULTS / "b3_eda" / "v1_opspam"
+    dec_dir = RESULTS / "b3_eda" / "v1_deception"
+    return {
+        "opspam_summary": _safe_json(op_dir / "eda_summary.json"),
+        "deception_summary": _safe_json(dec_dir / "eda_summary.json"),
+        "opspam_dir": op_dir,
+        "deception_dir": dec_dir,
+    }
+
+
+def load_huong2_summary_bundle() -> dict[str, Any]:
+    """Load precomputed Task 40.1 Direction-2 (Gated Fusion & Calibration) artifacts."""
+    h2 = RESULTS / "h1_nang_cao" / "huong2_full"
+    return {
+        "available": (h2 / "t40_1_huong2_summary.json").exists(),
+        "summary": _safe_json(h2 / "t40_1_huong2_summary.json"),
+        "ablation": _safe_csv(h2 / "t40_1_ablation_m0_m1_m2_summary.csv"),
+        "c5_bootstrap": _safe_csv(h2 / "t40_1_c5_paired_bootstrap.csv"),
+        "c5_compare": _safe_csv(h2 / "t40_1_c5_2tier_cluster_comparison.csv"),
+        "gate_stats": _safe_csv(h2 / "t40_1_gate_distribution_stats.csv"),
+        "chart_path": h2 / "t40_1_huong2_ablation_m0_m1_m2.png",
+    }
