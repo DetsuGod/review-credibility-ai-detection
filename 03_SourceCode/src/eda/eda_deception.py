@@ -47,7 +47,7 @@ def fig01_counts(split_summary: dict, out_dir: Path) -> dict:
         ax.bar(x + (i - 1) * w, [tang[sp].get(k, 0) for k in keys], w, label=sp)
     ax.set_xticks(x, [f"{DOM_NAME[k.split('|')[0]]}\n{LABEL_NAME[k.split('|')[1]]}" for k in keys], fontsize=8)
     ax.set_ylabel("Số review"); ax.legend()
-    ax.set_title("Hình 1. Số review theo lĩnh vực × nhãn × tập (Deception)")
+    ax.set_title("Số review theo lĩnh vực × nhãn × tập (Deception)")
     return {"hinh": _save(fig, out_dir, "eda_d01_counts"), "tang": tang}
 
 
@@ -63,7 +63,7 @@ def fig02_length(tr: pd.DataFrame, out_dir: Path) -> dict:
     b = ax.boxplot(groups, tick_labels=labels, patch_artist=True, showfliers=False)
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
-    ax.set_ylabel("Số từ"); ax.set_title("Hình 2. Độ dài theo lĩnh vực × nhãn (train)")
+    ax.set_ylabel("Số từ"); ax.set_title("Độ dài theo lĩnh vực × nhãn (train)")
     p = {dom: float(mannwhitneyu(tr.loc[(tr.domain == dom) & (tr.y_t2 == "Gia"), "so_tu"],
                                  tr.loc[(tr.domain == dom) & (tr.y_t2 == "That"), "so_tu"]).pvalue) for dom in DOMAINS}
     return {"hinh": _save(fig, out_dir, "eda_d02_length"), "theo_o": d, "p_mannwhitney_gia_vs_that": p}
@@ -90,7 +90,7 @@ def fig03_signals(tr: pd.DataFrame, out_dir: Path) -> dict:
                         "p_mannwhitney": float(mannwhitneyu(v[s.y_t2 == "Gia"], v[s.y_t2 == "That"]).pvalue)}
                     for k, v in f.items()}
     axes[0].set_ylabel("Trên 100 từ"); axes[0].legend(fontsize=8)
-    fig.suptitle("Hình 3. Tín hiệu Ott 2011 theo lĩnh vực × nhãn (train)")
+    fig.suptitle("Tín hiệu Ott 2011 theo lĩnh vực × nhãn (train)")
     return {"hinh": _save(fig, out_dir, "eda_d03_signals"), "tin_hieu": out}
 
 
@@ -106,7 +106,7 @@ def fig04_logodds(tr: pd.DataFrame, out_dir: Path, top: int = 10) -> dict:
         ax.barh(both.tu, both.z, color=[LAB_COLOR["Gia"] if z > 0 else LAB_COLOR["That"] for z in both.z])
         ax.axvline(0, c="k", lw=.6); ax.set_title(DOM_NAME[dom]); ax.tick_params(axis="y", labelsize=7)
         res[dom] = {"top_gia": list(g.tu), "top_that": list(t.tu[::-1])}
-    fig.suptitle("Hình 4. Từ phân biệt Giả (phải) / Thật (trái), log-odds Dirichlet, theo lĩnh vực (train)")
+    fig.suptitle("Từ phân biệt Giả (phải) / Thật (trái), log-odds Dirichlet, theo lĩnh vực (train)")
     return {"hinh": _save(fig, out_dir, "eda_d04_log_odds"), **res}
 
 
@@ -123,7 +123,7 @@ def fig05_writers(tr: pd.DataFrame, out_dir: Path) -> dict:
         ax.bar(x + (i - 1) * w, [float(v[m].mean()) for v in f.values()], w, color=cols[wt], label=WRITER_NAME[wt])
         out[wt] = {"so_dong": int(m.sum()), **{k: round(float(v[m].mean()), 3) for k, v in f.items()}}
     ax.set_xticks(x, list(f), fontsize=8, rotation=12); ax.legend(fontsize=8)
-    ax.set_title("Hình 5. Khách sạn: khách, turker, nhân viên (train)")
+    ax.set_title("Khách sạn: khách, turker, nhân viên (train)")
     return {"hinh": _save(fig, out_dir, "eda_d05_writers"), "theo_nguoi_viet": out}
 
 
@@ -148,7 +148,7 @@ def fig06_sentiment(tr: pd.DataFrame, out_dir: Path) -> dict:
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
     ax.tick_params(axis="x", labelsize=7); ax.set_ylabel("VADER compound")
-    ax.set_title("Hình 6. Cảm xúc theo lĩnh vực × cực tính × nhãn (train)")
+    ax.set_title("Cảm xúc theo lĩnh vực × cực tính × nhãn (train)")
     return {"hinh": _save(fig, out_dir, "eda_d06_sentiment"), "median": d}
 
 
@@ -162,7 +162,7 @@ def fig07_similarity(tr: pd.DataFrame, out_dir: Path) -> dict:
     fig, ax = plt.subplots(figsize=(7, 4)); bins = np.linspace(0, 1, 41)
     ax.hist(same, bins=bins, alpha=.6, label="Gần nhất cùng lớp", color="#264653")
     ax.hist(other, bins=bins, alpha=.6, label="Gần nhất khác lớp", color="#f4a261")
-    ax.set_xlabel("Cosine TF-IDF"); ax.legend(fontsize=8); ax.set_title("Hình 7. Độ giống gần nhất (train)")
+    ax.set_xlabel("Cosine TF-IDF"); ax.legend(fontsize=8); ax.set_title("Độ giống gần nhất (train)")
     dom = tr.domain.to_numpy()
     nn_dom = (dom[S.argmax(axis=1)] == dom).mean()
     return {"hinh": _save(fig, out_dir, "eda_d07_similarity"), "max_toan_bo": round(float(S.max()), 4),
@@ -188,7 +188,7 @@ def preprocessing_table(s: dict) -> pd.DataFrame:
 
 def build_report(s: dict) -> str:
     f2, f3, f5, f7 = s["fig02"], s["fig03"]["tin_hieu"], s["fig05"]["theo_nguoi_viet"], s["fig07"]
-    lines = ["# Báo cáo EDA — v1-deception (Li 2014), train", "",
+    lines = ["# Báo cáo EDA v1-deception (Li 2014), train", "",
              "Sinh tự động bởi `src/eda/eda_deception.py`. Chỉ dùng train (hình 1 dùng số đếm split).", "",
              "## Số liệu", ""]
     for dom in DOMAINS:
