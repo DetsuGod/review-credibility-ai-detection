@@ -189,6 +189,8 @@ def load_deberta_t1_checkpoint(
         resolved_arch = "ce"
 
     model.float().eval()
-    seed = int(ckpt_cfg.get("seed", 317))
+    raw_seed = ckpt.get("seed") if isinstance(ckpt, dict) else None
+    seed = int(raw_seed if raw_seed is not None else ckpt_cfg.get("seed", 317))
     max_len = int(ckpt_cfg.get("max_len", 256))
+    del ckpt, state_dict
     return DebertaTier1Classifier(model=model, tokenizer=tokenizer, arch=resolved_arch, max_len=max_len), seed
