@@ -156,7 +156,12 @@ with tab_overview:
             alt.Chart(ver_long)
             .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
             .encode(
-                x=alt.X("Khía cạnh:N", title="Khía cạnh chất lượng dữ liệu", axis=alt.Axis(labelAngle=-18)),
+                x=alt.X(
+                    "Khía cạnh:N",
+                    title="Khía cạnh chất lượng dữ liệu",
+                    sort=DIMENSIONS,
+                    axis=alt.Axis(labelAngle=-25, labelOverlap=False, labelLimit=250, labelAlign="right"),
+                ),
                 y=alt.Y("Điểm:Q", title="Điểm trung bình [0; 1]", scale=alt.Scale(domain=[0, 1.05])),
                 color=alt.Color("phien_ban:N", title="Phiên bản", scale=VERSION_COLOR_SCALE),
                 xOffset="phien_ban:N",
@@ -168,7 +173,7 @@ with tab_overview:
             .mark_rule(strokeDash=[5, 4], color=PALETTE["accent"], strokeWidth=1.6)
             .encode(y="y:Q")
         )
-        st.altair_chart(style_altair((bars_ver + gate_rule).properties(height=295)), width="stretch")
+        st.altair_chart(style_altair((bars_ver + gate_rule).properties(height=320)), width="stretch")
         st.caption(
             "Đường nét đứt = ngưỡng chất lượng 0,95. Riêng khía cạnh Tính kịp thời (Timeliness) bằng 0 do bộ OpSpam (2011), Deception (2013) và GPT-2 (2019) là dữ liệu lịch sử."
         )
@@ -188,17 +193,22 @@ with tab_overview:
             alt.Chart(m1_long)
             .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
             .encode(
-                x=alt.X("version:N", title="Phiên bản dữ liệu (Thô → Sau lọc)"),
+                x=alt.X(
+                    "version:N",
+                    title="Phiên bản dữ liệu (Thô → Sau lọc)",
+                    axis=alt.Axis(labelAngle=0, labelOverlap=False),
+                ),
                 y=alt.Y("Giá trị:Q", title="Điểm [0; 1]", scale=alt.Scale(domain=[0, 1.05])),
                 color=alt.Color(
                     "Chỉ số:N",
                     title="Chỉ số đo",
                     scale=alt.Scale(range=[PALETTE["primary"], PALETTE["accent"]]),
+                    legend=alt.Legend(orient="top", columns=1, direction="vertical", labelLimit=380),
                 ),
                 xOffset="Chỉ số:N",
                 tooltip=["version", "Chỉ số", alt.Tooltip("Giá trị:Q", format=".4f")],
             )
-            .properties(height=295)
+            .properties(height=340)
         )
         st.altair_chart(style_altair(chart_m1), width="stretch")
         v0_m1 = float(m1_df.loc[m1_df["version"] == "V0", "M1"].iloc[0])
@@ -376,17 +386,23 @@ with tab_live:
                 alt.Chart(comp_long)
                 .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
                 .encode(
-                    x=alt.X("dimension:N", title="Khía cạnh", axis=alt.Axis(labelAngle=-18)),
+                    x=alt.X(
+                        "dimension:N",
+                        title="Khía cạnh",
+                        sort=DIMENSIONS,
+                        axis=alt.Axis(labelAngle=-25, labelOverlap=False, labelLimit=250, labelAlign="right"),
+                    ),
                     y=alt.Y("Điểm:Q", title="Điểm", scale=alt.Scale(domain=[0, 1.05])),
                     color=alt.Color(
                         "Trạng thái:N",
                         title="Trạng thái",
                         scale=alt.Scale(domain=["Trước làm sạch", "Sau 4 bước"], range=["#94A3B8", PALETTE["success"]]),
+                        legend=alt.Legend(orient="top", direction="horizontal", labelLimit=240),
                     ),
                     xOffset="Trạng thái:N",
                     tooltip=["dimension", "Trạng thái", alt.Tooltip("Điểm:Q", format=".4f")],
                 )
-                .properties(height=265)
+                .properties(height=310)
             )
             st.altair_chart(style_altair(chart_ba), width="stretch")
             st.dataframe(comp_df.round(4), width="stretch", hide_index=True)

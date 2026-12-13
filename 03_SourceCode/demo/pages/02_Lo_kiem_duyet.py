@@ -162,7 +162,7 @@ if batch_df is not None and len(batch_df) > 0:
         delta_color="inverse" if (s["actual_fpr"] is not None and s["actual_fpr"] > 0.10) else "normal",
     )
 
-    col_chart, col_tbl = st.columns([0.9, 1.4], gap="large")
+    col_chart, col_tbl = st.columns([1.05, 1.35], gap="large")
     scored_df = res["scored"]
     act_labels = {
         "allow": "Cho phép đăng",
@@ -176,23 +176,31 @@ if batch_df is not None and len(batch_df) > 0:
         act_counts = scored_df["action_code"].value_counts().reset_index()
         act_counts.columns = ["Ma_hanh_dong", "So_luong"]
         act_counts["Hanh_dong"] = act_counts["Ma_hanh_dong"].map(act_labels).fillna(act_counts["Ma_hanh_dong"])
+        act_order = ["Cho phép đăng", "Chặn nội dung AI", "Chặn đánh giá giả", "Chờ duyệt (Vùng xám)"]
         chart_act = (
             alt.Chart(act_counts)
             .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
             .encode(
-                x=alt.X("Hanh_dong:N", title="Nhóm quyết định", axis=alt.Axis(labelAngle=-15)),
+                x=alt.X(
+                    "Hanh_dong:N",
+                    title="Nhóm quyết định",
+                    sort=act_order,
+                    axis=alt.Axis(labelAngle=-22, labelOverlap=False, labelLimit=300, labelPadding=6),
+                ),
                 y=alt.Y("So_luong:Q", title="Số lượng đánh giá"),
                 color=alt.Color(
                     "Hanh_dong:N",
                     title="Quyết định",
+                    sort=act_order,
                     scale=alt.Scale(
-                        domain=["Cho phép đăng", "Chờ duyệt (Vùng xám)", "Chặn đánh giá giả", "Chặn nội dung AI"],
-                        range=[PALETTE["success"], PALETTE["accent"], PALETTE["danger"], "#F97316"],
+                        domain=act_order,
+                        range=[PALETTE["success"], "#7C3AED", PALETTE["danger"], "#F59E0B"],
                     ),
+                    legend=alt.Legend(orient="top", columns=1, direction="vertical", labelLimit=320),
                 ),
                 tooltip=["Hanh_dong", "So_luong"],
             )
-            .properties(height=280)
+            .properties(height=360)
         )
         st.altair_chart(style_altair(chart_act), width="stretch")
 
