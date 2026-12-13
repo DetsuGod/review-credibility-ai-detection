@@ -39,7 +39,7 @@ MONITORED_NUMERIC_FEATURES: tuple[tuple[str, str], ...] = (
     ("char_len", "Độ dài ký tự (char_len)"),
     ("avg_word_len", "Độ dài trung bình từ"),
     ("digit_ratio", "Tỷ lệ chữ số (chống FP)"),
-    ("upper_word_ratio", "Tỷ lệ từ IN HOA (Task 45 alert)"),
+    ("upper_word_ratio", "Tỷ lệ từ IN HOA (cảnh báo định kiến)"),
     ("pron_1sg_ratio", "Tỷ lệ đại từ ngôi 1 (I/my)"),
     ("excl_ratio", "Tỷ lệ dấu chấm than (!)"),
 )
@@ -190,7 +190,7 @@ def _suggested_feature_action(feat_key: str, level: str) -> str:
             return "PSI xác suất >= 0.25: kiểm mẫu vùng xám A6, đối chiếu nhãn >= 200 mẫu; kích hoạt Champion-Challenger nếu Macro-F1 tụt > 5 điểm."
         return "Cảnh báo trôi điểm số dự đoán: kiểm tra tỷ lệ hàng đợi A6 và khiếu nại tố oan KPI-03."
     if feat_key == "upper_word_ratio":
-        return "Cảnh báo định kiến chữ IN HOA (Task 45 S1b_2402): kiểm soát chuẩn hóa/kẹp trần trước khi retrain."
+        return "Cảnh báo định kiến chữ IN HOA (mẫu S1b_2402): kiểm soát chuẩn hóa/kẹp trần trước khi retrain."
     if feat_key in {"word_count", "char_len"}:
         if level == "RED":
             return "Độ dài lệch mạnh (>= 0.25): kiểm C10 Lỗi 7 (khác biệt tự nhiên theo khách sạn/lĩnh vực hay chuyển phân bố review ngắn AI)."
@@ -481,7 +481,7 @@ def get_failure_modes_table() -> pd.DataFrame:
             "FM-02",
             "Thiếu dữ liệu & Bất nhất nguồn (Schema/Formatting Drift)",
             "Bắt buộc §11.2",
-            "S1 thiếu `rating`/`category`; S2 thiếu `polarity` (`Completeness=0.84` ở V0); 41% S2 có khoảng trắng đôi; Task 45 phát hiện định kiến viết IN HOA toàn bài (`S1b_2402`, `upper_word_ratio=1.0`).",
+            "S1 thiếu `rating`/`category`; S2 thiếu `polarity` (`Completeness=0.84` ở V0); 41% S2 có khoảng trắng đôi; phân tích lỗi phát hiện định kiến viết IN HOA toàn bài (`S1b_2402`, `upper_word_ratio=1.0`).",
             "Ép mọi đầu vào qua `src.serve.preprocess` (`text_only`), cổng Quality Gate A7 + 4 cải thiện của Lên trước inference; kẹp trần `upper_word_ratio` ở thế hệ mô hình kế tiếp.",
         ),
         (
@@ -494,8 +494,8 @@ def get_failure_modes_table() -> pd.DataFrame:
         (
             "FM-04",
             "Nhãn nhiễu, mất cân bằng & Lệch Prior thực tế (`5%–15%` vs `50%`)",
-            "Bắt buộc §11.2 + Task 47",
-            "OpSpam cân bằng `50/50` khác thực tế sàn (`5–15%` review xấu); Task 45 phát hiện nhiễu nhãn cực tính gốc (`S1_neg_t_monaco_6`, `S1b_1499`); nếu không hiệu chuẩn sẽ nổ tố oan `FPR`.",
+            "Bắt buộc §11.2 & Quy đổi chi phí",
+            "OpSpam cân bằng `50/50` khác thực tế sàn (`5–15%` review xấu); phân tích lỗi phát hiện nhiễu nhãn cực tính gốc (`S1_neg_t_monaco_6`, `S1b_1499`); nếu không hiệu chuẩn sẽ nổ tố oan `FPR`.",
             "Giữ nguyên `Temperature Scaling (T*=0.7696) + Asymmetric Focal + OOF tau2*=0.550` (`SYS-05`); ưu tiên `PR-AUC` & theo dõi tỷ lệ khiếu nại hằng tuần; hiệu chỉnh lại `tau2*` khi prior dịch.",
         ),
         (
@@ -508,7 +508,7 @@ def get_failure_modes_table() -> pd.DataFrame:
         (
             "FM-06",
             "Ngụy trang phong cách & Nhân viên nội bộ (`Employee Mimicry`)",
-            "Mở rộng từ Task 45 (Hải & Khánh)",
+            "Mở rộng từ phân tích lỗi (Hải & Khánh)",
             "Review giả do nhân viên viết (`writer_type=employee` trong Deception, `FN=19.64%` gấp `4.5x` `turker`) hoặc cài mốc thời gian/số tiền thật (`S1b_0959`) qua mặt mô hình thuần văn bản.",
             "Theo dõi tỷ lệ `FN` trên mẫu hậu kiểm phân tầng theo độ dài (`neg|ngan`) & token chuyên ngành; kết hợp tín hiệu hành vi xác thực giao dịch ngoài phạm vi `text_only` ở giai đoạn sản xuất.",
         ),

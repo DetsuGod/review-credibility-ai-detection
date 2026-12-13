@@ -26,6 +26,7 @@ credentials.json
 05_Model/**/*.bin
 05_Model/**/*.safetensors
 05_Model/**/*.ckpt
+05_Model/tier1/tokenizer_deberta_*/
 
 # Generated temporary files
 *.tmp

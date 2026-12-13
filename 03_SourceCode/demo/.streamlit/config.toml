@@ -20,6 +20,9 @@ showSidebarBorder = true
 showWidgetBorder = true
 chartCategoricalColors = ["#1E40AF", "#3B82F6", "#D97706", "#059669", "#7C3AED", "#DC2626"]
 
+[client]
+showSidebarNavigation = false
+
 [theme.sidebar]
 primaryColor = "#1E40AF"
 backgroundColor = "#FFFFFF"
