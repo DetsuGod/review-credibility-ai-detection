@@ -21,6 +21,7 @@ from src.serve.preprocess import FORBIDDEN_LEAK_COLS, preprocess
 
 CKPT_LOCK_MAIN = MODEL / "checkpoint_lock.json"
 CKPT_LOCK_T2 = MODEL / "tier2" / "checkpoint_lock.json"
+CKPT_LOCK_H2 = MODEL / "tier2" / "huong2_m1_m2_lock_task40_1.json"
 THRESHOLDS_CFG_PATH = ROOT / "03_SourceCode" / "configs" / "thresholds.yaml"
 LOG_PATH = RESULTS / "nhat_ky_thuc_nghiem.csv"
 
@@ -322,6 +323,23 @@ def verify_model_locks() -> list[dict[str, Any]]:
                     )
                 )
 
+    lock_h2 = _read_lock_json(CKPT_LOCK_H2)
+    for h2_key, h2_label in [
+        ("v1_opspam_t2_h2_m2_qwen3b_seed2026", "T2 H2-M2 Qwen2.5-3B (SYS-05 · OpSpam)"),
+        ("v1_deception_t2_h2_m2_qwen3b_seed2026", "T2 H2-M2 Qwen2.5-3B (Đa lĩnh vực)"),
+    ]:
+        h2_entry = lock_h2.get(h2_key)
+        if isinstance(h2_entry, dict) and h2_entry.get("checkpoint_file"):
+            specs.append(
+                (
+                    h2_label,
+                    "lock_registry",
+                    ROOT / str(h2_entry["checkpoint_file"]),
+                    str(h2_entry.get("checkpoint_sha256", "")),
+                    f"{h2_entry.get('seed', 2026)} (SYS-05 1-seed)",
+                )
+            )
+
     rows: list[dict[str, Any]] = []
     for name, scope, path, expected_sha, seed_str in specs:
         exists = path.exists()
@@ -379,12 +397,18 @@ def load_serving_models(
     sha_map = _read_experiment_sha_map()
     lock_main = _read_lock_json(CKPT_LOCK_MAIN)
     lock_t2 = _read_lock_json(CKPT_LOCK_T2)
+    lock_h2 = _read_lock_json(CKPT_LOCK_H2)
 
     t1_catalog = {
         "t1_lightgbm_v1": (
             MODEL / "tier1/t1_lightgbm_v1.joblib",
             sha_map.get("T24_t1_lightgbm_val_v1_opspam_s2", ""),
             "LightGBM SVD128 + Stylometry",
+        ),
+        "t1_deberta_ce_sys05_v1": (
+            MODEL / "tier1/best_deberta_v3_ce_seed_2026.pt",
+            str(lock_main.get("T41_t1_deberta_ce_5seed_rep", {}).get("checkpoint_sha256", "")),
+            "DeBERTa-v3-base + CE (SYS-05, Seed 2026)",
         ),
         "t1_linear_svc_v1": (
             MODEL / "tier1/t1_linear_svc_v1.joblib",
@@ -409,6 +433,7 @@ def load_serving_models(
     }
 
     t1_tok_dirs = {
+        "t1_deberta_ce_sys05_v1": MODEL / "tier1/tokenizer_deberta_v3_ce",
         "t1_deberta_v3_ce_v1": MODEL / "tier1/tokenizer_deberta_v3_ce",
         "t1_deberta_cocodet_v1": MODEL / "tier1/tokenizer_deberta_cocodet",
     }
@@ -419,6 +444,99 @@ def load_serving_models(
     if baseline_bundle_path.exists():
         baseline_bundle = joblib.load(baseline_bundle_path)
         lex_explainer = baseline_bundle.get("g1")
+
+    # Tier 2 (v1 is pure text_only): load BEFORE Tier-1 so large GPU checkpoints (Qwen2.5-3B)
+    # initialize cleanly before DeBERTa CPU weights reserve Windows virtual memory.
+    t2_candidates = {
+        "t2_h2_m2_opspam_seed2026": (
+            MODEL / "tier2/best_t2_h2_m2_qwen3b_v1opspam_seed2026.pt",
+            str(lock_h2.get("v1_opspam_t2_h2_m2_qwen3b_seed2026", {}).get("checkpoint_sha256", "")),
+            "Qwen2.5-3B Hướng 2 M2 Hiệu chuẩn",
+            int(lock_h2.get("v1_opspam_t2_h2_m2_qwen3b_seed2026", {}).get("seed", 2026)),
+            float(lock_h2.get("v1_opspam_t2_h2_m2_qwen3b_seed2026", {}).get("oof_temp_opt", 0.769598)),
+        ),
+        "t2_h2_m2_deception_seed2026": (
+            MODEL / "tier2/best_t2_h2_m2_qwen3b_v1deception_seed2026.pt",
+            str(lock_h2.get("v1_deception_t2_h2_m2_qwen3b_seed2026", {}).get("checkpoint_sha256", "")),
+            "Qwen2.5-3B Hướng 2 M2 Hiệu chuẩn (Đa lĩnh vực)",
+            int(lock_h2.get("v1_deception_t2_h2_m2_qwen3b_seed2026", {}).get("seed", 2026)),
+            float(lock_h2.get("v1_deception_t2_h2_m2_qwen3b_seed2026", {}).get("oof_temp_opt", 0.751671)),
+        ),
+        "v1_opspam_pp2a_hybrid_svc": (
+            MODEL / "tier2/v1_v1_opspam_pp2a_hybrid_svc.joblib",
+            str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
+            "Hybrid Calibrated LinearSVC",
+            int(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("seed", 317)),
+            1.0,
+        ),
+        "v1_opspam_pp2b_hybrid_lgbm": (
+            MODEL / "tier2/v1_v1_opspam_pp2b_hybrid_lgbm.joblib",
+            str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
+            "Hybrid LightGBM",
+            int(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("seed", 317)),
+            1.0,
+        ),
+        "v1_deception_pp2a_hybrid_svc": (
+            MODEL / "tier2/v1_v1_deception_pp2a_hybrid_svc.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
+            "Hybrid Calibrated LinearSVC (Đa lĩnh vực)",
+            int(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("seed", 317)),
+            1.0,
+        ),
+        "v1_deception_pp2b_hybrid_lgbm": (
+            MODEL / "tier2/v1_v1_deception_pp2b_hybrid_lgbm.joblib",
+            str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
+            "Hybrid LightGBM (Đa lĩnh vực)",
+            int(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("seed", 317)),
+            1.0,
+        ),
+    }
+
+    selected_t2_keys = (
+        ["v1_opspam_pp2a_hybrid_svc", "v1_opspam_pp2b_hybrid_lgbm", "v1_deception_pp2a_hybrid_svc"]
+        if tier2_family == "auto"
+        else ([tier2_family] if tier2_family in t2_candidates else [])
+    )
+
+    g2_text: Any | None = None
+    t2_label = ""
+    t2_actual = ""
+    t2_sha_verified = False
+    t2_ckpt_name = ""
+    t2_seed = 317
+    for k in selected_t2_keys:
+        t2_path, t2_expected, label_cand, seed_cand, temp_cand = t2_candidates[k]
+        if t2_path.exists():
+            if t2_path.suffix == ".pt":
+                from src.models.tier2.qwen_h2_infer import load_qwen_h2_t2_checkpoint
+
+                t2_actual = sha256_file(t2_path)
+                if verify_sha and t2_expected and t2_actual != t2_expected:
+                    raise ValueError(
+                        f"SHA-256 mismatch cho {t2_path.name}: thực tế={t2_actual[:16]}... != khóa={t2_expected[:16]}..."
+                    )
+                g2_text, t2_seed = load_qwen_h2_t2_checkpoint(
+                    t2_path,
+                    tokenizer_dir=MODEL / "tier2/tokenizer_qwen3b",
+                    temperature=temp_cand,
+                )
+            else:
+                g2_text, t2_actual = _load_and_verify(t2_path, t2_expected, verify_sha=verify_sha)
+                t2_seed = seed_cand
+            t2_label = label_cand
+            t2_sha_verified = bool(t2_expected and t2_actual == t2_expected)
+            t2_ckpt_name = t2_path.name
+            break
+
+    if g2_text is None:
+        if baseline_bundle is None or "g2_text" not in baseline_bundle:
+            raise FileNotFoundError("Không tìm thấy checkpoint Tier-2 v1 (kể cả `pipeline_v1_baselines.joblib`).")
+        g2_text = baseline_bundle["g2_text"]
+        t2_actual = sha256_file(baseline_bundle_path)
+        t2_label = "TF-IDF + LogisticRegression (v1 Baseline — chờ tải PP #2a)"
+        t2_sha_verified = True
+        t2_ckpt_name = baseline_bundle_path.name
+        t2_seed = int(baseline_bundle.get("seed", 317))
 
     if tier1_family in t1_catalog and t1_catalog[tier1_family][0].exists():
         t1_path, t1_expected, t1_label = t1_catalog[tier1_family]
@@ -447,66 +565,6 @@ def load_serving_models(
         t1_seed = int(baseline_bundle.get("seed", 317))
     else:
         raise FileNotFoundError("Không tìm thấy checkpoint Tier-1 v1 hợp lệ trong `05_Model/`.")
-
-    # Tier 2 (v1 is pure text_only): prefer locked Task 32 joblib if downloaded; otherwise fallback to v1 TF-IDF+LR
-    t2_candidates = {
-        "v1_opspam_pp2a_hybrid_svc": (
-            MODEL / "tier2/v1_v1_opspam_pp2a_hybrid_svc.joblib",
-            str(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
-            "Hybrid Calibrated LinearSVC",
-            int(lock_t2.get("t32_v1_opspam_pp2a_hybrid_svc", {}).get("seed", 317)),
-        ),
-        "v1_opspam_pp2b_hybrid_lgbm": (
-            MODEL / "tier2/v1_v1_opspam_pp2b_hybrid_lgbm.joblib",
-            str(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
-            "Hybrid LightGBM",
-            int(lock_t2.get("t32_v1_opspam_pp2b_hybrid_lgbm", {}).get("seed", 317)),
-        ),
-        "v1_deception_pp2a_hybrid_svc": (
-            MODEL / "tier2/v1_v1_deception_pp2a_hybrid_svc.joblib",
-            str(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("checkpoint_sha256", "")),
-            "Hybrid Calibrated LinearSVC (Đa lĩnh vực)",
-            int(lock_t2.get("t32_v1_deception_pp2a_hybrid_svc", {}).get("seed", 317)),
-        ),
-        "v1_deception_pp2b_hybrid_lgbm": (
-            MODEL / "tier2/v1_v1_deception_pp2b_hybrid_lgbm.joblib",
-            str(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("checkpoint_sha256", "")),
-            "Hybrid LightGBM (Đa lĩnh vực)",
-            int(lock_t2.get("t32_v1_deception_pp2b_hybrid_lgbm", {}).get("seed", 317)),
-        ),
-    }
-
-    selected_t2_keys = (
-        ["v1_opspam_pp2a_hybrid_svc", "v1_opspam_pp2b_hybrid_lgbm", "v1_deception_pp2a_hybrid_svc"]
-        if tier2_family == "auto"
-        else ([tier2_family] if tier2_family in t2_candidates else [])
-    )
-
-    g2_text: Any | None = None
-    t2_label = ""
-    t2_actual = ""
-    t2_sha_verified = False
-    t2_ckpt_name = ""
-    t2_seed = 317
-    for k in selected_t2_keys:
-        t2_path, t2_expected, label_cand, seed_cand = t2_candidates[k]
-        if t2_path.exists():
-            g2_text, t2_actual = _load_and_verify(t2_path, t2_expected, verify_sha=verify_sha)
-            t2_label = label_cand
-            t2_sha_verified = bool(t2_expected and t2_actual == t2_expected)
-            t2_ckpt_name = t2_path.name
-            t2_seed = seed_cand
-            break
-
-    if g2_text is None:
-        if baseline_bundle is None or "g2_text" not in baseline_bundle:
-            raise FileNotFoundError("Không tìm thấy checkpoint Tier-2 v1 (kể cả `pipeline_v1_baselines.joblib`).")
-        g2_text = baseline_bundle["g2_text"]
-        t2_actual = sha256_file(baseline_bundle_path)
-        t2_label = "TF-IDF + LogisticRegression (v1 Baseline — chờ tải PP #2a)"
-        t2_sha_verified = True
-        t2_ckpt_name = baseline_bundle_path.name
-        t2_seed = int(baseline_bundle.get("seed", 317))
 
     lock_main = _read_lock_json(CKPT_LOCK_MAIN)
     t41_ready = any(k.startswith("T41_") for k in lock_main)

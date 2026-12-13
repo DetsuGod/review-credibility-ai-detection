@@ -71,10 +71,18 @@ render_intro_box(
 
 with st.sidebar:
     render_section_header("Tham Số Mô Hình & Ngưỡng", icon="sliders")
+    if st.button("Chọn nhanh Pipeline SYS-05 (M2 · 1-seed)", key="p02_sys05_btn", use_container_width=True):
+        st.session_state["p02_t1"] = "t1_deberta_ce_sys05_v1"
+        st.session_state["p02_t2"] = "t2_h2_m2_opspam_seed2026"
+        st.session_state["p02_tau1"] = 0.50
+        st.session_state["p02_m1"] = 0.05
+        st.session_state["p02_tau2"] = 0.55
+        st.session_state["p02_m2"] = 0.05
     t1_choice = st.selectbox(
         "Mô hình Tầng 1 (Phát hiện AI):",
         options=[
             "t1_lightgbm_v1",
+            "t1_deberta_ce_sys05_v1",
             "t1_deberta_v3_ce_v1",
             "t1_deberta_cocodet_v1",
             "t1_linear_svc_v1",
@@ -83,17 +91,21 @@ with st.sidebar:
         ],
         format_func=lambda k: {
             "t1_lightgbm_v1": "LightGBM Kết hợp Stylometry (Nhanh trên máy)",
+            "t1_deberta_ce_sys05_v1": "DeBERTa-v3-base + CE (SYS-05 · Seed 2026)",
             "t1_deberta_v3_ce_v1": "DeBERTa-v3-base + CE (Transformer)",
             "t1_deberta_cocodet_v1": "DeBERTa-v3-base + CoCoDet (Transformer)",
             "t1_linear_svc_v1": "LinearSVC Hiệu chuẩn",
             "t1_nbsvm_v1": "NBSVM (Salminen 2022)",
             "t1_tfidf_lr_v1": "TF-IDF + Logistic Regression (Cơ bản)",
         }[k],
+        key="p02_t1",
     )
     t2_choice = st.selectbox(
         "Mô hình Tầng 2 (Phát hiện Giả mạo):",
         options=[
             "auto",
+            "t2_h2_m2_opspam_seed2026",
+            "t2_h2_m2_deception_seed2026",
             "v1_opspam_pp2a_hybrid_svc",
             "v1_opspam_pp2b_hybrid_lgbm",
             "v1_deception_pp2a_hybrid_svc",
@@ -102,17 +114,20 @@ with st.sidebar:
         ],
         format_func=lambda k: {
             "auto": "Tự động chọn tốt nhất sẵn có trên máy",
+            "t2_h2_m2_opspam_seed2026": "Qwen2.5-3B Hướng 2 M2 · SYS-05 (OpSpam)",
+            "t2_h2_m2_deception_seed2026": "Qwen2.5-3B Hướng 2 M2 · Đa lĩnh vực",
             "v1_opspam_pp2a_hybrid_svc": "Hybrid SVC · Khách sạn (OpSpam)",
             "v1_opspam_pp2b_hybrid_lgbm": "Hybrid LightGBM · Khách sạn (OpSpam)",
             "v1_deception_pp2a_hybrid_svc": "Hybrid SVC · Đa lĩnh vực (Deception)",
             "v1_deception_pp2b_hybrid_lgbm": "Hybrid LightGBM · Đa lĩnh vực (Deception)",
             "v1_tfidf_lr_v1": "TF-IDF + Logistic Regression (Cơ bản dự phòng)",
         }[k],
+        key="p02_t2",
     )
-    tau1 = st.slider("Ngưỡng cảnh báo AI (Tầng 1)", 0.10, 0.90, float(_THRESH["tau1"]), 0.01)
-    margin_t1 = st.slider("Biên vùng xám Tầng 1 (±)", 0.00, 0.25, float(_THRESH["margin_t1"]), 0.01)
-    tau2 = st.slider("Ngưỡng nghi ngờ Giả (Tầng 2)", 0.10, 0.90, float(_THRESH["tau2"]), 0.01)
-    margin_t2 = st.slider("Biên vùng xám Tầng 2 (±)", 0.00, 0.25, float(_THRESH["margin_t2"]), 0.01)
+    tau1 = st.slider("Ngưỡng cảnh báo AI (Tầng 1)", 0.10, 0.90, float(_THRESH["tau1"]), 0.01, key="p02_tau1")
+    margin_t1 = st.slider("Biên vùng xám Tầng 1 (±)", 0.00, 0.25, float(_THRESH["margin_t1"]), 0.01, key="p02_m1")
+    tau2 = st.slider("Ngưỡng nghi ngờ Giả (Tầng 2)", 0.10, 0.90, float(_THRESH["tau2"]), 0.01, key="p02_tau2")
+    margin_t2 = st.slider("Biên vùng xám Tầng 2 (±)", 0.00, 0.25, float(_THRESH["margin_t2"]), 0.01, key="p02_m2")
 
 c_src, c_n = st.columns([2.2, 1])
 with c_src:
@@ -139,10 +154,10 @@ else:
     batch_df = _cached_val_sample(benchmark="v1_opspam", n_rows=int(n_rows))
 
 if batch_df is not None and len(batch_df) > 0:
-    if t1_choice.startswith("t1_deberta"):
+    if t1_choice.startswith("t1_deberta") or t2_choice.startswith("t2_h2_m2"):
         st.info(
-            "Đang dùng mô hình Transformer DeBERTa-v3 trên CPU để chấm theo lô — thời gian xử lý sẽ lâu hơn LightGBM "
-            "(khoảng vài chục giây tùy số lượng bài)."
+            "Đang chạy mô hình Transformer / Qwen2.5-3B Hướng 2 M2 — thời gian chấm cả lô sẽ lâu hơn LightGBM/SVC "
+            "(khuyến nghị giảm thanh trượt số lượng bài nếu muốn xem kết quả nhanh)."
         )
     models = _cached_models(t1_choice, t2_choice)
     res = score_batch_queue(

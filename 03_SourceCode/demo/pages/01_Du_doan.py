@@ -80,10 +80,18 @@ render_intro_box(
 # --------------------------------------------------------------------------- Controls Sidebar
 with st.sidebar:
     render_section_header("Cấu Hình Mô Hình & Ngưỡng", icon="sliders")
+    if st.button("Chọn nhanh Pipeline SYS-05 (M2 · 1-seed)", key="p01_sys05_btn", use_container_width=True):
+        st.session_state["p01_t1"] = "t1_deberta_ce_sys05_v1"
+        st.session_state["p01_t2"] = "t2_h2_m2_opspam_seed2026"
+        st.session_state["p01_tau1"] = 0.50
+        st.session_state["p01_m1"] = 0.05
+        st.session_state["p01_tau2"] = 0.55
+        st.session_state["p01_m2"] = 0.05
     t1_choice = st.selectbox(
         "Mô hình Tầng 1 (Phân biệt AI và Người):",
         options=[
             "t1_lightgbm_v1",
+            "t1_deberta_ce_sys05_v1",
             "t1_deberta_v3_ce_v1",
             "t1_deberta_cocodet_v1",
             "t1_linear_svc_v1",
@@ -92,17 +100,21 @@ with st.sidebar:
         ],
         format_func=lambda k: {
             "t1_lightgbm_v1": "LightGBM SVD128 + Stylometry",
+            "t1_deberta_ce_sys05_v1": "DeBERTa-v3-base + CE (SYS-05 · Seed 2026)",
             "t1_deberta_v3_ce_v1": "DeBERTa-v3-base + CE (Transformer)",
             "t1_deberta_cocodet_v1": "DeBERTa-v3-base + CoCoDet (Transformer)",
             "t1_linear_svc_v1": "Calibrated LinearSVC",
             "t1_nbsvm_v1": "NBSVM",
             "t1_tfidf_lr_v1": "TF-IDF + Logistic Regression",
         }[k],
+        key="p01_t1",
     )
     t2_choice = st.selectbox(
         "Mô hình Tầng 2 (Phân biệt Đánh giá Thật và Giả):",
         options=[
             "auto",
+            "t2_h2_m2_opspam_seed2026",
+            "t2_h2_m2_deception_seed2026",
             "v1_opspam_pp2a_hybrid_svc",
             "v1_opspam_pp2b_hybrid_lgbm",
             "v1_deception_pp2a_hybrid_svc",
@@ -111,17 +123,20 @@ with st.sidebar:
         ],
         format_func=lambda k: {
             "auto": "Tự động chọn mô hình tốt nhất trên máy",
+            "t2_h2_m2_opspam_seed2026": "Qwen2.5-3B Hướng 2 M2 Hiệu chuẩn (SYS-05 · Seed 2026)",
+            "t2_h2_m2_deception_seed2026": "Qwen2.5-3B Hướng 2 M2 Hiệu chuẩn (Đa lĩnh vực)",
             "v1_opspam_pp2a_hybrid_svc": "Hybrid Calibrated LinearSVC",
             "v1_opspam_pp2b_hybrid_lgbm": "Hybrid LightGBM",
             "v1_deception_pp2a_hybrid_svc": "Hybrid Calibrated LinearSVC (Đa lĩnh vực)",
             "v1_deception_pp2b_hybrid_lgbm": "Hybrid LightGBM (Đa lĩnh vực)",
             "v1_tfidf_lr_v1": "TF-IDF + Logistic Regression",
         }[k],
+        key="p01_t2",
     )
-    tau1 = st.slider("Ngưỡng cảnh báo AI (Tầng 1)", 0.10, 0.90, float(_THRESH["tau1"]), 0.01)
-    margin_t1 = st.slider("Biên vùng xám Tầng 1 (±)", 0.00, 0.20, float(_THRESH["margin_t1"]), 0.01)
-    tau2 = st.slider("Ngưỡng nghi ngờ đánh giá giả (Tầng 2)", 0.10, 0.90, float(_THRESH["tau2"]), 0.01)
-    margin_t2 = st.slider("Biên vùng xám Tầng 2 (±)", 0.00, 0.20, float(_THRESH["margin_t2"]), 0.01)
+    tau1 = st.slider("Ngưỡng cảnh báo AI (Tầng 1)", 0.10, 0.90, float(_THRESH["tau1"]), 0.01, key="p01_tau1")
+    margin_t1 = st.slider("Biên vùng xám Tầng 1 (±)", 0.00, 0.20, float(_THRESH["margin_t1"]), 0.01, key="p01_m1")
+    tau2 = st.slider("Ngưỡng nghi ngờ đánh giá giả (Tầng 2)", 0.10, 0.90, float(_THRESH["tau2"]), 0.01, key="p01_tau2")
+    margin_t2 = st.slider("Biên vùng xám Tầng 2 (±)", 0.00, 0.20, float(_THRESH["margin_t2"]), 0.01, key="p01_m2")
 
     locks = _cached_locks()
     local_rows = [r for r in locks if r["scope"] == "local_ready"]
