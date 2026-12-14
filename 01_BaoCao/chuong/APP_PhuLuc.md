@@ -15,7 +15,7 @@ python -c "import nltk; nltk.download('vader_lexicon')"
 
 2. Tải ba tệp dữ liệu thô (`04_Data/raw/`) hoặc bộ chia tập đã khóa SHA-256 (`04_Data/processed/v1_opspam/` và `04_Data/processed/v1_deception/`) từ thư mục Google Drive của nhóm theo hướng dẫn trong `04_Data/raw/NGUON.md` và `04_Data/processed/README.md`.
 
-3. Tải bốn tệp trọng số Demo CPU (`pipeline_v1_baselines.joblib`, `t1_lightgbm_v1.joblib`, `t1_linear_svc_v1.joblib`, `t1_nbsvm_v1.joblib`; tổng dung lượng khoảng 144 MB) đặt vào `05_Model/` và `05_Model/tier1/` theo bảng mã băm SHA-256 và liên kết tải trực tiếp trong `05_Model/README.md`.
+3. Tải bốn tệp trọng số Demo CPU (`pipeline_v1_baselines.joblib`, `t1_lightgbm_v1.joblib`, `t1_linear_svc_v1.joblib`, `t1_nbsvm_v1.joblib`; tổng dung lượng khoảng 144 MB) đặt vào `05_Model/` và `05_Model/tier1/` theo bảng mã băm SHA-256 và liên kết tải trực tiếp trong `05_Model/README.md`. Nếu muốn chạy trực tiếp chế độ hệ thống chính thức SYS-05 (1-seed) trên Demo ở máy có GPU, tải thêm trọng số Tầng 1 `best_deberta_v3_ce_seed_2026.pt` (kèm tokenizer) và adapter Tầng 2 `best_t2_h2_m2_qwen3b_v1opspam_seed2026.pt` từ thư mục Google Drive tương ứng.
 
 4. Chạy xác thực tự động toàn bộ bộ kiểm thử và khởi chạy ứng dụng Demo Streamlit:
 
@@ -57,7 +57,7 @@ ds317-nhom4/
 │   │   ├── enrich/                # features.py, candidates.py, runner.py
 │   │   ├── eval/                  # harness.py (evaluate, bootstrap_ci, paired_bootstrap_diff, log_run), baseline_t2.py
 │   │   ├── mining/                # cluster.py (KMeans, GMM, Ward, HDBSCAN, IF, LOF, IQR)
-│   │   ├── models/                # tier1/classical.py, tier2/ (6 phương pháp ML/DL và tune_v1.py)
+│   │   ├── models/                # tier1/ (classical.py, deberta_infer.py), tier2/ (6 PP ML/DL, tune_v1.py, qwen_h2_infer.py)
 │   │   ├── pipeline/              # two_tier.py (đường ống hai tầng và vùng xám A6)
 │   │   ├── quality/               # dq.py (25 quy tắc CLDL, AccTEMPO), bi_metrics.py, monitoring.py (PSI/JSD/KS)
 │   │   └── serve/                 # preprocess.py (normalize_text đồng nhất train = serve)
