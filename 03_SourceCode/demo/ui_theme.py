@@ -396,6 +396,10 @@ def render_intro_box(what_it_shows: str, takeaway: str = "") -> None:
 
 def render_sidebar_navigation(current_page: str) -> None:
     """Render uniform accented Vietnamese navigation links across the sidebar."""
+    if st.session_state.get("_active_nav_page") != current_page:
+        st.session_state["_active_nav_page"] = current_page
+        st.session_state["a1_has_evaluated"] = False
+
     ctx = get_script_run_ctx()
     known_paths: set[str] = set()
     if ctx is not None and hasattr(ctx, "pages_manager"):

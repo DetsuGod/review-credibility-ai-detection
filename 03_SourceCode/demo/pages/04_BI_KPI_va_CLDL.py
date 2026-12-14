@@ -87,10 +87,7 @@ def _cached_eda_bundle() -> dict:
 # --------------------------------------------------------------------------- Hero
 render_page_hero(
     title="Bảng Chỉ Số KPI, Chất Lượng Dữ Liệu & Khám Phá Dữ Liệu Gốc",
-    subtitle=(
-        "Giám sát sức khỏe dữ liệu đầu vào qua 6 khía cạnh chuẩn và 5 chiều phân tích đa góc độ "
-        "(lĩnh vực, địa điểm, cảm xúc, nguồn thu thập, nhãn gốc) trên hai bộ chuẩn tách biệt."
-    ),
+    subtitle="Theo dõi chất lượng dữ liệu qua 6 khía cạnh chuẩn và 5 chiều phân tích trên OpSpam và Deception.",
     icon="chart-bar",
     pills=[
         ("Bố cục gọn gàng dễ theo dõi", "info"),
@@ -99,13 +96,8 @@ render_page_hero(
     ],
 )
 render_intro_box(
-    what_it_shows=(
-        "Trang này trả lời hai câu hỏi: (1) Dữ liệu đưa vào mô hình đã được làm sạch qua 4 bước tốt tới đâu, và "
-        "(2) Khi cắt theo từng khách sạn, lĩnh vực hoặc cảm xúc tích cực/tiêu cực thì chất lượng dữ liệu có đồng đều không?"
-    ),
-    takeaway=(
-        "Cổng làm sạch thuần văn bản đã đưa độ tinh khiết tín hiệu (AccTEMPO M1) lên mức chuẩn và triệt tiêu hoàn toàn rò rỉ nhãn (s_leak = 0,50)."
-    ),
+    what_it_shows="Đánh giá mức cải thiện qua 4 bước làm sạch và độ đồng đều dữ liệu theo từng lát cắt.",
+    takeaway="Chỉ giữ văn bản thuần giúp độ sạch tín hiệu (AccTEMPO M1) đạt chuẩn và loại bỏ rò rỉ nhãn (s_leak = 0,50).",
 )
 
 bench = st.radio(
@@ -175,7 +167,7 @@ with tab_overview:
         )
         st.altair_chart(style_altair((bars_ver + gate_rule).properties(height=320)), width="stretch")
         st.caption(
-            "Đường nét đứt = ngưỡng chất lượng 0,95. Riêng khía cạnh Tính kịp thời (Timeliness) bằng 0 do bộ OpSpam (2011), Deception (2013) và GPT-2 (2019) là dữ liệu lịch sử."
+            "Đường nét đứt = ngưỡng 0,95. Tính kịp thời = 0 do bộ OpSpam (2011), Deception (2013) và GPT-2 (2019) là dữ liệu lịch sử."
         )
 
     with col_imp:
@@ -214,7 +206,7 @@ with tab_overview:
         v0_m1 = float(m1_df.loc[m1_df["version"] == "V0", "M1"].iloc[0])
         v2_m1 = float(m1_df.loc[m1_df["version"] == "V2", "M1"].iloc[0])
         st.caption(
-            f"Chỉ giữ nội dung văn bản giúp điểm sạch tín hiệu Tầng 2 tăng từ {v0_m1:.3f} lên {v2_m1:.3f}; chỉ số an toàn rò rỉ đạt 0,500 (tương đương đoán ngẫu nhiên, không còn dấu vết nguồn)."
+            f"Giữ văn bản thuần nâng độ sạch từ {v0_m1:.3f} lên {v2_m1:.3f}; chống rò rỉ đạt 0,500."
         )
 
     render_section_header("4. Diễn Biến 6 Khía Cạnh Chất Lượng Qua 10 Lô Liên Tiếp", icon="activity")
@@ -254,41 +246,38 @@ with tab_overview:
     dim_cldl_df = dim_cldl_map.get(dim_choice, pd.DataFrame())
     model_slices = load_model_performance_by_dimensions(bench)
 
-    c_dim_dq, c_dim_model = st.columns([1.15, 0.85])
-    with c_dim_dq:
-        if not dim_cldl_df.empty:
-            plot_dq = dim_cldl_df.head(12).copy()
-            dq_bar = (
-                alt.Chart(plot_dq)
-                .mark_bar(color=PALETTE["primary"], cornerRadiusTopRight=3, cornerRadiusBottomRight=3)
-                .encode(
-                    x=alt.X("DQ_5dim_van_hanh:Q", title="Điểm chất lượng dữ liệu 5 chiều [0; 1]", scale=alt.Scale(domain=[0, 1.05])),
-                    y=alt.Y(f"{dim_choice}:N", sort="-x", title=dict(BI_DIMENSIONS)[dim_choice]),
-                    tooltip=[dim_choice, "so_dong", alt.Tooltip("DQ_5dim_van_hanh:Q", format=".4f"), alt.Tooltip("Completeness:Q", format=".4f")],
-                )
-                .properties(height=250)
+    if not dim_cldl_df.empty:
+        plot_dq = dim_cldl_df.head(12).copy()
+        dq_bar = (
+            alt.Chart(plot_dq)
+            .mark_bar(color=PALETTE["primary"], cornerRadiusTopRight=3, cornerRadiusBottomRight=3)
+            .encode(
+                x=alt.X("DQ_5dim_van_hanh:Q", title="Điểm chất lượng dữ liệu 5 chiều [0; 1]", scale=alt.Scale(domain=[0, 1.05])),
+                y=alt.Y(f"{dim_choice}:N", sort="-x", title=dict(BI_DIMENSIONS)[dim_choice]),
+                tooltip=[dim_choice, "so_dong", alt.Tooltip("DQ_5dim_van_hanh:Q", format=".4f"), alt.Tooltip("Completeness:Q", format=".4f")],
             )
-            st.altair_chart(style_altair(dq_bar), width="stretch")
-            st.dataframe(dim_cldl_df.round(4), width="stretch", hide_index=True)
-        else:
-            st.info(f"Không có dữ liệu theo góc nhìn này trên lô mẫu.")
+            .properties(height=250)
+        )
+        st.altair_chart(style_altair(dq_bar), width="stretch")
+        st.dataframe(dim_cldl_df.round(4), width="stretch", hide_index=True)
+    else:
+        st.info("Không có dữ liệu theo góc nhìn này trên lô mẫu.")
 
-    with c_dim_model:
-        if dim_choice == "domain":
-            st.caption("Hiệu năng Tầng 2 chia theo lĩnh vực đánh giá:")
-            st.dataframe(model_slices["by_domain"].round(4), width="stretch", hide_index=True)
-        elif dim_choice == "polarity":
-            st.caption("Phân tách lỗi Tầng 2 theo cảm xúc Khen / Chê:")
-            st.dataframe(model_slices["by_polarity"].round(4), width="stretch", hide_index=True)
-        elif dim_choice == "entity" and not model_slices["by_entity"].empty:
-            st.caption("Độ ổn định trên các khách sạn chưa từng xuất hiện khi huấn luyện:")
-            st.dataframe(model_slices["by_entity"].round(4), width="stretch", hide_index=True)
-        elif dim_choice == "source":
-            st.caption("Chất lượng dữ liệu theo nguồn thu thập:")
-            st.dataframe(bundle["by_source"].round(4), width="stretch", hide_index=True)
-        else:
-            st.caption("Chất lượng dữ liệu theo nhóm nhãn gốc:")
-            st.dataframe(bundle["by_label"].round(4), width="stretch", hide_index=True)
+    if dim_choice == "domain":
+        st.caption("Hiệu năng Tầng 2 theo lĩnh vực đánh giá:")
+        st.dataframe(model_slices["by_domain"].round(4), width="stretch", hide_index=True)
+    elif dim_choice == "polarity":
+        st.caption("Phân tách lỗi Tầng 2 theo cảm xúc Khen / Chê:")
+        st.dataframe(model_slices["by_polarity"].round(4), width="stretch", hide_index=True)
+    elif dim_choice == "entity" and not model_slices["by_entity"].empty:
+        st.caption("Độ ổn định trên các khách sạn chưa xuất hiện khi huấn luyện:")
+        st.dataframe(model_slices["by_entity"].round(4), width="stretch", hide_index=True)
+    elif dim_choice == "source":
+        st.caption("Chất lượng dữ liệu theo nguồn thu thập:")
+        st.dataframe(bundle["by_source"].round(4), width="stretch", hide_index=True)
+    else:
+        st.caption("Chất lượng dữ liệu theo nhóm nhãn gốc:")
+        st.dataframe(bundle["by_label"].round(4), width="stretch", hide_index=True)
 
 with tab_live:
     render_section_header("Kiểm Tra Chất Lượng, Độ Trôi PSI & 4 Bước Làm Sạch Dữ Liệu Trực Tiếp", icon="sliders")
@@ -339,9 +328,7 @@ with tab_live:
             except Exception as exc:
                 st.error(f"Không thể chấm tệp tải lên: {exc}")
         else:
-            st.info(
-                "Hãy tải lên tệp CSV hoặc bấm nút Tải CSV mẫu có nhiễu ở góc phải rồi tải lại để xem quy trình làm sạch qua 4 bước (hiện đang xem trước trên mẫu sẵn có)."
-            )
+            st.info("Đang xem trước trên mẫu sẵn có — có thể tải lên CSV hoặc tải tệp mẫu nhiễu ở góc phải để thử nghiệm.")
             chosen_batch = None if batch_opt == -1 else int(batch_opt)
             live_res = _cached_val_batch_eval(bench, int(n_sample), chosen_batch, bool(apply_near_dup))
     else:
@@ -369,53 +356,51 @@ with tab_live:
         counts = live_res.get("improvement_summary", {})
         if counts:
             st.caption(
-                f"Kết quả 4 bước làm sạch: chuẩn hóa {counts.get('n_text_normalized', 0)} văn bản & "
-                f"{counts.get('n_category_harmonized', 0)} tên danh mục; loại {counts.get('n_exact_removed', 0)} dòng trùng hệt + "
-                f"{counts.get('n_near_removed', 0)} dòng gần trùng; suy đoán bổ sung {counts.get('n_polarity_imputed', 0)} dòng thiếu cảm xúc."
+                f"4 bước làm sạch: chuẩn hóa {counts.get('n_text_normalized', 0)} văn bản & "
+                f"{counts.get('n_category_harmonized', 0)} danh mục; loại {counts.get('n_exact_removed', 0)} trùng hệt + "
+                f"{counts.get('n_near_removed', 0)} gần trùng; bổ sung {counts.get('n_polarity_imputed', 0)} dòng thiếu cảm xúc."
             )
 
-        c_left, c_right = st.columns(2)
-        with c_left:
-            render_section_header("So Sánh Trước Và Sau 4 Bước Làm Sạch Dữ Liệu", icon="chart-bar")
-            comp_df = live_res["comparison"].copy()
-            comp_long = comp_df.melt(
-                id_vars="dimension", value_vars=["before_clean", "after_clean"], var_name="Trạng thái", value_name="Điểm"
-            ).dropna(subset=["Điểm"])
-            comp_long["Trạng thái"] = comp_long["Trạng thái"].map({"before_clean": "Trước làm sạch", "after_clean": "Sau 4 bước"})
-            chart_ba = (
-                alt.Chart(comp_long)
-                .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
-                .encode(
-                    x=alt.X(
-                        "dimension:N",
-                        title="Khía cạnh",
-                        sort=DIMENSIONS,
-                        axis=alt.Axis(labelAngle=-25, labelOverlap=False, labelLimit=250, labelAlign="right"),
-                    ),
-                    y=alt.Y("Điểm:Q", title="Điểm", scale=alt.Scale(domain=[0, 1.05])),
-                    color=alt.Color(
-                        "Trạng thái:N",
-                        title="Trạng thái",
-                        scale=alt.Scale(domain=["Trước làm sạch", "Sau 4 bước"], range=["#94A3B8", PALETTE["success"]]),
-                        legend=alt.Legend(orient="top", direction="horizontal", labelLimit=240),
-                    ),
-                    xOffset="Trạng thái:N",
-                    tooltip=["dimension", "Trạng thái", alt.Tooltip("Điểm:Q", format=".4f")],
-                )
-                .properties(height=310)
+        render_section_header("So Sánh Trước Và Sau 4 Bước Làm Sạch Dữ Liệu", icon="chart-bar")
+        comp_df = live_res["comparison"].copy()
+        comp_long = comp_df.melt(
+            id_vars="dimension", value_vars=["before_clean", "after_clean"], var_name="Trạng thái", value_name="Điểm"
+        ).dropna(subset=["Điểm"])
+        comp_long["Trạng thái"] = comp_long["Trạng thái"].map({"before_clean": "Trước làm sạch", "after_clean": "Sau 4 bước"})
+        chart_ba = (
+            alt.Chart(comp_long)
+            .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+            .encode(
+                x=alt.X(
+                    "dimension:N",
+                    title="Khía cạnh",
+                    sort=DIMENSIONS,
+                    axis=alt.Axis(labelAngle=-25, labelOverlap=False, labelLimit=250, labelAlign="right"),
+                ),
+                y=alt.Y("Điểm:Q", title="Điểm", scale=alt.Scale(domain=[0, 1.05])),
+                color=alt.Color(
+                    "Trạng thái:N",
+                    title="Trạng thái",
+                    scale=alt.Scale(domain=["Trước làm sạch", "Sau 4 bước"], range=["#94A3B8", PALETTE["success"]]),
+                    legend=alt.Legend(orient="top", direction="horizontal", labelLimit=240),
+                ),
+                xOffset="Trạng thái:N",
+                tooltip=["dimension", "Trạng thái", alt.Tooltip("Điểm:Q", format=".4f")],
             )
-            st.altair_chart(style_altair(chart_ba), width="stretch")
-            st.dataframe(comp_df.round(4), width="stretch", hide_index=True)
+            .properties(height=310)
+        )
+        st.altair_chart(style_altair(chart_ba), width="stretch")
+        st.dataframe(comp_df.round(4), width="stretch", hide_index=True)
 
-        with c_right:
-            render_section_header("Độ Trôi Phân Phối (PSI) So Với Dữ Liệu Gốc", icon="alert-triangle")
-            st.dataframe(live_res["psi_table"].round(4), width="stretch", hide_index=True)
-            live_dim = st.selectbox(
-                "Xem bảng chất lượng lô theo chiều:",
-                options=[c for c, _ in BI_DIMENSIONS],
-                format_func=lambda k: dict(BI_DIMENSIONS)[k],
-            )
-            st.dataframe(live_res["by_dimensions"][live_dim].round(4), width="stretch", hide_index=True)
+        render_section_header("Độ Trôi Phân Phối (PSI) So Với Dữ Liệu Gốc", icon="alert-triangle")
+        st.dataframe(live_res["psi_table"].round(4), width="stretch", hide_index=True)
+
+        live_dim = st.selectbox(
+            "Xem bảng chất lượng lô theo chiều:",
+            options=[c for c, _ in BI_DIMENSIONS],
+            format_func=lambda k: dict(BI_DIMENSIONS)[k],
+        )
+        st.dataframe(live_res["by_dimensions"][live_dim].round(4), width="stretch", hide_index=True)
 
         step_df = live_res.get("stepwise_improvements", pd.DataFrame())
         if isinstance(step_df, pd.DataFrame) and not step_df.empty:
@@ -462,9 +447,7 @@ with tab_eda:
     if not op_sum and not dec_sum:
         st.info("Chưa tìm thấy báo cáo EDA trên máy.")
     else:
-        st.caption(
-            "Các phát hiện khám phá dữ liệu gốc giúp lý giải vì sao hệ thống phải tách 2 tầng và chỉ dùng nội dung văn bản (tránh học vẹt độ dài sản phẩm hay tên khách sạn)."
-        )
+        st.caption("Kết quả EDA trên tập Train lý giải vì sao hệ thống tách 2 tầng và chỉ dùng văn bản thuần.")
         e1 = op_sum.get("eda_01", {})
         split_tot = e1.get("tong", {})
         s1_sp = e1.get("s1_theo_split", {})
@@ -473,44 +456,43 @@ with tab_eda:
             {"Tập": "Val (Kiểm chứng)", "OpSpam + S2 Tổng": split_tot.get("val", 0), "Khách sạn S1 trong đó": s1_sp.get("val", 0), "Deception Đa lĩnh vực": 566},
             {"Tập": "Test (Đóng băng 1 lần)", "OpSpam + S2 Tổng": split_tot.get("test", 0), "Khách sạn S1 trong đó": s1_sp.get("test", 0), "Deception Đa lĩnh vực": 565},
         ]
-        c_eda1, c_eda2 = st.columns(2)
-        with c_eda1:
-            render_section_header("Quy Mô Dữ Liệu Theo Từng Tập Split", icon="database")
-            st.dataframe(pd.DataFrame(split_rows), width="stretch", hide_index=True)
 
-            e3_tbl = op_sum.get("eda_03", {}).get("theo_tang", {})
-            len_rows = [
-                {"Nhóm bài": {"Human_Authentic": "Khách thật (S1)", "Human_Fake": "Người giả (S1)", "AI_Generated": "Do AI viết (S2)", "S2_OR": "Khách hàng sản phẩm (S2)"}.get(k, k),
-                 "Trung vị số từ": v.get("median"), "Trung bình": v.get("mean"), "Mức 95% (P95)": round(v.get("p95", 0), 1)}
-                for k, v in e3_tbl.items()
-            ]
-            render_section_header("Phát Hiện Lệch Độ Dài Giữa Khách Sạn & Sản Phẩm", icon="alert-triangle")
-            st.dataframe(pd.DataFrame(len_rows), width="stretch", hide_index=True)
-            st.caption("Bài đánh giá khách sạn (~130 từ) dài hơn gấp 3 lần bài đánh giá sản phẩm (~35–43 từ). Vì vậy Tầng 1 chỉ được huấn luyện trên cùng miền sản phẩm S2 để tránh ăn gian theo độ dài.")
+        render_section_header("Quy Mô Dữ Liệu Theo Từng Tập Split", icon="database")
+        st.dataframe(pd.DataFrame(split_rows), width="stretch", hide_index=True)
 
-        with c_eda2:
-            render_section_header("Từ Khóa Phân Biệt Thật / Giả Trên Tập Train (Log-Odds)", icon="filter")
-            top_fake = ", ".join(x["tu"] for x in op_sum.get("eda_04", {}).get("top_gia", [])[:10])
-            top_real = ", ".join(x["tu"] for x in op_sum.get("eda_04", {}).get("top_that", [])[:10])
-            st.markdown(
-                f"- **Nhóm từ thường gặp trong bài GIẢ MẠO:** {top_fake} *(người viết thuê hay kể bản thân 'my', nhắc tên khách sạn và tính từ chung 'luxury')*\n"
-                f"- **Nhóm từ thường gặp trong bài KHÁCH THẬT:** {top_real} *(khách ở thật tả cụ thể vị trí 'location', 'floor', 'street', 'walk')*"
-            )
-            render_section_header("Tín Hiệu Tâm Lý Học Theo Lĩnh Vực (Deception)", icon="activity")
-            sig_dec = dec_sum.get("fig03", {}).get("tin_hieu", {})
-            sig_rows = []
-            for dom, feats in sig_dec.items():
-                for fname, vals in feats.items():
-                    sig_rows.append(
-                        {
-                            "Lĩnh vực": {"hotel": "Khách sạn", "restaurant": "Nhà hàng", "doctor": "Bác sĩ"}.get(dom, dom),
-                            "Tín hiệu": fname,
-                            "Bài Giả (/100 từ)": vals.get("Gia"),
-                            "Bài Thật (/100 từ)": vals.get("That"),
-                        }
-                    )
-            if sig_rows:
-                st.dataframe(pd.DataFrame(sig_rows), width="stretch", hide_index=True)
+        e3_tbl = op_sum.get("eda_03", {}).get("theo_tang", {})
+        len_rows = [
+            {"Nhóm bài": {"Human_Authentic": "Khách thật (S1)", "Human_Fake": "Người giả (S1)", "AI_Generated": "Do AI viết (S2)", "S2_OR": "Khách hàng sản phẩm (S2)"}.get(k, k),
+             "Trung vị số từ": v.get("median"), "Trung bình": v.get("mean"), "Mức 95% (P95)": round(v.get("p95", 0), 1)}
+            for k, v in e3_tbl.items()
+        ]
+        render_section_header("Phát Hiện Lệch Độ Dài Giữa Khách Sạn & Sản Phẩm", icon="alert-triangle")
+        st.dataframe(pd.DataFrame(len_rows), width="stretch", hide_index=True)
+        st.caption("Bài khách sạn (~130 từ) dài gấp 3 lần bài sản phẩm (~35–43 từ), nên Tầng 1 chỉ huấn luyện trên sản phẩm S2 để tránh học vẹt theo độ dài.")
+
+        render_section_header("Từ Khóa Phân Biệt Thật / Giả Trên Tập Train (Log-Odds)", icon="filter")
+        top_fake = ", ".join(x["tu"] for x in op_sum.get("eda_04", {}).get("top_gia", [])[:10])
+        top_real = ", ".join(x["tu"] for x in op_sum.get("eda_04", {}).get("top_that", [])[:10])
+        st.markdown(
+            f"- **Bài GIẢ MẠO:** {top_fake} (hay tự xưng ngôi 1, nhắc tên khách sạn và tính từ chung)\n"
+            f"- **Bài KHÁCH THẬT:** {top_real} (tả cụ thể vị trí phòng, tầng, đường phố)"
+        )
+
+        render_section_header("Tín Hiệu Tâm Lý Học Theo Lĩnh Vực (Deception)", icon="activity")
+        sig_dec = dec_sum.get("fig03", {}).get("tin_hieu", {})
+        sig_rows = []
+        for dom, feats in sig_dec.items():
+            for fname, vals in feats.items():
+                sig_rows.append(
+                    {
+                        "Lĩnh vực": {"hotel": "Khách sạn", "restaurant": "Nhà hàng", "doctor": "Bác sĩ"}.get(dom, dom),
+                        "Tín hiệu": fname,
+                        "Bài Giả (/100 từ)": vals.get("Gia"),
+                        "Bài Thật (/100 từ)": vals.get("That"),
+                    }
+                )
+        if sig_rows:
+            st.dataframe(pd.DataFrame(sig_rows), width="stretch", hide_index=True)
 
         op_dir = eda["opspam_dir"]
         dec_dir = eda["deception_dir"]

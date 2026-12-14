@@ -419,123 +419,123 @@ def build_drift_probe_csv(benchmark: str = "v1_opspam", scenario: str = "short_c
 
 
 def get_monitoring_plan_table() -> pd.DataFrame:
-    """Return official Step 8 Monitoring Plan synced with §11.1, Decision 06/12/2026 & PRE_REGISTRATION v1."""
+    """Return simplified Step 8 Monitoring Plan table without Markdown punctuation."""
     rows = [
         (
             "M-01",
-            "PSI đặc trưng văn bản & phong cách (7 chỉ số `text_only` + `rating` S2 nếu có)",
-            "Vàng `0.10–0.25` | Đỏ **`>= 0.25`**",
-            "Mỗi lô giả lập `0..9`, mỗi khách sạn `entity`, mỗi lĩnh vực `domain` *(bỏ trục ngày S1)*",
-            "Kiểm C10 Lỗi 7; nếu đỏ kéo dài `>= 3` lô hoặc `DQ < 0.95` thì điều tra trôi & chuẩn bị Retrain",
+            "Độ trôi văn bản đầu vào (PSI 7 chỉ số văn phong và độ dài)",
+            "Cảnh báo: 0.10 - 0.25 | Báo động: >= 0.25",
+            "Mỗi lô, mỗi khách sạn, mỗi lĩnh vực",
+            "Theo dõi trong 3 lô; nếu vẫn đỏ hoặc điểm dữ liệu < 0.95 thì kiểm tra nguyên nhân và chuẩn bị huấn luyện lại",
         ),
         (
             "M-02",
-            "PSI / JSD / KS phân phối xác suất `p_AI` (T1) & `p_Gia` (T2 Primary `SYS-05` / `#2a`)",
-            "Vàng `0.10–0.25` | Đỏ **`>= 0.25`**",
+            "Độ trôi xác suất dự đoán (Tầng 1 AI và Tầng 2 Giả)",
+            "Cảnh báo: 0.10 - 0.25 | Báo động: >= 0.25",
             "Mỗi lô suy luận",
-            "Kiểm tỷ lệ rơi vào vùng xám; đối chiếu nhãn hậu kiểm `>= 200` mẫu; kích hoạt Champion-Challenger",
+            "Kiểm tra tỷ lệ ca rơi vào vùng xám; hậu kiểm tối thiểu 200 mẫu có nhãn để đánh giá thay thế mô hình",
         ),
         (
             "M-03",
-            "Điểm CLDL 6 khía cạnh (Quality Gate Bronze -> Silver, Bước 4)",
-            "`DQ_5dim < 0.95` *(Warn `<0.95`, Block `<0.85`)*",
-            "Mỗi lô trước khi suy luận",
-            "Cổng CLDL chặn lô lỗi (HTML/khoảng trắng/trùng/mất cột); kiểm tra `s_leak = 0.500`",
+            "Điểm chất lượng dữ liệu sạch (6 khía cạnh)",
+            "Cảnh báo: < 0.95 | Chặn lô: < 0.85",
+            "Trước khi chấm điểm mỗi lô",
+            "Tự động chặn lô lỗi định dạng, trùng lặp hoặc thiếu cột; bảo đảm không rò rỉ nhãn",
         ),
         (
             "M-04",
-            "Tỷ lệ gắn cờ & Kích thước Hàng đợi vùng xám `A6` (`margin = ±0.05`)",
-            "`Queue > 20.0%` hoặc vượt năng lực duyệt",
-            "Mỗi lô / Mỗi ngày vận hành",
-            "Nới/siết biên vùng xám quanh `tau1=0.50`, `tau2*=0.550` cân bằng tải kiểm duyệt viên",
+            "Tỷ lệ chuyển vào hàng đợi vùng xám",
+            "> 20% số bài hoặc vượt tải người duyệt",
+            "Mỗi lô / Hằng ngày",
+            "Nới hoặc siết biên vùng xám quanh ngưỡng Tầng 1 và Tầng 2 để cân bằng tải kiểm duyệt viên",
         ),
         (
             "M-05",
-            "Macro-F1 3 lớp trên mẫu hậu kiểm đã có nhãn (`>= 200` mẫu)",
-            "Giảm **`> 5.0` điểm %** so với mốc chốt *(hoặc `< 0.85` KPI-01)*",
+            "Macro-F1 3 lớp trên mẫu hậu kiểm (>= 200 mẫu)",
+            "Giảm > 5% so với mốc chuẩn (hoặc < 0.85)",
             "Hằng tuần",
-            "Kích hoạt ngay quy trình **Champion–Challenger** 2 tuần với ngưỡng Bootstrap `CI95 > 0`",
+            "Chạy thử song song mô hình ứng viên mới trong 2 tuần để kiểm chứng mức cải thiện",
         ),
         (
             "M-06",
-            "Tỷ lệ tố oan thực tế `FPR` (`Thật -> Giả/AI`) từ khiếu nại & hậu kiểm",
-            "**`> 10.0%`** (`KPI-03 alpha = 0.10`)",
+            "Tỷ lệ tố oan khách thật (KPI-03)",
+            "> 10.0%",
             "Hằng tuần",
-            "Nâng `tau2*` (hoặc đưa thêm ca biên `neg|ngan` vào A6); kiểm lệch `domain` & định kiến `ALL CAPS`",
+            "Tăng ngưỡng Tầng 2 hoặc chuyển thêm ca biên vào hàng đợi; rà soát nhóm bài ngắn và viết IN HOA toàn bài",
         ),
     ]
     return pd.DataFrame(rows, columns=["Ma_CHI_SO", "Chi_so_Giam_sat", "Nguong_Canh_bao", "Tan_suat_Truc_do", "Hanh_dong_Khac_phuc"])
 
 
 def get_failure_modes_table() -> pd.DataFrame:
-    """Return 6 documented failure modes (§11.2 + Decision 06/12/2026 Domain Shift + Task 45 findings)."""
+    """Return 6 concise failure modes without Markdown punctuation."""
     rows = [
         (
             "FM-01",
-            "Rò rỉ thời gian (Temporal Leakage)",
-            "Bắt buộc §11.2",
-            "S1 OpSpam (2011) & Deception (2013) không có timestamp; mô hình triển khai dễ học nhầm ngữ cảnh tương lai nếu trộn lô mới.",
-            "Cấm tạo đặc trưng ngày từ S1; áp dụng kiểm `group_id`/`entity` split & lưu trữ lô theo thời điểm chấm hệ thống (`dim_time`) để chia out-of-time khi có log thực.",
+            "Rò rỉ thời gian",
+            "Thiết kế hệ thống",
+            "Dữ liệu gốc không có ngày đăng thật; dễ học nhầm ngữ cảnh nếu trộn theo thời gian giả.",
+            "Không tạo đặc trưng ngày từ nguồn gốc; lưu thời điểm chấm thực tế để chia theo thứ tự thời gian.",
         ),
         (
             "FM-02",
-            "Thiếu dữ liệu & Bất nhất nguồn (Schema/Formatting Drift)",
-            "Bắt buộc §11.2",
-            "S1 thiếu `rating`/`category`; S2 thiếu `polarity` (`Completeness=0.84` ở V0); 41% S2 có khoảng trắng đôi; phân tích lỗi phát hiện định kiến viết IN HOA toàn bài (`S1b_2402`, `upper_word_ratio=1.0`).",
-            "Ép mọi đầu vào qua `src.serve.preprocess` (`text_only`), cổng Quality Gate A7 + 4 cải thiện của Lên trước inference; kẹp trần `upper_word_ratio` ở thế hệ mô hình kế tiếp.",
+            "Thiếu dữ liệu và lệch định dạng",
+            "Kiểm soát đầu vào",
+            "Nguồn gốc thiếu điểm sao hoặc cảm xúc; nhiều khoảng trắng thừa hoặc bài viết IN HOA toàn bộ.",
+            "Chuẩn hóa văn bản đồng bộ, khử trùng lặp qua 4 bước làm sạch trước khi đưa vào mô hình.",
         ),
         (
             "FM-03",
-            "Trôi phân phối & LLM thế hệ mới (Concept & Covariate Drift)",
-            "Bắt buộc §11.2",
-            "`Timeliness = 0.0` (GPT-2 2019 cũ hơn chu kỳ LLM 2 năm); review AI ngắn `< 200 ký tự` lọt T1 (`~1.1–1.5%`); phân phối độ dài/từ vựng biến đổi mạnh (`PSI >= 0.25`).",
-            "Giám sát PSI/JSD/KS từng lô cho độ dài + 7 biến văn phong + `p_AI`/`p_Gia`; thu thập mẫu LLM đời mới có nhãn; loại trừ giả dương bằng quy tắc `C10 §9 Lỗi 7` trước khi Retrain.",
+            "Trôi phân phối và LLM đời mới",
+            "Giám sát mô hình",
+            "Dữ liệu AI cũ hơn chu kỳ 2 năm; bài AI quá ngắn (< 200 ký tự) dễ lọt Tầng 1 khi văn phong đổi.",
+            "Đo PSI từng lô trên văn bản và xác suất; thu thập thêm mẫu LLM đời mới trước khi huấn luyện lại.",
         ),
         (
             "FM-04",
-            "Nhãn nhiễu, mất cân bằng & Lệch Prior thực tế (`5%–15%` vs `50%`)",
-            "Bắt buộc §11.2 & Quy đổi chi phí",
-            "OpSpam cân bằng `50/50` khác thực tế sàn (`5–15%` review xấu); phân tích lỗi phát hiện nhiễu nhãn cực tính gốc (`S1_neg_t_monaco_6`, `S1b_1499`); nếu không hiệu chuẩn sẽ nổ tố oan `FPR`.",
-            "Giữ nguyên `Temperature Scaling (T*=0.7696) + Asymmetric Focal + OOF tau2*=0.550` (`SYS-05`); ưu tiên `PR-AUC` & theo dõi tỷ lệ khiếu nại hằng tuần; hiệu chỉnh lại `tau2*` khi prior dịch.",
+            "Nhãn nhiễu và mất cân bằng thực tế",
+            "Hiệu chuẩn xác suất",
+            "Tập huấn luyện cân bằng 50/50 trong khi thực tế chỉ 5% - 15% bài xấu; dễ tố oan nếu chưa hiệu chuẩn.",
+            "Duy trì hiệu chuẩn nhiệt độ và ngưỡng đã khóa; hiệu chỉnh lại ngưỡng khi tỷ lệ bài xấu thực tế đổi.",
         ),
         (
             "FM-05",
-            "Lệch lĩnh vực & Thực thể chưa từng gặp (Domain & Entity Shift)",
-            "Đổi dữ liệu T2 (06/12/2026)",
-            "Review ngoài khách sạn (`doctor`, `restaurant`): ở `T45`, `PP #2a` vấp `doctor FPR = 27.5%`, ngay cả `H2-M2_cal` dù đã cắt giảm vẫn còn `doctor FPR = 27.5%` và OpSpam `sofitel FPR = 27.5%` (`#2a`), gấp đôi `monaco`.",
-            "Theo dõi PSI riêng theo từng `entity` & `domain` (thay trục ngày); cảnh báo phân tầng khi tỷ lệ `doctor`/lĩnh vực mới tăng; bật hàng đợi `A6` (`margin=0.10–0.15`) cắt `50%` lỗi chéo miền.",
+            "Lệch lĩnh vực và địa điểm mới",
+            "Kiểm chứng chéo miền",
+            "Bài ở lĩnh vực bác sĩ, nhà hàng hoặc khách sạn chưa gặp từng có tỷ lệ tố oan cao (tới 27.5%).",
+            "Đo PSI riêng theo từng lĩnh vực và địa điểm; mở rộng hàng đợi vùng xám khi xuất hiện miền mới.",
         ),
         (
             "FM-06",
-            "Ngụy trang phong cách & Nhân viên nội bộ (`Employee Mimicry`)",
-            "Mở rộng từ phân tích lỗi (Hải & Khánh)",
-            "Review giả do nhân viên viết (`writer_type=employee` trong Deception, `FN=19.64%` gấp `4.5x` `turker`) hoặc cài mốc thời gian/số tiền thật (`S1b_0959`) qua mặt mô hình thuần văn bản.",
-            "Theo dõi tỷ lệ `FN` trên mẫu hậu kiểm phân tầng theo độ dài (`neg|ngan`) & token chuyên ngành; kết hợp tín hiệu hành vi xác thực giao dịch ngoài phạm vi `text_only` ở giai đoạn sản xuất.",
+            "Ngụy trang phong cách tinh vi",
+            "Phân tích lỗi",
+            "Người có chuyên môn viết giả cài số liệu cụ thể giống khách thật (tỷ lệ bỏ sót 19.6%).",
+            "Theo dõi tỷ lệ bỏ sót trên nhóm bài ngắn/tiêu cực và bổ sung tín hiệu xác thực giao dịch khi vận hành.",
         ),
     ]
     return pd.DataFrame(rows, columns=["Ma_Che_do", "Ten_Che_do_Loi", "Nguon_Yeu_cau", "Dau_hieu_Nhan_biet_v1", "Hanh_dong_Khac_phuc"])
 
 
 def get_retraining_policy_table() -> pd.DataFrame:
-    """Return 3-mode Retraining Policy (Periodic, Triggered, Champion-Challenger) synced with §11.2."""
+    """Return 3 concise Retraining Policy modes without Markdown punctuation."""
     rows = [
         (
-            "Định kỳ (Scheduled)",
-            "Mỗi tháng 1 lần (chu kỳ 30 ngày)",
-            "Không cần ngưỡng vi phạm; dùng dữ liệu hậu kiểm mới tích lũy",
-            "Fine-tune `SYS-05 (DeBERTa CE + H2-M2_cal)` trên cửa sổ dữ liệu mới + giữ 100% khung OOF calibration (`T*`, `tau2*` giữ `FPR <= 10%`).",
+            "Định kỳ hằng tháng",
+            "Mỗi 30 ngày",
+            "Tích lũy đủ dữ liệu hậu kiểm mới",
+            "Huấn luyện cập nhật mô hình chính và hiệu chuẩn lại ngưỡng để giữ tỷ lệ tố oan <= 10%.",
         ),
         (
-            "Theo kích hoạt (Event-Driven)",
-            "Liên tục theo lô / Hằng tuần",
-            "1) `PSI_p_score >= 0.25` hoặc `PSI >= 0.25` ở `>= 2` biến kéo dài 3 lô **VÀ** đã loại trừ `C10 §9 Lỗi 7`; HOẶC 2) `Macro-F1` mẫu `>= 200` giảm `> 5 điểm`; HOẶC 3) `FPR > 10%` (`KPI-03`).",
-            "Khẩn cấp kiểm CLDL -> thu thập tối thiểu `500` review gán nhãn mới theo đúng phân tầng `domain/polarity` -> huấn luyện ứng viên Challenger.",
+            "Theo kích hoạt cảnh báo",
+            "Ngay khi vượt ngưỡng ở lô hoặc tuần",
+            "PSI >= 0.25 kéo dài 3 lô, hoặc F1 giảm > 5%, hoặc tố oan > 10%",
+            "Kiểm tra chất lượng dữ liệu trước; nếu lỗi do lệch mô hình thì gom tối thiểu 500 mẫu mới để huấn luyện lại.",
         ),
         (
-            "Champion–Challenger",
-            "Chạy song song tối thiểu 14 ngày (2 tuần)",
-            "Mọi phiên bản Challenger trước khi thay thế Champion (`SYS-05`) trên production",
-            "Đánh giá đồng thời trên cùng luồng traffic bằng **paired bootstrap phân tầng (`B=2.000, seed=317`)**: chỉ thay thế khi `CI95(Δ Macro-F1) > 0`, `FPR <= 10%`, `Recall_Gia >= 80%`, `ECE <= 0.05`.",
+            "Thử nghiệm song song (Champion - Challenger)",
+            "Chạy song song tối thiểu 14 ngày",
+            "Bắt buộc trước khi thay mô hình chính thức",
+            "Đánh giá đồng thời trên cùng luồng bài viết; chỉ thay thế khi mô hình mới vượt trội về F1 và giữ tố oan <= 10%.",
         ),
     ]
     return pd.DataFrame(rows, columns=["Co_che", "Tan_suat_Thoi_luong", "Dieu_kien_Kich_hoat_Thay_the", "Quy_trinh_Thuc_thi"])
