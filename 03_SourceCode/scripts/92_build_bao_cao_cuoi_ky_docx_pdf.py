@@ -70,8 +70,8 @@ ABBREVIATIONS = [
 ]
 
 TEAM_TABLE = [
-    ("Huỳnh Châu Kiệt", "24520899 (xác nhận lại)", "Nhóm trưởng; quản trị repo, làm giàu Bước 5, cơ chế Hướng 1/2, tổng hợp báo cáo", "20%"),
-    ("Huỳnh Văn Lên", "24520899", "Dữ liệu thô, dựng/chia tập khóa, EDA, CLDL, gom cụm, trang Làm giàu Demo", "20%"),
+    ("Huỳnh Châu Kiệt", "24520899", "Nhóm trưởng; quản trị repo, làm giàu Bước 5, cơ chế Hướng 1/2, tổng hợp báo cáo", "20%"),
+    ("Huỳnh Văn Lên", "24520948", "Dữ liệu thô, dựng/chia tập khóa, EDA, CLDL, gom cụm, trang Làm giàu Demo", "20%"),
     ("Trần Duy Khánh", "24520798", "Kiến trúc BI 7 thành phần, ML/DL Tầng 2, Dashboard BI, giám sát PSI & chế độ lỗi", "20%"),
     ("Vũ Đình Hải", "24520444", "Transformer/LLM Tầng 2 (DeBERTa-v3, Qwen2.5-3B rsLoRA), Hướng 2 M1/M2, video demo", "20%"),
     ("Ngô Bảo Lâm", "24520931", "Tầng 1 (DeBERTa-v3), khung đánh giá & kiểm thử chính thức (Task 51), Demo A1-A9", "20%"),
@@ -222,9 +222,9 @@ def _render_cover(doc: Document, is_sub_cover: bool = False) -> None:
     _add_centered_line(doc, "BÁO CÁO ĐỒ ÁN MÔN HỌC", size=18.0, bold=True, color=NAVY, space_after=8)
     _add_centered_line(doc, "MÔN HỌC: DS317 - KHAI PHÁ DỮ LIỆU TRONG DOANH NGHIỆP", size=13.0, bold=True, space_after=30)
 
-    _add_centered_line(doc, "PHÁT HIỆN ĐÁNH GIÁ GIẢ VÀ DO AI TẠO SINH", size=15.0, bold=True, color=NAVY, space_after=4)
-    _add_centered_line(doc, "THEO KIẾN TRÚC HAI TẦNG KÈM LÀM GIÀU DỮ LIỆU CÓ KIỂM CHỨNG", size=15.0, bold=True, color=NAVY, space_after=10)
-    _add_centered_line(doc, "Two-Tier Detection of Human Fake and AI-Generated Reviews with Verified Data Enrichment", size=12.0, italic=True, space_after=36)
+    _add_centered_line(doc, "PHÂN TÍCH ĐỘ TIN CẬY VÀ NHẬN DIỆN NỘI DUNG", size=15.0, bold=True, color=NAVY, space_after=4)
+    _add_centered_line(doc, "TẠO SINH BẰNG AI TRONG ĐÁNH GIÁ TRỰC TUYẾN", size=15.0, bold=True, color=NAVY, space_after=10)
+    _add_centered_line(doc, "Credibility Analysis and AI-Generated Content Detection in Online Reviews", size=12.0, italic=True, space_after=36)
 
     rows_info = [
         ("Giảng viên hướng dẫn:", "ThS. Nguyễn Thị Anh Thư"),
@@ -234,7 +234,7 @@ def _render_cover(doc: Document, is_sub_cover: bool = False) -> None:
     if is_sub_cover:
         rows_info.append((
             "Sinh viên thực hiện:",
-            "Huỳnh Châu Kiệt (Nhóm trưởng)\nHuỳnh Văn Lên - 24520899\nTrần Duy Khánh - 24520798\nVũ Đình Hải - 24520444\nNgô Bảo Lâm - 24520931",
+            "Huỳnh Châu Kiệt - 24520899 (Nhóm trưởng)\nHuỳnh Văn Lên - 24520948\nTrần Duy Khánh - 24520798\nVũ Đình Hải - 24520444\nNgô Bảo Lâm - 24520931",
         ))
     tbl = doc.add_table(rows=len(rows_info), cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER

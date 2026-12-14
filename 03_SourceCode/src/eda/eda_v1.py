@@ -70,7 +70,7 @@ DICT_META = {
     "category_raw": ("Danh mục sản phẩm Amazon", "structured", "S2"),
     "entity": ("Khách sạn (S1) hoặc danh mục (S2)", "structured", "S1, S2"),
     "polarity": ("Cực tính review OpSpam: pos / neg", "structured", "S1"),
-    "writer_type": ("Người viết, suy ra từ nhãn: turker/customer (S1), gpt2/customer (S2) — tương ứng cột source gốc MTurk/TripAdvisor/Web của OpSpam", "structured", "Dẫn xuất từ nhãn"),
+    "writer_type": ("Người viết, suy ra từ nhãn: turker/customer (S1), gpt2/customer (S2); tương ứng cột source gốc MTurk/TripAdvisor/Web của OpSpam", "structured", "Dẫn xuất từ nhãn"),
     "ott_fold": ("Fold gốc của Ott 2011 (1–5, mỗi fold 4 khách sạn)", "structured", "S1"),
     "label_raw": ("Nhãn gốc: truthful/deceptive (S1), OR/CG (S2)", "structured", "S1, S2"),
     "y_t1": ("Nhãn Tầng 1: AI / Nguoi", "structured", "Dẫn xuất"),
@@ -118,7 +118,7 @@ def fig01_labels(strata_csv: Path, s1_csv: Path, out_dir: Path) -> dict:
         ax.barh(["train", "val", "test"], cnt.loc[k], left=left, color=COLOR[k], label=NAME[k])
         left += cnt.loc[k].to_numpy()
     ax.invert_yaxis(); ax.set_xlabel("Số review"); ax.legend(fontsize=8, ncol=2)
-    ax.set_title("Hình 1. Nhãn theo split × nguồn (v1-opspam)")
+    ax.set_title("Nhãn theo split × nguồn (v1-opspam)")
     tot = cnt.sum()
     return {"hinh": _save(fig, out_dir, "eda_01_label_distribution"),
             "dem": {k: {s: int(cnt.loc[k, s]) for s in cnt.columns} for k in ORDER},
@@ -139,7 +139,7 @@ def fig02_length_s1(tr: pd.DataFrame, out_dir: Path) -> dict:
     b = ax.boxplot(groups, tick_labels=labels, patch_artist=True, showfliers=False)
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
-    ax.set_ylabel("Số từ"); ax.set_title("Hình 2. Độ dài review S1 theo nhãn × cực tính (train)")
+    ax.set_ylabel("Số từ"); ax.set_title("Độ dài review S1 theo nhãn × cực tính (train)")
     d = {f"{lab}_{pol}": _q(s1.loc[(s1.polarity == pol) & (s1.y_t2 == lab), "so_tu"])
          for pol in ("pos", "neg") for lab in ("That", "Gia")}
     from sklearn.metrics import roc_auc_score
@@ -156,7 +156,7 @@ def fig03_length_sources(tr: pd.DataFrame, out_dir: Path) -> dict:
         x = tr.loc[tr.tang == k, "so_tu"].clip(upper=600)
         ax.hist(x, bins=bins, density=True, histtype="step", lw=1.6, color=COLOR[k], label=NAME[k])
     ax.set_xlabel("Số từ (cắt ở 600)"); ax.set_ylabel("Mật độ"); ax.legend(fontsize=8)
-    ax.set_title("Hình 3. Độ dài S1 (khách sạn) so với S2 (sản phẩm) — lệch lĩnh vực")
+    ax.set_title("Độ dài S1 (khách sạn) so với S2 (sản phẩm): Lệch lĩnh vực")
     return {"hinh": _save(fig, out_dir, "eda_03_length_sources"),
             "theo_tang": {k: _q(tr.loc[tr.tang == k, "so_tu"]) for k in ORDER},
             "tren_256": float((tr.so_tu > 256).mean()), "tren_512": float((tr.so_tu > 512).mean()),
@@ -187,7 +187,7 @@ def fig04_logodds(tr: pd.DataFrame, out_dir: Path, top: int = 15) -> dict:
     axes[1].barh(t.tu[::-1], -t.z[::-1], color=COLOR["Human_Authentic"]); axes[1].set_title("Nghiêng về Thật")
     for a in axes:
         a.set_xlabel("|z| log-odds"); a.axvline(1.96, ls="--", c="grey", lw=.8)
-    fig.suptitle("Hình 4. Từ phân biệt Thật/Giả (log-odds tiên nghiệm Dirichlet, S1 train)")
+    fig.suptitle("Từ phân biệt Thật/Giả (log-odds tiên nghiệm Dirichlet, S1 train)")
     names = {"hilton", "james", "monaco", "sofitel", "affinia", "ambassador", "hardrock", "talbott", "conrad",
              "fairmont", "hyatt", "omni", "homewood", "knickerbocker", "sheraton", "swissotel", "allegro",
              "amalfi", "intercontinental", "palmer", "chicago"}
@@ -222,7 +222,7 @@ def fig05_ott_signals(tr: pd.DataFrame, out_dir: Path) -> dict:
         out[name] = {"Gia": round(float(a.mean()), 3), "That": round(float(b.mean()), 3),
                      "p_mannwhitney": float(mannwhitneyu(a, b).pvalue)}
     ax.set_xticks(x, list(feats), fontsize=8, rotation=12); ax.set_ylabel("Trên 100 từ"); ax.legend()
-    ax.set_title("Hình 5. Tín hiệu Ott 2011 theo nhãn (S1 train)")
+    ax.set_title("Tín hiệu Ott 2011 theo nhãn (S1 train)")
     return {"hinh": _save(fig, out_dir, "eda_05_ott_signals"), "tin_hieu": out}
 
 
@@ -239,7 +239,7 @@ def fig06_hotels(tr: pd.DataFrame, out_dir: Path) -> dict:
     nt = s1.groupby("y_t2")["nhac_ten"].mean()
     axes[1].bar(["Thật", "Giả"], [nt["That"], nt["Gia"]], color=[COLOR["Human_Authentic"], COLOR["Human_Fake"]])
     axes[1].set_ylabel("Tỷ lệ review nhắc tên khách sạn")
-    fig.suptitle("Hình 6. Theo khách sạn: độ dài và việc nhắc tên khách sạn (S1 train)")
+    fig.suptitle("Theo khách sạn: độ dài và việc nhắc tên khách sạn (S1 train)")
     # từ đặc trưng từng khách sạn (TF-IDF trung bình), ghi CSV
     tf = TfidfVectorizer(token_pattern=r"(?u)\b[a-z][a-z']+\b", stop_words="english", min_df=3)
     X = tf.fit_transform(s1.text); vocab = tf.get_feature_names_out()
@@ -275,7 +275,7 @@ def fig07_sentiment(tr: pd.DataFrame, out_dir: Path) -> dict:
     b = ax.boxplot(groups, tick_labels=labels, patch_artist=True, showfliers=False)
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
-    ax.set_ylabel("VADER compound"); ax.set_title("Hình 7. Cảm xúc (VADER) theo cực tính × nhãn (S1 train)")
+    ax.set_ylabel("VADER compound"); ax.set_title("Cảm xúc (VADER) theo cực tính × nhãn (S1 train)")
     return {"hinh": _save(fig, out_dir, "eda_07_sentiment"), "theo_o": d}
 
 
@@ -292,7 +292,7 @@ def fig08_similarity(tr: pd.DataFrame, out_dir: Path) -> dict:
     ax.hist(same, bins=bins, alpha=.6, label="Láng giềng gần nhất cùng lớp", color="#264653")
     ax.hist(other, bins=bins, alpha=.6, label="Láng giềng gần nhất khác lớp", color="#f4a261")
     ax.set_xlabel("Cosine TF-IDF"); ax.set_ylabel("Số review"); ax.legend(fontsize=8)
-    ax.set_title("Hình 8. Độ giống gần nhất trong và giữa lớp (S1 train)")
+    ax.set_title("Độ giống gần nhất trong và giữa lớp (S1 train)")
     knn_acc = float((same > other).mean())
     return {"hinh": _save(fig, out_dir, "eda_08_similarity"),
             "median_cung_lop": round(float(np.median(same)), 4), "median_khac_lop": round(float(np.median(other)), 4),
@@ -308,7 +308,7 @@ def fig09_missing(tr: pd.DataFrame, out_dir: Path) -> dict:
     im = ax.imshow(M.to_numpy(float), cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_yticks(range(len(M)), [NAME[k] for k in M.index], fontsize=8)
     ax.set_xticks(range(len(cols)), cols, rotation=45, ha="right", fontsize=8)
-    fig.colorbar(im, ax=ax, label="Tỷ lệ thiếu"); ax.set_title("Hình 9. Tỷ lệ thiếu theo cột × tầng (train)")
+    fig.colorbar(im, ax=ax, label="Tỷ lệ thiếu"); ax.set_title("Tỷ lệ thiếu theo cột × tầng (train)")
     only = [c for c in cols if set(M[c].round(6)) == {0.0, 1.0}
             and M.loc[["Human_Authentic", "Human_Fake"], c].nunique() == 1
             and M.loc[["AI_Generated", "S2_OR"], c].nunique() == 1]
@@ -377,9 +377,9 @@ def build_report(s: dict, meta: dict, leak: pd.DataFrame | None) -> str:
     w = lambda lst: ", ".join(f"`{r['tu']}`" for r in lst[:10])  # noqa: E731
     js = lambda k: f"`eda_summary.json` › `{k}` (`{s[k]['hinh']}`)"  # noqa: E731
     out = [
-        "# Báo cáo EDA v1-opspam — Bước 3 (task 12)", "",
+        "# Báo cáo EDA v1-opspam: Bước 3 (task 12)", "",
         f"- Người thực hiện: {meta['nguoi_tao']}",
-        f"- Dữ liệu: train v1-opspam ({vn(e1['tong']['train'])} dòng; S1 {vn(e1['s1_theo_split']['train'])} dòng, {e1['khach_san_theo_split'].get('train', 0)} khách sạn). Hình 1 dùng số đếm 3 split từ `split_strata.csv` (task 11). Không đọc test.",
+        f"- Dữ liệu: train v1-opspam ({vn(e1['tong']['train'])} dòng; S1 {vn(e1['s1_theo_split']['train'])} dòng, {e1['khach_san_theo_split'].get('train', 0)} khách sạn). Hình phân bố nhãn dùng số đếm 3 split từ `split_strata.csv` (task 11). Không đọc test.",
         f"- Hash train: `{meta['train_sha256']}`",
         f"- Thư viện: {meta['thu_vien']}",
         "- File do `src/eda/eda_v1.py::build_report` sinh ra, không sửa tay.", "",

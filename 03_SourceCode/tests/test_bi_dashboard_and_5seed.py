@@ -192,7 +192,7 @@ def test_task48_page04_a7_renders_without_tier1_checkpoints():
     assert not at_home.exception
     assert len(at_home.metric) == 5
 
-    exp_p03 = 5 if (REPO_ROOT / "06_Results" / "so_lieu_chot.json").exists() else 0
+    exp_p03 = 0
     for page_name, exp_metrics in [
         ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
@@ -292,9 +292,9 @@ def test_streamlit_bi_pages_render_cleanly():
     assert not at_home.exception
     assert len(at_home.metric) == 5
 
-    exp_p03 = 5 if (REPO_ROOT / "06_Results" / "so_lieu_chot.json").exists() else 0
+    exp_p03 = 0
     for page_name, exp_metrics in [
-        ("01_Du_doan.py", 3),
+        ("01_Du_doan.py", 0),
         ("02_Lo_kiem_duyet.py", 5),
         ("03_Do_do_test.py", exp_p03),
         ("04_BI_KPI_va_CLDL.py", 5),
@@ -305,6 +305,12 @@ def test_streamlit_bi_pages_render_cleanly():
         at_p.run()
         assert not at_p.exception, f"{page_name} raised exception: {at_p.exception}"
         assert len(at_p.metric) == exp_metrics, f"{page_name} expected {exp_metrics} metrics, got {len(at_p.metric)}"
+        if page_name == "01_Du_doan.py":
+            submit_btns = [b for b in at_p.button if "Phân Tích" in str(b.label)]
+            assert len(submit_btns) == 1
+            submit_btns[0].click().run()
+            assert not at_p.exception
+            assert len(at_p.metric) == 3, f"Expected 3 metrics after submit, got {len(at_p.metric)}"
 
     # Toggle Page 04 interactively across benchmark (`v1_deception`) and A7 Tab 2 controls
     at_bi = AppTest.from_file(str(SOURCE_CODE / "demo" / "pages" / "04_BI_KPI_va_CLDL.py"), default_timeout=60)

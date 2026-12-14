@@ -9,10 +9,27 @@ Implements Light-only Data-Dense Dashboard tokens (`Variance=4/10`, `Motion=3/10
 """
 from __future__ import annotations
 
+import html
+import re
+from pathlib import Path
 from typing import Literal
 
 import altair as alt
+import pandas as pd
 import streamlit as st
+from streamlit.runtime.scriptrunner_utils.script_run_context import get_script_run_ctx
+
+DEMO_DIR = Path(__file__).resolve().parent
+
+NAV_PAGES: tuple[tuple[str, str, str, str], ...] = (
+    ("app.py", "Trang Chủ — Tổng Quan Hệ Thống", ":material/home:", "Bức tranh chung, KPI và tình trạng hệ thống"),
+    ("pages/01_Du_doan.py", "01 · Dự Đoán Một Đánh Giá", ":material/search:", "Chấm 1 đánh giá và xem từ ngữ tác động"),
+    ("pages/02_Lo_kiem_duyet.py", "02 · Lô Kiểm Duyệt & Hàng Đợi", ":material/checklist:", "Chấm theo lô CSV và xếp hạng ca cần duyệt"),
+    ("pages/03_Do_do_test.py", "03 · Độ Đo Test & Khóa Toàn Vẹn", ":material/verified_user:", "Số liệu Test chính thức, chi phí và xác thực SHA-256"),
+    ("pages/04_BI_KPI_va_CLDL.py", "04 · Bảng KPI & Chất Lượng Dữ Liệu", ":material/bar_chart:", "Chỉ số KPI, 6 khía cạnh dữ liệu sạch và EDA"),
+    ("pages/05_Lam_giau_H1.py", "05 · Làm Giàu Dữ Liệu & Hướng 2", ":material/layers:", "Đối chứng làm giàu dữ liệu và bước tiến Hướng 2"),
+    ("pages/06_Giam_sat.py", "06 · Giám Sát Mô Hình & Độ Trôi", ":material/monitoring:", "Theo dõi độ trôi PSI, chế độ lỗi và điểm mù"),
+)
 
 PALETTE = {
     "primary": "#1E40AF",
@@ -117,6 +134,44 @@ code, pre, [data-testid="stMetricValue"] {{
   border-right: 1px solid var(--rg-border);
 }}
 
+[data-testid="stSidebarNav"],
+[data-testid="stSidebarNavSeparator"] {{
+  display: none !important;
+}}
+
+.rg-nav-section-title {{
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rg-muted-ink);
+  margin: 10px 0 6px 2px;
+}}
+
+.rg-nav-active-pill {{
+  background: #EFF6FF;
+  border: 1px solid #93C5FD;
+  border-left: 4px solid var(--rg-primary);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin: 2px 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--rg-heading);
+}}
+
+.rg-intro-box {{
+  background: #FFFFFF;
+  border: 1px solid #DBEAFE;
+  border-left: 4px solid #3B82F6;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: var(--rg-ink);
+}}
+
 .rg-sidebar-brand {{
   display: flex;
   align-items: center;
@@ -153,6 +208,40 @@ code, pre, [data-testid="stMetricValue"] {{
   font-size: 1.38rem !important;
   font-weight: 700 !important;
   color: var(--rg-ink) !important;
+}}
+[data-testid="stMetric"],
+[data-testid="stMetric"] *,
+[data-testid="stMetricDelta"],
+[data-testid="stMetricDelta"] * {{
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}}
+[data-testid="stMetricDelta"] {{
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  width: fit-content !important;
+  height: auto !important;
+  min-height: 1.5rem !important;
+  line-height: 1.35 !important;
+  padding: 4px 10px !important;
+  border-radius: 10px !important;
+}}
+[data-testid="stMetricDelta"] > div,
+[data-testid="stMetricDelta"] [data-testid="stMarkdownContainer"],
+[data-testid="stMetricDelta"] p {{
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  max-width: 100% !important;
+}}
+[data-testid="stMetricDelta"] svg {{
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
 }}
 
 /* Hero header & structured cards */
@@ -275,10 +364,11 @@ def render_page_hero(title: str, subtitle: str, icon: str = "shield", pills: lis
             spans.append(f'<span class="rg-pill {cls}">{label}</span>')
         pills_html = f'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">{"".join(spans)}</div>'
 
+    sub_html = f'<p class="rg-hero-sub">{subtitle}</p>' if subtitle else ""
     st.markdown(
         f'<div class="rg-hero">'
         f'<div class="rg-hero-title">{icon_svg(icon, 22, PALETTE["primary"])}<span>{title}</span></div>'
-        f'<p class="rg-hero-sub">{subtitle}</p>'
+        f"{sub_html}"
         f'<div role="status" aria-atomic="true">{pills_html}</div>'
         f"</div>",
         unsafe_allow_html=True,
@@ -291,6 +381,54 @@ def render_section_header(title: str, icon: str = "chart-bar") -> None:
         f'<div class="rg-section-head">{icon_svg(icon, 17, PALETTE["primary"])}<span>{title}</span></div>',
         unsafe_allow_html=True,
     )
+
+
+def render_intro_box(what_it_shows: str, takeaway: str = "") -> None:
+    """Render a concise plain-language explainer banner so anyone immediately understands the page."""
+    extra = f'<div style="margin-top:6px;color:#1E3A8A;font-weight:600;">{html.escape(takeaway)}</div>' if takeaway else ""
+    st.markdown(
+        f'<div class="rg-intro-box">'
+        f'<div><strong style="color:#1E3A8A;">Trang này hiển thị gì?</strong> {html.escape(what_it_shows)}</div>'
+        f"{extra}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_sidebar_navigation(current_page: str) -> None:
+    """Render uniform accented Vietnamese navigation links across the sidebar."""
+    if st.session_state.get("_active_nav_page") != current_page:
+        st.session_state["_active_nav_page"] = current_page
+        st.session_state["a1_has_evaluated"] = False
+
+    ctx = get_script_run_ctx()
+    known_paths: set[str] = set()
+    if ctx is not None and hasattr(ctx, "pages_manager"):
+        try:
+            known_paths = {str(Path(info.get("script_path", "")).resolve()) for info in ctx.pages_manager.get_pages().values()}
+        except Exception:
+            known_paths = set()
+
+    with st.sidebar:
+        st.markdown(
+            f'<div class="rg-sidebar-brand">'
+            f'{icon_svg("shield", 20, PALETTE["primary"])}'
+            f'<span class="rg-brand-title">DS317 Review Guard</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div class="rg-nav-section-title">Điều Hướng Trang</div>', unsafe_allow_html=True)
+        for rel_path, label, icon_name, help_txt in NAV_PAGES:
+            target_abs = str((DEMO_DIR / rel_path).resolve())
+            is_current = rel_path == current_page
+            if is_current:
+                st.markdown(f'<div class="rg-nav-active-pill">{html.escape(label)}</div>', unsafe_allow_html=True)
+            elif not known_paths or target_abs in known_paths:
+                try:
+                    st.page_link(rel_path, label=label, icon=icon_name, help=help_txt, width="stretch")
+                except Exception:
+                    st.caption(f"• {label}")
+            else:
+                st.caption(f"• {label}")
+        st.divider()
 
 
 def style_altair(chart: alt.Chart | alt.LayerChart) -> alt.Chart | alt.LayerChart:
@@ -317,3 +455,33 @@ def style_altair(chart: alt.Chart | alt.LayerChart) -> alt.Chart | alt.LayerChar
             orient="top",
         )
     )
+
+
+def clean_task_refs(text: object) -> object:
+    """Loại bỏ các mã 'Task XX' khỏi chuỗi hiển thị trên giao diện người dùng."""
+    if not isinstance(text, str):
+        return text
+    cleaned = re.sub(r"\btask\s*\d+(?:\.\d+)?\s*[—–:-]+\s*", "", text, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"(?:\s*(?:—|–|-|,|/|;|\b(?:của|từ|như|bên|ở|theo)\b))*\s*\btask\s*\d+(?:\.\d+)?(?:\s*[,/&]\s*\d+(?:\.\d+)?)*\s*,?\s*",
+        lambda m: ", "
+        if (m.group(0).rstrip().endswith(",") and not m.group(0).lstrip().startswith((",", "—", "–", "-")))
+        else ("" if re.match(r"^\s*[,—–/-]", m.group(0)) else " "),
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\(\s*[,;—–/\-\s]*\)", "", cleaned)
+    cleaned = re.sub(r"\(\s*[,;—–/-]*\s*", "(", cleaned)
+    cleaned = re.sub(r"\s*[,;—–/-]+\s*\)", ")", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\s+([,.;:?!])", r"\1", cleaned)
+    return cleaned.strip()
+
+
+def clean_task_refs_df(df: pd.DataFrame) -> pd.DataFrame:
+    """Trả về bản sao DataFrame đã làm sạch mọi cụm 'Task XX' ở cột chuỗi và tiêu đề cột."""
+    out = df.copy()
+    out.columns = [clean_task_refs(c) if isinstance(c, str) else c for c in out.columns]
+    for col in out.select_dtypes(include=["object", "string"]).columns:
+        out[col] = out[col].map(clean_task_refs)
+    return out
