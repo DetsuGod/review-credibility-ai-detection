@@ -12,7 +12,7 @@ Nhằm thay thế bộ từ điển tâm lý thương mại LIWC của Ott và c
 
 Bên cạnh mốc đối chứng đơn giản TF-IDF kết hợp hồi quy logistic thuần văn bản, sáu mô hình nhánh machine learning và deep learning được chuẩn hóa thống nhất qua giao diện.
 
-1. **Phương pháp #2a (`HybridCalibratedSVCClassifier`):** Kết hợp ba khối biểu diễn song song gồm TF-IDF n-gram từ, TF-IDF n-gram ký tự 3 đến 5 và nhánh 22 đặc trưng tâm lý ngôn ngữ nhân hệ số cân bằng `dense_weight`. Mô hình lõi dùng `LinearSVC` tối ưu lề tuyến tính, bọc trong `CalibratedClassifierCV` (chọn phương pháp hiệu chuẩn isotonic hoặc sigmoid theo Optuna) để xuất xác suất đáng tin cậy thay vì khoảng cách biên thô. Trên tập `deception` có phân bố lớp lệch (57,7% Giả so với 42,3% Thật), cấu hình giữ trọng số cân bằng lớp.
+1. **Phương pháp #2a (`HybridCalibratedSVCClassifier`):** Kết hợp ba khối biểu diễn song song gồm TF-IDF n-gram từ, TF-IDF n-gram ký tự 3 đến 4 và nhánh 22 đặc trưng tâm lý ngôn ngữ nhân hệ số cân bằng `dense_weight`. Mô hình lõi dùng `LinearSVC` tối ưu lề tuyến tính, bọc trong `CalibratedClassifierCV` (chọn phương pháp hiệu chuẩn isotonic hoặc sigmoid theo Optuna) để xuất xác suất đáng tin cậy thay vì khoảng cách biên thô. Trên tập `deception` có phân bố lớp lệch (57,7% Giả so với 42,3% Thật), cấu hình giữ trọng số cân bằng lớp.
 
 2. **Phương pháp #2b (`HybridLGBMClassifier`):** Nén hai ma trận TF-IDF từ và ký tự xuống vector đặc trưng dày đặc bằng `TruncatedSVD` (64 chiều từ và 32 chiều ký tự), sau đó ghép với 22 đặc trưng tâm lý (tổng cộng 118 đặc trưng đầu vào) để huấn luyện bộ phân loại LightGBM [2].
 
@@ -24,19 +24,19 @@ Bên cạnh mốc đối chứng đơn giản TF-IDF kết hợp hồi quy logis
 
 Trong hai công thức (4.1) và (4.2), `pos` là vị trí từ trong câu và `d_model` là số chiều nhúng từ. Chuỗi sau khi qua lớp BiLSTM và lớp chiếu tuyến tính được đưa vào khối chú ý lai HAM tính trọng số kết hợp động giữa chú ý toàn cục và chú ý cục bộ trong local_window = 30. Trọng số chú ý tại từng token được lưu lại để hỗ trợ giải thích trực quan các từ khóa nghi vấn.
 
-4. **Phương pháp #4 (`MultiViewStackingClassifier`):** Tách văn bản thành bốn góc nhìn bổ trợ (unigram, bigram-trigram, character n-gram 3 đến 5 và 22 đặc trưng tâm lý) [4]. Ở bản chạy CPU cục bộ, mỗi góc nhìn n-gram được nén SVD 48 chiều và huấn luyện qua cả hai kiến trúc mạng học sâu cơ sở là `MultiViewMLP` và `MultiViewCNN1D` theo cơ chế 5-fold nội bộ để tạo các cột dự đoán ngoài fold OOF sạch. Tầng meta tổng hợp toàn bộ xác suất OOF thông qua LightGBM hoặc hồi quy logistic.
+4. **Phương pháp #4 (`MultiViewStackingClassifier`):** Tách văn bản thành bốn góc nhìn bổ trợ (unigram, bigram-trigram, character n-gram 3 đến 4 và 22 đặc trưng tâm lý) [4]. Ở bản chạy CPU cục bộ, mỗi góc nhìn n-gram được nén SVD 48 chiều; từng góc nhìn trong bốn góc nhìn được huấn luyện bằng một bộ hồi quy logistic riêng, đồng thời bốn góc nhìn được ghép nối thành đầu vào hợp nhất đưa qua hai kiến trúc mạng học sâu là `MultiViewMLP` và `MultiViewCNN1D` theo cơ chế kiểm định chéo nội bộ để tạo tổng cộng sáu cột dự đoán ngoài fold OOF sạch. Tầng meta tổng hợp toàn bộ sáu cột xác suất OOF thông qua LightGBM hoặc hồi quy logistic.
 
 5. **Phương pháp #5 (`AspectCNNLSTMClassifier`):** Triển khai lại kiến trúc lai ba lớp tích chập `Conv1D` (lần lượt 32 bộ lọc kernel 3, 64 bộ lọc kernel 3 và 64 bộ lọc kernel 2) nối tiếp tầng gộp cực đại, tầng Dropout và một lớp LSTM [5]. Quy ước đầu ra được chuẩn hóa thống nhất với lớp dương `p = P(Gia)` thuộc `[0, 1]`.
 
 6. **Phương pháp #6 (`InductiveAttrClassifier`):** Cài đặt biến thể quy nạp an toàn rút gọn từ Jain và Jain [6], giữ lại hai nhánh thuần văn bản là nhánh từ vựng nén SVD (`lex_svd_dim`) và nhánh 22 đặc trưng tâm lý ngôn ngữ qua bộ mã hóa phi tuyến 2 tầng, hợp nhất qua cổng chú ý mềm tạo cặp trọng số động `(w_lex, w_psy)` tổng bằng 1 cho từng đánh giá và tối ưu bằng hàm mất mát `FocalBCELoss` (4.3).
 
-[EQ:(4.3)] L_focal(p_t) = -alpha_t * (1 - p_t)^gamma * log(p_t)
+[EQ:(4.3)] L_focal(p_t) = -w_y * (1 - p_t)^gamma * log(p_t)
 
-Trong công thức (4.3), `p_t` là xác suất dự đoán cho đúng nhãn thật của mẫu, `gamma` là tham số điều chỉnh độ tập trung vào các ca khó ở vùng ranh giới, và `alpha_t` phản ánh trọng số bù lệch lớp `pos_weight`.
+Trong công thức (4.3), `p_t` là xác suất dự đoán cho đúng nhãn thật `y` của mẫu, `gamma` là tham số điều chỉnh độ tập trung vào các ca khó ở vùng ranh giới, và trọng số lớp bất đối xứng đặt `w_1 = pos_weight` cho lớp dương Giả (`y = 1`) và `w_0 = 1` cho lớp Thật (`y = 0`). Theo kết quả tinh chỉnh ở Bảng 4.1, trên `v1_opspam` cấu hình tối ưu cho `focal_gamma = 0,0` (hàm mất mát suy biến về Weighted BCE) cùng `pos_weight < 1` ở cả hai tập nhằm giảm phạt sai dương tính và kiềm chế tỷ lệ tố oan.
 
 ### 4.3.3. Không gian tinh chỉnh siêu tham số bằng Optuna và cấu hình tối ưu
 
-Nhóm áp dụng trình tối ưu hóa Bayes TPE của thư viện Optuna độc lập trên hai bộ dữ liệu opspam và deception với seed 317. Số lượt thử nghiệm được đặt là 50 trials cho các mô hình nhanh (`PP #2a`, `PP #2b`, `PP #4`, `PP #6`), 20 trials cho `PP #5` và 12 trials cho `PP #3` phù hợp ngân sách tính toán trên CPU. Song song với việc tối ưu siêu tham số trên `val`, nhóm thực hiện quét ngưỡng xác suất `t*` thuần túy trên phân phối dự đoán `OOF` nhằm tách biệt bước chọn ngưỡng khỏi tập thẩm định. Bảng 4.1 tổng hợp cấu hình tốt nhất thu được sau quá trình tinh chỉnh ở Task 32.
+Nhóm áp dụng trình tối ưu hóa Bayes TPE của thư viện Optuna độc lập trên hai bộ dữ liệu opspam và deception với seed 317. Số lượt thử nghiệm được đặt là 50 trials cho các mô hình nhanh (`PP #2a`, `PP #2b`, `PP #4`, `PP #6`), 20 trials cho `PP #5` và 12 trials cho `PP #3` phù hợp ngân sách tính toán trên CPU. Song song với việc tối ưu siêu tham số bằng `macro_f1` trên `val`, nhóm thực hiện quét ngưỡng xác suất `t*` thuần túy trên phân phối dự đoán `OOF` nhằm tách biệt bước chọn ngưỡng khỏi tập thẩm định; tuy vậy, do siêu tham số được tìm trực tiếp trên `val`, kết quả đánh giá lại trên các phân vùng chứa `val` cần được diễn giải kèm lưu ý về độ lạc quan nhẹ. Bảng 4.1 tổng hợp cấu hình tốt nhất thu được sau quá trình tinh chỉnh ở Task 32.
 
 *Bảng 4.1. Bộ siêu tham số tối ưu qua Optuna cho các mô hình Tầng 2 nhánh học máy và học sâu (Task 32)*
 
