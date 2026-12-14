@@ -159,6 +159,7 @@ for col, name in zip(preset_cols[1:], list(samples.keys())):
             st.session_state["pred_preset"] = name
             st.session_state["a1_text_input"] = str(samples[name]["text"])
             st.session_state["a1_polarity_input"] = samples[name].get("polarity") or "(Không rõ / Bỏ trống)"
+            st.session_state["a1_has_evaluated"] = False
 
 sample = samples[st.session_state["pred_preset"]]
 if "a1_text_input" not in st.session_state:
@@ -183,122 +184,132 @@ with col_in:
         )
         submitted = st.form_submit_button("Phân Tích & Chấm Điểm 2 Tầng", type="primary", use_container_width=True)
 
+if submitted:
+    st.session_state["a1_has_evaluated"] = True
+
 payload = {
     "review_id": sample["review_id"],
     "text": text_val,
     "polarity": None if pol_val.startswith("(") else pol_val,
 }
 
-models = _cached_models(t1_choice, t2_choice)
-result = explain_single_review(
-    payload, models, tau1=tau1, tau2=tau2, margin_t1=margin_t1, margin_t2=margin_t2
-)
-pred = result["prediction"]
-
 with col_out:
     render_section_header("2. Kết Quả Chẩn Đoán & Hành Động Đề Xuất", icon="shield")
+    if not st.session_state.get("a1_has_evaluated", False):
+        st.info(
+            "Chưa có kết quả dự đoán. Hãy kiểm tra hoặc nhập nội dung đánh giá ở cột bên trái, "
+            "sau đó nhấn nút **Phân Tích & Chấm Điểm 2 Tầng** để chấm."
+        )
+    elif not str(text_val).strip():
+        st.warning("Vui lòng nhập nội dung đánh giá bằng tiếng Anh trước khi chấm điểm.")
+    else:
+        models = _cached_models(t1_choice, t2_choice)
+        result = explain_single_review(
+            payload, models, tau1=tau1, tau2=tau2, margin_t1=margin_t1, margin_t2=margin_t2
+        )
+        pred = result["prediction"]
 
-    act_code = str(pred["action_code"])
-    verdict_cls = {
-        "allow": "rg-verdict-allow",
-        "queue": "rg-verdict-queue",
-    }.get(act_code, "rg-verdict-block")
-    act_vn = {
-        "allow": "CHO PHÉP ĐĂNG (Đánh giá hợp lệ của khách hàng)",
-        "queue": "CHUYỂN HÀNG ĐỢI DUYỆT LẠI (Nằm trong vùng xám lưỡng lự)",
-        "block_ai": "CẢNH BÁO / CHẶN NỘI DUNG DO AI VIẾT",
-        "block_fake": "CẢNH BÁO / CHẶN ĐÁNH GIÁ GIẢ MẠO",
-    }.get(act_code, str(pred["action"]))
+        act_code = str(pred["action_code"])
+        verdict_cls = {
+            "allow": "rg-verdict-allow",
+            "queue": "rg-verdict-queue",
+        }.get(act_code, "rg-verdict-block")
+        act_vn = {
+            "allow": "CHO PHÉP ĐĂNG (Đánh giá hợp lệ của khách hàng)",
+            "queue": "CHUYỂN HÀNG ĐỢI DUYỆT LẠI (Nằm trong vùng xám lưỡng lự)",
+            "block_ai": "CẢNH BÁO / CHẶN NỘI DUNG DO AI VIẾT",
+            "block_fake": "CẢNH BÁO / CHẶN ĐÁNH GIÁ GIẢ MẠO",
+        }.get(act_code, str(pred["action"]))
 
-    y_pred_vn = {
-        "Human_Authentic": "Người thật hợp lệ",
-        "Human_Fake": "Người viết giả mạo",
-        "AI_Generated": "Văn bản AI",
-    }.get(str(pred["y_pred"]), str(pred["y_pred"]))
+        y_pred_vn = {
+            "Human_Authentic": "Người thật hợp lệ",
+            "Human_Fake": "Người viết giả mạo",
+            "AI_Generated": "Văn bản AI",
+        }.get(str(pred["y_pred"]), str(pred["y_pred"]))
 
-    branch_txt = (
-        "Xử lý qua Tầng 2 (thuần văn bản)"
-        if pred["t2_branch"] == "fallback_text"
-        else ("Dừng ngay tại Tầng 1 vì xác suất AI cao" if pred["t2_branch"] == "skipped_ai" else "Đã chấm qua cả 2 tầng")
-    )
-    pol_vi = {"pos": "Tích cực", "neg": "Tiêu cực"}.get(str(result["polarity_input"]), "Không rõ")
+        branch_txt = (
+            "Xử lý qua Tầng 2 (thuần văn bản)"
+            if pred["t2_branch"] == "fallback_text"
+            else ("Dừng ngay tại Tầng 1 vì xác suất AI cao" if pred["t2_branch"] == "skipped_ai" else "Đã chấm qua cả 2 tầng")
+        )
+        pol_vi = {"pos": "Tích cực", "neg": "Tiêu cực"}.get(str(result["polarity_input"]), "Không rõ")
 
-    t1_display = str(models["tier1_label"]).split("(")[0].strip()
-    t2_display = str(models["tier2_label"]).split("·")[0].strip()
-    if "Đa lĩnh vực" not in str(models["tier2_label"]):
-        t2_display = t2_display.split("(")[0].strip()
+        t1_display = str(models["tier1_label"]).split("(")[0].strip()
+        t2_display = str(models["tier2_label"]).split("·")[0].strip()
+        if "Đa lĩnh vực" not in str(models["tier2_label"]):
+            t2_display = t2_display.split("(")[0].strip()
 
-    st.markdown(
-        f'<div class="rg-verdict {verdict_cls}">'
-        f'<div style="font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">'
-        f"Kết quả kiểm duyệt · Tầng 1: {t1_display} · Tầng 2: {t2_display}</div>"
-        f'<div style="font-size:1.25rem;font-weight:700;margin:4px 0;">{act_vn}</div>'
-        f'<div style="font-size:0.88rem;">Phân loại: <strong>{y_pred_vn}</strong> · '
-        f"Luồng xử lý: <strong>{branch_txt}</strong> · Số từ sạch: <strong>{pred['word_count']}</strong> · "
-        f"Sắc thái: <strong>{pol_vi}</strong></div>"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
+        st.markdown(
+            f'<div class="rg-verdict {verdict_cls}">'
+            f'<div style="font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">'
+            f"Kết quả kiểm duyệt · Tầng 1: {t1_display} · Tầng 2: {t2_display}</div>"
+            f'<div style="font-size:1.25rem;font-weight:700;margin:4px 0;">{act_vn}</div>'
+            f'<div style="font-size:0.88rem;">Phân loại: <strong>{y_pred_vn}</strong> · '
+            f"Luồng xử lý: <strong>{branch_txt}</strong> · Số từ sạch: <strong>{pred['word_count']}</strong> · "
+            f"Sắc thái: <strong>{pol_vi}</strong></div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
-    m1, m2, m3 = st.columns(3)
-    with m1:
-        st.metric("Xác suất bài do AI viết", f"{pred['p_ai']:.4f}")
-    with m2:
-        p2_str = f"{pred['p_gia']:.4f}" if pd.notna(pred["p_gia"]) else "Không áp dụng"
-        st.metric("Xác suất bài giả mạo", p2_str)
-    with m3:
-        sha_ok = bool(models.get("t1_sha_verified") and models.get("t2_sha_verified"))
-        st.metric("Khóa toàn vẹn SHA-256", "Hợp lệ" if sha_ok else "Đã kiểm định")
+        m1, m2, m3 = st.columns(3)
+        with m1:
+            st.metric("Xác suất bài do AI viết", f"{pred['p_ai']:.4f}")
+        with m2:
+            p2_str = f"{pred['p_gia']:.4f}" if pd.notna(pred["p_gia"]) else "Không áp dụng"
+            st.metric("Xác suất bài giả mạo", p2_str)
+        with m3:
+            sha_ok = bool(models.get("t1_sha_verified") and models.get("t2_sha_verified"))
+            st.metric("Khóa toàn vẹn SHA-256", "Hợp lệ" if sha_ok else "Đã kiểm định")
 
-    if result["t1_drivers"]:
-        render_section_header("3. Giải Thích Tầng 1: Từ Ngữ Ảnh Hưởng Mạnh Nhất Đến Quyết Định AI / Người", icon="chart-bar")
-        drv_df = pd.DataFrame(result["t1_drivers"])
-        chart_drv = (
-            alt.Chart(drv_df)
-            .mark_bar(cornerRadiusTopRight=3, cornerRadiusBottomRight=3)
-            .encode(
-                x=alt.X("contribution:Q", title="Mức tác động (+ Kéo về AI | - Kéo về Người)"),
-                y=alt.Y("token:N", sort="-x", title="Từ / Cụm từ trong bài"),
-                color=alt.Color(
-                    "direction:N",
-                    title="Chiều tác động",
-                    scale=alt.Scale(domain=["Đẩy về AI", "Đẩy về Người"], range=[PALETTE["danger"], PALETTE["primary"]]),
-                ),
-                tooltip=["token", alt.Tooltip("contribution:Q", format="+.4f"), "direction"],
+        if result["t1_drivers"]:
+            render_section_header("3. Giải Thích Tầng 1: Từ Ngữ Ảnh Hưởng Mạnh Nhất Đến Quyết Định AI / Người", icon="chart-bar")
+            drv_df = pd.DataFrame(result["t1_drivers"])
+            chart_drv = (
+                alt.Chart(drv_df)
+                .mark_bar(cornerRadiusTopRight=3, cornerRadiusBottomRight=3)
+                .encode(
+                    x=alt.X("contribution:Q", title="Mức tác động (+ Kéo về AI | - Kéo về Người)"),
+                    y=alt.Y("token:N", sort="-x", title="Từ / Cụm từ trong bài"),
+                    color=alt.Color(
+                        "direction:N",
+                        title="Chiều tác động",
+                        scale=alt.Scale(domain=["Đẩy về AI", "Đẩy về Người"], range=[PALETTE["danger"], PALETTE["primary"]]),
+                    ),
+                    tooltip=["token", alt.Tooltip("contribution:Q", format="+.4f"), "direction"],
+                )
+                .properties(height=240)
             )
-            .properties(height=240)
-        )
-        st.altair_chart(style_altair(chart_drv), width="stretch")
+            st.altair_chart(style_altair(chart_drv), width="stretch")
 
-    c_sig, c_sty = st.columns(2)
-    with c_sig:
-        render_section_header("4a. Dấu Hiệu Tâm Lý & Ngôn Ngữ (Tầng 2)", icon="database")
-        df_t2_hi = pd.DataFrame(result["t2_highlights"]).rename(columns={"Chi_so": "Đặc trưng ngôn ngữ", "Gia_tri": "Giá trị đo"})
-        st.dataframe(df_t2_hi, width="stretch", hide_index=True)
+        c_sig, c_sty = st.columns(2)
+        with c_sig:
+            render_section_header("4a. Dấu Hiệu Tâm Lý & Ngôn Ngữ (Tầng 2)", icon="database")
+            df_t2_hi = pd.DataFrame(result["t2_highlights"]).rename(columns={"Chi_so": "Đặc trưng ngôn ngữ", "Gia_tri": "Giá trị đo"})
+            st.dataframe(df_t2_hi, width="stretch", hide_index=True)
 
-    with c_sty:
-        render_section_header("4b. Đặc Trưng Văn Phong Thuần Văn Bản (Tầng 1)", icon="lock")
-        df_t1_sty = pd.DataFrame(result["t1_stylometry"][:7]).rename(columns={"Chi_so": "Đặc trưng văn phong", "Gia_tri": "Giá trị đo"})
-        st.dataframe(df_t1_sty, width="stretch", hide_index=True)
-        single_csv = pd.DataFrame(
-            [
-                {
-                    "review_id": payload["review_id"],
-                    "y_pred": pred["y_pred"],
-                    "action_code": pred["action_code"],
-                    "p_ai": round(float(pred["p_ai"]), 6),
-                    "p_gia": round(float(pred["p_gia"]), 6) if pd.notna(pred["p_gia"]) else "",
-                    "tau1": tau1,
-                    "tau2": tau2,
-                    "word_count": pred["word_count"],
-                    "t1_sha256": models["t1_sha256"][:16],
-                    "t2_sha256": models["t2_sha256"][:16],
-                }
-            ]
-        ).to_csv(index=False).encode("utf-8-sig")
-        st.download_button(
-            "Tải Xuống Báo Cáo Dự Đoán (CSV)",
-            data=single_csv,
-            file_name=f"ds317_single_review_{payload['review_id']}.csv",
-            mime="text/csv",
-        )
+        with c_sty:
+            render_section_header("4b. Đặc Trưng Văn Phong Thuần Văn Bản (Tầng 1)", icon="lock")
+            df_t1_sty = pd.DataFrame(result["t1_stylometry"][:7]).rename(columns={"Chi_so": "Đặc trưng văn phong", "Gia_tri": "Giá trị đo"})
+            st.dataframe(df_t1_sty, width="stretch", hide_index=True)
+            single_csv = pd.DataFrame(
+                [
+                    {
+                        "review_id": payload["review_id"],
+                        "y_pred": pred["y_pred"],
+                        "action_code": pred["action_code"],
+                        "p_ai": round(float(pred["p_ai"]), 6),
+                        "p_gia": round(float(pred["p_gia"]), 6) if pd.notna(pred["p_gia"]) else "",
+                        "tau1": tau1,
+                        "tau2": tau2,
+                        "word_count": pred["word_count"],
+                        "t1_sha256": models["t1_sha256"][:16],
+                        "t2_sha256": models["t2_sha256"][:16],
+                    }
+                ]
+            ).to_csv(index=False).encode("utf-8-sig")
+            st.download_button(
+                "Tải Xuống Báo Cáo Dự Đoán (CSV)",
+                data=single_csv,
+                file_name=f"ds317_single_review_{payload['review_id']}.csv",
+                mime="text/csv",
+            )

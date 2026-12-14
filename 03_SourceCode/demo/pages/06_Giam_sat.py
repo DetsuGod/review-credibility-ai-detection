@@ -328,26 +328,78 @@ with tab_live:
 
 with tab_plan:
     render_section_header("1. Kế Hoạch Giám Sát Dài Hạn Theo Chỉ Số & Tần Suất", icon="shield")
-    st.dataframe(get_monitoring_plan_table(), width="stretch", hide_index=True)
+    plan_view = get_monitoring_plan_table().rename(
+        columns={
+            "Ma_CHI_SO": "Mã",
+            "Chi_so_Giam_sat": "Chỉ số giám sát",
+            "Nguong_Canh_bao": "Ngưỡng cảnh báo",
+            "Tan_suat_Truc_do": "Tần suất đo",
+            "Hanh_dong_Khac_phuc": "Hành động xử lý",
+        }
+    )
+    st.dataframe(plan_view, width="stretch", hide_index=True)
 
     render_section_header("2. Danh Mục 6 Chế Độ Lỗi Vận Hành & Cách Khắc Phục", icon="alert-triangle")
-    st.dataframe(get_failure_modes_table(), width="stretch", hide_index=True)
+    fm_view = get_failure_modes_table().rename(
+        columns={
+            "Ma_Che_do": "Mã",
+            "Ten_Che_do_Loi": "Tên chế độ lỗi",
+            "Nguon_Yeu_cau": "Nhóm kiểm soát",
+            "Dau_hieu_Nhan_biet_v1": "Dấu hiệu nhận biết",
+            "Hanh_dong_Khac_phuc": "Cách khắc phục",
+        }
+    )
+    st.dataframe(fm_view, width="stretch", hide_index=True)
 
-    render_section_header("3. Chính Sách Huấn Luyện Lại Mô Hình (Định Kỳ · Kích Hoạt · Thử Nghiệm Song Song)", icon="activity")
-    st.dataframe(get_retraining_policy_table(), width="stretch", hide_index=True)
+    render_section_header("3. Chính Sách Huấn Luyện Lại Mô Hình", icon="activity")
+    rt_view = get_retraining_policy_table().rename(
+        columns={
+            "Co_che": "Cơ chế",
+            "Tan_suat_Thoi_luong": "Tần suất / Thời lượng",
+            "Dieu_kien_Kich_hoat_Thay_the": "Điều kiện kích hoạt",
+            "Quy_trinh_Thuc_thi": "Quy trình thực thi",
+        }
+    )
+    st.dataframe(rt_view, width="stretch", hide_index=True)
 
     bh_csv = B8_DIR / "t46_batch_and_hotel_psi.csv"
     sc_csv = B8_DIR / "t46_prediction_score_drift.csv"
     if bh_csv.exists() and sc_csv.exists():
         render_section_header("4. Kết Quả Đo Độ Trôi Thực Tế Trên Các Lô, Khách Sạn & Xác Suất Dự Đoán", icon="database")
-        c_b1, c_b2 = st.columns(2)
-        with c_b1:
-            st.caption("PSI theo 10 lô giả lập, 4 khách sạn OpSpam và 3 lĩnh vực Deception:")
-            st.dataframe(pd.read_csv(bh_csv).round(4), width="stretch", hide_index=True)
-        with c_b2:
-            st.caption("PSI của xác suất dự đoán từ Tầng 1 và Tầng 2 trên tập kiểm chứng và mẫu gây trôi:")
-            sc_view = pd.read_csv(sc_csv)[["score_type", "benchmark", "slice", "n_cur", "psi", "jsd", "ks_stat", "alert_level"]]
-            st.dataframe(sc_view.round(4), width="stretch", hide_index=True)
+        st.caption("PSI theo 10 lô giả lập, 4 khách sạn OpSpam và 3 lĩnh vực Deception:")
+        bh_view = pd.read_csv(bh_csv).round(4).rename(
+            columns={
+                "axis_type": "Nhóm trục",
+                "benchmark": "Bộ dữ liệu",
+                "slice_name": "Lát cắt",
+                "n_cur": "Số mẫu",
+                "psi_word_count": "PSI số từ",
+                "psi_char_len": "PSI ký tự",
+                "psi_upper_word_ratio": "PSI chữ hoa",
+                "psi_digit_ratio": "PSI chữ số",
+                "psi_pron_1sg_ratio": "PSI ngôi 1",
+                "max_psi": "Max PSI",
+                "n_red": "Số biến Đỏ",
+                "n_yellow": "Số biến Vàng",
+                "verdict_level": "Mức cảnh báo",
+            }
+        )
+        st.dataframe(bh_view, width="stretch", hide_index=True)
+
+        st.caption("PSI của xác suất dự đoán từ Tầng 1 và Tầng 2 trên tập kiểm chứng và mẫu gây trôi:")
+        sc_view = pd.read_csv(sc_csv)[["score_type", "benchmark", "slice", "n_cur", "psi", "jsd", "ks_stat", "alert_level"]].round(4).rename(
+            columns={
+                "score_type": "Loại xác suất",
+                "benchmark": "Bộ dữ liệu",
+                "slice": "Lát cắt",
+                "n_cur": "Số mẫu",
+                "psi": "PSI",
+                "jsd": "JSD",
+                "ks_stat": "KS",
+                "alert_level": "Mức cảnh báo",
+            }
+        )
+        st.dataframe(sc_view, width="stretch", hide_index=True)
 
 with tab_errors:
     render_section_header("Phân Tích Lỗi Chuyên Sâu, Hồ Sơ 4 Góc & Điểm Mù Mô Hình (Tập Kiểm Chứng)", icon="alert-triangle")

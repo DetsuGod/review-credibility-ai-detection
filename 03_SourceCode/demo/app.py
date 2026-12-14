@@ -23,7 +23,6 @@ from src.paths import RESULTS  # noqa: E402
 from src.quality.bi_metrics import compute_current_kpis  # noqa: E402
 from ui_theme import (  # noqa: E402
     PALETTE,
-    clean_task_refs_df,
     icon_svg,
     inject_design_system,
     render_intro_box,
@@ -56,8 +55,6 @@ def _cached_roi() -> dict:
 
 
 locks = _cached_locks()
-local_locks = [r for r in locks if r["scope"] == "local_ready"]
-local_ok = sum(1 for r in local_locks if r["sha_verified"])
 all_disk_ok = sum(1 for r in locks if r["exists"] and r["sha_verified"])
 a5_info = _cached_a5_summary()
 a5_verified = a5_info.get("status") == "VERIFIED"
@@ -88,10 +85,6 @@ with st.sidebar:
 hero_pills = [
     ("Dữ liệu thuần văn bản chống rò rỉ", "info"),
     (
-        f"Kiểm định toàn vẹn mô hình trên máy: {local_ok}/{len(local_locks)} bộ cục bộ · {all_disk_ok} tổng số",
-        "success" if local_ok == len(local_locks) else "warn",
-    ),
-    (
         f"Hệ thống chính thức trên Test: Macro-F1 {sys05_test['Macro_F1']:.4f} · Tố oan {sys05_test['FPR_to_oan']*100:.2f}%"
         if (a5_verified and sys05_test)
         else "Khóa an toàn tập Test",
@@ -117,8 +110,7 @@ if roi_info.get("available"):
     )
 render_intro_box(
     what_it_shows=(
-        "Trang chủ tóm tắt 5 chỉ số đánh giá hiệu quả quan trọng nhất, cung cấp lối tắt đến 6 màn hình nghiệp vụ "
-        "và kiểm tra xem các mô hình trên máy tính đã sẵn sàng chạy trực tiếp hay chưa."
+        "Trang chủ tóm tắt 5 chỉ số đánh giá hiệu quả trọng tâm và cung cấp lối tắt đến 6 màn hình nghiệp vụ của hệ thống."
     ),
     takeaway=roi_takeaway,
 )
@@ -211,26 +203,7 @@ for row_start in (0, 3):
             )
             st.page_link(target_page, label=f"Mở: {title}")
 
-# --------------------------------------------------------------------------- Checkpoint Integrity Table & Diagrams
-render_section_header("Tình Trạng Kiểm Định Toàn Vẹn Các Mô Hình (SHA-256 & Seed)", icon="check-circle")
-st.caption(
-    "Trang 01 và 02 nạp trực tiếp các checkpoint cục bộ trên máy tính (.joblib và DeBERTa-v3 .pt, Seed 317) và kiểm tra SHA-256 trước khi suy luận. "
-    "Các trang báo cáo nghiên cứu (03–06) tái tính từ kết quả đã khóa của hệ thống chính thức SYS-05 "
-    "(Tầng 1: DeBERTa-v3 CE Seed 2026 đại diện cụm 5 seed 2026–2030; Tầng 2: Qwen2.5-3B Hướng 2 M2 tổ hợp 5 seed 2026–2030)."
-)
-lock_df = pd.DataFrame(locks)[["component", "seed", "path_rel", "exists", "expected_sha256", "actual_sha256", "status"]].rename(
-    columns={
-        "component": "Mô hình / Thành phần",
-        "seed": "Seed",
-        "path_rel": "Đường dẫn trong thư mục",
-        "exists": "Có trên máy",
-        "expected_sha256": "Mã khóa SHA-256",
-        "actual_sha256": "Mã đo thực tế",
-        "status": "Trạng thái",
-    }
-)
-st.dataframe(clean_task_refs_df(lock_df), width="stretch", hide_index=True)
-
+# --------------------------------------------------------------------------- Architecture & Walkthrough Diagram
 arch_img = RESULTS / "b2_kien_truc_bi" / "kien_truc_7_thanh_phan.png"
 with st.expander("Sơ Đồ Kiến Trúc Tổng Thể Hệ Thống & Kịch Bản Trình Chiếu Nhanh", expanded=False):
     if arch_img.exists():
