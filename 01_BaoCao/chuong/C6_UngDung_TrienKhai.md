@@ -4,11 +4,11 @@
 
 Ứng dụng web kiểm duyệt tương tác được xây dựng bằng Streamlit kèm lớp dịch vụ suy luận dùng chung, hỗ trợ hai chế độ linh hoạt: chế độ CPU gọn nhẹ (4 tệp trọng số học máy khoảng 144 MB, phản hồi tức thời và tự chuyển dự phòng an toàn khi thiếu tệp học sâu) và chế độ GPU chạy trực tiếp đường ống chính thức SYS-05 (hạt giống 2026) gồm DeBERTa-v3-base CE ở Tầng 1 và Qwen2.5-3B 4-bit NF4 (đỉnh VRAM khoảng 3,16 GB) ghép 12 đặc trưng tâm lý cùng hiệu chuẩn nhiệt độ (0,769598 cho OpSpam và 0,751671 cho Deception) ở Tầng 2. Toàn bộ ứng dụng dùng chung hàm chuẩn hóa với quá trình huấn luyện và tự động xác thực mã băm SHA-256 trước khi nạp trọng số.
 
-Ứng dụng gồm trang chủ điều hành và sáu trang chức năng phục vụ ba vai trò người dùng qua sáu ca sử dụng chính (Hình 6.1 và Bảng 6.1), đáp ứng trọn vẹn chín tiêu chí A1 đến A9 (Bảng 6.2). Hình 6.2 dành khung tạm chờ bổ sung ảnh chụp giao diện thực tế của Trang 01, Hình 6.3 là ảnh chụp giao diện Trang 03.
+Ứng dụng gồm trang chủ điều hành và sáu trang chức năng phục vụ ba vai trò người dùng qua sáu ca sử dụng chính (Hình 6.1 và Bảng 6.1), đáp ứng trọn vẹn chín tiêu chí A1 đến A9 (Bảng 6.2). Hình 6.2 và Hình 6.3 là ảnh chụp giao diện thực tế của Trang 01 và Trang 03.
 
 ![Hình 6.1. Sơ đồ ca sử dụng của ứng dụng Web Demo kiểm duyệt đánh giá trực tuyến](../hinh/so_do_usecase_demo.png)
 
-![Hình 6.2. Khung tạm chờ ảnh chụp giao diện Demo Trang 01 dự đoán đơn lẻ hai tầng](../hinh/demo_trang01_du_doan_placeholder.png)
+![Hình 6.2. Giao diện Demo Trang 01 dự đoán một đánh giá qua hai tầng ở chế độ CPU, gồm nhãn, hành động, xác suất hai tầng và giải thích từ ngữ](../hinh/demo_trang01_du_doan.png)
 
 ![Hình 6.3. Giao diện Demo Trang 03 tái kiểm định kết quả kiểm thử chính thức, khóa toàn vẹn SHA-256 và ma trận nhầm lẫn của SYS-05](../hinh/demo_trang03_do_do_test.png)
 
