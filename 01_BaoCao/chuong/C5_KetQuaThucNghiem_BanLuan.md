@@ -26,17 +26,17 @@ Kiểm chứng tái lập chuẩn theo bài báo gốc trên Ott 1.600 bài cho 
 |---|---|---:|---:|---:|---:|---:|---:|
 | T1: S2 (6.057) | TF-IDF + Hồi quy logistic | 0,93477 (seed 317) | - | 92,16% | 5,21% (S1: 0,31%) | 0,9821 | 0,0924 |
 | T1: S2 (6.057) | LightGBM (SVD128 + văn phong) | 0,94766 (seed 317) | - | 94,41% | 4,85% (S1: 0,31%) | 0,9899 | 0,0136 |
-| T1: S2 (6.057) | DeBERTa-v3-base + CoCoDet | 0,98144 +/- 0,00196 | 0,98365 | 98,64% | 2,36% (S1: 1,25%) | 0,9978 | 0,0112 |
-| T1: S2 (6.057) | DeBERTa-v3-base + CE (chính) | 0,98094 +/- 0,00407 | 0,98398 | 98,94% | 2,89% (S1: 1,00%) | 0,9981 | 0,0105 |
-| T2: OpSpam (319) | TF-IDF + Hồi quy logistic | 0,85270 (seed 317) | - | 85,62% | 15,09% | 0,9285 | 0,0842 |
-| T2: OpSpam (319) | Hybrid CalibLinearSVC | 0,86787 +/- 0,00000 | 0,86787 | 92,50% | 18,87% | 0,9232 | 0,0685 |
-| T2: OpSpam (319) | Inductive Attr-Attn | 0,81310 +/- 0,01700 | 0,82130 | 81,25% | 16,98% | 0,9152 | 0,0856 |
-| T2: OpSpam (319) | DeBERTa-v3-base | 0,84428 +/- 0,02116 | 0,84463 | 95,00% | 25,79% | 0,9479 | 0,0889 |
-| T2: OpSpam (319) | Qwen2.5-3B rsLoRA M0 (0,530) | 0,90589 +/- 0,01536 | 0,92160 | 93,75% | 9,43% | 0,9761 | 0,0333 |
-| T2: Deception (566) | Hybrid CalibLinearSVC | 0,83279 +/- 0,00000 | 0,83279 | 89,60% | 23,85% | 0,9070 | 0,0581 |
-| T2: Deception (566) | Inductive Attr-Attn | 0,78610 +/- 0,01020 | 0,78830 | 79,20% | 20,92% | 0,8836 | 0,0542 |
-| T2: Deception (566) | DeBERTa-v3-base | 0,84001 +/- 0,00948 | 0,84306 | 96,02% | 29,29% | 0,9409 | 0,0763 |
-| T2: Deception (566) | Qwen2.5-3B rsLoRA M0 (0,580) | 0,90662 +/- 0,00558 | 0,92741 | 94,50% | 9,21% | 0,9738 | 0,0389 |
+| T1: S2 (6.057) | DeBERTa-v3-base + CoCoDet | 0,98144 ± 0,00196 | 0,98365 | 98,64% | 2,36% (S1: 1,25%) | 0,9978 | 0,0112 |
+| T1: S2 (6.057) | DeBERTa-v3-base + CE (chính) | 0,98094 ± 0,00407 | 0,98398 | 98,94% | 2,89% (S1: 1,00%) | 0,9981 | 0,0105 |
+| T2: OpSpam (319) | TF-IDF + Hồi quy logistic | 0,85270 (seed 317) | - | 85,62% | 15,09% | 0,9149 | 0,2499 |
+| T2: OpSpam (319) | Hybrid CalibLinearSVC | 0,86787 ± 0,00000 | 0,86787 | 92,50% | 18,87% | 0,9232 | 0,0685 |
+| T2: OpSpam (319) | Inductive Attr-Attn | 0,81310 ± 0,01700 | 0,82130 | 81,25% | 16,98% | 0,9152 | 0,0856 |
+| T2: OpSpam (319) | DeBERTa-v3-base | 0,84428 ± 0,02116 | 0,84463 | 95,00% | 25,79% | 0,9479 | 0,0889 |
+| T2: OpSpam (319) | Qwen2.5-3B rsLoRA M0 (0,530) | 0,90589 ± 0,01536 | 0,92160 | 93,75% | 9,43% | 0,9761 | 0,0333 |
+| T2: Deception (566) | Hybrid CalibLinearSVC | 0,83279 ± 0,00000 | 0,83279 | 89,60% | 23,85% | 0,9070 | 0,0581 |
+| T2: Deception (566) | Inductive Attr-Attn | 0,78610 ± 0,01020 | 0,78830 | 79,20% | 20,92% | 0,8836 | 0,0542 |
+| T2: Deception (566) | DeBERTa-v3-base | 0,84001 ± 0,00948 | 0,84306 | 96,02% | 29,29% | 0,9409 | 0,0763 |
+| T2: Deception (566) | Qwen2.5-3B rsLoRA M0 (0,580) | 0,90662 ± 0,00558 | 0,92741 | 94,50% | 9,21% | 0,9738 | 0,0389 |
 
 ![Hình 5.2. So sánh độ ổn định năm hạt giống và hiệu năng tổ hợp giữa Qwen2.5-3B rsLoRA và DeBERTa-v3-base trên ba lát cắt Tầng 2](../../06_Results/b6_mo_hinh/id40_outputs/t40_v1_5seed_stability.png)
 
@@ -44,7 +44,7 @@ Kiểm chứng tái lập chuẩn theo bài báo gốc trên Ott 1.600 bài cho 
 
 ### 5.2.1. Đối chứng bốn ngữ cảnh làm giàu dữ liệu (D0 đến D3)
 
-Toàn bộ 84 cấu hình thử nghiệm Bước 5 (60 đơn tầng và 24 đường ống hai tầng, 5 hạt giống trên 3.343 mẫu thẩm định ba lớp) khẳng định ghép bảng làm giàu không cải thiện các mô hình ngôn ngữ tiền huấn luyện (Bảng 5.2 và Hình 5.3). Trong 42 phép kiểm định đơn tầng so với D0, chỉ 1 phép tăng có ý nghĩa (HistGBDT Tầng 1: +0,0058 ở D1 nhờ 2 cột độ dài bù thông tin mất khi nén SVD, trong khi 4 cột cụm và ngoại lai làm giảm -0,00066); trên Transformer và LLM có 0 trên 14 phép cải thiện. Ở đường ống ba lớp, cụm dẫn đầu C5 đạt tối ưu ngay tại D0 (0,8632, FPR 7,55%) và giảm khi thêm D1 (-0,0078) hay D3 (-0,0061) do logit LLM đã áp đảo gấp 25 lần trên OpSpam và 364 lần trên Deception.
+Toàn bộ 84 cấu hình thử nghiệm Bước 5 (60 đơn tầng và 24 đường ống hai tầng, 5 hạt giống trên 3.343 mẫu thẩm định ba lớp) khẳng định ghép bảng làm giàu không cải thiện các mô hình ngôn ngữ tiền huấn luyện (Bảng 5.2 và Hình 5.3). Trong 42 phép kiểm định đơn tầng so với D0, chỉ 1 phép tăng có ý nghĩa (HistGBDT Tầng 1: +0,0058 ở D1 nhờ 2 cột độ dài bù thông tin mất khi nén SVD, trong khi 4 cột cụm và ngoại lai làm giảm -0,00066); trên Transformer và LLM có 0 trên 14 phép cải thiện. Ở đường ống ba lớp, cụm dẫn đầu C5 đạt 0,8632 (FPR 7,55%) ngay tại D0: thêm D2 chỉ nhích +0,0019 không có ý nghĩa thống kê, còn thêm D1 (-0,0078) hay D3 (-0,0061) làm giảm Macro-F1 do logit LLM đã áp đảo gấp 25 lần trên OpSpam và 364 lần trên Deception.
 
 ![Hình 5.3. Đối chiếu trực diện sáu cụm đường ống hai tầng trên bốn ngữ cảnh làm giàu về Macro-F1, vùng chấp nhận KPI và F1 từng lớp](../../06_Results/b5_phan_tich_lam_giau/raw_vs_enriched/t37_v1_clusters_head_to_head.png)
 
@@ -56,18 +56,18 @@ Trái ngược với ghép bảng ở đầu ra, hợp nhất sâu 12 đặc tr�
 
 | Nhóm thí nghiệm | Cấu hình đánh giá | Macro-F1 5 hạt giống | Tổ hợp 5 hạt giống | Recall giả | FPR tố oan | ECE | Chéo miền (191 mẫu) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Làm giàu (3 lớp, D0) | C0 Baseline (LR + LR) | 0,7619 | - | 86,25% | 15,10% | - | - |
-| Làm giàu (3 lớp, D0) | C1 Tuyến tính (CalibSVC x2) | 0,8173 | - | 86,88% | 16,40% | - | - |
-| Làm giàu (3 lớp, D0) | C2 GBDT (HistGBDT x2) | 0,6666 | - | 81,25% | 25,20% | - | - |
-| Làm giàu (3 lớp, D0) | C3 Học sâu nhẹ (MLP; D1: 0,7191) | 0,6916 | - | 81,88% | 21,30% | - | - |
-| Làm giàu (3 lớp, D0) | C4 Transformer (DeBERTa x2) | 0,8358 | - | 91,25% | 19,50% | - | - |
+| Làm giàu (3 lớp, D0) | C0 Baseline (LR + LR) | 0,7619 | - | 86,25% | 15,09% | - | - |
+| Làm giàu (3 lớp, D0) | C1 Tuyến tính (CalibSVC x2) | 0,8173 | - | 87,50% | 16,35% | - | - |
+| Làm giàu (3 lớp, D0) | C2 GBDT (HistGBDT x2) | 0,6666 | - | 82,50% | 25,16% | - | - |
+| Làm giàu (3 lớp, D0) | C3 Học sâu nhẹ (MLP; D1: 0,7191) | 0,6916 | - | 83,13% | 21,26% | - | - |
+| Làm giàu (3 lớp, D0) | C4 Transformer (DeBERTa x2) | 0,8358 | - | 95,63% | 19,50% | - | - |
 | Làm giàu (3 lớp, D0) | C5 SOTA cơ bản (DeBERTa + Qwen) | 0,8632 | - | 92,50% | 7,55% | - | - |
-| Cổng (T2 OpSpam) | M0 Qwen3B + CE (0,530) | 0,90589 +/- 0,01536 | 0,92160 | 93,75% | 9,43% | 0,0333 | 0,8534 (FPR 28,75%) |
-| Cổng (T2 OpSpam) | M1 Hợp nhất cổng + CE (0,50) | 0,92093 +/- 0,00267 | 0,92785 | 94,00% | 9,43% | 0,0424 | 0,8833 (FPR 22,50%) |
-| Cổng (T2 OpSpam) | M2 Cổng + Bất đối xứng + OOF (0,550) | 0,91531 +/- 0,01219 | 0,92787 | 94,38% | 8,81% | 0,0319 | 0,8803 (FPR 17,50%) |
-| Đường ống 3 lớp C5 | C5 kết hợp M0 (0,50) | 0,89016 +/- 0,01082 | 0,90266 | 93,75% | 10,06% | 0,0061 | - |
-| Đường ống 3 lớp C5 | C5 kết hợp M1 (0,50) | 0,90227 +/- 0,00171 | 0,90657 | 94,38% | 9,43% | 0,0068 | - |
-| Đường ống 3 lớp C5 | C5 kết hợp M2 hiệu chuẩn (0,550) | 0,89981 +/- 0,00736 | 0,90733 | 93,75% | 8,81% | 0,0051 | - |
+| Cổng (T2 OpSpam) | M0 Qwen3B + CE (0,530) | 0,90589 ± 0,01536 | 0,92160 | 93,75% | 9,43% | 0,0333 | 0,8534 (FPR 28,75%) |
+| Cổng (T2 OpSpam) | M1 Hợp nhất cổng + CE (0,50) | 0,92093 ± 0,00267 | 0,92785 | 94,00% | 9,43% | 0,0424 | 0,8833 (FPR 22,50%) |
+| Cổng (T2 OpSpam) | M2 Cổng + Bất đối xứng + OOF (0,550) | 0,91531 ± 0,01219 | 0,92787 | 94,38% | 8,81% | 0,0319 | 0,8803 (FPR 17,50%) |
+| Đường ống 3 lớp C5 | C5 kết hợp M0 (0,50) | 0,89016 ± 0,01082 | 0,90266 | 93,75% | 10,06% | 0,0061 | - |
+| Đường ống 3 lớp C5 | C5 kết hợp M1 (0,50) | 0,90227 ± 0,00171 | 0,90657 | 94,38% | 9,43% | 0,0068 | - |
+| Đường ống 3 lớp C5 | C5 kết hợp M2 hiệu chuẩn (0,550) | 0,89981 ± 0,00736 | 0,90733 | 93,75% | 8,81% | 0,0051 | - |
 
 Cổng trộn duy trì ổn định quanh 0,616 đến 0,624 (khoảng 62% ngữ nghĩa và 38% tâm lý) và tự điều tiết theo từng bài (Hình 5.4): giảm về 0,612 đến 0,617 ở bài ngắn giàu đại từ để mượn tín hiệu tâm lý (nâng ô tích cực ngắn chéo miền +0,0718 và giảm FPR từ 40,00% xuống 25,00%), tăng lên 0,625 đến 0,628 ở bài dài giàu chữ số giúp ô tiêu cực dài OpSpam đạt FPR 0,00%.
 
@@ -89,23 +89,23 @@ Tập kiểm thử OpSpam hợp nhất gồm 3.342 mẫu (158 Thật, 160 Giả 
 | SYS-05 (M2 thô; 0,50/0,500) | 0,92846 (0,9094-0,9472) | 0,8902 | 0,9015 | 0,9937 | 94,38% | 5,06% | 0,0059 | 0,42% (5,26%) | Đạt KPI-01..04 |
 | SYS-05 chính thức (M2 OOF; 0,50/0,550) | 0,92651 (0,9077-0,9452) | 0,8850 | 0,9009 | 0,9937 | 93,75% | 5,06% | 0,0046 | 0,18% (5,06%) | Đạt 7/7 cờ KPI |
 
-Hệ thống chính thức SYS-05 đạt trọn 7/7 cờ KPI-01 đến KPI-04: Macro-F1 0,92651 (Accuracy 98,35%, MCC 0,9130, Kappa 0,9115, ROC-AUC 0,9985), Recall Giả 93,75% (150/160 bài), FPR chỉ 5,06% (8/158 khách thật nhầm Giả, 0 ca nhầm AI) và ECE 0,0046; cả 5/5 hạt giống đơn lẻ ổn định trong 0,91864 +/- 0,00188. Riêng Tầng 1 trên 6.056 mẫu S2 đạt Macro-F1 0,97440 (F1 AI 0,97471) với nhận nhầm ngoài miền 0,31% trên OpSpam và 0,71% trên Deception.
+Hệ thống chính thức SYS-05 đạt trọn 7/7 cờ KPI-01 đến KPI-04: Macro-F1 0,92651 (Accuracy 98,35%, MCC 0,9130, Kappa 0,9115, ROC-AUC 0,9985), Recall Giả 93,75% (150/160 bài), FPR chỉ 5,06% (8/158 khách thật nhầm Giả, 0 ca nhầm AI) và ECE 0,0046; cả 5/5 hạt giống đơn lẻ ổn định trong 0,91864 ± 0,00188. Riêng Tầng 1 trên 6.056 mẫu S2 đạt Macro-F1 0,97440 (F1 AI 0,97471) với nhận nhầm ngoài miền 0,31% trên OpSpam và 0,71% trên Deception.
 
 ![Hình 5.5. Tổng hợp kết quả kiểm thử chính thức năm hệ thống đăng ký trước trên tập kiểm thử và đối chiếu các ngưỡng KPI](../../06_Results/b7_danh_gia/id51_outputs/t51_final_test_summary.png)
 
-Bảng 5.4 phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và trình bày kiểm định Bootstrap ghép cặp 2.000 lượt. M2 hiệu chuẩn đạt 0,94654 trên OpSpam (độ lệch chuẩn 0,00314), 0,93822 trên Deception (bác sĩ 0,9613, nhà hàng 0,9500, khách sạn 0,9284) và trên chéo miền giảm FPR từ 21,25% xuống 15,00% (nhà hàng 5,00%) cùng ECE từ 0,0962 xuống 0,0543. Trên ba lớp, SYS-05 vượt trội có ý nghĩa thống kê chặt so với SYS-01 (+0,19911) và SYS-02 (+0,05738), đồng thời dẫn đầu về cả Macro-F1 và FPR thấp nhất (5,06%) so với SYS-03 và SYS-04.
+Bảng 5.4 phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và trình bày kiểm định Bootstrap ghép cặp 2.000 lượt. M2 hiệu chuẩn đạt 0,94654 trên OpSpam (độ lệch chuẩn 0,00314), 0,93822 trên Deception (bác sĩ 0,9613, nhà hàng 0,9500, khách sạn 0,9284) và trên chéo miền giảm FPR từ 21,25% xuống 15,00% (bác sĩ từ 37,50% xuống 25,00%, nhà hàng giữ 5,00%) cùng ECE từ 0,0962 xuống 0,0543. Trên ba lớp, SYS-05 vượt trội có ý nghĩa thống kê chặt so với SYS-01 (+0,19911) và SYS-02 (+0,05738), đồng thời dẫn đầu về cả Macro-F1 và FPR thấp nhất (5,06%) so với SYS-03 và SYS-04.
 
 *Bảng 5.4. Phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và kiểm định Bootstrap ghép cặp ba lớp (2.000 lượt)*
 
-| Tập kiểm thử / phép so sánh | Cấu hình (tổ hợp 5 hạt giống) | Macro-F1 (CI 95%) hoặc Chênh lệch | TB 5 hạt giống +/- ĐLC | Recall Giả | FPR tố oan | ECE | Ý nghĩa |
+| Tập kiểm thử / phép so sánh | Cấu hình (tổ hợp 5 hạt giống) | Macro-F1 (CI 95%) hoặc Chênh lệch | TB 5 hạt giống ± ĐLC | Recall Giả | FPR tố oan | ECE | Ý nghĩa |
 |---|---|---:|---:|---:|---:|---:|:---:|
-| T2: OpSpam (318) | M0 (0,530) | 0,93396 (0,9056-0,9591) | 0,91568 +/- 0,01167 | 93,12% | 6,33% | 0,0314 | - |
-| T2: OpSpam (318) | M1 (0,500) | 0,93710 (0,9088-0,9623) | 0,93893 +/- 0,01157 | 94,38% | 6,96% | 0,0450 | - |
-| T2: OpSpam (318) | M2 hiệu chuẩn (0,550) | 0,94654 (0,9214-0,9686) | 0,93395 +/- 0,00314 | 94,38% | 5,06% | 0,0375 | - |
-| T2: Deception (565) | M0 (0,580) | 0,93651 (0,9146-0,9564) | 0,92582 +/- 0,00247 | 94,50% | 7,14% | 0,0450 | - |
-| T2: Deception (565) | M2 hiệu chuẩn (0,605) | 0,93822 (0,9165-0,9582) | 0,92667 +/- 0,00328 | 95,11% | 7,56% | 0,0300 | - |
-| T2: Chéo miền (191) | M0 (0,530) | 0,88389 (0,8370-0,9232) | 0,86208 +/- 0,01545 | 96,40% | 21,25% | 0,0962 | - |
-| T2: Chéo miền (191) | M2 hiệu chuẩn (0,550) | 0,88127 (0,8345-0,9232) | 0,87130 +/- 0,01525 | 90,99% | 15,00% | 0,0543 | - |
+| T2: OpSpam (318) | M0 (0,530) | 0,93396 (0,9056-0,9591) | 0,91568 ± 0,01167 | 93,12% | 6,33% | 0,0314 | - |
+| T2: OpSpam (318) | M1 (0,500) | 0,93710 (0,9088-0,9623) | 0,93893 ± 0,01157 | 94,38% | 6,96% | 0,0450 | - |
+| T2: OpSpam (318) | M2 hiệu chuẩn (0,550) | 0,94654 (0,9214-0,9686) | 0,93395 ± 0,00314 | 94,38% | 5,06% | 0,0375 | - |
+| T2: Deception (565) | M0 (0,580) | 0,93651 (0,9146-0,9564) | 0,92582 ± 0,00247 | 94,50% | 7,14% | 0,0450 | - |
+| T2: Deception (565) | M2 hiệu chuẩn (0,605) | 0,93822 (0,9165-0,9582) | 0,92667 ± 0,00328 | 95,11% | 7,56% | 0,0300 | - |
+| T2: Chéo miền (191) | M0 (0,530) | 0,88389 (0,8370-0,9232) | 0,86208 ± 0,01545 | 96,40% | 21,25% | 0,0962 | - |
+| T2: Chéo miền (191) | M2 hiệu chuẩn (0,550) | 0,88127 (0,8345-0,9232) | 0,87130 ± 0,01525 | 90,99% | 15,00% | 0,0543 | - |
 | Bootstrap 3 lớp | SYS-05 so với SYS-01 | +0,19911 (+0,1725 đến +0,2247) | - | - | - | - | Có |
 | Bootstrap 3 lớp | SYS-05 so với SYS-02 | +0,05738 (+0,0351 đến +0,0814) | - | - | - | - | Có |
 | Bootstrap 3 lớp | SYS-05 so với SYS-03 (0,530) | +0,00790 (-0,0022 đến +0,0198) | - | - | - | - | Cắt 0 |
@@ -122,7 +122,7 @@ Phân tích lỗi đọc thủ công được thực hiện hoàn toàn trên t�
 | T1 bỏ sót AI ngắn | 17/50 (T1) | Dưới 110 ký tự, dấu chấm chuẩn, ít lặp cú pháp | TreeSHAP cho thấy độ dài ngắn đẩy về Người |
 | T2 bỏ sót giả nhân viên | 11/50 (19,64%) | Nêu đúng tên nhà hàng nội bộ, hạng phòng, biểu phí | IG trên DeBERTa: cụm hội thoại tự nhiên kéo về Thật |
 | T2 tố oan khách viết kịch tính | 10/50 (LLM), 15/50 (ML) | Khen bóng bẩy lặp tên, nhiều dấu chấm than, thiếu số | Đồng thuận LinearSVC, TreeSHAP, IG: thiếu số đẩy về Giả |
-| T2 tố oan lệch miền | 5/50 (LLM) | Lời cảm ơn ngắn bác sĩ, thiếu từ không gian khách sạn | IG: tính từ cảm tính lấn át; M2 hạ FPR bác sĩ 45% -> 27,5% |
+| T2 tố oan lệch miền | 5/50 (LLM) | Lời cảm ơn ngắn bác sĩ, thiếu từ không gian khách sạn | IG: tính từ cảm tính lấn át; M2 hạ FPR bác sĩ từ 45% xuống 27,5% |
 | T2 bỏ sót giả tiết chế | 6/50 (LLM), 12/50 (ML) | Tránh ngôi thứ nhất, cài địa danh, giá tiền cụ thể | IG: chi tiết bãi xe, cỡ giường kéo mạnh về Thật |
 | Trường hợp biên | 3/50 (LLM) | Nhiễu nhãn gốc, viết hoa 100%, vượt 512 token | Bỏ tên bác sĩ viết hoa làm xác suất giảm ngay 0,1416 |
 
@@ -132,9 +132,9 @@ Bốn kỹ thuật giải thích gồm TreeSHAP [48], LIME [49], tầm quan tr�
 
 Các xác suất điều kiện từ kiểm thử chính thức được quy đổi sang lô chuẩn 10.000 đánh giá dưới ba kịch bản tỷ lệ bài xấu (5%, 10% và 15%, gồm 70% giả người và 30% AI), tốc độ duyệt 40 bài mỗi giờ, độ chính xác kiểm duyệt viên 90% và chi phí đơn vị chuẩn hóa (1 CU duyệt tay, 10 CU bỏ sót, 20 CU tố oan ở tỷ lệ 2:1) theo công thức (5.1):
 
-[EQ:(5.1)] TongChiPhi = C_review * N_queue + C_FN * N_FN + C_FP * N_FP
+[EQ:(5.1)] Tổng chi phí = C_{review} · N_{queue} + C_{FN} · N_{FN} + C_{FP} · N_{FP}
 
-Trong đó: TongChiPhi là tổng chi phí kỳ vọng trên 10.000 đánh giá (đơn vị: CU); N_queue, N_FN và N_FP lần lượt là số bài vào hàng đợi, số bài xấu bỏ sót và số khách thật bị tố oan (đơn vị: bài đánh giá); C_review, C_FN và C_FP là chi phí đơn vị tương ứng (1, 10 và 20 CU ở tỷ lệ 2:1). Kết quả tổng hợp tại Bảng 5.6 và Hình 5.6.
+Trong đó: Tổng chi phí là chi phí kỳ vọng trên 10.000 đánh giá (đơn vị: CU); N_{queue}, N_{FN} và N_{FP} lần lượt là số bài vào hàng đợi, số bài xấu bỏ sót và số khách thật bị tố oan (đơn vị: bài đánh giá); C_{review}, C_{FN} và C_{FP} là chi phí đơn vị tương ứng (1, 10 và 20 CU ở tỷ lệ 2:1). Kết quả tổng hợp tại Bảng 5.6 và Hình 5.6.
 
 *Bảng 5.6. Quy đổi giá trị nghiệp vụ trên 10.000 đánh giá tại kịch bản chuẩn 10% xấu và độ nhạy chi phí*
 
@@ -145,12 +145,12 @@ Trong đó: TongChiPhi là tổng chi phí kỳ vọng trên 10.000 đánh giá 
 | 2. Quy tắc lọc cứng 1 đặc trưng | 625,0 (62,5%) | 4.075,5 (45,28%) | 0 (0,0g) | 87.912,7 | 85.259,4 | 82.606,1 | 44.504,7 | 126.014,2 |
 | 3. SYS-01 Baseline (LR + LR) | 873,0 (87,3%) | 1.025,3 (11,39%) | 0 (0,0g) | 22.280,7 | 21.776,6 | 21.272,4 | 11.523,4 | 32.029,7 |
 | 4. SYS-02 Nhẹ (tự động) | 901,1 (90,1%) | 1.367,1 (15,19%) | 0 (0,0g) | 29.355,4 | 28.331,1 | 27.306,7 | 14.660,2 | 42.001,9 |
-| 5. SYS-02 Nhẹ + Vùng xám (+/-0,05) | 922,6 (92,3%) | 877,2 (9,75%) | 846 (21,1g) | 19.771,9 | 19.164,0 | 18.556,1 | 10.391,9 | 27.936,2 |
+| 5. SYS-02 Nhẹ + Vùng xám (±0,05) | 922,6 (92,3%) | 877,2 (9,75%) | 846 (21,1g) | 19.771,9 | 19.164,0 | 18.556,1 | 10.391,9 | 27.936,2 |
 | 6. SYS-03 (M0 ngưỡng 0,530) | 950,4 (95,0%) | 569,6 (6,33%) | 0 (0,0g) | 12.273,4 | 11.888,5 | 11.503,7 | 6.192,3 | 17.584,7 |
 | 7. SYS-04 (M1 ngưỡng 0,50) | 959,1 (95,9%) | 626,6 (6,96%) | 0 (0,0g) | 13.432,2 | 12.940,3 | 12.448,4 | 6.674,5 | 19.206,1 |
 | 8. SYS-05 chính thức (tự động) | 958,4 (95,8%) | 455,7 (5,06%) | 0 (0,0g) | 9.828,0 | 9.529,5 | 9.231,0 | 4.972,5 | 14.086,5 |
-| 9. SYS-05 + Vùng xám (+/-0,05) | 962,5 (96,2%) | 455,7 (5,06%) | 5 (0,1g) | 9.810,0 | 9.493,5 | 9.177,0 | 4.936,5 | 14.050,5 |
+| 9. SYS-05 + Vùng xám (±0,05) | 962,5 (96,2%) | 455,7 (5,06%) | 5 (0,1g) | 9.810,0 | 9.493,5 | 9.177,0 | 4.936,5 | 14.050,5 |
 
-SYS-05 là phương án duy nhất vượt điểm hòa vốn kinh tế ở tỷ lệ phạt 2:1 (9.529,5 CU tự động và 9.493,5 CU kèm vùng xám chỉ tốn 0,1 giờ công, rẻ hơn mốc không kiểm duyệt 10.000 CU), giảm 88,8% chi phí so với quy tắc lọc cứng, 66,4% so với SYS-02 và tiết kiệm 2.359,0 CU so với SYS-03 (và tới 5.769,0 CU ở đợt tấn công 15%). Khi tỷ lệ gian lận thấp (5%) hoặc tỷ lệ phạt từ 3:1 trở lên, doanh nghiệp nên mở rộng vùng xám lên biên 0,10 và áp dụng hành động mềm thay vì chặn cứng tự động.
+SYS-05 là phương án duy nhất vượt điểm hòa vốn kinh tế ở tỷ lệ phạt 2:1 (9.529,5 CU tự động và 9.493,5 CU kèm vùng xám chỉ tốn 0,1 giờ công, rẻ hơn mốc không kiểm duyệt 10.000 CU), giảm 88,8% chi phí so với quy tắc lọc cứng, 66,4% so với SYS-02 và tiết kiệm 2.359,0 CU so với SYS-03 (2.272,7 CU ở đợt tấn công 15%, khi SYS-05 rẻ hơn mốc không kiểm duyệt tới 5.769,0 CU). Khi tỷ lệ gian lận thấp (5%) hoặc tỷ lệ phạt từ 3:1 trở lên, doanh nghiệp nên mở rộng vùng xám lên biên 0,10 và áp dụng hành động mềm thay vì chặn cứng tự động.
 
 ![Hình 5.6. So sánh tổng chi phí vận hành trên 10.000 đánh giá qua ba kịch bản tỷ lệ gian lận và độ nhạy chi phí](../../06_Results/b7_danh_gia/id47_outputs/t47_business_value_cost_analysis.png)

@@ -14,9 +14,9 @@ Chất lượng dữ liệu được đo theo mức độ phù hợp đối vớ
 
 Để kiểm chứng làm sạch dữ liệu có thực sự cải thiện mô hình thay vì tạo hiệu năng ảo do rò rỉ, đề tài sử dụng khung chẩn đoán AccTEMPO kết hợp điểm hiệu năng phân loại tổng hợp với điểm vệ sinh dữ liệu mở rộng (gồm sáu tiêu chí khuyết thiếu, độ lệch phân phối, độ hỗn loạn nhãn, độ trôi, hiệu lực định dạng và kiểm toán chống rò rỉ):
 
-[EQ:(2.1)] M3 = (S_perf)^0,6 * (S_san+)^0,4
+[EQ:(2.1)] M3 = S_{perf}^{0,6} · S_{san+}^{0,4}
 
-Trong đó: M3 là chỉ số liên hợp của khung AccTEMPO (không đơn vị, từ 0 đến 1); S_perf là điểm hiệu năng phân loại tổng hợp từ Macro-F1, độ chính xác cân bằng, MCC và Kappa (từ 0 đến 1); S_san+ là điểm vệ sinh dữ liệu mở rộng (từ 0 đến 1). Cấu trúc nhân lũy thừa trong công thức (2.1) bảo đảm mọi sai sót nghiêm trọng về vệ sinh dữ liệu hoặc rò rỉ lối tắt đều kéo giảm mạnh chỉ số liên hợp.
+Trong đó: M3 là chỉ số liên hợp của khung AccTEMPO (không đơn vị, từ 0 đến 1); S_{perf} là điểm hiệu năng phân loại tổng hợp từ Macro-F1, độ chính xác cân bằng, MCC và Kappa (từ 0 đến 1); S_{san+} là điểm vệ sinh dữ liệu mở rộng (từ 0 đến 1). Cấu trúc nhân lũy thừa trong công thức (2.1) bảo đảm mọi sai sót nghiêm trọng về vệ sinh dữ liệu hoặc rò rỉ lối tắt đều kéo giảm mạnh chỉ số liên hợp. M3 được tính cho từng tổ hợp mô hình và mốc độ dài đọc (25%, 50%, 75% và 100% văn bản), sau đó lấy trung bình theo mô hình thành M2 của từng mốc và cộng có trọng số 0,4, 0,3, 0,2 và 0,1 thành chỉ số tổng hợp M1 của mỗi phiên bản dữ liệu.
 
 ## 2.2. Phân loại phương thức học và các họ thuật toán áp dụng
 
@@ -68,7 +68,7 @@ Do tính bất đối xứng chi phí trong kiểm duyệt đánh giá trực tu
 
 | Độ đo / Phương pháp | Ý nghĩa và công dụng chính | Vai trò và ngưỡng mục tiêu |
 |---|---|---|
-| Macro-F1 | Trung bình không trọng số F1 trên tất cả các lớp | Độ đo chính chọn mô hình (sàn từ 0,82; mục tiêu từ 0,85) |
+| Macro-F1 | Trung bình không trọng số F1 trên tất cả các lớp | Độ đo chính chọn mô hình (sàn từ 0,82, mục tiêu từ 0,85) |
 | Precision và F1 từng lớp | Đo độ chính xác dương và cân bằng từng lớp AI, Người-Giả, Người-Thật | Theo dõi chất lượng chi tiết ở cả hai tầng |
 | Recall lớp Giả | Tỷ lệ đánh giá giả phát hiện đúng trên tổng số bài giả thực tế | Độ đo nghiệp vụ cốt lõi (tối thiểu 80%; mục tiêu từ 85%) |
 | FPR tố oan | Tỷ lệ đánh giá thật bị chặn nhầm thành Giả hoặc AI | Ràng buộc rủi ro (tối đa 10% toàn hệ thống; tối đa 1% ở Tầng 1) |
@@ -79,7 +79,7 @@ Do tính bất đối xứng chi phí trong kiểm duyệt đánh giá trực tu
 | ECE và Co giãn nhiệt độ | Đo độ lệch xác suất và hiệu chuẩn nhiệt độ ngoài phân đoạn [19] | Bảo đảm độ tin cậy xác suất cho vùng xám trước khi khóa ngưỡng |
 | PSI, phân kỳ JSD và KS | Đo mức độ trôi phân phối đầu vào và xác suất dự đoán | Giám sát vận hành (PSI dưới 0,10 ổn định; trên 0,25 báo động) |
 | Tổng chi phí kiểm duyệt | Quy đổi tổn thất tố oan, bỏ sót và vùng xám trên 10.000 đánh giá | Đánh giá giá trị kinh tế và độ nhạy theo tỷ lệ chi phí phạt |
-| Bootstrap ghép cặp và McNemar | Tái lấy mẫu 1.000 lần tính CI95 và kiểm định ghép cặp mức 0,05 [20] | Điều kiện bắt buộc cho mọi khẳng định vượt trội so với cơ sở |
+| Bootstrap ghép cặp và McNemar | Tái lấy mẫu 2.000 lần tính CI95 và kiểm định ghép cặp mức 0,05 [20] | Điều kiện bắt buộc cho mọi khẳng định vượt trội so với cơ sở |
 
 ## 2.4. Lý thuyết hợp nhất có cổng mô hình ngôn ngữ lớn, làm giàu dữ liệu và giám sát độ trôi
 
@@ -89,7 +89,7 @@ Kiến trúc nâng cao cho Tầng 2 thuần văn bản kết hợp năm nền t�
 
 ### 2.4.2. Lý thuyết làm giàu dữ liệu, kho dữ liệu Lakehouse và giám sát độ trôi
 
-Làm giàu dữ liệu gồm làm giàu chiều ngang (đặc trưng văn phong, cụm ẩn, giá trị hồi quy) và chiều dọc (dữ liệu ngoại sinh). Do đặc trưng thêm vào có nguy cơ gây quá khớp hoặc rò rỉ trên tập quy mô vừa, đề tài đối chứng trực tiếp giữa dữ liệu gốc và dữ liệu làm giàu qua bốn cổng sàng lọc định lượng (độ phủ sạch, chống rò rỉ, ý nghĩa thống kê và ổn định phân phối). Ở tầng triển khai doanh nghiệp, kho dữ liệu kế thừa kiến trúc Delta Lakehouse [21] kết hợp lưu trữ linh hoạt với toàn vẹn giao dịch ACID, lược đồ hình sao OLAP cho các chỉ số tỷ lệ không cộng được và cơ chế giám sát trôi đa trục bằng PSI, JSD và kiểm định KS (chi tiết tại Chương 6).
+Làm giàu dữ liệu gồm làm giàu chiều ngang (đặc trưng văn phong, cụm ẩn, giá trị hồi quy) và chiều dọc (dữ liệu ngoại sinh). Do đặc trưng thêm vào có nguy cơ gây quá khớp hoặc rò rỉ trên tập quy mô vừa, đề tài đối chứng trực tiếp giữa dữ liệu gốc và dữ liệu làm giàu qua bốn cổng sàng lọc định lượng G1 đến G4 (chống rò rỉ, trung thực nhãn, hữu ích có ý nghĩa thống kê và ổn định phân phối). Ở tầng triển khai doanh nghiệp, kho dữ liệu kế thừa kiến trúc Delta Lakehouse [21] kết hợp lưu trữ linh hoạt với toàn vẹn giao dịch ACID, lược đồ hình sao OLAP cho các chỉ số tỷ lệ không cộng được và cơ chế giám sát trôi đa trục bằng PSI, JSD và kiểm định KS (chi tiết tại Chương 6).
 
 ## 2.5. Khảo sát công trình liên quan và khoảng trống nghiên cứu
 

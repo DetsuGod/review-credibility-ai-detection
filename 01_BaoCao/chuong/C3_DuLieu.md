@@ -22,7 +22,7 @@ OpSpam gốc ở dạng bán cấu trúc (mỗi bài là một tệp riêng, nh�
 
 | Thuộc tính | Kiểu dữ liệu | Ý nghĩa nghiệp vụ | Miền giá trị | Thiếu (S1 / S2) | Vai trò |
 |---|---|---|---|---|---|
-| Nội dung đánh giá (text) | Văn bản phi cấu trúc | Nội dung bài đánh giá trực tuyến | Chuỗi tự do (>= 150 ký tự với OpSpam) | 0% / 0% | Đầu vào duy nhất |
+| Nội dung đánh giá (text) | Văn bản phi cấu trúc | Nội dung bài đánh giá trực tuyến | Chuỗi tự do (từ 150 ký tự với OpSpam) | 0% / 0% | Đầu vào duy nhất |
 | Nhãn gốc (label_raw) | Phân loại | Nhãn ban đầu từ nguồn công bố | Thật, Giả (S1); Người, AI (S2) | 0% / 0% | Nhãn nguồn |
 | Nhãn Tầng 1 (y_t1) | Nhị phân | Phân biệt văn bản AI và người viết | AI, Người | 0% / 0% | Nhãn Tầng 1 |
 | Nhãn Tầng 2 (y_t2) | Nhị phân | Phân biệt đánh giá thật và giả | Thật, Giả (trống với S2) | 0% / 100% | Nhãn Tầng 2 |
@@ -62,7 +62,7 @@ Chất lượng dữ liệu được đo ở mức hạt từng bài đánh giá
 
 Sau bốn bước xử lý, năm trên sáu khía cạnh đạt mức gần tuyệt đối: tính hợp lệ tăng từ 0,9274 lên 0,9999 sau khi chuẩn hóa 21.180 dòng chứa khoảng trắng đôi, xuống dòng hoặc ngoặc nháy cong tập trung ở S2; tính nhất quán tăng từ 0,7595 lên 0,9996 sau khi chuẩn hóa hậu tố tên danh mục và khử 4 bài trùng trong OpSpam; tính duy nhất đạt 1,0000 sau khi loại 31 bản trùng chính xác và 33 bản gần trùng (Jaccard từ 0,90 trở lên, không có mâu thuẫn nhãn). Về tính chính xác, kiểm định học tự tin [4] ghi nhận 240 trên 14.109 dòng AI bị nghi nhiễu nhãn (gấp 2,4 lần lớp Người) và 2,5% Thật so với 2,3% Giả ở Tầng 2; nhóm chỉ đánh dấu theo dõi mà không sửa nhãn gốc. Tính đầy đủ đạt 1,0000 sau khi suy diễn cực tính cho S2 từ số sao chỉ phục vụ báo cáo phân rã (cấm ở đầu vào mô hình), còn tính kịp thời bằng 0,0000 do giới hạn năm thu thập 2011 đến 2019 của nguồn học thuật.
 
-Áp dụng khung chẩn đoán AccTEMPO trên Tầng 2 với hội đồng ba mô hình (Hồi quy logistic, NBSVM, LightGBM) qua bốn mốc độ dài đọc (biểu đồ mặt phẳng chẩn đoán lưu tại Phụ lục F) cho thấy: khi còn giữ cột ngoài văn bản ở V0 và V1, Macro-F1 đạt ảo 1,0000 nhưng chỉ số tổng hợp M1 rơi về 0 do cột loại người viết trùng 100% nhãn; khi khóa đầu vào thuần văn bản ở V2, Macro-F1 trở về mức thực chất 0,7734 và chỉ số M1 tăng lên 0,7105, xác nhận khả năng phát hiện rò rỉ mà chỉ số hiệu năng thông thường bỏ sót.
+Áp dụng khung chẩn đoán AccTEMPO trên Tầng 2 với hội đồng ba mô hình (Hồi quy logistic, NBSVM, LightGBM) qua bốn mốc độ dài đọc (mặt phẳng chẩn đoán tại Hình F.5, Phụ lục F) cho thấy: khi còn giữ cột ngoài văn bản ở V0 và V1, Macro-F1 đạt ảo 1,0000 nhưng chỉ số tổng hợp M1 rơi về 0 do cột loại người viết trùng 100% nhãn; khi khóa đầu vào thuần văn bản ở V2, Macro-F1 trở về mức thực chất 0,7734 và chỉ số M1 tăng lên 0,7105, xác nhận khả năng phát hiện rò rỉ mà chỉ số hiệu năng thông thường bỏ sót.
 
 ## 3.4. Tiền xử lý, kỹ thuật đặc trưng và chia tập
 
@@ -83,7 +83,7 @@ Kiểm toán rò rỉ bằng Hồi quy logistic thăm dò riêng lẻ trên từ
 
 Nhóm không loại bỏ đánh giá theo độ dài vì đó là đặc tính tự nhiên từng lĩnh vực. Văn bản chuẩn hóa được mã hóa bằng TF-IDF 1 đến 2 từ (tần suất logarit) cho học máy cổ điển và bộ tách từ con tương ứng cho Transformer/LLM, kết hợp bộ 22 đặc trưng tâm lý ngôn ngữ và văn phong thuần văn bản (đại từ theo ngôi, phủ định, tính từ cực đại, chữ số, dấu câu, độ dài câu, đa dạng từ vựng).
 
-Phép chia tập khóa theo nhóm thực thể được thực hiện đúng một lần với hạt giống 317 và mã băm SHA-256: OpSpam giữ nguyên năm phân đoạn gốc của Ott theo tỷ lệ 12 khách sạn huấn luyện (959 bài), 4 thẩm định (319 bài) và 4 kiểm thử (318 bài); nguồn S2 chia theo cụm tiền tố tỷ lệ 70/15/15, tạo tổng ba tập hợp nhất gồm 29.218, 6.376 và 6.374 dòng với giao nhau bằng 0 tuyệt đối trên mã dòng, văn bản, tiền tố và tên khách sạn. Bộ Deception giữ nguyên vị trí 1.596 dòng OpSpam và chia phân tầng phần mở rộng thành 1.701, 566 và 565 dòng. Mọi bước khớp tham số, phân tích khám phá và kiểm định chỉ dùng tập huấn luyện và thẩm định; tập kiểm thử được khóa kín hoàn toàn.
+Phép chia tập khóa theo nhóm thực thể được thực hiện đúng một lần với hạt giống 317 và mã băm SHA-256: OpSpam giữ nguyên năm phân đoạn gốc của Ott theo tỷ lệ 12 khách sạn huấn luyện (959 bài), 4 thẩm định (319 bài) và 4 kiểm thử (318 bài); nguồn S2 chia theo cụm tiền tố tỷ lệ 70/15/15, tạo tổng ba tập hợp nhất gồm 29.218, 6.376 và 6.374 dòng với giao nhau bằng 0 tuyệt đối trên mã dòng, văn bản, tiền tố và tên khách sạn. Bộ Deception giữ nguyên vị trí 1.596 dòng OpSpam và chia phân tầng 1.236 dòng mở rộng thành 742, 247 và 247 dòng, nâng ba tập Deception lên 1.701, 566 và 565 dòng. Mọi bước khớp tham số, phân tích khám phá và kiểm định chỉ dùng tập huấn luyện và thẩm định; tập kiểm thử được khóa kín hoàn toàn.
 
 ## 3.5. Phân tích khám phá dữ liệu
 
