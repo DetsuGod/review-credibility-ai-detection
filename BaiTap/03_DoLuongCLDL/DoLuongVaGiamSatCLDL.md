@@ -6,7 +6,7 @@
 | Tên đề tài | Phân tích độ tin cậy và nhận diện nội dung tạo sinh bằng AI trong đánh giá trực tuyến |
 | Nhóm thực hiện | Nhóm 4 (Huỳnh Châu Kiệt, Huỳnh Văn Lên, Trần Duy Khánh, Vũ Đình Hải, Ngô Bảo Lâm) |
 | Nội dung thực hiện | Cài đặt đo lường 6 khía cạnh chất lượng dữ liệu ở mức hạt, tổng hợp theo phiên bản và giám sát theo lô |
-| Mã nguồn cài đặt | `ma_nguon/DoLuongVaGiamSatCLDL.ipynb` (gộp `dq.py`, `03_cldl.py` và `test_quality.py`) |
+| Mã nguồn cài đặt | `ma_nguon/DoLuongVaGiamSatCLDL.ipynb` |
 | Dữ liệu và kết quả | Bảng tổng hợp điểm chất lượng theo phiên bản, theo lô và biểu đồ của Dataset 1, Dataset 2 |
 | Phạm vi dữ liệu | Đo sáu khía cạnh trên toàn bộ dữ liệu gốc trước khi chia tập. Phép đo cần huấn luyện mô hình chỉ dùng tập huấn luyện có kiểm tra mã băm SHA-256. Không mở tập kiểm tra |
 
