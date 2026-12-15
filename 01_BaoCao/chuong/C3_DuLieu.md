@@ -2,159 +2,111 @@
 
 ## 3.1. Nguồn gốc, giấy phép và quy mô dữ liệu
 
-Bài toán hai tầng cần nhãn AI hay Người cho Tầng 1 và nhãn Thật hay Giả cho Tầng 2, nhưng không có bộ dữ liệu công khai nào có đủ cả hai. Vì vậy nhóm ghép ba nguồn, mỗi nguồn giữ một vai trò, tổng hợp ở Bảng 3.1.
+Bài toán phân cấp hai tầng đòi hỏi nhãn phân biệt AI với Người cho Tầng 1 và nhãn phân biệt Thật với Giả do người viết cho Tầng 2. Do chưa có bộ dữ liệu công khai đơn lẻ nào sở hữu đồng thời cả hai loại nhãn này, nhóm tích hợp ba nguồn dữ liệu học thuật uy tín (Bảng 3.1): OpSpam v1.4 của Ott và cộng sự [2], [36] gồm 1.600 đánh giá cân bằng tuyệt đối trên 20 khách sạn tại Chicago (400 bài cho mỗi tổ hợp cực tính và nhãn); Deception đa lĩnh vực của Li và cộng sự [22] mở rộng sang nhà hàng, bác sĩ và đánh giá giả do nhân viên viết (2.836 dòng, trùng 1.600 dòng OpSpam); và Fake Reviews Dataset của Salminen và cộng sự [1] gồm 40.432 đánh giá sản phẩm Amazon chia đều giữa người viết và văn bản GPT-2 [39]. Chi tiết quy trình tải và chuẩn hóa lĩnh vực cho Deception được trình bày tại Phụ lục F.
 
-Nguồn S1a là OpSpam v1.4 của Ott và cộng sự [1], [2], gồm 1.600 đánh giá về 20 khách sạn tại Chicago. Lớp Giả do người làm trên Amazon Mechanical Turk viết theo đơn đặt hàng; lớp Thật lấy từ TripAdvisor và năm trang đánh giá, đặt phòng khác. Bộ dữ liệu cân bằng tuyệt đối: mỗi ô cực tính nhân nhãn có 400 đánh giá, mỗi khách sạn có đúng 20 đánh giá trong mỗi ô. Nguồn S1b là bộ Deception của Li và cộng sự [3], mở rộng OpSpam sang nhà hàng và bác sĩ và bổ sung đánh giá giả do nhân viên viết; 1.600 trong 2.836 dòng trùng với OpSpam. Nguồn S2 là Fake Reviews Dataset của Salminen và cộng sự [4], gồm 40.432 đánh giá sản phẩm Amazon thuộc 10 danh mục, một nửa do người viết (lớp OR) và một nửa do GPT-2 [8] sinh ra (lớp CG). Chi tiết cách tải và cách gán lại lĩnh vực cho Deception được ghi ở Phụ lục F.
+*Bảng 3.1. Tổng hợp ba nguồn dữ liệu thô sử dụng trong đề tài*
 
-*Bảng 3.1. Tổng hợp ba nguồn dữ liệu thô*
-
-| Mã | Bộ dữ liệu | Lĩnh vực | Nhãn gốc | Số dòng thô | Sau khử trùng | Giấy phép | Vai trò |
+| Mã | Bộ dữ liệu | Lĩnh vực | Nhãn gốc | Dòng thô | Sau khử trùng | Giấy phép | Vai trò chính |
 |---|---|---|---|---:|---:|---|---|
-| S1a | OpSpam v1.4 (Ott 2011, 2013) | Khách sạn Chicago | truthful / deceptive | 1.600 | 1.596 | CC BY-NC-SA 3.0 | Huấn luyện và đánh giá Tầng 2; lớp Người-Thật và Người-Giả của hệ ba lớp |
-| S1b | Deception (Li 2014) | Khách sạn, nhà hàng, bác sĩ | truthful / deceptive | 2.836 | 2.832 | Công khai cho học thuật, phần OpSpam theo CC BY-NC-SA 3.0 | Đo riêng khả năng chuyển lĩnh vực của Tầng 2 |
-| S2 | Fake Reviews Dataset (Salminen 2022) | Sản phẩm Amazon, 10 danh mục | OR / CG | 40.432 | 40.372 | CC BY 4.0 | Huấn luyện và đánh giá Tầng 1; lớp AI của hệ ba lớp |
+| S1a | OpSpam v1.4 (Ott 2011, 2013) | Khách sạn Chicago | Thật, Giả | 1.600 | 1.596 | CC BY-NC-SA 3.0 | Huấn luyện, đánh giá Tầng 2; lớp Người-Thật và Người-Giả |
+| S1b | Deception (Li 2014) | Khách sạn, nhà hàng, bác sĩ | Thật, Giả | 2.836 | 2.832 | Công khai học thuật | Đánh giá độc lập chuyển lĩnh vực Tầng 2 |
+| S2 | Fake Reviews (Salminen 2022) | Sản phẩm Amazon (10 danh mục) | Người, AI | 40.432 | 40.372 | CC BY 4.0 | Huấn luyện, đánh giá Tầng 1; lớp AI hệ ba lớp |
 
-Cả ba nguồn đều cho phép sử dụng cho mục đích học thuật với điều kiện trích dẫn; riêng OpSpam giới hạn ở mục đích phi thương mại. Tệp thô lưu trên Drive của nhóm kèm mã băm SHA-256 ghi trong `04_Data/raw/NGUON.md`. Bộ dữ liệu hợp nhất cho hệ thống chính, ký hiệu v1-opspam, gồm OpSpam và S2 với 41.968 dòng sau khử trùng. Nhãn ba lớp có trên 21.753 dòng: 20.157 dòng AI, 800 dòng Người-Giả và 796 dòng Người-Thật; 20.215 dòng S2-OR không có nhãn ba lớp vì không biết là đánh giá thật hay giả.
+Bộ dữ liệu hợp nhất chính kết hợp OpSpam và S2 gồm 41.968 dòng sau khử trùng (khóa toàn vẹn bằng SHA-256), trong đó 21.753 dòng có nhãn ba lớp đầy đủ (20.157 AI, 800 Người-Giả, 796 Người-Thật); 20.215 dòng Người thuộc S2 không gán nhãn ba lớp vì không rõ thật hay giả. Nhãn của cả ba nguồn được xác định trực tiếp từ quy trình thu thập (khả năng nhận diện bằng mắt thường của con người chỉ xấp xỉ ngẫu nhiên [2]) và không chứa thông tin định danh cá nhân. Ba giới hạn khách quan cần kiểm soát gồm tỷ lệ nhãn cân bằng 50/50 mang tính dàn dựng ở OpSpam, văn bản AI sinh bởi GPT-2 (2019) và khác biệt lĩnh vực giữa OpSpam với S2 (được kiểm soát chặt tại mục 3.4).
 
-Nhãn của cả ba nguồn được gán theo cách thu thập chứ không qua người chú thích, nên nhóm không phải tự lập nhãn chuẩn và không cần đo độ đồng thuận κ; Ott và cộng sự cũng cho thấy người đọc chỉ đoán đúng đánh giá giả ở mức gần ngẫu nhiên [1]. Dữ liệu không chứa định danh cá nhân của người viết. Dữ liệu có ba giới hạn: đánh giá giả là đánh giá dàn dựng theo đơn đặt hàng và tỷ lệ 50/50 của OpSpam khác xa thực tế; văn bản AI do GPT-2 sinh năm 2019, cũ hơn nhiều so với mô hình ngôn ngữ lớn hiện nay; OpSpam và S2 khác lĩnh vực nên mô hình có nguy cơ phân biệt lớp theo lĩnh vực thay vì theo cách viết, nguy cơ này được kiểm soát ở mục 3.4.
+## 3.2. Từ điển dữ liệu và vai trò của từng thuộc tính
 
-## 3.2. Từ điển dữ liệu và vai trò của từng cột
+OpSpam gốc ở dạng bán cấu trúc (mỗi bài là một tệp riêng, nhãn nằm trong tên thư mục), còn Deception và S2 ở dạng bảng có cấu trúc; nội dung văn bản đánh giá là dữ liệu phi cấu trúc đóng vai trò đối tượng khai phá chính. Nhóm chuẩn hóa ba nguồn về một lược đồ 19 thuộc tính (Bảng 3.2) và khóa cứng vai trò từng thuộc tính ở lớp nạp đầu vào, bảo đảm duy nhất cột nội dung văn bản được đưa vào mô hình ở cả hai tầng.
 
-Xét theo dạng lưu trữ, OpSpam là dữ liệu bán cấu trúc vì mỗi đánh giá là một tệp văn bản, còn cực tính và nhãn nằm trong tên thư mục; Deception và S2 là bảng CSV có cấu trúc. Xét theo nội dung, cột văn bản là dữ liệu phi cấu trúc và là đối tượng khai phá chính, các cột còn lại có cấu trúc. Nhóm chuẩn hóa ba nguồn về một lược đồ chung gồm 19 cột (Bảng 3.2) và gán mỗi cột một vai trò. Vai trò được khóa trong hàm `model_input()` của `src/data/columns.py` và có kiểm thử tự động, bảo đảm chỉ cột văn bản đi vào mô hình ở cả hai tầng.
+*Bảng 3.2. Từ điển dữ liệu đầy đủ của bộ hợp nhất (19 thuộc tính) và vai trò đối với mô hình*
 
-*Bảng 3.2. Từ điển dữ liệu của bộ v1-opspam và vai trò đối với mô hình*
+| Thuộc tính | Kiểu dữ liệu | Ý nghĩa nghiệp vụ | Miền giá trị | Thiếu (S1 / S2) | Vai trò |
+|---|---|---|---|---|---|
+| Nội dung đánh giá (text) | Văn bản phi cấu trúc | Nội dung bài đánh giá trực tuyến | Chuỗi tự do (>= 150 ký tự với OpSpam) | 0% / 0% | Đầu vào duy nhất |
+| Nhãn gốc (label_raw) | Phân loại | Nhãn ban đầu từ nguồn công bố | Thật, Giả (S1); Người, AI (S2) | 0% / 0% | Nhãn nguồn |
+| Nhãn Tầng 1 (y_t1) | Nhị phân | Phân biệt văn bản AI và người viết | AI, Người | 0% / 0% | Nhãn Tầng 1 |
+| Nhãn Tầng 2 (y_t2) | Nhị phân | Phân biệt đánh giá thật và giả | Thật, Giả (trống với S2) | 0% / 100% | Nhãn Tầng 2 |
+| Nhãn ba lớp (y_3lop) | Ba lớp | Nhãn mục tiêu toàn hệ thống | AI, Người-Giả, Người-Thật | 0% / 50% | Nhãn hệ thống |
+| Nguồn dữ liệu (source) | Phân loại | Định danh nguồn thu thập gốc | S1a, S1b, S2 | 0% / 0% | Cấm (lộ nguồn) |
+| Bộ kiểm chuẩn (benchmark) | Phân loại | Tên bộ kiểm chuẩn tương ứng | OpSpam, Deception, FakeReviews | 0% / 0% | Cấm (lộ nguồn) |
+| Lĩnh vực (domain) | Phân loại | Nhóm ngành dịch vụ hoặc sản phẩm | Khách sạn, Nhà hàng, Bác sĩ, Sản phẩm | 0% / 0% | Cấm (lộ nguồn) |
+| Tên thực thể (entity) | Chuỗi | Tên khách sạn hoặc danh mục SP | 20 khách sạn; 10 danh mục sản phẩm | 0% / 0% | Cấm (học thuộc) |
+| Số sao (rating) | Số thực | Điểm đánh giá sao người dùng | 1,0 đến 5,0 sao (trống với S1) | 100% / 0% | Cấm (lộ nguồn) |
+| Danh mục thô (category_raw) | Chuỗi | Mã danh mục gốc trong bộ Amazon | 10 mã danh mục (trống với S1) | 100% / 0% | Cấm (lộ nguồn) |
+| Loại người viết (writer_type) | Phân loại | Phân loại tác giả bài viết | Người thuê, Khách, Nhân viên, GPT-2 | 0% / 0% | Cấm (trùng nhãn) |
+| Cực tính (polarity) | Nhị phân | Sắc thái tích cực hoặc tiêu cực | Tích cực, Tiêu cực (S2 suy từ sao) | 0% / 100% | Phân tích, phân rã |
+| Phân đoạn Ott (ott_fold) | Số nguyên | Năm phân đoạn gốc theo khách sạn | 0 đến 4 (mỗi đoạn 4 khách sạn) | 0% / 100% | Kỹ thuật chia tập |
+| Mã đánh giá (review_id) | Định danh | Khóa duy nhất cho từng bài viết | Mã duy nhất toàn bộ dữ liệu | 0% / 0% | Truy vết |
+| Mã nhóm chia (group_id) | Định danh | Nhóm thực thể khóa chống tách tập | Tên khách sạn (S1); cụm tiền tố (S2) | 0% / 0% | Chia tập |
+| Phân đoạn (fold) | Số nguyên | Mã phân đoạn kiểm định chéo 5 lần | 0 đến 4 | 0% / 0% | Kiểm định chéo |
+| Mã gần trùng (cluster_dup_id) | Định danh | Nhóm đánh giá tương đồng cao | Mã cụm gần trùng (trống với S1) | 100% / 0% | Chống trùng |
+| Phiên bản (data_version) | Hằng số | Nhãn phiên bản dữ liệu đã khóa | Chuỗi phiên bản hợp nhất chính thức | 0% / 0% | Truy vết |
 
-| Cột | Ý nghĩa | Loại | Nguồn có | Thiếu S1 / S2 | Vai trò | Lý do |
-|---|---|---|---|---|---|---|
-| `text` | Nội dung đánh giá | Phi cấu trúc | S1, S2 | 0% / 0% | Đầu vào | Đầu vào duy nhất của cả hai tầng |
-| `label_raw` | Nhãn gốc: truthful / deceptive (S1), OR / CG (S2) | Có cấu trúc | S1, S2 | 0% / 0% | Nhãn | Nguồn để dẫn xuất ba cột nhãn bên dưới |
-| `y_t1` | Nhãn Tầng 1: AI / Người | Có cấu trúc | Dẫn xuất | 0% / 0% | Nhãn | Từ CG/OR của S2; dòng S1 mang nhãn Người |
-| `y_t2` | Nhãn Tầng 2: Thật / Giả | Có cấu trúc | Dẫn xuất | 0% / 100% | Nhãn | Chỉ OpSpam có nhãn này |
-| `y_3lop` | Nhãn ba lớp | Có cấu trúc | Dẫn xuất | 0% / 50% | Nhãn | Gồm OpSpam và S2-CG; S2-OR để trống |
-| `source`, `benchmark`, `domain` | Nguồn, tên bộ, lĩnh vực | Có cấu trúc | Dẫn xuất | 0% / 0% | Cấm | Đoán được nguồn với AUC 1,00 |
-| `entity` | Tên khách sạn (S1) hoặc danh mục (S2) | Có cấu trúc | S1, S2 | 0% / 0% | Cấm | Lộ nguồn; mô hình có thể học thuộc tên khách sạn |
-| `rating`, `category_raw` | Số sao, danh mục Amazon | Có cấu trúc | S2 | 100% / 0% | Cấm | Thiếu hoàn toàn theo nguồn nên là chỉ báo nguồn |
-| `writer_type` | Người viết (turker, customer, gpt2) | Có cấu trúc | Dẫn xuất từ nhãn | 0% / 0% | Cấm | Trùng 100% với nhãn |
-| `polarity` | Cực tính tích cực / tiêu cực | Có cấu trúc | S1 | 0% / 100% | Phân tích | Chỉ dùng để tách kết quả và lấy mẫu bootstrap phân tầng |
-| `ott_fold` | Fold gốc của Ott, mỗi fold 4 khách sạn | Có cấu trúc | S1 | 0% / 100% | Kỹ thuật | Dùng để chia tập theo khách sạn |
-| `review_id`, `group_id`, `fold` | Khóa dòng, nhóm chia tập, fold kiểm định chéo | Có cấu trúc | Dẫn xuất | 0% / 0% | Kỹ thuật | Chia tập và theo dõi dòng |
-| `cluster_dup_id` | Mã cụm gần trùng của S2 | Có cấu trúc | Dẫn xuất | 100% / 0% | Kỹ thuật | Gom các đánh giá gần trùng vào cùng một nhóm khi chia tập |
-| `data_version` | Phiên bản dữ liệu (hằng số v1-opspam) | Có cấu trúc | Dẫn xuất | 0% / 0% | Kỹ thuật | Truy vết phiên bản |
-
-Dữ liệu thiếu trong bộ hợp nhất mang tính cấu trúc: mỗi cột hoặc đầy đủ ở nguồn này, hoặc trống hoàn toàn ở nguồn kia, và tỷ lệ thiếu giữa hai lớp trong cùng nguồn chênh 0,00%. Mọi cờ "thiếu cột X" vì thế thực chất là cờ nguồn; nếu đưa vào Tầng 1, mô hình sẽ học phân biệt khách sạn với sản phẩm thay vì AI với Người. Đây là lý do chính khiến nhóm chọn kiến trúc thuần văn bản.
+Dữ liệu khuyết thiếu mang tính cấu trúc tuyệt đối: mỗi cột siêu dữ liệu hoặc đầy đủ ở nguồn này, hoặc trống hoàn toàn ở nguồn kia, trong khi chênh lệch thiếu giữa hai lớp trong nội bộ cùng nguồn đúng bằng 0,00%. Do đó mọi biến chỉ báo khuyết thiếu đều là biến chỉ báo nguồn, củng cố quyết định thiết kế thuần văn bản 100%.
 
 ## 3.3. Đánh giá chất lượng dữ liệu theo sáu khía cạnh
 
-Chất lượng được đo ở mức hạt là từng đánh giá: mỗi dòng nhận điểm từ 0 đến 1 cho mỗi khía cạnh, điểm của bảng là trung bình trên các dòng mà quy tắc áp dụng được. Bộ quy tắc gồm 25 quy tắc Q-01 đến Q-25 (`06_Results/b4_cldl/v1_opspam/QUALITY_RULES.csv`), trong đó có các quy tắc riêng cho đề tài như độ dài tối thiểu 150 ký tự theo tiêu chí của Ott [1] và đủ 20 đánh giá mỗi ô khách sạn nhân cực tính nhân nhãn. Riêng Timeliness được tính theo công thức (3.1).
+Chất lượng dữ liệu được đo ở mức hạt từng bài đánh giá bằng 25 quy tắc kiểm định chuyên biệt (gồm độ dài tối thiểu 150 ký tự theo chuẩn Ott [2] và độ cân bằng 20 bài mỗi ô khách sạn). Tính kịp thời được tính theo tỷ lệ tuổi dữ liệu so với chu kỳ một thế hệ mô hình ngôn ngữ lớn (khoảng 2 năm). Bảng 3.3 và Hình 3.1 trình bày điểm sáu khía cạnh từ dữ liệu thô (V0) qua bốn bước cải thiện cộng dồn.
 
-[EQ:(3.1)] Timeliness = max(0; 1 - tuổi dữ liệu / độ biến động)
+*Bảng 3.3. Điểm chất lượng dữ liệu sáu khía cạnh trước và sau bốn bước cải thiện trên bộ hợp nhất*
 
-Trong công thức (3.1), tuổi dữ liệu là số năm từ lúc thu thập đến thời điểm đánh giá; độ biến động là khoảng thời gian sau đó dữ liệu không còn đại diện cho hiện tượng cần phát hiện, ở đây lấy bằng chu kỳ một thế hệ mô hình ngôn ngữ lớn, khoảng 2 năm.
-
-Nhóm đo trên dữ liệu thô V0, rồi đo lại bằng cùng hàm `score_quality` sau từng bước cải thiện cộng dồn: chuẩn hóa văn bản và danh mục, khử trùng chính xác, khử gần trùng và điền khuyết cột `polarity` cho S2 (Bảng 3.3, Hình 3.1).
-
-*Bảng 3.3. Điểm chất lượng dữ liệu sáu khía cạnh trước và sau từng bước cải thiện (v1-opspam)*
-
-| Bước | Số dòng | Completeness | Uniqueness | Timeliness | Validity | Accuracy | Consistency |
+| Bước xử lý | Số dòng | Đầy đủ | Duy nhất | Kịp thời | Hợp lệ | Chính xác | Nhất quán |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| V0 (thô) | 42.032 | 0,8397 | 0,9985 | 0,0000 | 0,9274 | 0,9914 | 0,7595 |
-| (1) Chuẩn hóa văn bản và danh mục | 42.032 | 0,8397 | 0,9985 | 0,0000 | 0,9999 | 0,9914 | 1,0000 |
-| (2) Khử trùng chính xác | 42.001 | 0,8397 | 0,9992 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
-| (3) Khử gần trùng | 41.968 | 0,8397 | 1,0000 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
-| (4) Điền khuyết `polarity` cho S2 | 41.968 | 1,0000 | 1,0000 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
+| Dữ liệu thô ban đầu (V0) | 42.032 | 0,8397 | 0,9985 | 0,0000 | 0,9274 | 0,9914 | 0,7595 |
+| Bước 1: Chuẩn hóa văn bản và danh mục | 42.032 | 0,8397 | 0,9985 | 0,0000 | 0,9999 | 0,9914 | 1,0000 |
+| Bước 2: Khử trùng chính xác | 42.001 | 0,8397 | 0,9992 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
+| Bước 3: Khử gần trùng | 41.968 | 0,8397 | 1,0000 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
+| Bước 4: Điền khuyết cực tính cho S2 | 41.968 | 1,0000 | 1,0000 | 0,0000 | 0,9999 | 0,9914 | 0,9996 |
 
-![Hình 3.1. Điểm chất lượng dữ liệu trước và sau bốn bước cải thiện trên bộ v1-opspam](../../06_Results/b4_cldl/v1_opspam/truoc_sau_cai_thien.png)
+![Hình 3.1. Điểm chất lượng dữ liệu trước và sau bốn bước cải thiện trên bộ hợp nhất](../../06_Results/b4_cldl/v1_opspam/truoc_sau_cai_thien.png)
 
-Validity tăng từ 0,93 lên gần 1,00 nhờ chuẩn hóa văn bản: ở V0 có 21.180 dòng chứa khoảng trắng đôi, xuống dòng hoặc nháy cong, toàn bộ ở S2. Đây là dấu vết định dạng của quá trình thu thập, nếu giữ lại sẽ thành lối tắt cho mô hình. Consistency tăng từ 0,76 lên 1,00 vì toàn bộ danh mục S2 ghi kèm hậu tố `_5`, rồi giảm nhẹ còn 0,9996 do bỏ 4 đánh giá OpSpam trùng làm ba ô khách sạn chỉ còn 18 hoặc 19 đánh giá; nhóm chấp nhận điều này vì giữ bản trùng sẽ khiến một văn bản bị đếm hai lần. Uniqueness đạt 1,00 sau khi bỏ 31 dòng trùng chính xác và 33 dòng gần trùng (Jaccard từ 0,9), không nhóm trùng nào mâu thuẫn nhãn.
+Sau bốn bước xử lý, năm trên sáu khía cạnh đạt mức gần tuyệt đối: tính hợp lệ tăng từ 0,9274 lên 0,9999 sau khi chuẩn hóa 21.180 dòng chứa khoảng trắng đôi, xuống dòng hoặc ngoặc nháy cong tập trung ở S2; tính nhất quán tăng từ 0,7595 lên 0,9996 sau khi chuẩn hóa hậu tố tên danh mục và khử 4 bài trùng trong OpSpam; tính duy nhất đạt 1,0000 sau khi loại 31 bản trùng chính xác và 33 bản gần trùng (Jaccard từ 0,90 trở lên, không có mâu thuẫn nhãn). Về tính chính xác, kiểm định học tự tin [4] ghi nhận 240 trên 14.109 dòng AI bị nghi nhiễu nhãn (gấp 2,4 lần lớp Người) và 2,5% Thật so với 2,3% Giả ở Tầng 2; nhóm chỉ đánh dấu theo dõi mà không sửa nhãn gốc. Tính đầy đủ đạt 1,0000 sau khi suy diễn cực tính cho S2 từ số sao chỉ phục vụ báo cáo phân rã (cấm ở đầu vào mô hình), còn tính kịp thời bằng 0,0000 do giới hạn năm thu thập 2011 đến 2019 của nguồn học thuật.
 
-Accuracy gồm hai điều kiện: nhãn tầng khớp ánh xạ từ nhãn gốc (đạt 100%) và kiểm tra bằng confident learning [5] trên xác suất ngoài fold của mô hình cơ sở. Lớp AI có 240 trên 14.109 dòng bị nghi sai nhãn, gấp khoảng 2,4 lần lớp Người; ở Tầng 2, tỷ lệ nghi sai của lớp Thật và Giả lần lượt là 2,5% và 2,3%. Nhóm chỉ đo mà không sửa nhãn, vì dòng bị nghi sai chưa chắc là nhãn sai thật. Completeness bằng 0,84 vì S2 không có cột `polarity`; nhóm điền theo số sao chỉ để báo cáo và tách kết quả theo cực tính, còn cột này bị chặn ở đầu vào mô hình. Lý do chọn cách điền này qua so sánh các phương án nằm ở Phụ lục F.
-
-Timeliness bằng 0 ở mọi nguồn: OpSpam công bố năm 2011 và 2013, S2-OR thu năm 2018, S2-CG sinh năm 2019, đều cũ hơn một chu kỳ thế hệ mô hình ngôn ngữ. Đây là giới hạn của dữ liệu chứ không phải lỗi xử lý. Do dữ liệu không có trục thời gian nạp, nhóm chỉ minh họa giám sát theo lô bằng 10 lô giả lập (Phụ lục F). Bộ Deception được đo bằng cùng bộ quy tắc, kết quả cũng nằm ở Phụ lục F.
-
-Để kiểm tra điểm hiệu năng cao có đi kèm mô hình lành mạnh hay không, nhóm áp dụng khung AccTEMPO trên Tầng 2 với hội đồng ba mô hình (hồi quy logistic, NB-SVM, LightGBM trên TF-IDF) và bốn pha đọc 25%, 50%, 75%, 100% văn bản (Hình 3.2). Ở V0 và V1, khi mô hình còn nhận các cột ngoài văn bản, Macro-F1 đạt 1,00 nhưng chỉ số tổng hợp M1 bằng 0 và cả 24 điểm nằm ở góc "hiệu năng cao, sức khỏe thấp", vì cột `writer_type` trùng 100% với nhãn. Ở V2, khi chỉ văn bản đi qua `model_input()`, Macro-F1 trung bình còn 0,7734 nhưng M1 tăng lên 0,7105. Bộ độ đo vì thế bắt được lối tắt mà Macro-F1 không thấy, và là căn cứ để cấm cột `writer_type`.
-
-![Hình 3.2. Mặt phẳng chẩn đoán AccTEMPO của Tầng 2 qua ba phiên bản dữ liệu](../../06_Results/b4_cldl/v1_opspam/acctempo_mat_phang_chan_doan.png)
+Áp dụng khung chẩn đoán AccTEMPO trên Tầng 2 với hội đồng ba mô hình (Hồi quy logistic, NBSVM, LightGBM) qua bốn mốc độ dài đọc (biểu đồ mặt phẳng chẩn đoán lưu tại Phụ lục F) cho thấy: khi còn giữ cột ngoài văn bản ở V0 và V1, Macro-F1 đạt ảo 1,0000 nhưng chỉ số tổng hợp M1 rơi về 0 do cột loại người viết trùng 100% nhãn; khi khóa đầu vào thuần văn bản ở V2, Macro-F1 trở về mức thực chất 0,7734 và chỉ số M1 tăng lên 0,7105, xác nhận khả năng phát hiện rò rỉ mà chỉ số hiệu năng thông thường bỏ sót.
 
 ## 3.4. Tiền xử lý, kỹ thuật đặc trưng và chia tập
 
-### 3.4.1. Kiểm toán rò rỉ lối tắt
+Kiểm toán rò rỉ bằng Hồi quy logistic thăm dò riêng lẻ trên từng đặc điểm bề mặt (AUC 0,50 là không rò rỉ) chỉ ra cột lĩnh vực, tên thực thể và cực tính đoán đúng nguồn với AUC 1,00; độ dài đoán nguồn AUC 0,83; khoảng trắng đôi đoán nguồn AUC 0,70; dấu câu kết thúc bài đoán Tầng 1 với AUC 0,77 do văn bản GPT-2 hay ngắt giữa câu; trong khi ở Tầng 2 không đặc điểm bề mặt đơn lẻ nào vượt AUC 0,62. Từ các phát hiện này, Bảng 3.4 tổng hợp kế hoạch tiền xử lý dữ liệu.
 
-Trước khi chọn bước tiền xử lý, nhóm huấn luyện một mô hình hồi quy logistic chỉ trên từng đặc điểm bề mặt để đoán ba đích: nguồn, nhãn Tầng 1 và nhãn Tầng 2, lấy dự đoán ngoài fold bằng kiểm định chéo. Mức rò rỉ được báo theo công thức (3.2).
+*Bảng 3.4. Kế hoạch tiền xử lý dữ liệu theo phát hiện, hành động và lý do*
 
-[EQ:(3.2)] AUC_leak = max(AUC; 1 - AUC)
-
-Trong công thức (3.2), AUC là diện tích dưới đường cong ROC của mô hình thăm dò. AUC_leak bằng 0,5 nghĩa là đặc điểm không lộ đích, càng gần 1 thì lối tắt càng mạnh. Kết quả: các cột lĩnh vực, tên thực thể và cực tính đoán nguồn với AUC 1,00; độ dài đoán nguồn với AUC 0,83; khoảng trắng đôi đoán nguồn với AUC 0,70; dấu câu cuối đoán AI hay Người với AUC 0,77 vì GPT-2 hay bị cắt giữa câu. Ở Tầng 2 không đặc điểm nào vượt AUC 0,62. Kiểm toán này cũng đóng vai trò đánh giá tầm quan trọng của từng thuộc tính đơn lẻ trước khi mô hình hóa; tầm quan trọng đặc trưng trong mô hình cuối được phân tích ở Chương 5.
-
-### 3.4.2. Kế hoạch tiền xử lý
-
-Bảng 3.4 tổng hợp các quyết định tiền xử lý theo cấu trúc phát hiện, hành động và lý do, dựa trên kiểm toán ở mục 3.4.1 và phân tích khám phá ở mục 3.5.
-
-*Bảng 3.4. Kế hoạch tiền xử lý theo phát hiện, hành động và lý do*
-
-| Phát hiện | Hành động | Lý do |
+| Phát hiện từ dữ liệu | Hành động xử lý | Lý do kỹ thuật và nghiệp vụ |
 |---|---|---|
-| Cột lĩnh vực, tên thực thể, cực tính đoán nguồn với AUC 1,00; các cột metadata thiếu hoàn toàn theo nguồn | Chỉ đưa `text` vào mô hình qua `model_input()`; các cột khác mang vai trò nhãn, cấm, phân tích hoặc kỹ thuật | Tránh để Tầng 1 học nguồn thay vì học AI hay Người |
-| Khoảng trắng đôi và ký tự xuống dòng chỉ có ở S2, đoán nguồn với AUC 0,70 | Chuẩn hóa khoảng trắng, dấu nháy và thực thể HTML bắt buộc trong hàm tiền xử lý | Đây là dấu vết thu thập, lộ nguồn |
-| Dấu câu cuối đoán nhãn Tầng 1 với AUC 0,77 | Giữ văn bản, Tầng 1 báo thêm kết quả trên bản bỏ dấu câu cuối như một thí nghiệm loại bỏ | GPT-2 bị cắt giữa câu, đặc điểm này không tổng quát cho mô hình ngôn ngữ hiện đại |
-| Độ dài khác nhau giữa khách sạn và sản phẩm, đoán nguồn với AUC 0,83 | Tầng 1 chỉ huấn luyện trên S2; Macro-F1 ba lớp được báo kèm cảnh báo lệch lĩnh vực | Lối tắt lĩnh vực làm điểm ba lớp đẹp giả tạo |
-| 31 dòng trùng chính xác và 33 dòng gần trùng, không có nhóm nào mâu thuẫn nhãn | Bỏ bản trùng trước khi chia tập; gom các đánh giá S2 có chung tiền tố vào cùng một nhóm | Tránh cùng một văn bản xuất hiện ở cả tập huấn luyện và tập kiểm thử |
-| Đánh giá giả nhắc tên khách sạn nhiều hơn (69,2% so với 44,3%) | Giữ nguyên trong văn bản; chia tập theo khách sạn | Đây là tín hiệu thật của đánh giá dàn dựng, nhưng mô hình không được nhớ tên khách sạn đã gặp |
-| Tín hiệu của Ott 2011 lặp lại có ý nghĩa thống kê (ngôi thứ nhất, từ chỉ không gian, chữ số) | Đưa vào danh sách ứng viên đặc trưng làm giàu ở Bước 5, chỉ khớp trong fold | Có cơ sở lý thuyết và đã kiểm trên tập huấn luyện |
-| Khoảng 10% đánh giá OpSpam dài hơn 256 từ | Không cắt tay; độ dài tối đa của mô hình Transformer chọn theo tỷ lệ này | Quyết định cắt thuộc về thiết kế mô hình |
-| Mỗi ô khách sạn nhân cực tính nhân nhãn cân bằng | Không dùng trọng số lớp ở Tầng 2; bootstrap phân tầng theo khách sạn, nhãn và cực tính | OpSpam được dựng cân bằng 50/50 |
+| Lĩnh vực, thực thể, cực tính đoán nguồn AUC 1,00; siêu dữ liệu thiếu theo nguồn | Chỉ dùng duy nhất nội dung văn bản; khóa cứng vai trò các cột còn lại | Ngăn Tầng 1 học phân biệt nguồn thay vì phân biệt AI với Người |
+| Khoảng trắng đôi, xuống dòng chỉ có ở S2 (đoán nguồn AUC 0,70) | Chuẩn hóa khoảng trắng, ngoặc nháy, HTML trong hàm dùng chung | Xóa dấu vết định dạng thu thập gây rò rỉ |
+| Dấu câu cuối đoán nhãn Tầng 1 AUC 0,77 | Giữ văn bản chuẩn nhưng đối chứng thêm kịch bản bỏ dấu câu cuối | Tránh phụ thuộc đặc trưng ngắt câu của GPT-2 |
+| Độ dài lệch mạnh giữa khách sạn và sản phẩm (AUC 0,83) | Huấn luyện Tầng 1 thuần trên S2; đính cảnh báo lệch miền ở ba lớp | Tránh điểm ba lớp đẹp giả tạo nhờ lối tắt lĩnh vực |
+| 31 trùng chính xác và 33 gần trùng, không mâu thuẫn nhãn | Khử trùng trước chia tập; gom cụm tiền tố vào cùng một nhóm | Ngăn rò rỉ văn bản giữa huấn luyện và kiểm thử |
+| Bài giả nhắc tên khách sạn nhiều hơn bài thật (69,2% so với 44,3%) | Giữ nguyên văn bản nhưng khóa chia tập tách trọn theo từng khách sạn | Ngăn mô hình học thuộc tên khách sạn đã gặp |
+| Năm tín hiệu tâm lý Ott lặp lại có ý nghĩa thống kê | Đưa vào nhóm đặc trưng ứng viên Tầng 2, chuẩn hóa nội bộ từng đoạn | Cơ sở khoa học rõ ràng, không rò rỉ thống kê |
+| 10% bài OpSpam dài trên 256 từ; các ô nhãn cân bằng 50/50 | Không cắt tay ở tiền xử lý; Bootstrap phân tầng theo khách sạn | Bảo toàn văn bản gốc cho mô hình ngữ cảnh dài |
 
-### 3.4.3. Ngoại lai, mã hóa văn bản và đặc trưng mới
+Nhóm không loại bỏ đánh giá theo độ dài vì đó là đặc tính tự nhiên từng lĩnh vực. Văn bản chuẩn hóa được mã hóa bằng TF-IDF 1 đến 2 từ (tần suất logarit) cho học máy cổ điển và bộ tách từ con tương ứng cho Transformer/LLM, kết hợp bộ 22 đặc trưng tâm lý ngôn ngữ và văn phong thuần văn bản (đại từ theo ngôi, phủ định, tính từ cực đại, chữ số, dấu câu, độ dài câu, đa dạng từ vựng).
 
-Nhóm không loại đánh giá nào chỉ vì quá dài hay quá ngắn, vì độ dài là đặc điểm thật của từng lĩnh vực; dòng bất thường về nhãn được confident learning đánh dấu để theo dõi, còn phát hiện ngoại lai bằng gom cụm được trình bày ở Chương 4. Văn bản sau chuẩn hóa được mã hóa bằng TF-IDF trên n-gram một đến hai từ (bỏ n-gram xuất hiện dưới hai lần, tần suất dạng logarit) cho các mô hình học máy truyền thống, và bằng bộ tách từ con đi kèm mô hình tiền huấn luyện cho các mô hình Transformer. Về đặc trưng mới, nhóm xây dựng 22 đặc trưng tâm lý ngôn ngữ và cấu trúc tính trực tiếp từ văn bản, như tỷ lệ đại từ theo ngôi, từ phủ định, từ tột bậc, chữ số, dấu câu, độ dài từ và câu, độ đa dạng từ vựng. Lập luận nghiệp vụ đến từ mục 3.5: người viết thuê chưa từng trải nghiệm dịch vụ nên dùng nhiều ngôi thứ nhất và từ cảm thán, ít chi tiết không gian và con số. Cách dùng các đặc trưng này được trình bày ở Chương 4.
-
-### 3.4.4. Chia tập dữ liệu
-
-Dữ liệu không có trục thời gian dùng được, nên nhóm chia theo nhóm thay vì theo thời gian, đúng một lần với seed 317, và khóa bằng mã băm SHA-256 cho cả tệp lẫn từng dòng. OpSpam giữ nguyên năm fold gốc của Ott, mỗi fold gồm trọn bốn khách sạn: một fold làm tập kiểm thử, một fold làm tập thẩm định, ba fold làm tập huấn luyện, tức 12/4/4 khách sạn với 959, 319 và 318 đánh giá. S2 được gom theo cụm gần trùng và cụm tiền tố rồi phân bổ 70/15/15. Ba tập có lần lượt 29.218, 6.376 và 6.374 dòng; kiểm tra sau khi chia xác nhận không có `review_id`, văn bản, nhóm hay khách sạn nào nằm ở hai tập. Với Deception, 1.596 dòng trùng OpSpam giữ đúng tập của v1-opspam, 1.236 dòng còn lại chia phân tầng theo lĩnh vực và nhãn, cho 1.701, 566 và 565 dòng.
-
-Để chống rò rỉ, mọi bước có khớp tham số như TF-IDF, chuẩn hóa đặc trưng hay gom cụm chỉ khớp trên phần huấn luyện của từng fold. Các phép đo chất lượng trên dữ liệu thô trước khi chia tập chỉ dùng quy tắc định dạng và trùng lặp, không huấn luyện mô hình; mọi phân tích có học như phân tích khám phá, confident learning và AccTEMPO chỉ dùng tập huấn luyện và thẩm định. Tập kiểm thử được khóa và không được mở trong suốt các bước ở chương này. Toàn bộ số liệu trong chương được sinh tự động từ mã nguồn trong `03_SourceCode/`.
+Phép chia tập khóa theo nhóm thực thể được thực hiện đúng một lần với hạt giống 317 và mã băm SHA-256: OpSpam giữ nguyên năm phân đoạn gốc của Ott theo tỷ lệ 12 khách sạn huấn luyện (959 bài), 4 thẩm định (319 bài) và 4 kiểm thử (318 bài); nguồn S2 chia theo cụm tiền tố tỷ lệ 70/15/15, tạo tổng ba tập hợp nhất gồm 29.218, 6.376 và 6.374 dòng với giao nhau bằng 0 tuyệt đối trên mã dòng, văn bản, tiền tố và tên khách sạn. Bộ Deception giữ nguyên vị trí 1.596 dòng OpSpam và chia phân tầng phần mở rộng thành 1.701, 566 và 565 dòng. Mọi bước khớp tham số, phân tích khám phá và kiểm định chỉ dùng tập huấn luyện và thẩm định; tập kiểm thử được khóa kín hoàn toàn.
 
 ## 3.5. Phân tích khám phá dữ liệu
 
-Phân tích khám phá thực hiện trên tập huấn luyện của v1-opspam; riêng Hình 3.3 dùng số đếm cả ba tập để kiểm tra phép chia.
+Phân tích khám phá thực hiện trên tập huấn luyện bộ hợp nhất (riêng Hình 3.2 thống kê số đếm cả ba tập để xác minh tính cân bằng phép chia).
 
-![Hình 3.3. Phân bố nhãn theo tập và theo nguồn của bộ v1-opspam](../../06_Results/b3_eda/v1_opspam/eda_01_label_distribution.png)
+![Hình 3.2. Phân bố nhãn theo tập dữ liệu và theo nguồn của bộ hợp nhất](../../06_Results/b3_eda/v1_opspam/eda_01_label_distribution.png)
 
-Hình 3.3 cho thấy hai lớp của S2 (14.109 AI, 14.150 Người) và hai lớp của OpSpam (480 Giả, 479 Thật) đều cân bằng trong tập huấn luyện. Tuy nhiên OpSpam chỉ chiếm 3,3% tập huấn luyện và tập thẩm định hay kiểm thử của Tầng 2 chỉ khoảng 320 dòng, nên khoảng tin cậy của Macro-F1 rộng và chênh lệch vài điểm giữa hai mô hình có thể không có ý nghĩa. Vì vậy mọi so sánh ở Tầng 2 được báo kèm khoảng tin cậy bootstrap phân tầng theo khách sạn.
+Hình 3.2 cho thấy cả S2 (14.109 AI và 14.150 Người) lẫn OpSpam (480 Giả và 479 Thật) đều cân bằng trong tập huấn luyện, nhưng OpSpam chỉ chiếm 3,3% tổng quy mô và tập thẩm định hay kiểm thử Tầng 2 chỉ khoảng 320 bài, nên mọi so sánh mô hình Tầng 2 bắt buộc đi kèm kiểm định Bootstrap ghép cặp phân tầng theo khách sạn.
 
-![Hình 3.4. Phân bố độ dài đánh giá theo nguồn và nhãn](../../06_Results/b3_eda/v1_opspam/eda_03_length_sources.png)
+![Hình 3.3. Phân bố độ dài đánh giá theo nguồn dữ liệu và nhãn](../../06_Results/b3_eda/v1_opspam/eda_03_length_sources.png)
 
-Hình 3.4 cho thấy trung vị số từ của lớp Thật và Giả trong OpSpam là 130 và 128, trong khi lớp AI và Người của S2 chỉ là 35 và 43. Trong nội bộ OpSpam, độ dài gần như không phân biệt được Thật với Giả (AUC 0,51) vì Ott và cộng sự [1] đã chọn đánh giá thật có phân bố độ dài khớp với đánh giá giả. Ý nghĩa nghiệp vụ là ở bài toán ba lớp, mô hình có thể tách đánh giá khách sạn với đánh giá AI chỉ nhờ độ dài và chủ đề; đây là căn cứ để Tầng 1 chỉ huấn luyện trên S2 và Macro-F1 ba lớp luôn kèm cảnh báo lệch lĩnh vực.
+Hình 3.3 chỉ ra chênh lệch độ dài lớn giữa hai nguồn (trung vị 130 và 128 từ ở OpSpam so với 35 và 43 từ ở S2), trong khi nội bộ OpSpam có AUC độ dài chỉ 0,51 vì tác giả gốc chủ động khớp phân bố độ dài [2], củng cố quyết định chỉ huấn luyện Tầng 1 trên S2.
 
-![Hình 3.5. Tần suất các tín hiệu ngôn ngữ của Ott 2011 trên 100 từ, so sánh lớp Giả và lớp Thật](../../06_Results/b3_eda/v1_opspam/eda_05_ott_signals.png)
+![Hình 3.4. Tần suất năm tín hiệu tâm lý ngôn ngữ của Ott trên 100 từ giữa lớp Giả và lớp Thật](../../06_Results/b3_eda/v1_opspam/eda_05_ott_signals.png)
 
-Hình 3.5 kiểm tra năm tín hiệu ngôn ngữ của Ott và cộng sự [1]; cả năm khác biệt có ý nghĩa theo kiểm định Mann-Whitney và cùng chiều với công trình gốc. Đánh giá giả dùng ngôi thứ nhất số ít nhiều hơn (1,68 so với 0,92 trên 100 từ), còn đánh giá thật dùng nhiều từ chỉ không gian (3,75 so với 2,36) và chữ số (2,39 so với 0,75) hơn. Điều này phù hợp với giả thuyết người viết thuê thiếu trải nghiệm thật nên thiếu chi tiết cụ thể và bù bằng kể về bản thân; các tín hiệu này là cơ sở cho bộ đặc trưng tâm lý ngôn ngữ ở mục 3.4.3.
+Hình 3.4 xác nhận cả năm tín hiệu tâm lý ngôn ngữ của Ott [2] đều có ý nghĩa thống kê (Mann-Whitney) và cùng chiều bài báo gốc: bài giả dùng đại từ ngôi thứ nhất số ít nhiều hơn (1,68 so với 0,92 trên 100 từ), còn bài thật chứa nhiều từ chỉ không gian hơn (3,75 so với 2,36) và nhiều chữ số cụ thể hơn (2,39 so với 0,75).
 
-![Hình 3.6. Các từ phân biệt lớp Giả và lớp Thật theo log-odds có tiên nghiệm Dirichlet](../../06_Results/b3_eda/v1_opspam/eda_04_log_odds.png)
+![Hình 3.5. Các từ phân biệt lớp Giả và lớp Thật theo tỷ số log-odds có tiên nghiệm Dirichlet](../../06_Results/b3_eda/v1_opspam/eda_04_log_odds.png)
 
-Hình 3.6 xác nhận các tín hiệu trên ở mức từ vựng. Trong 1.971 từ xuất hiện ít nhất 5 lần, log-odds có tiên nghiệm Dirichlet [7] cho 158 từ nghiêng về lớp Giả và 179 từ nghiêng về lớp Thật với |z| từ 1,96 trở lên. Lớp Giả nghiêng về `my`, `chicago`, `luxury`, `hotel`, còn lớp Thật nghiêng về `location`, `floor`, `small`, `street`. Ý nghĩa nghiệp vụ là mô hình có thể học thuộc tên riêng như `chicago` hay tên khách sạn, nên nhóm chia tập theo khách sạn để tập kiểm thử đo được khả năng nhận diện trên khách sạn chưa từng gặp.
+Ở mức từ vựng, phương pháp log-odds có tiên nghiệm Dirichlet [38] trên 1.971 từ (Hình 3.5) tách ra 158 từ nghiêng về lớp Giả (sở hữu cá nhân, tên thành phố, tính từ sang trọng) và 179 từ nghiêng về lớp Thật (vị trí, tầng phòng, đường phố), khẳng định yêu cầu bắt buộc chia tập tách biệt theo khách sạn để tránh học thuộc địa danh.
 
-![Hình 3.7. Phân bố điểm cảm xúc VADER theo cực tính và nhãn](../../06_Results/b3_eda/v1_opspam/eda_07_sentiment.png)
+![Hình 3.6. Phân bố điểm cảm xúc VADER theo cực tính và nhãn đánh giá](../../06_Results/b3_eda/v1_opspam/eda_07_sentiment.png)
 
-Hình 3.7 cho thấy ở đánh giá tích cực hai lớp gần như giống nhau về cảm xúc (trung vị điểm compound của VADER [6] là 0,976 ở lớp Giả và 0,973 ở lớp Thật), nhưng ở đánh giá tiêu cực lớp Giả tiêu cực hơn rõ rệt (âm 0,140 so với 0,213). Khách thật chê nhưng vẫn kể điểm tốt, còn người viết thuê chê một chiều. Ý nghĩa nghiệp vụ là đánh giá tiêu cực một chiều có thể là dấu hiệu đáng ưu tiên kiểm duyệt, và kết quả Tầng 2 cần được tách theo cực tính.
+Hình 3.6 đối chiếu điểm cảm xúc VADER [37]: ở nhóm tích cực, hai lớp tương đồng (trung vị 0,976 so với 0,973), nhưng ở nhóm tiêu cực, bài giả chê bai cực đoan hơn rõ rệt (trung vị âm 0,140 so với dương 0,213 ở bài thật), gợi ý ưu tiên giám sát đánh giá tiêu cực một chiều và luôn phân rã kết quả Tầng 2 theo cực tính.
 
-Ngoài các hình trên, độ tương đồng cosine TF-IDF lớn nhất giữa hai đánh giá OpSpam trong tập huấn luyện là 0,837, không có cặp nào từ 0,9, xác nhận bước khử trùng đã đủ. Láng giềng gần nhất cùng lớp chỉ đạt 70,0%, thấp hơn nhiều so với khoảng 90% của SVM n-gram trong công trình của Ott [1], cho thấy từ vựng bề mặt chỉ tách lớp một phần. Trên Deception, láng giềng gần nhất cùng lĩnh vực đạt 97,3% và hai tín hiệu từ chỉ không gian và từ cảm thán đảo chiều ở lĩnh vực bác sĩ, nên nhóm đo riêng khả năng chuyển lĩnh vực của Tầng 2 thay vì gộp ba lĩnh vực khi huấn luyện.
-
-Tóm lại, dữ liệu sau tiền xử lý đạt chất lượng cao ở năm trên sáu khía cạnh, giới hạn duy nhất là tính kịp thời. Rủi ro lớn nhất đến từ việc ghép nguồn khác lĩnh vực và dấu vết định dạng, đã được kiểm soát bằng ba quyết định: chỉ đưa văn bản vào mô hình, chuẩn hóa văn bản bắt buộc, và chia tập theo khách sạn và theo cụm.
-
-## Tài liệu tham khảo của Chương 3 (Kiệt ghép vào `REF_TaiLieuThamKhao.md`, đánh lại số [1] đến [8] trong chương rồi xóa mục này)
-
-[1] M. Ott, Y. Choi, C. Cardie, and J. T. Hancock, "Finding deceptive opinion spam by any stretch of the imagination," in Proc. 49th Annu. Meeting Assoc. Comput. Linguistics: Human Lang. Technol. (ACL-HLT), Portland, OR, USA, 2011, pp. 309-319.
-
-[2] M. Ott, C. Cardie, and J. T. Hancock, "Negative deceptive opinion spam," in Proc. 2013 Conf. North Amer. Chapter Assoc. Comput. Linguistics: Human Lang. Technol. (NAACL-HLT), Atlanta, GA, USA, 2013, pp. 497-501.
-
-[3] J. Li, M. Ott, C. Cardie, and E. Hovy, "Towards a general rule for identifying deceptive opinion spam," in Proc. 52nd Annu. Meeting Assoc. Comput. Linguistics (ACL), Baltimore, MD, USA, 2014, pp. 1566-1576, doi: 10.3115/v1/P14-1147.
-
-[4] J. Salminen, C. Kandpal, A. M. Kamel, S.-G. Jung, and B. J. Jansen, "Creating and detecting fake reviews of online products," J. Retailing Consum. Serv., vol. 64, Art. no. 102771, 2022, doi: 10.1016/j.jretconser.2021.102771.
-
-[5] C. G. Northcutt, L. Jiang, and I. L. Chuang, "Confident learning: Estimating uncertainty in dataset labels," J. Artif. Intell. Res., vol. 70, pp. 1373-1411, 2021, doi: 10.1613/jair.1.12125.
-
-[6] C. J. Hutto and E. Gilbert, "VADER: A parsimonious rule-based model for sentiment analysis of social media text," in Proc. 8th Int. AAAI Conf. Weblogs Social Media (ICWSM), Ann Arbor, MI, USA, 2014, pp. 216-225.
-
-[7] B. L. Monroe, M. P. Colaresi, and K. M. Quinn, "Fightin' words: Lexical feature selection and evaluation for identifying the content of political conflict," Political Anal., vol. 16, no. 4, pp. 372-403, 2008, doi: 10.1093/pan/mpn018.
-
-[8] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever, "Language models are unsupervised multitask learners," OpenAI, San Francisco, CA, USA, Tech. Rep., 2019.
+Cuối cùng, kiểm tra láng giềng gần nhất trên không gian TF-IDF ghi nhận độ tương đồng cosine tối đa chỉ 0,837 (xác nhận khử trùng triệt để), nhưng tỷ lệ láng giềng cùng nhãn chỉ đạt 70,0% ở OpSpam, còn trên Deception tỷ lệ cùng lĩnh vực lên tới 97,3% kèm đảo chiều tín hiệu không gian ở lĩnh vực bác sĩ, khẳng định cần các mô hình ngữ nghĩa sâu và đánh giá riêng khả năng chuyển miền ở các chương sau.

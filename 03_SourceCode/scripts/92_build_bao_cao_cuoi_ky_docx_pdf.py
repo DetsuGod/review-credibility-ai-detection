@@ -21,8 +21,10 @@ import argparse
 import re
 from pathlib import Path
 
+from PIL import Image
 from docx import Document
 from docx.enum.section import WD_SECTION
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
@@ -70,11 +72,11 @@ ABBREVIATIONS = [
 ]
 
 TEAM_TABLE = [
-    ("Huỳnh Châu Kiệt", "24520899", "Nhóm trưởng; quản trị repo, làm giàu Bước 5, cơ chế Hướng 1/2, tổng hợp báo cáo", "20%"),
-    ("Huỳnh Văn Lên", "24520948", "Dữ liệu thô, dựng/chia tập khóa, EDA, CLDL, gom cụm, trang Làm giàu Demo", "20%"),
-    ("Trần Duy Khánh", "24520798", "Kiến trúc BI 7 thành phần, ML/DL Tầng 2, Dashboard BI, giám sát PSI & chế độ lỗi", "20%"),
-    ("Vũ Đình Hải", "24520444", "Transformer/LLM Tầng 2 (DeBERTa-v3, Qwen2.5-3B rsLoRA), Hướng 2 M1/M2, video demo", "20%"),
-    ("Ngô Bảo Lâm", "24520931", "Tầng 1 (DeBERTa-v3), khung đánh giá & kiểm thử chính thức (Task 51), Demo A1-A9", "20%"),
+    ("Huỳnh Châu Kiệt", "24520899", "Nhóm trưởng; quản trị repo, làm giàu Bước 5, phân tích cơ chế, kiểm định máy sạch, tổng hợp báo cáo", "20%"),
+    ("Huỳnh Văn Lên", "24520948", "Dữ liệu thô, dựng và chia tập khóa, EDA, CLDL 6 khía cạnh, gom cụm, trang Làm giàu Demo", "20%"),
+    ("Trần Duy Khánh", "24520798", "Khung đánh giá & baseline, ML/DL Tầng 2, Dashboard BI, giám sát PSI, tích hợp SYS-05 vào Demo", "20%"),
+    ("Vũ Đình Hải", "24520444", "Transformer/LLM Tầng 2 (DeBERTa-v3, Qwen2.5-3B rsLoRA), ghép cổng H2-M1/M2, giải thích lỗi", "20%"),
+    ("Ngô Bảo Lâm", "24520931", "Kiến trúc BI 7 thành phần, mô hình Tầng 1 (DeBERTa-v3), chấm test chính thức 1 lần, Demo A1-A9", "20%"),
 ]
 
 
@@ -285,20 +287,20 @@ def _add_simple_table(doc: Document, headers: list[str], body_rows: list[tuple[s
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.first_line_indent = Cm(0.0)
-            p.paragraph_format.space_before = Pt(3)
-            p.paragraph_format.space_after = Pt(3)
-            p.paragraph_format.line_spacing = 1.2
+            p.paragraph_format.space_before = Pt(1.5)
+            p.paragraph_format.space_after = Pt(1.5)
+            p.paragraph_format.line_spacing = 1.08
             if r_idx == 0:
                 p.paragraph_format.keep_with_next = True
                 _set_cell_bg(cell, "1B365D")
-                _add_runs(p, val, font_size=11.0, color=RGBColor(0xFF, 0xFF, 0xFF), force_bold=True)
+                _add_runs(p, val, font_size=10.0, color=RGBColor(0xFF, 0xFF, 0xFF), force_bold=True)
             else:
                 if r_idx % 2 == 0:
                     _set_cell_bg(cell, "F8FAFC")
-                _add_runs(p, val, font_size=11.0, color=BLACK)
+                _add_runs(p, val, font_size=10.0, color=BLACK)
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(6)
+    sp.paragraph_format.space_after = Pt(2)
 
 
 def _add_equation(doc: Document, eq_num: str, formula: str) -> None:
@@ -319,6 +321,30 @@ def _add_equation(doc: Document, eq_num: str, formula: str) -> None:
     _add_runs(p1, eq_num, font_size=12.5)
 
 
+def _set_paragraph_shading(p, hex_color: str) -> None:
+    pPr = p._p.get_or_add_pPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), hex_color)
+    pPr.append(shd)
+
+
+def _compute_image_width_cm(img_path: Path, max_w: float = 13.6, max_h: float = 8.4) -> float:
+    try:
+        with Image.open(img_path) as im:
+            w_px, h_px = im.size
+        if w_px <= 0 or h_px <= 0:
+            return max_w
+        ratio = h_px / w_px
+        w = max_w
+        if w * ratio > max_h:
+            w = max_h / ratio
+        return max(6.5, min(max_w, w))
+    except Exception:
+        return max_w
+
+
 def _render_markdown_body(doc: Document, md_text: str, base_dir: Path, chapter_idx: int) -> None:
     lines = md_text.splitlines()
     i = 0
@@ -330,6 +356,28 @@ def _render_markdown_body(doc: Document, md_text: str, base_dir: Path, chapter_i
         if ln == r"\pagebreak":
             doc.add_page_break()
             i += 1
+            continue
+        if ln.startswith("```"):
+            code_lines = []
+            i += 1
+            while i < len(lines) and not lines[i].rstrip().startswith("```"):
+                code_lines.append(lines[i].rstrip())
+                i += 1
+            if i < len(lines):
+                i += 1
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.left_indent = Cm(0.4)
+            p.paragraph_format.right_indent = Cm(0.4)
+            p.paragraph_format.first_line_indent = Cm(0.0)
+            p.paragraph_format.line_spacing = 1.12
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(6)
+            _set_paragraph_shading(p, "F1F5F9")
+            r = p.add_run("\n".join(code_lines))
+            r.font.name = "Consolas"
+            r.font.size = Pt(9.0)
+            r.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
             continue
         if ln.startswith("|"):
             tlines = []
@@ -354,52 +402,72 @@ def _render_markdown_body(doc: Document, md_text: str, base_dir: Path, chapter_i
             p = doc.add_paragraph(style="Heading 1")
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.first_line_indent = Cm(0.0)
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(10)
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(8)
             p.paragraph_format.keep_with_next = True
-            _add_runs(p, ln[2:].strip(), font_size=16.0, color=NAVY, force_bold=True)
+            _add_runs(p, ln[2:].strip(), font_size=15.0, color=NAVY, force_bold=True)
         elif ln.startswith("## "):
             p = doc.add_paragraph(style="Heading 2")
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.first_line_indent = Cm(0.0)
-            p.paragraph_format.space_before = Pt(10)
-            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.space_before = Pt(8)
+            p.paragraph_format.space_after = Pt(3)
             p.paragraph_format.keep_with_next = True
             _add_runs(p, ln[3:].strip(), font_size=14.0, color=NAVY, force_bold=True)
         elif ln.startswith("### "):
             p = doc.add_paragraph(style="Heading 3")
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.first_line_indent = Cm(0.0)
-            p.paragraph_format.space_before = Pt(8)
-            p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.keep_with_next = True
             _add_runs(p, ln[4:].strip(), font_size=13.0, color=BLACK, force_bold=True, force_italic=True)
+        elif ln.startswith("#### "):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0.0)
+            p.paragraph_format.space_before = Pt(5)
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.keep_with_next = True
+            _add_runs(p, ln[5:].strip(), font_size=13.0, color=BLACK, force_italic=True)
         elif ln.startswith("!["):
             m_img = re.match(r"!\[(.*?)\]\((.*?)\)", ln)
             if m_img:
                 cap, rel_img = m_img.group(1), m_img.group(2)
                 img_path = (base_dir / rel_img).resolve()
                 if img_path.exists():
+                    mh = 4.6 if "placeholder" in img_path.name else 6.0
+                    w_cm = _compute_image_width_cm(img_path, max_w=12.8, max_h=mh)
                     ip = doc.add_paragraph()
                     ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     ip.paragraph_format.first_line_indent = Cm(0.0)
-                    ip.paragraph_format.space_before = Pt(6)
-                    ip.paragraph_format.space_after = Pt(2)
+                    ip.paragraph_format.space_before = Pt(3)
+                    ip.paragraph_format.space_after = Pt(1)
                     ip.paragraph_format.keep_with_next = True
-                    ip.add_run().add_picture(str(img_path), width=Cm(14.8))
-                    cp = doc.add_paragraph()
+                    ip.add_run().add_picture(str(img_path), width=Cm(w_cm))
+                    cp = doc.add_paragraph(style="FigureCaption")
                     cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     cp.paragraph_format.first_line_indent = Cm(0.0)
-                    cp.paragraph_format.space_after = Pt(8)
-                    _add_runs(cp, cap, font_size=12.0, color=MUTED, force_italic=True)
+                    cp.paragraph_format.space_after = Pt(4)
+                    _add_runs(cp, cap, font_size=11.0, color=MUTED, force_italic=True)
+                else:
+                    raise FileNotFoundError(f"Missing report image: {img_path}")
         elif ln.startswith("*Bảng ") and ln.endswith("*"):
-            p = doc.add_paragraph()
+            p = doc.add_paragraph(style="TableCaption")
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.first_line_indent = Cm(0.0)
-            p.paragraph_format.space_before = Pt(8)
-            p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.keep_with_next = True
-            _add_runs(p, ln[1:-1], font_size=12.0, color=BLACK, force_italic=True)
+            _add_runs(p, ln[1:-1], font_size=11.5, color=BLACK, force_italic=True)
+        elif re.match(r"^\[\d+\]\s+", ln):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.left_indent = Cm(1.0)
+            p.paragraph_format.first_line_indent = Cm(-1.0)
+            p.paragraph_format.line_spacing = 1.35
+            p.paragraph_format.space_after = Pt(4)
+            _add_runs(p, ln.strip(), font_size=12.0)
         elif re.match(r"^(\s*[-*]|\s*\d+\.)\s+", ln):
             clean_ln = re.sub(r"^\s*([-*]|\d+\.)\s+", "", ln)
             m_num = re.match(r"^\s*(\d+\.)\s+", ln)
@@ -409,14 +477,14 @@ def _render_markdown_body(doc: Document, md_text: str, base_dir: Path, chapter_i
             p.paragraph_format.left_indent = Cm(1.0)
             p.paragraph_format.first_line_indent = Cm(-0.4)
             p.paragraph_format.line_spacing = 1.5
-            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.space_after = Pt(3)
             _add_runs(p, prefix + clean_ln, font_size=13.0)
         else:
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
             p.paragraph_format.first_line_indent = Cm(1.0)
             p.paragraph_format.line_spacing = 1.5
-            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.space_after = Pt(2)
             _add_runs(p, ln.strip(), font_size=13.0)
         i += 1
 
@@ -430,11 +498,18 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     normal.paragraph_format.line_spacing = 1.5
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    for hname, hsz in (("Heading 1", 16.0), ("Heading 2", 14.0), ("Heading 3", 13.0)):
+    for hname, hsz in (("Heading 1", 15.0), ("Heading 2", 14.0), ("Heading 3", 13.0)):
         st = doc.styles[hname]
         st.font.name = "Times New Roman"
         st.font.size = Pt(hsz)
         st.font.color.rgb = NAVY if hname != "Heading 3" else BLACK
+
+    for cap_style in ("TableCaption", "FigureCaption"):
+        if cap_style not in doc.styles:
+            cs = doc.styles.add_style(cap_style, WD_STYLE_TYPE.PARAGRAPH)
+            cs.font.name = "Times New Roman"
+            cs.font.size = Pt(11.5)
+            cs.font.italic = True
 
     # Section 1: Main Cover (double UIT border, no page number)
     sec_cover1 = doc.sections[0]
@@ -485,6 +560,18 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     p_toc = doc.add_paragraph()
     p_toc.paragraph_format.first_line_indent = Cm(0.0)
     _add_xml_field(p_toc, 'TOC \\o "1-3" \\h \\z \\u', font_size=12.0, color=BLACK)
+    doc.add_page_break()
+
+    _add_front_heading(doc, "DANH MỤC BẢNG BIỂU")
+    p_lot = doc.add_paragraph()
+    p_lot.paragraph_format.first_line_indent = Cm(0.0)
+    _add_xml_field(p_lot, 'TOC \\h \\z \\t "TableCaption,1"', font_size=12.0, color=BLACK)
+    doc.add_page_break()
+
+    _add_front_heading(doc, "DANH MỤC HÌNH ẢNH")
+    p_lof = doc.add_paragraph()
+    p_lof.paragraph_format.first_line_indent = Cm(0.0)
+    _add_xml_field(p_lof, 'TOC \\h \\z \\t "FigureCaption,1"', font_size=12.0, color=BLACK)
     doc.add_page_break()
 
     _add_front_heading(doc, "DANH MỤC TỪ VIẾT TẮT")
