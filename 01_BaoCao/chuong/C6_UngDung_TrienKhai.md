@@ -4,13 +4,13 @@
 
 Ứng dụng web kiểm duyệt tương tác được xây dựng bằng Streamlit kèm lớp dịch vụ suy luận dùng chung, hỗ trợ hai chế độ linh hoạt: chế độ CPU gọn nhẹ (4 tệp trọng số học máy khoảng 144 MB, phản hồi tức thời và tự chuyển dự phòng an toàn khi thiếu tệp học sâu) và chế độ GPU chạy trực tiếp đường ống chính thức SYS-05 (hạt giống 2026) gồm DeBERTa-v3-base CE ở Tầng 1 và Qwen2.5-3B 4-bit NF4 (đỉnh VRAM khoảng 3,16 GB) ghép 12 đặc trưng tâm lý cùng hiệu chuẩn nhiệt độ (0,769598 cho OpSpam và 0,751671 cho Deception) ở Tầng 2. Toàn bộ ứng dụng dùng chung hàm chuẩn hóa với quá trình huấn luyện và tự động xác thực mã băm SHA-256 trước khi nạp trọng số.
 
-Ứng dụng gồm trang chủ điều hành và sáu trang chức năng phục vụ ba vai trò người dùng qua sáu ca sử dụng chính (Hình 6.1 và Bảng 6.1), đáp ứng trọn vẹn chín tiêu chí A1 đến A9 (Bảng 6.2). Hình 6.2 và Hình 6.3 dành khung tạm chờ bổ sung ảnh chụp giao diện thực tế của Trang 01 và Trang 03.
+Ứng dụng gồm trang chủ điều hành và sáu trang chức năng phục vụ ba vai trò người dùng qua sáu ca sử dụng chính (Hình 6.1 và Bảng 6.1), đáp ứng trọn vẹn chín tiêu chí A1 đến A9 (Bảng 6.2). Hình 6.2 dành khung tạm chờ bổ sung ảnh chụp giao diện thực tế của Trang 01, Hình 6.3 là ảnh chụp giao diện Trang 03.
 
 ![Hình 6.1. Sơ đồ ca sử dụng của ứng dụng Web Demo kiểm duyệt đánh giá trực tuyến](../hinh/so_do_usecase_demo.png)
 
 ![Hình 6.2. Khung tạm chờ ảnh chụp giao diện Demo Trang 01 dự đoán đơn lẻ hai tầng](../hinh/demo_trang01_du_doan_placeholder.png)
 
-![Hình 6.3. Khung tạm chờ ảnh chụp giao diện Demo Trang 03 kiểm định chính thức và mô phỏng ngưỡng](../hinh/demo_trang03_do_do_test_placeholder.png)
+![Hình 6.3. Giao diện Demo Trang 03 tái kiểm định kết quả kiểm thử chính thức, khóa toàn vẹn SHA-256 và ma trận nhầm lẫn của SYS-05](../hinh/demo_trang03_do_do_test.png)
 
 *Bảng 6.1. Đặc tả tóm tắt sáu ca sử dụng chính của ứng dụng Web Demo*
 
@@ -23,7 +23,7 @@
 | UC-05 | So sánh dữ liệu làm giàu | Chuyên gia dữ liệu | Lựa chọn tầng, mô hình và ngữ cảnh D0 đến D3 | Đối chiếu 4 ngữ cảnh và bằng chứng đóng nhánh làm giàu |
 | UC-06 | Giám sát độ trôi và cảnh báo | Quản trị viên, Chuyên gia dữ liệu | Lô dữ liệu kiểm tra hoặc kịch bản mô phỏng trôi | Chỉ số PSI, JSD, KS, 6 chế độ lỗi và cảnh báo đỏ |
 
-Cụ thể, Trang 01 hỗ trợ chọn 7 mô hình Tầng 1, 8 lựa chọn Tầng 2 cùng nút chọn nhanh một chạm cho SYS-05 (tự đặt ngưỡng 0,50 / 0,55, biên 0,05), dùng biểu mẫu xác nhận tránh chạy lại thừa và xuất thẻ phán quyết bốn màu kèm giải thích cục bộ. Trang 02 xử lý lô 50 đến 1.000 dòng, tách hàng đợi vùng xám ưu tiên và xuất CSV bàn giao ca. Trang 03 kiểm khớp 13/13 mã băm SHA-256 và tái tính 54/54 độ đo kiểm thử trong 0,21 giây kèm tab mô phỏng ngưỡng và chi phí. Trang 04, 05 và 06 lần lượt cung cấp Dashboard BI chất lượng dữ liệu, đối chứng bốn ngữ cảnh làm giàu và giám sát trôi PSI kèm mô phỏng báo động đỏ. Kiểm thử tự động trên máy cài mới xác nhận 168/168 kiểm thử đạt và quy trình CPU hoàn tất dưới 5 giây.
+Cụ thể, Trang 01 hỗ trợ chọn 7 mô hình Tầng 1, 8 lựa chọn Tầng 2 cùng nút chọn nhanh một chạm cho SYS-05 (tự đặt ngưỡng 0,50 / 0,55, biên 0,05), dùng biểu mẫu xác nhận tránh chạy lại thừa và xuất thẻ phán quyết bốn màu kèm giải thích cục bộ. Trang 02 xử lý lô 50 đến 1.000 dòng, tách hàng đợi vùng xám ưu tiên và xuất CSV bàn giao ca. Trang 03 kiểm khớp 13/13 mã băm SHA-256 và tái tính 54/54 độ đo kiểm thử trong 0,21 giây kèm tab mô phỏng ngưỡng và chi phí. Trang 04, 05 và 06 lần lượt cung cấp Dashboard BI chất lượng dữ liệu, đối chứng bốn ngữ cảnh làm giàu và giám sát trôi PSI kèm mô phỏng báo động đỏ. Kiểm thử tự động trên máy cài mới xác nhận 168/168 kiểm thử đạt, tổng thời gian tính toán A1 đến A8 ở chế độ CPU dưới 5 giây và chạy trọn sáu trang Demo hết 37,5 giây.
 
 *Bảng 6.2. Đối chiếu chín tiêu chí vận hành Demo (A1 đến A9) và kết quả kiểm chứng*
 
@@ -37,7 +37,7 @@ Cụ thể, Trang 01 hỗ trợ chọn 7 mô hình Tầng 1, 8 lựa chọn Tầ
 | A6 | Hàng đợi vùng xám xếp hạng và xuất CSV | Trang 02 | Đạt: xếp hạng theo độ gần ngưỡng, biểu đồ và xuất CSV |
 | A7 | Dashboard BI chất lượng dữ liệu và PSI | Trang 04 | Đạt: chấm 25 quy tắc chất lượng và tính PSI trực tiếp lô CSV |
 | A8 | Thanh trượt ngưỡng, chọn mô hình, Làm giàu, Giám sát | Trang 01, 02, 03, 05, 06 | Đạt: 7 mô hình T1, 8 lựa chọn T2, nút SYS-05 không đổi số khóa |
-| A9 | Thời gian chạy trọn quy trình dưới 3 phút | Toàn ứng dụng | Đạt: chế độ CPU chạy trọn A1 đến A8 dưới 5 giây |
+| A9 | Thời gian chạy trọn quy trình dưới 3 phút | Toàn ứng dụng | Đạt: tính toán A1 đến A8 dưới 5 giây, trọn sáu trang 37,5 giây |
 
 ## 6.2. Kiến trúc dữ liệu lớn bảy thành phần và hệ thống BI
 
@@ -78,7 +78,7 @@ Do dữ liệu khách sạn thiếu dấu thời gian từng bài, hệ thống 
 | FM-05 | Lệch lĩnh vực và thực thể mới | Chuyển sang bác sĩ: PSI ngôi thứ nhất 0,6153; khách sạn Sofitel: PSI chữ số 0,7836 | Tách giám sát theo lĩnh vực; nâng biên vùng xám lên 0,10 đến 0,15 |
 | FM-06 | Ngụy trang nhân viên nội bộ | Giả nhân viên nội bộ bị bỏ sót 19,64% (gấp 4,5 lần viết thuê) | Theo dõi riêng nhóm sai âm tiêu cực ngắn; bổ sung xác thực giao dịch |
 
-Đo kiểm thực tế xác nhận luồng toàn cục ổn định cao (PSI hợp nhất chỉ 0,0029; chi tiết biểu đồ 10 lô và 4 khách sạn lưu tại Phụ lục F), trong khi trên phân phối xác suất đầu ra (Hình 6.6), Tầng 1 ổn định trên S2 (PSI 0,0136, JSD 0,0017) nhưng nhảy vọt 3,94 đến 4,27 nếu trộn S1 vào tham chiếu S2 (bắt buộc tách luồng giám sát). Ở Tầng 2, PSI xác suất đạt 0,0929 (OpSpam) và 0,0141 (Deception); khi mô phỏng đánh giá cực ngắn viết hoa toàn bài, PSI vọt lên 1,0368 và 0,7181, kích hoạt chính xác báo động đỏ trên Trang 06. Ba cơ chế huấn luyện lại được tổng hợp trong Bảng 6.5.
+Đo kiểm thực tế xác nhận luồng toàn cục ổn định cao (PSI hợp nhất chỉ 0,0029; chi tiết biểu đồ 10 lô và 4 khách sạn tại Hình F.6, Phụ lục F), trong khi trên phân phối xác suất đầu ra (Hình 6.6), Tầng 1 ổn định trên S2 (PSI 0,0136, JSD 0,0017) nhưng nhảy vọt 3,94 đến 4,27 nếu trộn S1 vào tham chiếu S2 (bắt buộc tách luồng giám sát). Ở Tầng 2, PSI xác suất đạt 0,0929 (OpSpam) và 0,0141 (Deception); khi mô phỏng đánh giá cực ngắn viết hoa toàn bài, PSI vọt lên 1,0368 và 0,7181, kích hoạt chính xác báo động đỏ trên Trang 06. Ba cơ chế huấn luyện lại được tổng hợp trong Bảng 6.5.
 
 ![Hình 6.6. Phân phối xác suất dự đoán lớp Giả và kịch bản kích hoạt báo động đỏ khi trôi phân phối](../../06_Results/b8_giam_sat/t46_score_distribution_and_alerts.png)
 
@@ -88,7 +88,7 @@ Do dữ liệu khách sạn thiếu dấu thời gian từng bài, hệ thống 
 |---|---|---|
 | Định kỳ | Mỗi 30 ngày vận hành | Huấn luyện lại trên cửa sổ mẫu hậu kiểm mới kèm tái hiệu chuẩn nhiệt độ OOF giữ FPR không quá 10% |
 | Theo sự kiện | PSI xác suất từ 0,25, hoặc từ 2 biến văn bản đỏ liên tiếp 3 lô, hoặc Macro-F1 giảm quá 5%, hoặc FPR vượt 10% | Kiểm định chéo chống cảnh báo giả trên hậu kiểm, sau đó kích hoạt đường ống huấn luyện và hiệu chuẩn mới |
-| Champion-Challenger | Chạy song song ứng viên mới với SYS-05 tối thiểu 14 ngày | Chỉ thay thế khi Bootstrap 2.000 lượt có CI95 chênh lệch Macro-F1 > 0, FPR <= 10%, Recall Giả >= 80%, ECE <= 0,05 |
+| Champion-Challenger | Chạy song song ứng viên mới với SYS-05 tối thiểu 14 ngày | Chỉ thay thế khi Bootstrap 2.000 lượt có CI95 chênh lệch Macro-F1 > 0, FPR ≤ 10%, Recall Giả ≥ 80%, ECE ≤ 0,05 |
 
 ## 6.4. Rủi ro vận hành, thiên lệch mô hình và quyền riêng tư
 
@@ -101,5 +101,5 @@ Triển khai thực tế hệ thống thuần văn bản cần kiểm soát ba n
 | Lệch tỷ lệ nền và mức phạt | Nền 5% hoặc phạt từ 3:1 làm chặn cứng tốn hơn không kiểm duyệt | Mất khách trung thành, tăng chi phí khiếu nại | Mở rộng vùng xám lên 0,10; ưu tiên hành động mềm |
 | LLM đời mới và trôi khái niệm | S2 sinh bởi GPT-2 (kịp thời bằng 0); AI dưới 110 ký tự dễ lọt | Giảm độ phủ phát hiện AI theo thời gian | Giám sát PSI xác suất; cập nhật theo Champion-Challenger |
 | Giả nội bộ và bài quá dài | Bỏ sót nhân viên nội bộ 19,64%; bài trên 512 token bị cắt cuối | Bỏ sót chiến dịch thao túng tinh vi | Kết hợp xác thực giao dịch; cắt ghép đầu kết hợp cuối |
-| Thiên lệch miền và phong cách | Lệch miền bác sĩ (FPR 15% đến 27,5%), tiêu cực ngắn, viết hoa toàn bài | Thiếu công bằng giữa ngành hàng và người dùng | Chạy bóng khi mở ngành mới, vùng xám 0,15, kẹp trần chữ hoa |
+| Thiên lệch miền và phong cách | Lệch miền bác sĩ (FPR 27,5% trên thẩm định, 25,0% trên kiểm thử), tiêu cực ngắn, viết hoa toàn bài | Thiếu công bằng giữa ngành hàng và người dùng | Chạy bóng khi mở ngành mới, vùng xám 0,15, kẹp trần chữ hoa |
 | Quyền riêng tư và tự động hóa | Đánh giá thực tế có thể chứa dữ liệu định danh cá nhân | Rủi ro lộ lọt dữ liệu cá nhân và pháp lý | Chỉ lưu mã băm SHA-256 trong nhật ký, giữ kiểm duyệt viên và khiếu nại |

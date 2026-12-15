@@ -105,8 +105,8 @@ Trong quá trình triển khai thực nghiệm, mọi thay đổi về dữ li�
 |---|---|---|---|
 | 03/12/2026 | Loại nguồn S1 Kaggle không rõ giấy phép sang bộ Hollenbeck (v0); đổi `StratifiedGroupKFold` sang chia nhóm tham lam cân bằng tầng | S1 cũ không có giấy phép và nhãn tương quan mạnh với cờ mua hàng xác thực (AUC 0,783); chia SGKF làm lệch mạnh phân bố tầng | Chặn rò rỉ nhãn ngay từ Bước 2; giảm PSI giữa val và test từ 0,127 xuống 0,0013 |
 | 06/12/2026 | Chốt chuyển hẳn S1 sang OpSpam v1.4 (làm chuẩn chính) và Deception Li 2014 (đo riêng đa miền), khóa phiên bản v1 thuần văn bản 100% | Nhãn mức sản phẩm của Hollenbeck không khớp bài toán mức từng đánh giá đơn lẻ; Tầng 2 bản v0 chạm trần dưới 0,80 | Lưu trữ toàn bộ kết quả v0 vào `_v0_s1_hollenbeck/`; làm lại đồng bộ toàn bộ pipeline v1, bỏ metadata và bỏ quy tắc `VP = N`, siết trần KPI-03 từ 15% xuống 10% |
-| 08/12/2026 | Đóng Hướng 1 (làm giàu bảng theo cổng G1 đến G4) có bằng chứng định lượng; hủy Task 38 và kích hoạt Hướng 2 (`M0 -> M1 -> M2`) | Sàng lọc Task 31 và kiểm chứng Task 37 cho thấy 0/14 phép thử ghép bảng trên Transformer/LLM đạt CI95 > 0; đặc trưng cụm trên Deception học miền (`probe domain = 0,9875`) | Giữ nguyên kết quả âm làm bằng chứng khoa học; chuyển trọng tâm nâng cao sang ghép sâu có cổng 12 tín hiệu tâm lý ngôn ngữ trên Qwen2.5-3B |
-| 09/12/2026 | Đóng băng `PRE_REGISTRATION.md` (SHA-256 `adf24788...`), chốt Primary `SYS-05 C5(M2_cal)` trước khi mở tập kiểm thử một lần (10/12/2026) | `M1/M2` vượt `M0` có ý nghĩa thống kê ở mức 5 hạt giống trên OpSpam, cụm C5 và chéo lĩnh vực, đạt ECE thấp nhất (0,0319) và FPR 8,81% <= 10% | Mở `test.parquet` đúng 1 lần duy nhất (`TEST_ACCESS_LOG.csv`), khóa kết quả tại `so_lieu_chot.json` và đối chiếu 100% trên Demo A5 |
+| 08/12/2026 | Đóng Hướng 1 (làm giàu bảng theo cổng G1 đến G4) có bằng chứng định lượng; hủy Task 38 và kích hoạt Hướng 2 (M0, M1 rồi M2) | Sàng lọc Task 31 và kiểm chứng Task 37 cho thấy 0/14 phép thử ghép bảng trên Transformer/LLM đạt CI95 > 0; đặc trưng cụm trên Deception học miền (`probe domain = 0,9875`) | Giữ nguyên kết quả âm làm bằng chứng khoa học; chuyển trọng tâm nâng cao sang ghép sâu có cổng 12 tín hiệu tâm lý ngôn ngữ trên Qwen2.5-3B |
+| 09/12/2026 | Đóng băng `PRE_REGISTRATION.md` (SHA-256 `adf24788...`), chốt Primary `SYS-05 C5(M2_cal)` trước khi mở tập kiểm thử một lần (10/12/2026) | `M1/M2` vượt `M0` có ý nghĩa thống kê ở mức 5 hạt giống trên OpSpam, cụm C5 và chéo lĩnh vực, đạt ECE thấp nhất (0,0319) và FPR 8,81% không vượt 10% | Mở `test.parquet` đúng 1 lần duy nhất (`TEST_ACCESS_LOG.csv`), khóa kết quả tại `so_lieu_chot.json` và đối chiếu 100% trên Demo A5 |
 
 ## Phụ lục E. Khai báo sử dụng công cụ trí tuệ nhân tạo
 
@@ -182,9 +182,9 @@ Bộ Deception được đo bằng cùng bộ quy tắc và cùng hàm với b�
 
 Tỷ lệ dòng bị confident learning nghi sai nhãn là 5,1% (86 trên 1.701 dòng huấn luyện), gấp đôi phần OpSpam của Tầng 2 (2,4%), tập trung ở lớp Thật của nhà hàng và bác sĩ (10,8%), hai lĩnh vực chỉ có 120 dòng Thật trong tập huấn luyện. Ngoài ra 26% dòng khách sạn lớp Giả thiếu tên khách sạn (đều là đánh giá do nhân viên viết) trong khi lớp Thật không thiếu dòng nào, nên việc thiếu cột `entity` cũng là chỉ báo nhãn và cột này bị cấm.
 
-### F.5. Biểu đồ giải thích mô hình và đối chứng thành phần Hướng 2 bổ sung
+### F.5. Biểu đồ bổ sung cho Chương 3, 5 và 6
 
-Nhằm giữ độ dài thân bài chính trong giới hạn 30 đến 50 trang, ba biểu đồ chi tiết phục vụ Chương 5 được trình bày bổ sung tại đây: phân tích TreeSHAP và tầm quan trọng hoán vị trên LightGBM Tầng 1 (Hình F.2), kết quả kiểm định nhiễu đối chứng kết hợp Integrated Gradients trên nhánh Transformer và Hướng 2 (Hình F.3), và biểu đồ đối chứng đầy đủ ba mức M0, M1, M2 của Hướng 2 trên cả hai bộ kiểm chuẩn và ghép cụm C5 (Hình F.4).
+Nhằm giữ độ dài thân bài chính trong giới hạn 30 đến 50 trang, năm biểu đồ chi tiết được trình bày bổ sung tại đây. Ba biểu đồ phục vụ Chương 5 gồm phân tích TreeSHAP và tầm quan trọng hoán vị trên LightGBM Tầng 1 (Hình F.2), kết quả kiểm định nhiễu đối chứng kết hợp Integrated Gradients trên nhánh Transformer và Hướng 2 (Hình F.3), và biểu đồ đối chứng đầy đủ ba mức M0, M1, M2 của Hướng 2 trên cả hai bộ kiểm chuẩn và ghép cụm C5 (Hình F.4). Hai biểu đồ còn lại là mặt phẳng chẩn đoán AccTEMPO cho mục 3.3 (Hình F.5) và PSI theo lô, khách sạn và lĩnh vực cho mục 6.3 (Hình F.6).
 
 ![Hình F.2. Tầm quan trọng đặc trưng văn phong theo TreeSHAP và hoán vị của mô hình LightGBM Tầng 1](../../06_Results/b7_danh_gia/id45_outputs/t45_lgbm_treeshap_summary.png)
 
@@ -195,6 +195,7 @@ Nhằm giữ độ dài thân bài chính trong giới hạn 30 đến 50 trang,
 ![Hình F.5. Mặt phẳng chẩn đoán AccTEMPO của Tầng 2 qua ba phiên bản dữ liệu V0, V1 và V2](../../06_Results/b4_cldl/v1_opspam/acctempo_mat_phang_chan_doan.png)
 
 ![Hình F.6. Kết quả đo PSI đặc trưng văn bản qua mười lô giả lập, bốn khách sạn và ba lĩnh vực](../../06_Results/b8_giam_sat/t46_psi_batches_and_hotels.png)
+
 ### F.6. Bảng công thức toán học đầy đủ của các nhóm độ đo đánh giá
 
 Nhằm giúp người đọc tra cứu công thức định lượng tương ứng với Bảng 2.3 tại Chương 2 mà không làm gián đoạn mạch lý thuyết chính, Bảng F.4 tổng hợp biểu thức toán học của các nhóm độ đo đánh giá chất lượng mô hình phân loại, hiệu chuẩn xác suất, phân cụm không giám sát và giám sát độ trôi vận hành.
@@ -203,14 +204,14 @@ Nhằm giúp người đọc tra cứu công thức định lượng tương ứ
 
 | Độ đo | Biểu thức toán học | Ý nghĩa và ngưỡng mục tiêu |
 |---|---|---|
-| Precision, Recall, F1 lớp c | P_c = TP_c / (TP_c + FP_c); R_c = TP_c / (TP_c + FN_c); F1_c = 2 P_c R_c / (P_c + R_c) | Cân bằng giữa độ chính xác dự báo và độ phủ từng lớp |
-| Macro-F1 (C lớp) | Macro-F1 = (1 / C) * sum_{c=1..C} F1_c | Độ đo chính cân bằng giữa 3 lớp (T1, T2, Pipeline) |
-| PR-AUC (Average Precision) | AP = sum_k (R_k - R_{k-1}) * P_k | Đánh giá khả năng xếp hạng khi mất cân bằng lớp |
-| ROC-AUC | AUC = integral_0^1 TPR(FPR) d(FPR) | Xác suất xếp hạng mẫu dương cao hơn mẫu âm |
-| FPR (Tỷ lệ tố oan) | FPR = FP / (FP + TN) | Ràng buộc nghiệp vụ KPI-03: FPR <= 10% |
-| Matthews Correlation (MCC) | MCC = (TP*TN - FP*FN) / sqrt((TP+FP)(TP+FN)(TN+FP)(TN+FN)) | Đánh giá cân đối cả bốn ô ma trận nhầm lẫn |
-| Expected Calibration Error (ECE) | ECE = sum_{m=1..M} (|B_m| / N) * |acc(B_m) - conf(B_m)| | Độ lệch giữa xác suất dự báo và tần suất đúng thực tế |
-| Brier Score | Brier = (1 / N) * sum_{i=1..N} (p_i - y_i)^2 | Sai số bình phương trung bình của xác suất dự báo |
-| Silhouette Score | s(i) = (b(i) - a(i)) / max(a(i), b(i)) | Độ tách biệt cụm không giám sát trong [-1, 1] |
-| Population Stability Index (PSI) | PSI = sum_{b=1..B} (q_b - p_b) * ln(q_b / p_b) | Đo trôi phân phối: < 0,10 ổn định; >= 0,25 cảnh báo đỏ |
-| Jensen-Shannon Divergence (JSD) | JSD(P||Q) = 0,5 * KL(P||M) + 0,5 * KL(Q||M), M = 0,5*(P+Q) | Độ lệch phân phối xác suất đối xứng, bị chặn trong [0, ln 2] |
+| Precision, Recall, F1 lớp c | P_{c} = TP_{c} / (TP_{c} + FP_{c}), R_{c} = TP_{c} / (TP_{c} + FN_{c}), F1_{c} = 2 · P_{c} · R_{c} / (P_{c} + R_{c}) | Cân bằng giữa độ chính xác dự báo và độ phủ từng lớp |
+| Macro-F1 (C lớp) | Macro-F1 = (1 / C) · Σ_{c=1..C} F1_{c} | Độ đo chính cân bằng giữa 3 lớp (T1, T2, Pipeline) |
+| PR-AUC (Average Precision) | AP = Σ_{k} (R_{k} − R_{k−1}) · P_{k} | Đánh giá khả năng xếp hạng khi mất cân bằng lớp |
+| ROC-AUC | AUC = ∫_{0}^{1} TPR(FPR) d(FPR) | Xác suất xếp hạng mẫu dương cao hơn mẫu âm |
+| FPR (Tỷ lệ tố oan) | FPR = FP / (FP + TN) | Ràng buộc nghiệp vụ KPI-03: FPR ≤ 10% |
+| Matthews Correlation (MCC) | MCC = (TP · TN − FP · FN) / √((TP + FP)(TP + FN)(TN + FP)(TN + FN)) | Đánh giá cân đối cả bốn ô ma trận nhầm lẫn |
+| Expected Calibration Error (ECE) | ECE = Σ_{m=1..M} (n_{m} / N) · abs(acc(B_{m}) − conf(B_{m})) | Độ lệch giữa xác suất dự báo và tần suất đúng thực tế (n_{m} là số mẫu trong khoảng B_{m}) |
+| Brier Score | Brier = (1 / N) · Σ_{i=1..N} (p_{i} − y_{i})^{2} | Sai số bình phương trung bình của xác suất dự báo |
+| Silhouette Score | s(i) = (b(i) − a(i)) / max(a(i), b(i)) | Độ tách biệt cụm không giám sát trong [-1, 1] |
+| Population Stability Index (PSI) | PSI = Σ_{b=1..B} (q_{b} − p_{b}) · ln(q_{b} / p_{b}) | Đo trôi phân phối: dưới 0,10 là ổn định, từ 0,25 là cảnh báo đỏ |
+| Jensen-Shannon Divergence (JSD) | JSD(P, Q) = 0,5 · KL(P, M) + 0,5 · KL(Q, M), với M = 0,5 · (P + Q) | Độ lệch phân phối xác suất đối xứng, bị chặn trong [0, ln 2] |

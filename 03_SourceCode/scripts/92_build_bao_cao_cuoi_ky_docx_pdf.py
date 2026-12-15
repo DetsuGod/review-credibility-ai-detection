@@ -25,7 +25,7 @@ from PIL import Image
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -173,15 +173,34 @@ def _clean_text(text: str) -> str:
     return text
 
 
-def _add_runs(p, text: str, font_size: float = 13.0, color=BLACK, force_bold: bool = False, force_italic: bool = False) -> None:
+def _add_runs(p, text: str, font_size: float = 13.0, color=BLACK, force_bold: bool = False, force_italic: bool = False,
+              markdown: bool = True) -> None:
+    """Thêm run vào đoạn. `_{x}` / `^{x}` là chỉ số dưới / trên; markdown=False thì không đọc `*` và backtick
+    (dùng cho công thức, để dấu nhân `*` không bị hiểu là chữ nghiêng)."""
     text = _clean_text(text)
-    tokens = re.split(r"(\*\*.*?\*\*|\*[^*]+?\*|`[^`]+?`)", text)
+    script_pat = r"_\{[^}]*\}|\^\{[^}]*\}"
+    pat = rf"(\*\*.*?\*\*|\*[^*]+?\*|`[^`]+?`|{script_pat})" if markdown else rf"({script_pat})"
+    tokens = re.split(pat, text)
     for tok in tokens:
         if not tok:
             continue
         bold = force_bold
         italic = force_italic
-        if tok.startswith("**") and tok.endswith("**"):
+        if re.fullmatch(script_pat, tok):
+            r = p.add_run(tok[2:-1])
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(font_size)
+            r.font.color.rgb = color
+            r.bold = bold
+            r.italic = italic
+            if tok[0] == "_":
+                r.font.subscript = True
+            else:
+                r.font.superscript = True
+            continue
+        if not markdown:
+            content = tok
+        elif tok.startswith("**") and tok.endswith("**"):
             content = tok[2:-2].replace("`", "")
             bold = True
         elif tok.startswith("*") and tok.endswith("*"):
@@ -317,7 +336,13 @@ def _add_equation(doc: Document, eq_num: str, formula: str) -> None:
     p0.paragraph_format.space_after = Pt(4)
     p1.paragraph_format.space_before = Pt(4)
     p1.paragraph_format.space_after = Pt(4)
-    _add_runs(p0, formula, font_size=12.5, force_italic=True)
+    # ` \\ ` tách công thức thành nhiều dòng trong cùng ô (ví dụ hàm phân nhánh).
+    for k, part in enumerate(formula.split(r" \\ ")):
+        if k:
+            p0.add_run().add_break()
+        _add_runs(p0, part.strip(), font_size=12.5, force_italic=True, markdown=False)
+    p1.paragraph_format.first_line_indent = Cm(0.0)
+    c1.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
     _add_runs(p1, eq_num, font_size=12.5)
 
 

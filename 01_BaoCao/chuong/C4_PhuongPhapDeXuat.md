@@ -8,9 +8,9 @@ Kiến trúc tách bài toán thành hai bộ phân loại nhị phân nối ti�
 
 Ở bước ra quyết định vận hành, hệ thống kết hợp cặp ngưỡng hai tầng với vùng xám có nửa độ rộng bằng 0,05 ở mỗi tầng theo công thức (4.1):
 
-[EQ:(4.1)] HanhDong(x) = Chan_AI (p_AI >= tau1 + delta1); HangDoi (|p_AI - tau1| < delta1 hoac |p_Gia - tau2| < delta2); Chan_Gia (p_AI <= tau1 - delta1 va p_Gia >= tau2 + delta2); Dang (con lai)
+[EQ:(4.1)] Hành động(x) = Chặn AI, nếu p_{AI} ≥ τ_{1} + δ_{1} \\ Hàng đợi, nếu |p_{AI} − τ_{1}| < δ_{1} hoặc |p_{Giả} − τ_{2}| < δ_{2} \\ Chặn Giả, nếu p_{AI} ≤ τ_{1} − δ_{1} và p_{Giả} ≥ τ_{2} + δ_{2} \\ Đăng, trong các trường hợp còn lại
 
-Trong đó: p_AI và p_Gia lần lượt là xác suất dự đoán lớp AI ở Tầng 1 và lớp Giả ở Tầng 2 (không đơn vị, từ 0 đến 1); tau1 và tau2 là ngưỡng khóa ở hai tầng; delta1 và delta2 là nửa độ rộng vùng xám đặt bằng 0,05. Các mẫu trong vùng xám được chuyển hàng đợi kiểm duyệt viên kèm giải thích cục bộ. Cặp ngưỡng được quét lưới hoàn toàn trên xác suất ngoài phân đoạn của 15.068 mẫu huấn luyện có nhãn ba lớp dưới ba ràng buộc cứng: FPR tối đa 10,0%, Recall lớp Giả tối thiểu 80,0% và ngưỡng Tầng 1 từ 0,50 trở lên để giữ nhận nhầm ngoài miền dưới 1,0% (Hình 4.1).
+Trong đó: p_{AI} và p_{Giả} lần lượt là xác suất dự đoán lớp AI ở Tầng 1 và lớp Giả ở Tầng 2 (không đơn vị, từ 0 đến 1); τ_{1} và τ_{2} là ngưỡng khóa ở hai tầng; δ_{1} và δ_{2} là nửa độ rộng vùng xám đặt bằng 0,05. Các mẫu trong vùng xám được chuyển hàng đợi kiểm duyệt viên kèm giải thích cục bộ. Cặp ngưỡng được quét lưới hoàn toàn trên xác suất ngoài phân đoạn của 15.068 mẫu huấn luyện có nhãn ba lớp dưới ba ràng buộc cứng: FPR tối đa 10,0%, Recall lớp Giả tối thiểu 80,0% và ngưỡng Tầng 1 từ 0,50 trở lên để giữ nhận nhầm ngoài miền dưới 1,0% (Hình 4.1).
 
 ![Hình 4.1. Chẩn đoán tối ưu cặp ngưỡng trên xác suất ngoài phân đoạn và đối chiếu kiến trúc phẳng ba lớp với phân cấp hai tầng](../../06_Results/b6_mo_hinh/id35_outputs/t35_diagnostics.png)
 
@@ -87,15 +87,15 @@ Trên 6 họ mô hình đại diện và 6 cụm đường ống hai tầng (C0 
 | D3 (Tổng hợp) | 9 | Kết hợp đồng thời 6 cột D1 và 3 cột D2 | OpSpam, Deception và hai tầng | 12 | 6 |
 | Tổng cộng | 0 đến 9 | Lặp 5 hạt giống (2026 đến 2030) trên tập thẩm định | 6 họ đơn tầng và 6 cụm hai tầng | 60 | 24 |
 
-Song song đó, nhóm sàng lọc năm ứng viên làm giàu nâng cao (cụm, dự đoán cực tính, thống kê GLTR và GPT-2 [43], MiniLM, tăng cường EDA [44] và dịch ngược MarianMT [45]) qua bốn cổng định lượng trên LightGBM [13] (chống rò rỉ AUC dưới 0,90; lật nhãn dưới 5%; CI95 trên 0; PSI dưới 0,10). Do không ứng viên Tầng 2 nào vượt qua bốn cổng (GLTR bị chặn rò rỉ AUC 0,9375; tỷ lệ giả theo cụm gây trôi PSI 5,51 đến 6,37; dịch ngược lật nhãn 6,0%), ngày 08/12/2026 nhóm đóng hướng làm giàu nâng cao có bằng chứng và chuyển trọng tâm sang cải tiến kiến trúc ở mục 4.5.
+Song song đó, nhóm sàng lọc năm ứng viên làm giàu nâng cao (cụm, dự đoán cực tính, thống kê GLTR và GPT-2 [43], MiniLM, tăng cường EDA [44] và dịch ngược MarianMT [45]) qua bốn cổng định lượng trên LightGBM [13] (chống rò rỉ AUC dưới 0,90; lật nhãn dưới 5%; CI95 trên 0; PSI dưới 0,10). Do không ứng viên Tầng 2 nào vượt qua bốn cổng (GLTR bị chặn rò rỉ AUC 0,9375; tỷ lệ giả theo cụm gây trôi PSI 3,95 đến 6,37; dịch ngược lật nhãn 6,0%), ngày 08/12/2026 nhóm đóng hướng làm giàu nâng cao có bằng chứng và chuyển trọng tâm sang cải tiến kiến trúc ở mục 4.5.
 
 ## 4.5. Thiết kế kiến trúc hợp nhất có cổng giữa Qwen2.5-3B và 12 đặc trưng tâm lý ngôn ngữ Ott
 
 Kiến trúc nâng cao Tầng 2 phát triển qua bốn nấc trên nền Qwen2.5-3B-Instruct 4-bit NF4 kèm rsLoRA (Bảng 4.5). Trạng thái ẩn 2.048 chiều tại token cuối cùng không phải đệm được chiếu về 512 chiều tạo nhánh ngữ nghĩa; song song đó, 12 đặc trưng tâm lý ngôn ngữ chuẩn Ott [2] đi qua mạng chiếu hai tầng (12 lên 128 lên 512 chiều kèm chuẩn hóa lớp, GELU, dropout 0,2) tạo nhánh tâm lý. Ở nấc M1, hai nhánh hợp nhất động qua cơ chế cổng (1.645.954 tham số đầu phân loại, tốc độ học 2e-4 cho bộ thích nghi và 5e-4 cho đầu trong 3 epoch) theo công thức (4.2):
 
-[EQ:(4.2)] g = sigma(W_g * [h_sem; h_psy] + b_g);   h_fused = LayerNorm(g * h_sem + (1 - g) * h_psy)
+[EQ:(4.2)] g = σ(W_{g} · [h_{sem}; h_{psy}] + b_{g}) \\ h_{fused} = LayerNorm(g ⊙ h_{sem} + (1 − g) ⊙ h_{psy})
 
-Trong đó: h_sem và h_psy là vector ngữ nghĩa và tâm lý 512 chiều (không đơn vị); W_g và b_g là trọng số và độ lệch khởi tạo cổng bằng 0,5; g là vector cổng trong khoảng từ 0 đến 1 điều tiết tỷ trọng hai nhánh cho từng đánh giá; h_fused là vector hợp nhất 512 chiều. Ở nấc M2, hàm mất mát đổi sang tiêu điểm bất đối xứng [47] với gamma bằng 1,5 và trọng số lớp Thật 0,60 lớn hơn lớp Giả 0,40 để siết trực tiếp tố oan. Ở nấc hoàn thiện (M2 hiệu chuẩn, tức SYS-05), logit thô được co giãn nhiệt độ ngoài phân đoạn năm đoạn khóa khách sạn [19], chốt nhiệt độ 0,7696 và ngưỡng 0,550 trên OpSpam (và đo riêng 0,7517, ngưỡng 0,605 trên Deception).
+Trong đó: h_{sem} và h_{psy} là vector ngữ nghĩa và tâm lý 512 chiều (không đơn vị); [h_{sem}; h_{psy}] là phép ghép hai vector; W_{g} và b_{g} là trọng số và độ lệch khởi tạo cổng bằng 0,5; σ là hàm sigmoid; g là vector cổng trong khoảng từ 0 đến 1 điều tiết tỷ trọng hai nhánh cho từng đánh giá; ⊙ là phép nhân theo từng phần tử; h_{fused} là vector hợp nhất 512 chiều. Ở nấc M2, hàm mất mát đổi sang tiêu điểm bất đối xứng [47] với gamma bằng 1,5 và trọng số lớp Thật 0,60 lớn hơn lớp Giả 0,40 để siết trực tiếp tố oan. Ở nấc hoàn thiện (M2 hiệu chuẩn, tức SYS-05), logit thô được co giãn nhiệt độ ngoài phân đoạn năm đoạn khóa khách sạn [19], chốt nhiệt độ 0,7696 và ngưỡng 0,550 trên OpSpam (và đo riêng 0,7517, ngưỡng 0,605 trên Deception).
 
 *Bảng 4.5. Lộ trình thiết kế bốn nấc kiến trúc hợp nhất có cổng trên nền Qwen2.5-3B-Instruct*
 
