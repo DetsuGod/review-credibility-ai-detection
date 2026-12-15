@@ -329,8 +329,8 @@ def build_one(md_path: Path, footer_label: str) -> tuple[Path, Path]:
 
 def main() -> None:
     targets = [
-        (ROOT / "BaiTap/06_PhanTichVaLamGiau/01_PhanTichDuLieu/BT_PhanTichDuLieu.md", "BT: Phân tích dữ liệu"),
-        (ROOT / "BaiTap/06_PhanTichVaLamGiau/02_LamGiauDuLieu/BT_LamGiauDuLieu.md", "BT: Làm giàu dữ liệu"),
+        (ROOT / "BaiTap/06_PhanTichVaLamGiau/01_PhanTichDuLieu/PhanTichDuLieu.md", "Phân tích dữ liệu"),
+        (ROOT / "BaiTap/06_PhanTichVaLamGiau/02_LamGiauDuLieu/LamGiauDuLieu.md", "Làm giàu dữ liệu"),
     ]
     built = [build_one(md, lbl) for md, lbl in targets]
 
