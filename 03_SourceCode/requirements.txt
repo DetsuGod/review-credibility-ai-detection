@@ -1,4 +1,14 @@
+# Môi trường chuẩn đồ án DS317 Nhóm 4 (đã kiểm chứng máy sạch Task 56: 168/168 pytest + Demo Streamlit).
+# Lưu ý tái lập BT 06 / Task 37:
+# - Bộ lõi scikit-learn==1.9.1 + scipy==1.17.1 + numpy==2.4.4 dùng chung cho toàn bộ pipeline & Demo (Python 3.12/3.13).
+# - Riêng 3 ô LogisticRegression(solver="lbfgs", tol=1e-4) ghép E_Nhóm ở Tầng 1 (M0 D1, C0 D1, C0 D3) có ngoại lai
+#   sau StandardScaler tới max|E_tr_s|=168.10 nên nhạy ngưỡng dừng L-BFGS: số gốc CSV (0.9396, 0.7508, 0.7479) tái lập
+#   khớp tuyệt đối trên scikit-learn==1.5.2 (137 vòng), còn trên scikit-learn==1.9.1 dừng ở 125 vòng (0.9404, 0.7533,
+#   0.7499; lệch <= 0.0025, không đổi kết luận sig=False).
+
 pandas==2.3.3
+numpy==2.4.4
+scipy==1.17.1
 pyyaml==6.0.*
 scikit-learn==1.9.1
 pyarrow==25.0.1
