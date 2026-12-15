@@ -1,4 +1,4 @@
-"""Build formatted A4 DOCX and PDF for BT1: Do luong va giam sat do do CLDL (Nhom 4 DS317)."""
+"""Build formatted A4 DOCX and PDF for BT Do luong va giam sat do do CLDL (Nhom 4 DS317)."""
 from __future__ import annotations
 
 import re
@@ -13,9 +13,9 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[2]
 BT_DIR = ROOT / "BaiTap" / "03_DoLuongCLDL"
-MD_PATH = BT_DIR / "BT1_DoLuongVaGiamSatCLDL.md"
-DOCX_PATH = BT_DIR / "BT1_DoLuongVaGiamSatCLDL.docx"
-PDF_PATH = BT_DIR / "BT1_DoLuongVaGiamSatCLDL.pdf"
+MD_PATH = BT_DIR / "DoLuongVaGiamSatCLDL.md"
+DOCX_PATH = BT_DIR / "DoLuongVaGiamSatCLDL.docx"
+PDF_PATH = BT_DIR / "DoLuongVaGiamSatCLDL.pdf"
 
 BLACK = RGBColor(0x00, 0x00, 0x00)
 NAVY = RGBColor(0x1B, 0x36, 0x5D)
@@ -210,7 +210,7 @@ def build_docx() -> None:
 
         fp = sec.footer.paragraphs[0]
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        fr1 = fp.add_run("BT1: Đo lường và giám sát độ đo CLDL - Nhóm 4  |  Trang ")
+        fr1 = fp.add_run("Đo lường và giám sát độ đo CLDL - Nhóm 4  |  Trang ")
         fr1.font.name = "Times New Roman"
         fr1.font.size = Pt(9.5)
         fr1.font.color.rgb = MUTED

@@ -296,6 +296,55 @@ def acctempo_block(bench: str, cfg: dict, vers: dict, train: pd.DataFrame, val: 
 
 
 # =========================================================================== chạy
+STEP_LABELS_VI = ["V0 (Bản thô)", "+ (1) Chuẩn hóa văn bản và danh mục", "+ (2) Khử trùng chính xác và nhóm mâu thuẫn nhãn",
+                  "+ (3) Khử gần trùng", "+ (4) Điền khuyết cực tính từ số sao"]
+DIM_VI = {"Completeness": "Tính đầy đủ", "Uniqueness": "Tính duy nhất", "Timeliness": "Tính kịp thời",
+          "Validity": "Tính hợp lệ", "Accuracy": "Tính chính xác", "Consistency": "Tính nhất quán"}
+
+
+def _dau_phay(ax) -> None:
+    """Trục tung dùng dấu phẩy thập phân."""
+    from matplotlib.ticker import FuncFormatter
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
+
+
+def plot_batches(batches: pd.DataFrame, path: Path) -> None:
+    """Hình điểm 6 khía cạnh theo 10 lô giả lập, V0 và V2 (nhãn tiếng Việt, không tựa đề trong hình)."""
+    fig, axes = plt.subplots(2, 3, figsize=(13, 6.5), sharex=True)
+    for ax, dim in zip(axes.ravel(), DIMENSIONS):
+        for v, st, lab in [("V0", "--", "V0 (Bản thô)"), ("V2", "-", "V2 (Bản đã làm sạch)")]:
+            t = batches[batches["phien_ban"] == v]
+            ax.plot(t.index, t[dim], st, marker="o", ms=3, label=lab)
+        ax.set_title(DIM_VI[dim], fontsize=12)
+        ax.set_ylim(-0.02, 1.02)
+        _dau_phay(ax)
+        ax.grid(alpha=.3)
+    axes[0, 0].legend(fontsize=11)
+    for ax in axes[1]:
+        ax.set_xlabel("Lô giả lập (10 phần theo thứ tự review_id)", fontsize=11)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Điểm", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def plot_before_after(before_after: pd.DataFrame, path: Path) -> None:
+    """Hình điểm 6 khía cạnh sau từng bước cải thiện (nhãn tiếng Việt, không tựa đề trong hình)."""
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    w = 0.8 / len(before_after)
+    for i, (_, row) in enumerate(before_after[DIMENSIONS].iterrows()):
+        ax.bar(np.arange(6) + i * w, row.values, w, label=STEP_LABELS_VI[i])
+    ax.set_xticks(np.arange(6) + 0.4 - w / 2, [DIM_VI[c] for c in DIMENSIONS], fontsize=11)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("Điểm (trung bình trên các dòng áp dụng)", fontsize=11)
+    _dau_phay(ax)
+    ax.legend(fontsize=10, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def run(bench: str) -> dict:
     cfg = BENCH[bench]
     out = cfg["out"]
@@ -349,21 +398,7 @@ def run(bench: str) -> dict:
         batch_rows.append(t)
     batches = pd.concat(batch_rows)
     batches.to_csv(out / "diem_theo_lo_gia_lap.csv", encoding="utf-8-sig")
-    fig, axes = plt.subplots(2, 3, figsize=(13, 6.5), sharex=True)
-    for ax, dim in zip(axes.ravel(), DIMENSIONS):
-        for v, st in [("V0", "--"), ("V2", "-")]:
-            t = batches[batches["phien_ban"] == v]
-            ax.plot(t.index, t[dim], st, marker="o", ms=3, label=v)
-        ax.set_title(dim)
-        ax.set_ylim(-0.02, 1.02)
-        ax.grid(alpha=.3)
-    axes[0, 0].legend()
-    for ax in axes[1]:
-        ax.set_xlabel("Lô GIẢ LẬP (10 phần theo thứ tự review_id)")
-    fig.suptitle(f"{cfg['data_version']}: điểm 6 khía cạnh theo lô giả lập — dữ liệu không có trục thời gian nạp")
-    fig.tight_layout()
-    fig.savefig(out / "cldl_theo_lo_gia_lap.png", dpi=130)
-    plt.close(fig)
+    plot_batches(batches, out / "cldl_theo_lo_gia_lap.png")
 
     # ----- 4 cải thiện, đo trước/sau bằng cùng bộ hàm
     steps = {"V0 (thô)": (vers["V0"], scores["V0"])}
@@ -391,18 +426,7 @@ def run(bench: str) -> dict:
     before_after.index.name = "buoc"
     before_after.to_csv(out / "truoc_sau_cai_thien.csv", encoding="utf-8-sig")
     log("trước/sau:\n" + before_after.round(4).to_string())
-    fig, ax = plt.subplots(figsize=(11, 4.2))
-    w = 0.8 / len(before_after)
-    for i, (name, row) in enumerate(before_after[DIMENSIONS].iterrows()):
-        ax.bar(np.arange(6) + i * w, row.values, w, label=name)
-    ax.set_xticks(np.arange(6) + 0.4 - w / 2, DIMENSIONS)
-    ax.set_ylim(0, 1.05)
-    ax.set_ylabel("Điểm (trung bình hạt áp dụng)")
-    ax.set_title(f"{cfg['data_version']}: trước/sau các cách cải thiện — cùng bộ hàm score_quality")
-    ax.legend(fontsize=8, loc="lower left")
-    fig.tight_layout()
-    fig.savefig(out / "truoc_sau_cai_thien.png", dpi=130)
-    plt.close(fig)
+    plot_before_after(before_after, out / "truoc_sau_cai_thien.png")
 
     tempo, M2, M1 = acctempo_block(bench, cfg, vers, train, val, out)
 
