@@ -13,9 +13,9 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[2]
 BT_DIR = ROOT / "BaiTap" / "05_CongNgheKPDL"
-MD_PATH = BT_DIR / "BT2_CongNgheKPDL.md"
-DOCX_PATH = BT_DIR / "BT2_CongNgheKPDL.docx"
-PDF_PATH = BT_DIR / "BT2_CongNgheKPDL.pdf"
+MD_PATH = BT_DIR / "CongNgheKPDL.md"
+DOCX_PATH = BT_DIR / "CongNgheKPDL.docx"
+PDF_PATH = BT_DIR / "CongNgheKPDL.pdf"
 
 BLACK = RGBColor(0x00, 0x00, 0x00)
 NAVY = RGBColor(0x1B, 0x36, 0x5D)
@@ -206,7 +206,7 @@ def build_docx() -> None:
 
         fp = sec.footer.paragraphs[0]
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        fr1 = fp.add_run("BT: Công nghệ khai phá dữ liệu - Nhóm 4  |  Trang ")
+        fr1 = fp.add_run("Công nghệ khai phá dữ liệu - Nhóm 4  |  Trang ")
         fr1.font.name = "Times New Roman"
         fr1.font.size = Pt(9.5)
         fr1.font.color.rgb = MUTED
