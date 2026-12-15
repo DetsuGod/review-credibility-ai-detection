@@ -6,8 +6,7 @@
 | Tên đề tài | Phân tích độ tin cậy và nhận diện nội dung tạo sinh bằng AI trong đánh giá trực tuyến |
 | Nhóm trưởng | Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn) |
 | Các thành viên | Huỳnh Văn Lên (24520948, 24520948@gm.uit.edu.vn)<br>Trần Duy Khánh (24520798, 24520798@gm.uit.edu.vn)<br>Vũ Đình Hải (24520444, 24520444@gm.uit.edu.vn)<br>Ngô Bảo Lâm (24520931, 24520931@gm.uit.edu.vn) |
-| Mã nguồn cài đặt | `ma_nguon/CongNgheKPDL.ipynb` (gộp `monitoring.py`, `16_task46_b8_giam_sat_v1.py`, `test_task46_monitoring_v1.py` và phần mốc cơ sở của `10_kiem_chung_de_xuat_v1.ipynb`) |
-| Ngày thực hiện | 13/12/2026 |
+| Mã nguồn cài đặt | `ma_nguon/CongNgheKPDL.ipynb` |
 
 ## 1. Phân loại phương thức học của các thuật toán áp dụng trong đồ án
 
