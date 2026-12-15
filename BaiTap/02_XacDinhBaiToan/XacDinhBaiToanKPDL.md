@@ -7,7 +7,6 @@
 | Tên tiếng Anh | Credibility Analysis and AI-Generated Content Detection in Online Reviews |
 | Nhóm trưởng | Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn) |
 | Các thành viên | Huỳnh Văn Lên (24520948, 24520948@gm.uit.edu.vn)<br>Trần Duy Khánh (24520798, 24520798@gm.uit.edu.vn)<br>Vũ Đình Hải (24520444, 24520444@gm.uit.edu.vn)<br>Ngô Bảo Lâm (24520931, 24520931@gm.uit.edu.vn) |
-| Ngày hoàn thành | 13/12/2026 |
 
 ## Bước 1. Rà soát tài sản dữ liệu (Data Inventory)
 
