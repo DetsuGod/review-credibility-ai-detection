@@ -18,7 +18,7 @@ Trên 6.057 mẫu thẩm định S2, trong nhóm học máy cổ điển (hạt 
 
 Kiểm chứng tái lập chuẩn theo bài báo gốc trên Ott 1.600 bài cho thấy LinearSVC đạt độ chính xác 88,88% (so với 89,6% đến 89,8% của Ott [2]) và Multi-View Stacking đạt F1 dương 0,8889 (so với 0,891 của Melleng [30]). Trên tập thẩm định thuần văn bản, Hybrid Calibrated LinearSVC dẫn đầu nhánh nhẹ trên cả OpSpam (0,8679, tất định 5 hạt giống) và Deception (0,8328, vượt cơ sở +0,0820), theo sau là Inductive Attr-Attn (0,8432 / 0,8192 ở lượt Optuna; trung bình 5 hạt giống 0,8131 / 0,7861). Hai mạng học sâu thuần chuỗi PosAtt-BiLSTM (0,7677) và Aspect-CNN-LSTM (0,6995) quá khớp trên cỡ mẫu nhỏ. Tuy nhiên, toàn bộ nhánh học máy và học sâu chạm trần dưới 0,87 với FPR 15,7% đến 23,9% (chưa đạt KPI-03).
 
-Ở nhánh Transformer và LLM (Bảng 5.1 và Hình 5.2), Qwen2.5-3B rsLoRA 4-bit (M0) [29] vượt trội cả DeBERTa-v3-base [27] lẫn RoBERTa-LSTM (0,8273 / 0,8727). Kiểm định Bootstrap 2.000 lượt xác nhận tổ hợp 5 hạt giống Qwen2.5-3B vượt DeBERTa-v3-base tới +0,07695 trên OpSpam, +0,07680 trên Deception và +0,13817 trên 191 mẫu chéo lĩnh vực. Tại ngưỡng OOF (0,530 và 0,580), M0 là ứng viên cơ bản duy nhất thỏa đồng thời KPI-02 (Recall 93,75% / 94,50%) và KPI-03 (FPR 9,43% / 9,21%), dù còn yếu ở ô tiêu cực ngắn Deception (0,7471) và chéo miền bác sĩ (FPR 45,00%).
+Ở nhánh Transformer và LLM (Bảng 5.1 tổng hợp các đại diện tiêu biểu của từng họ ở cả hai tầng; Hình 5.2 minh họa độ ổn định năm hạt giống), Qwen2.5-3B rsLoRA 4-bit (M0) [29] vượt trội cả DeBERTa-v3-base [27] lẫn RoBERTa-LSTM (0,8273 trên OpSpam và 0,8727 trên Deception). Kiểm định Bootstrap 2.000 lượt xác nhận tổ hợp 5 hạt giống Qwen2.5-3B vượt DeBERTa-v3-base tới +0,07695 trên OpSpam, +0,07680 trên Deception và +0,13817 trên 191 mẫu chéo lĩnh vực (nhà hàng và bác sĩ). Tại ngưỡng OOF (0,530 và 0,580), M0 là ứng viên cơ bản duy nhất thỏa đồng thời KPI-02 (Recall 93,75% và 94,50%) và KPI-03 (FPR 9,43% và 9,21%), dù còn yếu ở ô tiêu cực ngắn Deception (0,7471) và chéo miền bác sĩ (FPR 45,00%).
 
 *Bảng 5.1. Tổng hợp hiệu năng tập thẩm định và độ ổn định năm hạt giống (2026 đến 2030) ở hai tầng*
 
@@ -44,13 +44,15 @@ Kiểm chứng tái lập chuẩn theo bài báo gốc trên Ott 1.600 bài cho 
 
 ### 5.2.1. Đối chứng bốn ngữ cảnh làm giàu dữ liệu (D0 đến D3)
 
-Toàn bộ 84 cấu hình thử nghiệm Bước 5 (60 đơn tầng và 24 đường ống hai tầng, 5 hạt giống trên 3.343 mẫu thẩm định ba lớp) khẳng định ghép bảng làm giàu không cải thiện các mô hình ngôn ngữ tiền huấn luyện (Bảng 5.2 và Hình 5.3). Trong 42 phép kiểm định đơn tầng so với D0, chỉ 1 phép tăng có ý nghĩa (HistGBDT Tầng 1: +0,0058 ở D1 nhờ 2 cột độ dài bù thông tin mất khi nén SVD, trong khi 4 cột cụm và ngoại lai làm giảm -0,00066); trên Transformer và LLM có 0 trên 14 phép cải thiện. Ở đường ống ba lớp, cụm dẫn đầu C5 đạt 0,8632 (FPR 7,55%) ngay tại D0: thêm D2 chỉ nhích +0,0019 không có ý nghĩa thống kê, còn thêm D1 (-0,0078) hay D3 (-0,0061) làm giảm Macro-F1 do logit LLM đã áp đảo gấp 25 lần trên OpSpam và 364 lần trên Deception.
+Toàn bộ 84 cấu hình thử nghiệm làm giàu (60 đơn tầng và 24 đường ống hai tầng, 5 hạt giống trên 3.343 mẫu thẩm định có nhãn ba lớp đầy đủ, tức loại phần Người của S2 không có nhãn thật hay giả) khẳng định ghép bảng làm giàu không cải thiện các mô hình ngôn ngữ tiền huấn luyện (Bảng 5.2 và Hình 5.3). Trong 42 phép kiểm định đơn tầng so với D0, chỉ 1 phép tăng có ý nghĩa (HistGBDT Tầng 1 tăng +0,0058 ở D1 nhờ 2 cột độ dài bù thông tin mất khi nén SVD, còn 4 cột cụm và ngoại lai làm giảm -0,00066); trên Transformer và LLM có 0 trên 14 phép cải thiện. Ở đường ống ba lớp, cụm dẫn đầu C5 đạt 0,8632 (FPR 7,55%) ngay tại D0: thêm D2 chỉ nhích +0,0019 không có ý nghĩa thống kê, còn thêm D1 (-0,0078) hay D3 (-0,0061) làm giảm Macro-F1 do logit LLM đã áp đảo gấp 25 lần trên OpSpam và 364 lần trên Deception.
 
 ![Hình 5.3. Đối chiếu trực diện sáu cụm đường ống hai tầng trên bốn ngữ cảnh làm giàu về Macro-F1, vùng chấp nhận KPI và F1 từng lớp](../../06_Results/b5_phan_tich_lam_giau/raw_vs_enriched/t37_v1_clusters_head_to_head.png)
 
 ### 5.2.2. Đối chứng bốn nấc kiến trúc hợp nhất có cổng và cơ chế cổng trộn
 
-Trái ngược với ghép bảng ở đầu ra, hợp nhất sâu 12 đặc trưng tâm lý ngôn ngữ Ott [2] vào tầng ẩn 512 chiều của Qwen2.5-3B qua cổng trộn học được (M1), hàm mất mát bất đối xứng (M2) và hiệu chuẩn OOF (M2 hiệu chuẩn) tạo bước tiến rõ rệt (Bảng 5.2 và Hình 5.4). Thêm cổng trộn M1 nâng trung bình 5 hạt giống thêm +0,01945 trên OpSpam (thắng 5/5 hạt giống) và +0,01211 trên ba lớp, đồng thời giảm độ lệch chuẩn 6,6 lần (từ 0,01752 xuống 0,00267). M2 hiệu chuẩn đạt tổ hợp cao nhất (0,92787 trên T2 và 0,90733 trên ba lớp), hạ FPR xuống 8,81% và ECE xuống 0,0319. Trên 191 mẫu chéo miền, M2 tăng trung bình 5 hạt giống +0,03510 có ý nghĩa thống kê; ở mức tổ hợp, M2 hiệu chuẩn giảm FPR miền bác sĩ từ 45,00% xuống 27,50%, miền nhà hàng xuống 7,50% (tổng chéo miền 17,50%) và giảm ECE gần 2,8 lần (0,0909 xuống 0,0325).
+Trái ngược với ghép bảng ở đầu ra, hợp nhất sâu 12 đặc trưng tâm lý ngôn ngữ Ott [2] vào tầng ẩn 512 chiều của Qwen2.5-3B qua cổng trộn học được (M1), hàm mất mát bất đối xứng (M2) và hiệu chuẩn OOF (M2 hiệu chuẩn) tạo bước tiến rõ rệt (Bảng 5.2 và Hình 5.4). Thêm cổng trộn M1 nâng trung bình 5 hạt giống thêm +0,01945 trên OpSpam (thắng 5 trên 5 hạt giống) và +0,01211 trên ba lớp, đồng thời giảm độ lệch chuẩn 6,6 lần (từ 0,01752 xuống 0,00267). Ở cấu hình hoàn thiện, M2 hiệu chuẩn đạt tổ hợp cao nhất (0,92787 trên Tầng 2 và 0,90733 trên ba lớp), hạ FPR xuống 8,81% và ECE xuống 0,0319.
+
+Lợi ích của kiến trúc cổng thể hiện rõ nhất khi chuyển sang 191 mẫu chéo lĩnh vực (nhà hàng và bác sĩ): M2 tăng trung bình 5 hạt giống thêm +0,03510 có ý nghĩa thống kê. Ở mức tổ hợp, M2 hiệu chuẩn giảm mạnh FPR miền bác sĩ từ 45,00% xuống 27,50%, giữ miền nhà hàng ở 7,50% (tổng chéo miền 17,50%) và giảm sai số hiệu chuẩn ECE gần 2,8 lần (từ 0,0909 xuống 0,0325).
 
 *Bảng 5.2. Kết quả sáu cụm đường ống làm giàu (D0) và đối chứng bốn nấc kiến trúc hợp nhất có cổng trên tập thẩm định*
 
@@ -75,7 +77,7 @@ Cổng trộn duy trì ổn định quanh 0,616 đến 0,624 (khoảng 62% ngữ
 
 ## 5.3. Kết quả kiểm thử chính thức một lần duy nhất trên tập kiểm thử
 
-Tập kiểm thử OpSpam hợp nhất gồm 3.342 mẫu (158 Thật, 160 Giả từ 4 khách sạn hoàn toàn mới và 3.024 AI) được mở đúng một lần duy nhất cho cả năm hệ thống đăng ký trước (Bảng 5.3 và Hình 5.5).
+Tập kiểm thử OpSpam hợp nhất có nhãn ba lớp đầy đủ gồm 3.342 mẫu (158 Thật và 160 Giả từ 4 khách sạn hoàn toàn mới, kết hợp 3.024 AI; loại các dòng Người thuộc S2 không rõ thật hay giả) được mở đúng một lần duy nhất cho cả năm hệ thống đăng ký trước (Bảng 5.3 và Hình 5.5).
 
 *Bảng 5.3. Kết quả kiểm thử chính thức một lần duy nhất của năm hệ thống đăng ký trước trên tập kiểm thử OpSpam (3.342 mẫu)*
 
@@ -93,7 +95,7 @@ Hệ thống chính thức SYS-05 đạt trọn 7/7 cờ KPI-01 đến KPI-04: M
 
 ![Hình 5.5. Tổng hợp kết quả kiểm thử chính thức năm hệ thống đăng ký trước trên tập kiểm thử và đối chiếu các ngưỡng KPI](../../06_Results/b7_danh_gia/id51_outputs/t51_final_test_summary.png)
 
-Bảng 5.4 phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và trình bày kiểm định Bootstrap ghép cặp 2.000 lượt. M2 hiệu chuẩn đạt 0,94654 trên OpSpam (độ lệch chuẩn 0,00314), 0,93822 trên Deception (bác sĩ 0,9613, nhà hàng 0,9500, khách sạn 0,9284) và trên chéo miền giảm FPR từ 21,25% xuống 15,00% (bác sĩ từ 37,50% xuống 25,00%, nhà hàng giữ 5,00%) cùng ECE từ 0,0962 xuống 0,0543. Trên ba lớp, SYS-05 vượt trội có ý nghĩa thống kê chặt so với SYS-01 (+0,19911) và SYS-02 (+0,05738), đồng thời dẫn đầu về cả Macro-F1 và FPR thấp nhất (5,06%) so với SYS-03 và SYS-04.
+Bảng 5.4 phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và trình bày kiểm định Bootstrap ghép cặp 2.000 lượt. M2 hiệu chuẩn đạt 0,94654 trên OpSpam (độ lệch chuẩn 0,00314), 0,93822 trên Deception (bác sĩ 0,9613, nhà hàng 0,9500, khách sạn 0,9284) và trên 191 mẫu chéo miền giảm FPR từ 21,25% xuống 15,00% (bác sĩ từ 37,50% xuống 25,00%, nhà hàng giữ 5,00%) cùng ECE từ 0,0962 xuống 0,0543. Trên ba lớp, SYS-05 vượt trội có ý nghĩa thống kê chặt so với SYS-01 (+0,19911) và SYS-02 (+0,05738). So với SYS-03 và SYS-04, khoảng tin cậy 95% của chênh lệch Macro-F1 cắt qua 0 do cỡ mẫu kiểm thử Tầng 2 chỉ gồm 318 bài, nhưng giá trị thực tiễn quyết định của SYS-05 nằm ở việc giảm tố oan xuống mức thấp nhất (5,06% so với 6,33% và 6,96%), ổn định 5 hạt giống chặt hơn (độ lệch chuẩn 0,00314) và giúp toàn hệ thống vượt điểm hòa vốn kinh tế ở mục 5.5.
 
 *Bảng 5.4. Phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và kiểm định Bootstrap ghép cặp ba lớp (2.000 lượt)*
 
@@ -113,7 +115,9 @@ Bảng 5.4 phân rã hiệu năng Tầng 2 trên ba lát cắt kiểm thử và 
 
 ## 5.4. Phân tích lỗi và giải thích mô hình xuyên kiến trúc
 
-Phân tích lỗi đọc thủ công được thực hiện hoàn toàn trên tập thẩm định (50 ca Tầng 1, 50 ca ML/DL và 50 ca duy nhất phủ 100% lỗi còn lại của M2 hiệu chuẩn). Chuyển sang M2 giảm gần 3 lần số ca tố oan (41 xuống 14 ca trên OpSpam; 70 xuống 25 ca trên Deception). Nhóm bị tố oan (FP) có trung vị mật độ chữ số bằng 0,000 (so với 0,840 đến 0,901 ở bài thật đoán đúng), còn nhóm giả bị bỏ sót (FN) viết tiết chế (trung vị tính từ cực đại 0,000) và cài chữ số cụ thể (1,031). Điểm mù lớn nhất là giả do nhân viên nội bộ viết trên Deception (bỏ sót 19,64%, gấp 4,5 lần người viết thuê 4,38%) và ô tiêu cực ngắn (22,73%). Khi bật vùng xám biên 0,10 trên M2 hiệu chuẩn, chỉ 6,27% hàng đợi OpSpam đã chặn 39,13% lỗi, kéo Auto FPR xuống 4,70% và Auto Macro-F1 lên 0,9532 (Bảng 5.5).
+Phân tích lỗi đọc thủ công được thực hiện hoàn toàn trên tập thẩm định (50 ca Tầng 1, 50 ca ML/DL và 50 ca duy nhất phủ 100% lỗi còn lại của M2 hiệu chuẩn). Chuyển sang M2 giảm gần 3 lần số ca tố oan (từ 41 xuống 14 ca trên OpSpam và từ 70 xuống 25 ca trên Deception). Phân tích định lượng chỉ ra hai mẫu hình đối lập rõ rệt: nhóm khách thật bị tố oan có trung vị mật độ chữ số bằng 0,000 (so với 0,840 đến 0,901 ở bài thật đoán đúng), còn nhóm bài giả bị bỏ sót viết tiết chế (trung vị tính từ cực đại bằng 0,000) và chủ động cài chữ số cụ thể (1,031).
+
+Điểm mù lớn nhất của mô hình thuần văn bản là đánh giá giả do nhân viên nội bộ viết trên Deception (tỷ lệ bỏ sót 19,64%, gấp 4,5 lần người viết thuê ở mức 4,38%) và nhóm đánh giá tiêu cực ngắn (22,73%). Khi bật vùng xám biên 0,10 trên M2 hiệu chuẩn, chỉ 6,27% mẫu OpSpam vào hàng đợi nhưng đã chặn được 39,13% tổng số lỗi, kéo tỷ lệ tố oan tự động xuống 4,70% và nâng Macro-F1 tự động lên 0,9532 (Bảng 5.5).
 
 *Bảng 5.5. Tổng hợp các nhóm nguyên nhân lỗi điển hình trên tập thẩm định và tín hiệu giải thích*
 
@@ -130,7 +134,7 @@ Bốn kỹ thuật giải thích gồm TreeSHAP [48], LIME [49], tầm quan tr�
 
 ## 5.5. Quy đổi giá trị nghiệp vụ và phân tích độ nhạy chi phí
 
-Các xác suất điều kiện từ kiểm thử chính thức được quy đổi sang lô chuẩn 10.000 đánh giá dưới ba kịch bản tỷ lệ bài xấu (5%, 10% và 15%, gồm 70% giả người và 30% AI), tốc độ duyệt 40 bài mỗi giờ, độ chính xác kiểm duyệt viên 90% và chi phí đơn vị chuẩn hóa (1 CU duyệt tay, 10 CU bỏ sót, 20 CU tố oan ở tỷ lệ 2:1) theo công thức (5.1):
+Các xác suất điều kiện từ kiểm thử chính thức được quy đổi sang lô chuẩn 10.000 đánh giá dưới ba kịch bản tỷ lệ bài xấu (5%, 10% và 15%, gồm 70% giả người và 30% AI), tốc độ duyệt 40 bài mỗi giờ, độ chính xác kiểm duyệt viên 90% và chi phí tính theo đơn vị chi phí chuẩn hóa (viết tắt là CU: 1 CU duyệt tay, 10 CU bỏ sót, 20 CU tố oan ở tỷ lệ phạt 2:1) theo công thức (5.1):
 
 [EQ:(5.1)] Tổng chi phí = C_{review} · N_{queue} + C_{FN} · N_{FN} + C_{FP} · N_{FP}
 

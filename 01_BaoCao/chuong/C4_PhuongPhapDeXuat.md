@@ -71,18 +71,18 @@ Sau khi chọn đại diện từng họ ở hai tầng, nhóm tiến hành khai
 | AUC ngoại lai tốt nhất theo nhãn mục tiêu | 0,587 | 0,524 | 0,591 |
 | AUC ngoại lai tốt nhất theo dòng nghi sai nhãn | 0,679 | 0,572 | 0,587 |
 
-Bảng 4.3 và Hình 4.2 cho thấy cụm văn bản phản ánh cấu trúc chủ đề (ARI lĩnh vực tới 0,947) chứ không tách trực tiếp nhãn thật và giả (ARI tối đa 0,054); điểm ngoại lai không đủ mạnh để chặn tự động nhưng hỗ trợ ưu tiên rà soát chất lượng nhãn (nhóm 1% xa tâm nhất trên S2 có tỷ lệ nghi sai nhãn cao gấp 4,4 lần mức nền). Nhóm bàn giao 6 đặc trưng liên tục sạch tính ngoài phân đoạn (căn chỉnh cụm bằng thuật toán Hungarian [42]) cho bước làm giàu.
+Bảng 4.3 và Hình 4.2 cho thấy cụm văn bản phản ánh cấu trúc chủ đề (ARI lĩnh vực tới 0,947) chứ không tách trực tiếp nhãn thật và giả (ARI tối đa 0,054); điểm ngoại lai không đủ mạnh để chặn tự động nhưng hỗ trợ ưu tiên rà soát chất lượng nhãn (nhóm 1% xa tâm nhất trên S2 có tỷ lệ nghi sai nhãn cao gấp 4,4 lần mức nền). Nhóm bàn giao 6 đặc trưng liên tục sạch tính ngoài phân đoạn (gồm 4 đặc trưng khoảng cách cụm và điểm ngoại lai đã căn chỉnh cụm bằng thuật toán Hungarian [42], kết hợp 2 đặc trưng độ dài chuẩn hóa) cho bước làm giàu.
 
 ![Hình 4.2. Chiếu PCA hai chiều không gian văn bản trên tập huấn luyện OpSpam giữa phân cụm K-Means, HDBSCAN và nhãn đối chiếu](../../06_Results/b5_phan_tich_lam_giau/v1_opspam/tang2/pca_2d.png)
 
-Trên 6 họ mô hình đại diện và 6 cụm đường ống hai tầng (C0 đến C5), nhóm chạy đối chứng bốn ngữ cảnh làm giàu tăng dần (D0 đến D3) với tổng cộng 84 cấu hình (60 đơn tầng, 24 hai tầng), mỗi cấu hình lặp trên năm hạt giống từ 2026 đến 2030 (Bảng 4.4).
+Trên 6 họ mô hình đại diện và 6 cụm đường ống hai tầng (C0 cơ sở, C1 tuyến tính, C2 cây tăng cường, C3 học sâu nhẹ, C4 Transformer và C5 mô hình ngôn ngữ lớn), nhóm chạy đối chứng bốn ngữ cảnh làm giàu tăng dần (D0 đến D3) với tổng cộng 84 cấu hình (60 đơn tầng, 24 hai tầng), mỗi cấu hình lặp trên năm hạt giống từ 2026 đến 2030 (Bảng 4.4).
 
-*Bảng 4.4. Thiết kế bốn ngữ cảnh làm giàu dữ liệu và số lượng cấu hình thử nghiệm ở Bước 5*
+*Bảng 4.4. Thiết kế bốn ngữ cảnh làm giàu dữ liệu và số lượng cấu hình thử nghiệm ở giai đoạn làm giàu*
 
 | Ngữ cảnh | Cột thêm | Thành phần đặc trưng bổ sung | Phạm vi áp dụng | Cấu hình đơn tầng | Cấu hình hai tầng |
 |---|---:|---|---|---:|---:|
 | D0 (Dữ liệu gốc) | 0 | Văn bản chuẩn hóa gốc thuần túy | S2, OpSpam, Deception và hai tầng | 18 | 6 |
-| D1 (Làm giàu nhóm) | 6 | 6 đặc trưng liên tục từ gom cụm và ngoại lai OOF | S2, OpSpam, Deception và hai tầng | 18 | 6 |
+| D1 (Làm giàu nhóm) | 6 | 4 đặc trưng cụm, ngoại lai OOF và 2 đặc trưng độ dài | S2, OpSpam, Deception và hai tầng | 18 | 6 |
 | D2 (Làm giàu hồi quy) | 3 | 3 dự đoán hồi quy cực tính và văn phong OOF | OpSpam, Deception và hai tầng | 12 | 6 |
 | D3 (Tổng hợp) | 9 | Kết hợp đồng thời 6 cột D1 và 3 cột D2 | OpSpam, Deception và hai tầng | 12 | 6 |
 | Tổng cộng | 0 đến 9 | Lặp 5 hạt giống (2026 đến 2030) trên tập thẩm định | 6 họ đơn tầng và 6 cụm hai tầng | 60 | 24 |

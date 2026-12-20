@@ -67,7 +67,7 @@ ds317-nhom4/
 ├── 05_Model/                      # README.md, checkpoint_lock.json và tier2/*_lock*.json (trọng số lưu trên Drive)
 ├── 06_Results/                    # PRE_REGISTRATION.md, so_lieu_chot.json, TEST_ACCESS_LOG.csv, nhat_ky_thuc_nghiem.csv,
 │                                  # test_predictions/ và các thư mục kết quả b2 đến b8, h1_nang_cao
-├── 07_Demo/                       # Kịch bản demo A1-A9, lô mẫu val 28 dòng và tài liệu kịch bản kiểm thử
+├── 07_Demo/                       # Kịch bản demo SYS-05 (A1-A9), lô mẫu val 28 dòng và metadata video dự phòng 09:40 (Drive)
 └── 08_QuanLyNhom/                 # Biên bản họp, nhat_ky_thay_doi.md, khai_bao_cong_cu_AI.md, ThuyetMinh/
 ```
 
@@ -110,7 +110,7 @@ Trong quá trình triển khai thực nghiệm, mọi thay đổi về dữ li�
 
 ## Phụ lục E. Khai báo sử dụng công cụ trí tuệ nhân tạo
 
-Nhóm thực hiện tuân thủ nguyên tắc minh bạch học thuật: mọi lượt sử dụng công cụ trí tuệ nhân tạo hỗ trợ lập trình, viết kiểm thử tự động, tổng hợp tài liệu và rà soát biên tập đều được ghi nhận chi tiết theo ngày, thành viên, công cụ, phạm vi công việc và bằng chứng tự kiểm chứng độc lập tại `08_QuanLyNhom/khai_bao_cong_cu_AI.md` (66 mục khai báo xuyên suốt từ Task 2 đến Task 59). Không sử dụng mô hình sinh để tạo dữ liệu huấn luyện nhân tạo hay chế tác số liệu thực nghiệm; mọi chỉ số trong báo cáo đều do mã nguồn Python thực thi trực tiếp trên dữ liệu đã khóa SHA-256 và vượt qua 168 kiểm thử tự động trên máy sạch.
+Nhóm thực hiện tuân thủ nguyên tắc minh bạch học thuật: mọi lượt sử dụng công cụ trí tuệ nhân tạo hỗ trợ lập trình, viết kiểm thử tự động, tổng hợp tài liệu và rà soát biên tập đều được ghi nhận chi tiết theo ngày, thành viên, công cụ, phạm vi công việc và bằng chứng tự kiểm chứng độc lập tại `08_QuanLyNhom/khai_bao_cong_cu_AI.md` (78 mục khai báo xuyên suốt từ Task 2 đến hoàn thiện báo cáo cuối kỳ). Không sử dụng mô hình sinh để tạo dữ liệu huấn luyện nhân tạo hay chế tác số liệu thực nghiệm; mọi chỉ số trong báo cáo đều do mã nguồn Python thực thi trực tiếp trên dữ liệu đã khóa SHA-256 và vượt qua 168 kiểm thử tự động trên máy sạch.
 
 *Bảng E.1. Tổng hợp khai báo sử dụng công cụ AI theo thành viên (trích yếu từ `khai_bao_cong_cu_AI.md`)*
 
