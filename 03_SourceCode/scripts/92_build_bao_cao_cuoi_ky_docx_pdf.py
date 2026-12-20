@@ -430,6 +430,8 @@ def _render_markdown_body(doc: Document, md_text: str, base_dir: Path, chapter_i
             p.paragraph_format.space_before = Pt(4)
             p.paragraph_format.space_after = Pt(8)
             p.paragraph_format.keep_with_next = True
+            if chapter_idx != 1:
+                p.paragraph_format.page_break_before = True
             _add_runs(p, ln[2:].strip(), font_size=15.0, color=NAVY, force_bold=True)
         elif ln.startswith("## "):
             p = doc.add_paragraph(style="Heading 2")
@@ -624,8 +626,6 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     _add_xml_field(fp, "PAGE", font_size=10.5, color=MUTED)
 
     for idx, (fname, fallback_title) in enumerate(CHAPTER_FILES, start=1):
-        if idx > 1:
-            doc.add_page_break()
         fpath = CHAPTER_DIR / fname
         if fpath.exists():
             _render_markdown_body(doc, fpath.read_text(encoding="utf-8"), fpath.parent, idx)
@@ -638,7 +638,6 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
             )
 
     for fname, fallback_title in BACK_FILES:
-        doc.add_page_break()
         fpath = CHAPTER_DIR / fname
         if fpath.exists():
             _render_markdown_body(doc, fpath.read_text(encoding="utf-8"), fpath.parent, 0)

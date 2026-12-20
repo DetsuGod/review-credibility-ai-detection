@@ -28,7 +28,7 @@
 
 [14] Y. Kim, "Convolutional neural networks for sentence classification," in Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP), Doha, Qatar, 2014, pp. 1746-1751.
 
-[15] Y. Chen et al., "PosAtt-BiLSTM: Position-aware attention bidirectional LSTM for deceptive online review detection," Expert Systems with Applications, 2025.
+[15] J. Chen, T. Zhang, Z. Yan, Z. Zheng, W. Zhang, and J. Zhang, "Attention-based BiLSTM with positional embeddings for fake review detection," Journal of Big Data, vol. 12, no. 1, p. 83, 2025.
 
 [16] P. He, J. Gao, and W. Chen, "DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training with gradient-disentangled embedding sharing," in Proc. Int. Conf. Learning Representations (ICLR), 2023.
 
@@ -58,17 +58,17 @@
 
 [29] M. M. M. Miah, A. Anika, X. Shi, and R. Huang, "Hidden in Plain Sight: Evaluation of the Deception Detection Capabilities of LLMs in Multimodal Settings," in Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (ACL), 2025, pp. 31013-31034.
 
-[30] A. Melleng, A. Jurek-Loughrey, and P. Deepak, "Sentiment and emotion based representations for fake reviews detection," in Proc. Int. Conf. Recent Advances in Natural Language Processing (RANLP), 2019, pp. 750-757.
+[30] A. Melleng, A. Jurek-Loughrey, and P. Deepak, "Data Fusion for Better Fake Reviews Detection," in Proc. 14th Int. Conf. Recent Advances in Natural Language Processing (RANLP), 2023, pp. 730-738.
 
 [31] G. Bathla, P. Singh, R. K. Singh, E. Cambria, and R. Tiwari, "Intelligent fake reviews detection based on aspect extraction and analysis using deep learning," Neural Computing and Applications, vol. 34, pp. 20213-20229, 2022.
 
-[32] P. Jain and S. Jain, "Inductive attribute-attention fusion for fake review detection," Journal of Intelligent Information Systems, 2024.
+[32] R. Jain and A. K. Jain, "Burst-Aware Hybrid Temporal-Graph Model for Yelp Fraud Detection," in Proc. Int. Conf. Responsible, Risk-aware, and Reliable AI (RRRAI), 2026.
 
 [33] D. Barsever, S. Singh, and E. Neftci, "Building a better lie detector with BERT: The difference between truth and lies," in Proc. Int. Joint Conf. Neural Networks (IJCNN), 2020, pp. 1-7.
 
-[34] R. Catelli, S. Pelosi, and M. Esposito, "Lexicon-based vs. BERT-based sentiment analysis: A comparative study in Italian," Electronics, vol. 11, no. 3, p. 374, 2022.
+[34] R. Catelli, H. Fujita, G. De Pietro, and M. Esposito, "Deceptive reviews and sentiment polarity: Effective link by exploiting BERT," Expert Systems with Applications, vol. 209, p. 118290, 2022.
 
-[35] K. Papantoniou, G. Flouris, and P. Papadakos, "Deception detection in text and its relation to the cultural dimension of individualism/collectivism," Natural Language Engineering, 2024.
+[35] K. Papantoniou, P. Papadakos, and D. Plexousakis, "Evaluating LLMs on Deceptive Text Across Cultures," in Proc. 15th Int. Conf. Recent Advances in Natural Language Processing (RANLP), 2025, pp. 884-893.
 
 [36] M. Ott, C. Cardie, and J. T. Hancock, "Negative deceptive opinion spam," in Proc. Conf. North American Chapter Assoc. Comput. Linguistics (NAACL-HLT), Atlanta, GA, USA, 2013, pp. 497-501.
 
