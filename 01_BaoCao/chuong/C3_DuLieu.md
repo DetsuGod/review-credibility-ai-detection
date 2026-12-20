@@ -35,7 +35,7 @@ OpSpam gốc ở dạng bán cấu trúc (mỗi bài là một tệp riêng, nh�
 | Danh mục thô (category_raw) | Chuỗi | Mã danh mục gốc trong bộ Amazon | 10 mã danh mục (trống với S1) | 100% / 0% | Cấm (lộ nguồn) |
 | Loại người viết (writer_type) | Phân loại | Phân loại tác giả bài viết | Người thuê, Khách, Nhân viên, GPT-2 | 0% / 0% | Cấm (trùng nhãn) |
 | Cực tính (polarity) | Nhị phân | Sắc thái tích cực hoặc tiêu cực | Tích cực, Tiêu cực (S2 suy từ sao) | 0% / 100% | Phân tích, phân rã |
-| Phân đoạn Ott (ott_fold) | Số nguyên | Năm phân đoạn gốc theo khách sạn | 0 đến 4 (mỗi đoạn 4 khách sạn) | 0% / 100% | Kỹ thuật chia tập |
+| Phân đoạn Ott (ott_fold) | Số nguyên | Năm phân đoạn gốc theo khách sạn | 1 đến 5 (mỗi đoạn 4 khách sạn) | 0% / 100% | Kỹ thuật chia tập |
 | Mã đánh giá (review_id) | Định danh | Khóa duy nhất cho từng bài viết | Mã duy nhất toàn bộ dữ liệu | 0% / 0% | Truy vết |
 | Mã nhóm chia (group_id) | Định danh | Nhóm thực thể khóa chống tách tập | Tên khách sạn (S1); cụm tiền tố (S2) | 0% / 0% | Chia tập |
 | Phân đoạn (fold) | Số nguyên | Mã phân đoạn kiểm định chéo 5 lần | 0 đến 4 | 0% / 0% | Kiểm định chéo |

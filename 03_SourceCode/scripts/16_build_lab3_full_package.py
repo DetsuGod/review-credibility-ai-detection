@@ -112,6 +112,12 @@ def _choose_widths(header: list[str], ncols: int) -> tuple[list[float], float]:
         return [3.3, 6.2, 5.7, 2.0], 8.5
     if ncols == 4 and "Rủi ro" in h0:
         return [4.2, 2.0, 2.0, 9.0], 8.8
+    if ncols == 4 and "Tiêu chí" in h0:
+        return [2.2, 7.6, 2.0, 5.4], 8.8
+    if ncols == 3 and "Nhóm kiểm tra" in h0:
+        return [3.2, 7.0, 7.0], 8.8
+    if ncols == 6 and "Thuộc tính" in h0:
+        return [2.6, 2.4, 4.4, 4.6, 1.7, 1.5], 8.0
     return [17.2 / ncols] * ncols, 8.8
 
 
@@ -251,7 +257,7 @@ def build_thuyet_minh_docx() -> Path:
                 ip = doc.add_paragraph()
                 ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 ip.paragraph_format.space_before = Pt(2); ip.paragraph_format.space_after = Pt(1); ip.paragraph_format.keep_with_next = True
-                w_cm = 17.0 if "PL." in cap else (14.0 if "Hình 4." in cap else 10.6)
+                w_cm = 17.0 if "PL." in cap else (14.0 if "Hình 4." in cap else 9.2)
                 ip.add_run().add_picture(str(img_p), width=Cm(w_cm))
                 cp = doc.add_paragraph()
                 cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
