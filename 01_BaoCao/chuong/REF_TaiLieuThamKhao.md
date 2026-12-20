@@ -32,7 +32,7 @@
 
 [16] P. He, J. Gao, and W. Chen, "DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training with gradient-disentangled embedding sharing," in Proc. Int. Conf. Learning Representations (ICLR), 2023.
 
-[17] X. Chen et al., "CoCoDet: Cost-sensitive contrastive detection for AI-generated and deceptive product reviews," Knowledge-Based Systems, 2026.
+[17] Y. Chen, J. Chen, G. Mo, X. Chen, B. He, X. Han, and L. Sun, "CoCoNUTS: Concentrating on Content while Neglecting Uninformative Textual Styles for AI-Generated Peer Review Detection," in Proc. 64th Annu. Meeting Assoc. Comput. Linguistics (ACL), 2026, pp. 26921-26950.
 
 [18] D. Kalajdzievski, "A rank stabilization scaling factor for fine-tuning with LoRA," arXiv preprint arXiv:2312.03732, 2023.
 
@@ -48,15 +48,15 @@
 
 [24] S. Rayana and L. Akoglu, "Collective opinion spam detection: Bridging review networks and metadata," in Proc. 21st ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining, 2015, pp. 985-994.
 
-[25] R. Mohawesh et al., "Fake reviews detection using transformer-based RoBERTa and enhanced LSTM," Information Processing and Management, 2024.
+[25] R. Mohawesh, H. B. Salameh, Y. Jararweh, M. Alkhalaileh, and S. Maqsood, "Fake review detection using transformer-based enhanced LSTM and RoBERTa," International Journal of Cognitive Computing in Engineering, vol. 5, pp. 250-258, 2024.
 
 [26] S. Kennedy, N. Walsh, K. Sloka, A. Foster, and J. McCarren, "Fact or factitious? Contextualized opinion spam detection," in Proc. 57th Annu. Meeting Assoc. Comput. Linguistics (ACL): Student Research Workshop, 2019, pp. 344-350.
 
-[27] M. Geetha et al., "Deceptive review detection using fine-tuned DeBERTa-v3 transformers," Applied Soft Computing, 2025.
+[27] S. Geetha, E. Elakiya, R. S. Kanmani, and M. K. Das, "High performance fake review detection using pretrained DeBERTa optimized with Monarch Butterfly paradigm," Scientific Reports, vol. 15, p. 7445, 2025.
 
 [28] D. M. Markowitz and J. T. Hancock, "Generative AI are more truth-biased than humans: A replication and extension of truth-default theory," Journal of Language and Social Psychology, vol. 43, no. 2, pp. 227-244, 2024.
 
-[29] M. S. U. Miah et al., "Evaluating large language models for deceptive review detection: Fine-tuning versus few-shot prompting," IEEE Access, 2025.
+[29] M. M. M. Miah, A. Anika, X. Shi, and R. Huang, "Hidden in Plain Sight: Evaluation of the Deception Detection Capabilities of LLMs in Multimodal Settings," in Proc. 63rd Annu. Meeting Assoc. Comput. Linguistics (ACL), 2025, pp. 31013-31034.
 
 [30] A. Melleng, A. Jurek-Loughrey, and P. Deepak, "Sentiment and emotion based representations for fake reviews detection," in Proc. Int. Conf. Recent Advances in Natural Language Processing (RANLP), 2019, pp. 750-757.
 

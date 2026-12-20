@@ -250,13 +250,13 @@ def build_thuyet_minh_docx() -> Path:
                 img_p = (md_path.parent / rel).resolve()
                 ip = doc.add_paragraph()
                 ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                ip.paragraph_format.space_before = Pt(3); ip.paragraph_format.space_after = Pt(1); ip.paragraph_format.keep_with_next = True
-                w_cm = 14.5 if "PL." in cap else 11.8
+                ip.paragraph_format.space_before = Pt(2); ip.paragraph_format.space_after = Pt(1); ip.paragraph_format.keep_with_next = True
+                w_cm = 14.2 if "PL." in cap else (13.4 if "Hình 4." in cap else 10.6)
                 ip.add_run().add_picture(str(img_p), width=Cm(w_cm))
                 cp = doc.add_paragraph()
                 cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                cp.paragraph_format.space_after = Pt(4)
-                rc = cp.add_run(cap); rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(9.5); rc.font.color.rgb = MUTED
+                cp.paragraph_format.space_after = Pt(3)
+                rc = cp.add_run(cap); rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(9.2); rc.font.color.rgb = MUTED
         elif ln.startswith("*Bảng ") and ln.endswith("*"):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -314,11 +314,11 @@ def build_phan_cong_docx() -> Path:
     t_pc = [
         "| Thành viên | Nhiệm vụ chính | Sản phẩm phụ trách | Tỷ lệ đóng góp |",
         "|:---|:---|:---|:---:|",
-        "| Huỳnh Châu Kiệt<br>24520899 (Nhóm trưởng) | Điều phối tiến độ nhóm, tổng hợp Thuyết minh đề tài, thực nghiệm làm giàu dữ liệu (Raw vs Enriched), phân tích cơ chế nhánh nâng cao, kiểm thử tái lập máy sạch | Thuyết minh đề tài, Báo cáo làm giàu & phân tích cơ chế, Biên bản tái lập, Chương 1 và Chương 2 | 20% |",
-        "| Huỳnh Văn Lên<br>24520948 | Tiền xử lý dữ liệu, chia tập khóa mã băm, khảo sát EDA, đo lường 25 quy tắc CLDL, gom cụm và ngoại lai, kiểm chứng chéo số liệu đề xuất | Dữ liệu sạch, Notebook EDA, CLDL, Gom cụm, Chương 3 và phần Chương 4 | 20% |",
-        "| Trần Duy Khánh<br>24520798 | Thiết kế kiến trúc BI 7 thành phần, huấn luyện ML/DL tầng 2, xây dựng kế hoạch giám sát PSI và 6 chế độ lỗi, phát triển giao diện Web Demo Streamlit | Kiến trúc BI, Mô hình ML/DL tầng 2, Module giám sát, Giao diện Web Demo, Chương 6 | 20% |",
-        "| Vũ Đình Hải<br>24520444 | Tổng hợp khảo sát tài liệu tham khảo (46 công trình), huấn luyện DeBERTa-v3 tầng 1 và Qwen2.5-3B tầng 2 trên GPU Kaggle, quay video demo | Bảng khảo sát tài liệu, Checkpoint Transformer & LLM, Video demo, phần Chương 2, 4, 5 | 20% |",
-        "| Ngô Bảo Lâm<br>24520931 | Xây dựng harness đánh giá, đường ống hai tầng, tối ưu ngưỡng quyết định, phân tích giá trị nghiệp vụ, mở tập kiểm thử duy nhất 1 lần | Harness đánh giá, TwoTierPipeline, Báo cáo Test cuối & Giá trị nghiệp vụ, Chương 5 & Phụ lục | 20% |",
+        "| Huỳnh Châu Kiệt<br>24520899 (Nhóm trưởng) | Điều phối tiến độ nhóm, tổng hợp Thuyết minh đề tài, đánh giá trước và sau làm giàu dữ liệu, phân tích cơ chế nhánh nâng cao, kiểm thử tái lập máy sạch | Thuyết minh đề tài, Báo cáo làm giàu và phân tích cơ chế, Biên bản tái lập, Chương 1, 2 và tổng hợp báo cáo | 20% |",
+        "| Huỳnh Văn Lên<br>24520948 | Tiền xử lý dữ liệu, chia tập khóa mã băm, khảo sát EDA, đo lường 25 quy tắc CLDL, gom cụm và ngoại lai, trang Làm giàu trên Demo | Dữ liệu sạch, Notebook EDA, CLDL, Gom cụm, Chương 3 và phần Chương 4 | 20% |",
+        "| Trần Duy Khánh<br>24520798 | Xây dựng bộ đánh giá chuẩn và mô hình cơ sở, huấn luyện ML/DL tầng 2, xây dựng kế hoạch giám sát PSI và sáu chế độ lỗi, Dashboard BI và tích hợp Demo | Bộ đánh giá, Mô hình ML/DL tầng 2, Module giám sát, Giao diện Web Demo, phần Chương 2, 4, 5, 6 | 20% |",
+        "| Vũ Đình Hải<br>24520444 | Tổng hợp khảo sát tài liệu tham khảo (46 công trình), huấn luyện Transformer và Qwen2.5-3B tầng 2 trên GPU Kaggle, quay video demo | Bảng khảo sát tài liệu, Trọng số Transformer và LLM, Video demo, phần Chương 2, 4, 5 | 20% |",
+        "| Ngô Bảo Lâm<br>24520931 | Thiết kế kiến trúc BI bảy thành phần, huấn luyện mô hình tầng 1, đường ống hai tầng, tối ưu ngưỡng quyết định, quy đổi chi phí nghiệp vụ và mở tập kiểm thử duy nhất 1 lần | Kiến trúc BI, Đường ống hai tầng, Báo cáo kiểm thử và giá trị nghiệp vụ, Chương 5, 6 và Phụ lục | 20% |",
     ]
     _add_md_table(doc, t_pc)
 
@@ -412,16 +412,16 @@ def build_slides_pptx() -> Path:
         "Hạn chế hiện trạng: Quy tắc lọc cứng dựa trên đại từ ngôi thứ nhất bỏ sót 37,50% bài giả và chặn nhầm tới 45,28% bài thật.",
         "Chi phí bất đối xứng: Chặn nhầm khách hàng thật gây khiếu nại ngay lập tức, buộc hệ thống khống chế chặt trần FPR tối đa 10%.",
         "Mục tiêu tổng quát: Xây dựng hệ thống phân loại phân cấp hai tầng thuần văn bản kèm hàng đợi vùng xám (±0,05) và giám sát độ trôi PSI.",
-        "Bốn mục tiêu đo lường: Dữ liệu sạch 0 lỗi chặn CLDL; Macro-F1 ba lớp >= 0,85, Recall Người-Giả >= 80%, FPR <= 10%; Kiểm chứng làm giàu qua 4 cổng; Web Demo Streamlit < 3 phút CPU.",
+        "Bốn mục tiêu đo lường: Dữ liệu sạch 0 lỗi chặn CLDL, Macro-F1 ba lớp tối thiểu 0,85, độ phủ Người-Giả từ 80%, FPR tối đa 10%, kiểm chứng làm giàu qua bốn cổng, Web Demo chạy dưới 3 phút.",
     ])
 
     # Slide 3: Tài sản dữ liệu
     s3 = prs.slides.add_slide(blank); add_header(s3, "2. Rà soát tài sản dữ liệu (Data Inventory)", 3)
     add_bullets(s3, [
-        "OpSpam v1.4 (S1a): 1.600 đánh giá 20 khách sạn Chicago (1,17 MB, CC BY-NC-SA 3.0), cân bằng 800 Thật / 800 Giả; chia chặt 12/4/4 khách sạn.",
-        "Deception (S1b): 2.836 đánh giá đa lĩnh vực (2,45 MB, Công khai học thuật), gồm 1.600 mẫu trùng OpSpam và 1.236 mẫu nhà hàng, bác sĩ dùng đo ngoài miền độc lập.",
+        "OpSpam v1.4 (S1a): 1.600 đánh giá 20 khách sạn Chicago (1,17 MB, CC BY-NC-SA 3.0), cân bằng 800 Thật và 800 Giả, chia chặt 12/4/4 khách sạn.",
+        "Deception (S1b): 2.836 đánh giá đa lĩnh vực (2,45 MB, công khai học thuật), gồm 1.600 mẫu trùng OpSpam và 1.236 mẫu mở rộng thuộc nhà hàng, bác sĩ và khách sạn (nhân viên viết), dùng đo riêng ngoài OpSpam.",
         "Fake Reviews (S2): 40.432 đánh giá sản phẩm Amazon (15,32 MB, CC-BY 4.0), cân bằng 20.216 AI (GPT-2) và 20.216 Người.",
-        "Nhận định kiểm kê: 0% thiếu văn bản, đã ẩn danh cột định danh; không có ngày đăng từng bài nên chia theo thực thể khách sạn; 41% văn bản S2 có khoảng trắng đôi cần chuẩn hóa.",
+        "Nhận định kiểm kê: 0% thiếu văn bản, đã ẩn danh cột định danh, không có ngày đăng từng bài nên chia theo thực thể khách sạn, 41% văn bản S2 có khoảng trắng đôi cần chuẩn hóa.",
     ])
 
     # Slide 4: EDA & CLDL (2 images)
@@ -429,8 +429,8 @@ def build_slides_pptx() -> Path:
     s4.shapes.add_picture(str(ROOT / "06_Results/b3_eda/v1_opspam/eda_03_length_sources.png"), Inches(0.45), Inches(1.2), width=Inches(6.1))
     s4.shapes.add_picture(str(ROOT / "06_Results/b4_cldl/v1_opspam/truoc_sau_cai_thien.png"), Inches(6.75), Inches(1.2), width=Inches(6.1))
     add_bullets(s4, [
-        "Trái (EDA): Độ dài S2 (35-43 từ) ngắn hơn hẳn OpSpam (128-130 từ) -> nếu gộp phẳng mô hình sẽ học theo chủ đề thay vì dấu hiệu gian lận.",
-        "Phải (CLDL 6 khía cạnh): Sau 4 bước làm sạch và chặn cột rò rỉ Q-19, Tính hợp lệ tăng từ 0,9274 lên 0,9999, Tính nhất quán lên 0,9996, 0 lỗi chặn.",
+        "Trái (EDA): Độ dài S2 (35 đến 43 từ) ngắn hơn hẳn OpSpam (128 đến 130 từ), vì vậy nếu gộp phẳng mô hình sẽ học theo chủ đề thay vì dấu hiệu gian lận.",
+        "Phải (CLDL sáu khía cạnh): Sau bốn bước làm sạch và chặn cột rò rỉ loại người viết, Tính hợp lệ tăng từ 0,9274 lên 0,9999, Tính nhất quán lên 0,9996, 0 lỗi chặn.",
     ], top=5.35, height=1.6, font_size=14.5)
 
     # Slide 5: Phát biểu bài toán & Hàm f(x)
@@ -440,60 +440,63 @@ def build_slides_pptx() -> Path:
     # Slide 6: Tổng quan SOTA & Khoảng trống
     s6 = prs.slides.add_slide(blank); add_header(s6, "5. Tổng quan công trình liên quan và Khoảng trống nghiên cứu", 6)
     add_bullets(s6, [
-        "Ott (2011, 2013) & Li (2014): Đặc trưng n-gram, tâm lý ngôn ngữ trên OpSpam/Deception (89,8% tách khách sạn) nhưng chưa có lớp AI và suy giảm ở miền bác sĩ.",
-        "Salminen (2022) & Chen (2026): RoBERTa / DeBERTa-v3 CoCoDet nhận diện văn bản AI rất tốt (~96%+) nhưng chưa tách lớp Người-Giả.",
-        "Mohawesh (2024): RoBERTa-LSTM đạt F1 94-95% nhưng chia ngẫu nhiên 80/20 gây rò rỉ tên khách sạn.",
-        "Khoảng trống đề tài giải quyết: (1) Thống nhất AI + Người-Giả trong kiến trúc 2 tầng; (2) Chia tách chặt theo khách sạn & thuần văn bản; (3) Hiệu chuẩn xác suất gắn trần FPR <= 10%, vùng xám và giám sát PSI.",
+        "Ott (2011, 2013) và Li (2014): Đặc trưng n-gram, tâm lý ngôn ngữ trên OpSpam và Deception (89,8% tách khách sạn) nhưng chưa có lớp AI và suy giảm ở miền bác sĩ.",
+        "Salminen (2022) và Chen (2026): RoBERTa và CoCoNUTS nhận diện văn bản AI tốt (phản biện khoa học, đánh giá sản phẩm) nhưng chỉ giải quyết tầng một.",
+        "Mohawesh (2024), Geetha (2025) và Miah (2025): RoBERTa-LSTM, DeBERTa tối ưu siêu tham số và LLM đa phương thức nâng hiệu năng nhưng chưa gắn trần FPR và hàng đợi vùng xám.",
+        "Khoảng trống đề tài giải quyết: (1) Thống nhất AI và Người-Giả trong kiến trúc hai tầng, (2) Chia tách chặt theo khách sạn và thuần văn bản, (3) Hiệu chuẩn xác suất gắn trần FPR tối đa 10%, vùng xám và giám sát PSI.",
     ])
 
     # Slide 7: Kiểm chứng nhanh Baseline PA1 vs PA2
-    s7 = prs.slides.add_slide(blank); add_header(s7, "6. Kiểm chứng nhanh trên dữ liệu thật (Seed 317, CPU)", 7)
+    s7 = prs.slides.add_slide(blank); add_header(s7, "6. Kiểm chứng nhanh trên dữ liệu thật (Hạt giống 317, CPU)", 7)
     add_bullets(s7, [
-        "Phương án 1 (Phẳng 3 lớp, cân bằng lớp): Macro-F1 = 0,8983 trên OpSpam, NHƯNG trên 247 bài Deception ngoài OpSpam xếp nhầm 52,23% bài người viết thành AI và FPR vọt lên 75,00% (bản mặc định 95,00%) -> LOẠI vì học theo chủ đề.",
-        "Phương án 2 (Phân cấp 2 tầng - ĐỀ NGHỊ): Tầng 1 đạt Macro-F1 = 0,9348 (FPR ngoài miền chỉ 0,31% OpSpam, 0,35% Deception); Tầng 2 đạt 0,8527 (OpSpam), 0,7943 (Deception), 0,6789 (chéo miền).",
-        "Ghép 2 tầng trên 3.343 mẫu thẩm định: Macro-F1 = 0,7401, Recall Người-Giả = 85,63%, FPR = 15,72%; trên 247 bài ngoài OpSpam chỉ xếp nhầm 0,40% thành AI.",
-        "Kết luận thẩm định: Chỉ Phương án 2 đạt cả 4 tiêu chí khả thi (Dữ liệu, Kỹ thuật, Nguồn lực, Đạo đức & Pháp lý).",
+        "Phương án 1 (Phẳng ba lớp, cân bằng lớp): Macro-F1 đạt 0,8983 trên tập thẩm định ba lớp 3.343 bài, nhưng trên 247 bài Deception ngoài OpSpam xếp nhầm 52,23% bài người viết thành AI và FPR vọt lên 75,00% (bản mặc định 95,00%), bị loại vì học theo chủ đề.",
+        "Phương án 2 (Phân cấp hai tầng - Đề nghị chọn): Tầng 1 đạt Macro-F1 0,9348 (FPR ngoài miền chỉ 0,31% OpSpam và 0,35% Deception), Tầng 2 đạt 0,8527 (OpSpam), 0,7943 (Deception) và 0,6789 (chéo miền).",
+        "Ghép hai tầng trên 3.343 mẫu thẩm định: Macro-F1 đạt 0,7401, độ phủ Người-Giả 85,63%, FPR 15,72%, trên 247 bài ngoài OpSpam chỉ xếp nhầm 0,40% thành AI.",
+        "Kết luận thẩm định: Chỉ Phương án 2 đạt trọn bốn nhóm kiểm tra khả thi (Dữ liệu, Kỹ thuật, Nguồn lực, Đạo đức và Pháp lý).",
     ])
 
-    # Slide 8: Phương pháp khai phá dữ liệu & So sánh SOTA
-    s8 = prs.slides.add_slide(blank); add_header(s8, "7. Lộ trình phương pháp khai phá dữ liệu dự kiến", 8)
-    s8.shapes.add_picture(str(ROOT / "08_QuanLyNhom/ThuyetMinh/hinh_so_sanh_sota_2_tang.png"), Inches(0.55), Inches(1.15), width=Inches(12.2))
+    # Slide 8: Phương pháp khai phá dữ liệu dự kiến (không đưa kết quả mô hình cuối)
+    s8 = prs.slides.add_slide(blank); add_header(s8, "7. Lộ trình bốn họ phương pháp khai phá dữ liệu dự kiến", 8)
     add_bullets(s8, [
-        "Lộ trình 4 họ: Baseline TF-IDF+LR -> ML cổ điển (CalibLinearSVC, HistGBDT) -> Transformer DeBERTa-v3 (Tầng 1) -> Qwen2.5-3B QLoRA + Cổng 12 đặc trưng tâm lý ngôn ngữ & Asymmetric Focal (Tầng 2).",
-    ], top=5.65, height=1.2, font_size=15.5)
+        "1. Mô hình cơ sở tuyến tính (TF-IDF kết hợp Hồi quy Logistic): Huấn luyện dưới 2 giây trên CPU, dễ giải thích trọng số từ, làm mốc đối chứng bắt buộc và chạy Demo CPU nhẹ.",
+        "2. Học máy cổ điển và cây tăng cường (Calibrated LinearSVC, LightGBM và HistGBDT): Cải thiện biên phân loại, kết hợp 22 đặc trưng tâm lý ngôn ngữ thuần văn bản và nén chiều SVD.",
+        "3. Transformer tinh chỉnh toàn phần (DeBERTa-v3-base, DistilBERT, RoBERTa kết hợp LSTM): Nắm bắt ngữ cảnh cú pháp sâu, dự kiến làm mô hình chủ lực nhận diện văn bản AI ở Tầng 1.",
+        "4. Mô hình ngôn ngữ lớn tinh chỉnh hiệu quả tham số (Qwen2.5-3B lượng tử hóa bốn bit rsLoRA): Kết hợp đầu hợp nhất có cổng 12 đặc trưng tâm lý ngôn ngữ Ott, hàm mất mát tiêu điểm bất đối xứng và hiệu chuẩn nhiệt độ ngoài phân đoạn ở Tầng 2.",
+        "Chiến lược chọn mô hình: Tối ưu siêu tham số trên kiểm chứng chéo tách khách sạn, lặp năm hạt giống (2026 đến 2030) và kiểm định Bootstrap ghép cặp 2.000 lượt.",
+    ], font_size=16.5)
 
     # Slide 9: Kịch bản thực nghiệm & KPI
     s9 = prs.slides.add_slide(blank); add_header(s9, "8. Kịch bản thực nghiệm và Hệ tiêu chí đánh giá (KPI)", 9)
+    s9.shapes.add_picture(str(OUT / "hinh_so_do_chia_du_lieu.png"), Inches(0.55), Inches(1.1), width=Inches(7.35))
     add_bullets(s9, [
-        "Chống rò rỉ tuyệt đối: Chia 12/4/4 khách sạn trên OpSpam; đo riêng Deception; khóa mã băm SHA-256; mở tập test duy nhất 1 lần.",
-        "Đánh giá thống kê chặt chẽ: Trung bình 5 seed (2026-2030) + bootstrap ghép cặp phân tầng 2.000 lần (seed 317), chỉ chấp nhận cải thiện khi CI95 > 0.",
-        "KPI-01: Macro-F1 ba lớp >= 0,85 (mục tiêu >= 0,88; vượt mốc cơ sở 0,7401).",
-        "KPI-02: Độ phủ (Recall) lớp Người-Giả >= 80% (bỏ sót < 20% bài giả).",
-        "KPI-03: Tỷ lệ tố oan (FPR) trên Người-Thật <= 10,0% (giảm từ 15,72%).",
-        "KPI-04: F1 lớp AI >= 0,95 và FPR tầng 1 trên người viết ngoài miền <= 1,0%; ECE <= 0,05; Hàng đợi vùng xám <= 20% lô.",
-    ])
+        "KPI-01: Macro-F1 ba lớp tối thiểu 0,85 (vượt mô hình cơ sở 0,7401).",
+        "KPI-02: Độ phủ lớp Người-Giả từ 80% trở lên (mục tiêu từ 85%).",
+        "KPI-03: Tỷ lệ tố oan (FPR) tối đa 10,0% (giảm từ 15,72%).",
+        "KPI-04: F1 lớp AI từ 0,95 và FPR ngoài miền tối đa 1,0%.",
+        "Bổ trợ: ECE tối đa 0,05 và hàng đợi vùng xám không quá 20% lô.",
+    ], left=8.1, top=1.2, width=4.8, height=5.5, font_size=15.0)
 
     # Slide 10: Kiến trúc hệ thống & Giám sát
-    s10 = prs.slides.add_slide(blank); add_header(s10, "9. Kiến trúc triển khai 7 thành phần và Giám sát mô hình", 10)
-    s10.shapes.add_picture(str(ROOT / "06_Results/b2_kien_truc_bi/kien_truc_7_thanh_phan.png"), Inches(1.2), Inches(1.1), width=Inches(10.9))
+    s10 = prs.slides.add_slide(blank); add_header(s10, "9. Kiến trúc triển khai bảy thành phần và Giám sát mô hình", 10)
+    s10.shapes.add_picture(str(ROOT / "06_Results/b2_kien_truc_bi/kien_truc_7_thanh_phan.png"), Inches(0.55), Inches(1.1), width=Inches(12.2))
 
     # Slide 11: Kế hoạch 8 tuần & Phân công
-    s11 = prs.slides.add_slide(blank); add_header(s11, "10. Kế hoạch 8 tuần và Phân công nhóm (20% mỗi thành viên)", 11)
+    s11 = prs.slides.add_slide(blank); add_header(s11, "10. Kế hoạch tám tuần và Phân công nhóm (20% mỗi thành viên)", 11)
     add_bullets(s11, [
-        "Tuần 1-2: Rà soát dữ liệu, khảo sát 46 tài liệu, tiền xử lý, chia tập khóa hash, EDA, CLDL 6 chiều & Thuyết minh đề tài.",
-        "Tuần 3-4: Baseline CPU, ML cổ điển, phân tích gom cụm/ngoại lai & đánh giá làm giàu dữ liệu qua 4 cổng G1-G4.",
-        "Tuần 5-6: Tinh chỉnh DeBERTa-v3 (T1) & Qwen2.5-3B + Gated Psycholinguistic (T2) trên Kaggle GPU; hiệu chuẩn xác suất.",
-        "Tuần 7-8: Giám sát PSI & 6 chế độ lỗi, mở Test duy nhất 1 lần, hoàn thiện Web Demo Streamlit, tái lập máy sạch & báo cáo cuối kỳ.",
-        "Phân công đều 20%/thành viên: Kiệt (NT, Làm giàu, Cơ chế, Tái lập) | Lên (Dữ liệu, EDA, CLDL, Cụm) | Khánh (BI, ML/DL T2, Giám sát, Demo) | Hải (Khảo sát, Transformer/LLM, Video) | Lâm (Harness, Pipeline, Test, Demo).",
-    ], font_size=16)
+        "Tuần 1 đến 2: Rà soát dữ liệu, khảo sát 46 tài liệu, tiền xử lý, chia tập khóa mã băm, khảo sát EDA, đo sáu khía cạnh CLDL và hoàn thiện Thuyết minh đề tài.",
+        "Tuần 3 đến 4: Mô hình cơ sở CPU, học máy cổ điển, phân tích gom cụm và ngoại lai, đánh giá trước và sau làm giàu dữ liệu qua bốn cổng G1 đến G4.",
+        "Tuần 5 đến 6: Tinh chỉnh DeBERTa-v3 (Tầng 1) và Qwen2.5-3B hợp nhất có cổng 12 đặc trưng tâm lý (Tầng 2) trên GPU Kaggle, hiệu chuẩn xác suất.",
+        "Tuần 7 đến 8: Giám sát PSI và sáu chế độ lỗi, mở tập kiểm thử duy nhất 1 lần, hoàn thiện Web Demo Streamlit, kiểm định tái lập máy sạch và báo cáo cuối kỳ.",
+        "Phân công đều 20% mỗi thành viên: Kiệt (NT, Làm giàu, Cơ chế, Tái lập) | Lên (Dữ liệu, EDA, CLDL, Cụm) | Khánh (Bộ đánh giá, ML/DL T2, Giám sát, Demo) | Hải (Khảo sát, Transformer/LLM, Video) | Lâm (Kiến trúc BI, T1, Kiểm thử, Demo).",
+    ], font_size=15.5)
 
     # Slide 12: Rủi ro & Kết luận
     s12 = prs.slides.add_slide(blank); add_header(s12, "11. Quản trị rủi ro và Tổng kết", 12)
     add_bullets(s12, [
-        "Rủi ro 1 (Đặc trưng làm giàu không tăng hiệu năng trên LLM): Khắc phục bằng 4 cổng kiểm định G1-G4 và nhánh dự phòng hợp nhất có cổng 12 đặc trưng tâm lý ngôn ngữ trên Qwen2.5-3B.",
-        "Rủi ro 2 (Tăng FPR khi chuyển lĩnh vực sang bác sĩ/nhà hàng): Khắc phục bằng giám sát PSI riêng từng lĩnh vực, hàm mất mát bất đối xứng và mở rộng vùng xám 0,10-0,15.",
-        "Rủi ro 3 (Giới hạn GPU miễn phí): Phân bổ 5 tài khoản Kaggle T4, dùng QLoRA 4-bit và khóa checkpoint kèm mã băm sau mỗi hạt giống.",
-        "Cam kết sản phẩm: Kho mã nguồn tái lập 100%, ứng dụng Demo tương tác 6 trang, báo cáo khoa học chuẩn mực và tuân thủ tuyệt đối quy tắc bảo mật tập kiểm thử.",
+        "Rủi ro 1 (Đặc trưng làm giàu không cải thiện mô hình ngôn ngữ lớn): Khắc phục bằng bốn cổng kiểm định G1 đến G4 và nhánh dự phòng hợp nhất có cổng 12 đặc trưng tâm lý ngôn ngữ trên Qwen2.5-3B.",
+        "Rủi ro 2 (Tăng FPR khi chuyển lĩnh vực sang bác sĩ hoặc nhà hàng): Khắc phục bằng giám sát PSI riêng từng lĩnh vực, hàm mất mát bất đối xứng và mở rộng vùng xám 0,10 đến 0,15.",
+        "Rủi ro 3 (Giới hạn GPU miễn phí): Phân bổ năm tài khoản Kaggle T4, dùng lượng tử hóa bốn bit và lưu trọng số kèm mã băm sau mỗi hạt giống.",
+        "Cam kết sản phẩm: Kho mã nguồn tái lập 100%, ứng dụng Demo tương tác sáu trang (CPU và GPU), báo cáo khoa học chuẩn mực và tuân thủ tuyệt đối quy tắc bảo mật tập kiểm thử.",
     ])
 
     prs.save(str(pptx_path))
