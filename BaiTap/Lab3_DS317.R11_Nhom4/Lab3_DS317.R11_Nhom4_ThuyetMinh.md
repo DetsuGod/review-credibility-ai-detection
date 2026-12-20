@@ -9,7 +9,7 @@
 | Nhóm thực hiện | Nhóm 4, Lớp DS317.R11<br>Huỳnh Văn Lên (24520948, 24520948@gm.uit.edu.vn) - Thành viên<br>Trần Duy Khánh (24520798, 24520798@gm.uit.edu.vn) - Thành viên<br>Vũ Đình Hải (24520444, 24520444@gm.uit.edu.vn) - Thành viên<br>Ngô Bảo Lâm (24520931, 24520931@gm.uit.edu.vn) - Thành viên |
 | Nhóm trưởng | Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn, SĐT: 0934727105) |
 | Giảng viên hướng dẫn | ThS. Nguyễn Thị Anh Thư |
-| Thời gian thực hiện | Từ 01/12/2026 đến 25/01/2027 (08 tuần) |
+| Thời gian thực hiện | Trong thời gian học bộ môn DS317 |
 
 ## Phần B. Nội dung chuyên môn
 
