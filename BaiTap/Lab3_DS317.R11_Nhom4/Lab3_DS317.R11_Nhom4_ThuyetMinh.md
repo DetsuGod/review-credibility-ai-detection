@@ -6,8 +6,8 @@
 |:---|:---|
 | Tên đề tài (tiếng Việt) | Phân tích độ tin cậy và nhận diện nội dung tạo sinh bằng AI trong đánh giá trực tuyến |
 | Tên đề tài (tiếng Anh) | Credibility Analysis and AI-Generated Content Detection in Online Reviews |
-| Nhóm thực hiện | Nhóm 4, Lớp DS317.R11<br>Huỳnh Văn Lên (24520948, 24520948@gm.uit.edu.vn) - Dữ liệu, EDA, CLDL và gom cụm<br>Trần Duy Khánh (24520798, 24520798@gm.uit.edu.vn) - Bộ đánh giá, ML/DL tầng 2, giám sát và Demo<br>Vũ Đình Hải (24520444, 24520444@gm.uit.edu.vn) - Khảo sát, Transformer, LLM và video<br>Ngô Bảo Lâm (24520931, 24520931@gm.uit.edu.vn) - Kiến trúc BI, tầng 1, kiểm thử và Demo |
-| Nhóm trưởng | Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn, SĐT: 0934727105) - Điều phối, làm giàu, phân tích cơ chế và tổng hợp |
+| Nhóm thực hiện | Nhóm 4, Lớp DS317.R11<br>Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn) - Nhóm trưởng<br>Huỳnh Văn Lên (24520948, 24520948@gm.uit.edu.vn) - Thành viên<br>Trần Duy Khánh (24520798, 24520798@gm.uit.edu.vn) - Thành viên<br>Vũ Đình Hải (24520444, 24520444@gm.uit.edu.vn) - Thành viên<br>Ngô Bảo Lâm (24520931, 24520931@gm.uit.edu.vn) - Thành viên |
+| Nhóm trưởng | Huỳnh Châu Kiệt (24520899, 24520899@gm.uit.edu.vn, SĐT: 0934727105) |
 | Giảng viên hướng dẫn | ThS. Nguyễn Thị Anh Thư |
 | Thời gian thực hiện | Từ 01/12/2026 đến 25/01/2027 (08 tuần) |
 
