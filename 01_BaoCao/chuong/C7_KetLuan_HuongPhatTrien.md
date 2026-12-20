@@ -19,7 +19,7 @@ Về mặt khoa học, đồ án khẳng định ba đóng góp cốt lõi: (1) 
 
 ## 7.2. Hạn chế còn tồn tại
 
-Hệ thống hiện còn năm hạn chế khách quan: (1) nguồn văn bản AI của S2 sinh bởi GPT-2 từ năm 2019 (tính kịp thời bằng 0), chưa bao phủ các mô hình ngôn ngữ lớn thế hệ mới; (2) tiếp cận thuần văn bản còn điểm mù với đánh giá giả do nhân viên nội bộ viết (bỏ sót 19,64%, gấp 4,5 lần người viết thuê) vì họ am hiểu chi tiết vận hành thực tế; (3) tỷ lệ tố oan trên ngành bác sĩ chưa từng thấy lúc huấn luyện còn 25,00% trên kiểm thử (15,00% trên toàn bộ 191 mẫu chéo miền) (cần vùng xám mở rộng) và nhóm tiêu cực ngắn vẫn là điểm nhạy cảm chung; (4) giới hạn 512 token có thể cắt phần cuối bài dài và đặc trưng tỷ lệ chữ in hoa đôi khi thiên lệch với bài viết hoa toàn bộ; (5) phạm vi mới dừng ở tiếng Anh và chế độ GPU trực tiếp SYS-05 trên Web Demo đòi hỏi card đồ họa CUDA (khoảng 3,16 GB VRAM cho một hạt giống).
+Hệ thống hiện còn năm hạn chế khách quan: (1) nguồn văn bản AI của S2 sinh bởi GPT-2 từ năm 2019 (tính kịp thời bằng 0), chưa bao phủ các mô hình ngôn ngữ lớn thế hệ mới; (2) tiếp cận thuần văn bản còn điểm mù với đánh giá giả do nhân viên nội bộ viết (bỏ sót 19,64%, gấp 4,5 lần người viết thuê) vì họ am hiểu chi tiết vận hành thực tế; (3) tỷ lệ tố oan trên ngành bác sĩ chưa từng thấy lúc huấn luyện còn 25,00% trên kiểm thử và 15,00% trên toàn bộ 191 mẫu chéo miền nên cần mở rộng vùng xám, đồng thời nhóm tiêu cực ngắn vẫn là điểm nhạy cảm chung; (4) giới hạn 512 token có thể cắt phần cuối bài dài và đặc trưng tỷ lệ chữ in hoa đôi khi thiên lệch với bài viết hoa toàn bộ; (5) phạm vi mới dừng ở tiếng Anh và chế độ GPU trực tiếp SYS-05 trên Web Demo đòi hỏi card đồ họa CUDA (khoảng 3,16 GB VRAM cho một hạt giống).
 
 ## 7.3. Hướng phát triển tiếp theo
 

@@ -75,7 +75,7 @@ Do tính bất đối xứng chi phí trong kiểm duyệt đánh giá trực tu
 | Độ chính xác cân bằng và Kappa | Đo hiệu năng trung bình lớp và độ đồng thuận vượt ngẫu nhiên | Thành phần cấu tạo điểm hiệu năng trong AccTEMPO |
 | Hệ số MCC | Độ đo cân bằng cả bốn ô ma trận nhầm lẫn khi lớp lệch | Kiểm tra độ ổn định giữa các miền dữ liệu |
 | ROC-AUC và PR-AUC | Năng lực xếp hạng xác suất trên toàn miền ngưỡng | So sánh năng lực tổng thể giữa các họ mô hình |
-| Silhouette và ARI | Đánh giá gắn kết nội bộ cụm và tương đồng với nhãn ngoài | Đánh giá gom cụm không giám sát ở Bước 5 |
+| Silhouette và ARI | Đánh giá gắn kết nội bộ cụm và tương đồng với nhãn ngoài | Đánh giá gom cụm không giám sát ở giai đoạn làm giàu dữ liệu |
 | ECE và Co giãn nhiệt độ | Đo độ lệch xác suất và hiệu chuẩn nhiệt độ ngoài phân đoạn [19] | Bảo đảm độ tin cậy xác suất cho vùng xám trước khi khóa ngưỡng |
 | PSI, phân kỳ JSD và KS | Đo mức độ trôi phân phối đầu vào và xác suất dự đoán | Giám sát vận hành (PSI dưới 0,10 ổn định; trên 0,25 báo động) |
 | Tổng chi phí kiểm duyệt | Quy đổi tổn thất tố oan, bỏ sót và vùng xám trên 10.000 đánh giá | Đánh giá giá trị kinh tế và độ nhạy theo tỷ lệ chi phí phạt |
