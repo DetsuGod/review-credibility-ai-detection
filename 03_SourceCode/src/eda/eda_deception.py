@@ -16,7 +16,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src.data.columns import COLUMN_ROLES
 from src.eda.eda import COLOR
-from src.eda.eda_v1 import (CONTEXT, FIRST_PERSON, LABEL_NAME, SPATIAL, SUPERLATIVE_EXCLAIM, _q, _rate,
+from src.eda.eda_v1 import (CONTEXT, FIRST_PERSON, LABEL_NAME, SPATIAL, SUPERLATIVE_EXCLAIM, _dau_phay, _q, _rate,
                             _save, _words, log_odds_dirichlet, plt)
 
 DOMAINS = ["hotel", "restaurant", "doctor"]
@@ -89,7 +89,7 @@ def fig03_signals(tr: pd.DataFrame, out_dir: Path) -> dict:
         out[dom] = {k: {"Gia": round(float(v[s.y_t2 == "Gia"].mean()), 3), "That": round(float(v[s.y_t2 == "That"].mean()), 3),
                         "p_mannwhitney": float(mannwhitneyu(v[s.y_t2 == "Gia"], v[s.y_t2 == "That"]).pvalue)}
                     for k, v in f.items()}
-    axes[0].set_ylabel("Trên 100 từ"); axes[0].legend(fontsize=8)
+    axes[0].set_ylabel("Trên 100 từ"); axes[0].legend(fontsize=8); _dau_phay(axes[0].yaxis)
     fig.suptitle("Tín hiệu Ott 2011 theo lĩnh vực × nhãn (train)")
     return {"hinh": _save(fig, out_dir, "eda_d03_signals"), "tin_hieu": out}
 
@@ -122,7 +122,7 @@ def fig05_writers(tr: pd.DataFrame, out_dir: Path) -> dict:
         m = h.writer_type == wt
         ax.bar(x + (i - 1) * w, [float(v[m].mean()) for v in f.values()], w, color=cols[wt], label=WRITER_NAME[wt])
         out[wt] = {"so_dong": int(m.sum()), **{k: round(float(v[m].mean()), 3) for k, v in f.items()}}
-    ax.set_xticks(x, list(f), fontsize=8, rotation=12); ax.legend(fontsize=8)
+    ax.set_xticks(x, list(f), fontsize=8, rotation=12); ax.legend(fontsize=8); _dau_phay(ax.yaxis)
     ax.set_title("Khách sạn: khách, turker, nhân viên (train)")
     return {"hinh": _save(fig, out_dir, "eda_d05_writers"), "theo_nguoi_viet": out}
 

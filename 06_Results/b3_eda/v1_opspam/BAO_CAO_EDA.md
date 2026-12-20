@@ -38,7 +38,7 @@
 
 ### eda_05_ott_signals
 - Câu hỏi: Các tín hiệu Ott 2011 nêu (ngôi 1, không gian, chi tiết cụ thể) có xuất hiện trong train không?
-- Số (trên 100 từ, Giả vs Thật, p Mann–Whitney): Ngôi 1 số ít: 1,68 vs 0,92 (p = 1.4e-18); Từ không gian: 2,36 vs 3,75 (p = 3.3e-22); Ngữ cảnh ngoài lề: 0,97 vs 0,62 (p = 8.8e-04); Từ cảm thán/tột bậc: 1,01 vs 0,73 (p = 1.3e-04); Chữ số (chi tiết cụ thể): 0,75 vs 2,39 (p = 4.0e-28).
+- Số (trên 100 từ, Giả vs Thật, p Mann–Whitney): Ngôi 1 số ít: 4,70 vs 2,70 (p = 7.3e-25); Từ không gian: 2,22 vs 3,56 (p = 6.4e-23); Ngữ cảnh ngoài lề: 0,91 vs 0,59 (p = 1.1e-03); Từ cảm thán/tột bậc: 0,95 vs 0,69 (p = 1.7e-04); Chữ số (chi tiết cụ thể): 0,75 vs 2,39 (p = 4.0e-28).
 - Nhận định nghiệp vụ: Cả 5 tín hiệu khác biệt có ý nghĩa và cùng chiều với Ott 2011: người viết thuê không ở khách sạn thật nên thiếu chi tiết không gian và con số, bù lại bằng kể về bản thân và lý do chuyến đi.
 - Hành động: Đưa 5 tỷ lệ này vào ứng viên đặc trưng làm giàu (Bước 5), kiểm định lại trong fold.
 - Nguồn số: `eda_summary.json` › `eda_05` (`eda_05_ott_signals.png`).

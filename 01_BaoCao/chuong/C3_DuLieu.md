@@ -99,7 +99,7 @@ Hình 3.3 chỉ ra chênh lệch độ dài lớn giữa hai nguồn (trung vị
 
 ![Hình 3.4. Tần suất năm tín hiệu tâm lý ngôn ngữ của Ott trên 100 từ giữa lớp Giả và lớp Thật](../../06_Results/b3_eda/v1_opspam/eda_05_ott_signals.png)
 
-Hình 3.4 xác nhận cả năm tín hiệu tâm lý ngôn ngữ của Ott [2] đều có ý nghĩa thống kê (Mann-Whitney) và cùng chiều bài báo gốc: bài giả dùng đại từ ngôi thứ nhất số ít nhiều hơn (1,68 so với 0,92 trên 100 từ), còn bài thật chứa nhiều từ chỉ không gian hơn (3,75 so với 2,36) và nhiều chữ số cụ thể hơn (2,39 so với 0,75).
+Hình 3.4 xác nhận cả năm tín hiệu tâm lý ngôn ngữ của Ott [2] đều có ý nghĩa thống kê (Mann-Whitney) và cùng chiều bài báo gốc: bài giả dùng đại từ ngôi thứ nhất số ít nhiều hơn (4,70 so với 2,70 trên 100 từ), còn bài thật chứa nhiều từ chỉ không gian hơn (3,56 so với 2,22) và nhiều chữ số cụ thể hơn (2,39 so với 0,75).
 
 ![Hình 3.5. Các từ phân biệt lớp Giả và lớp Thật theo tỷ số log-odds có tiên nghiệm Dirichlet](../../06_Results/b3_eda/v1_opspam/eda_04_log_odds.png)
 

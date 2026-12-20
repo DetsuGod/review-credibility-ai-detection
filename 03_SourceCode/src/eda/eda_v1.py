@@ -24,7 +24,7 @@ from src.data.columns import COLUMN_ROLES  # noqa: E402
 from src.eda.eda import COLOR, NAME, ORDER, PNG_META, pct, stratum, vn  # noqa: E402
 
 LABEL_NAME = {"That": "Thật", "Gia": "Giả"}
-TOKEN = re.compile(r"[a-z][a-z']+")
+TOKEN = re.compile(r"[a-z][a-z']*")   # giữ từ một chữ cái để đếm được "I"
 
 # Từ điển tín hiệu theo Ott et al. (2011, mục 5–6): review giả dùng nhiều ngôi 1 số ít và từ ngoài lề
 # (gia đình, công việc), ít chi tiết không gian; review thật nhiều từ không gian và chi tiết cụ thể.
@@ -43,6 +43,11 @@ def _save(fig, out_dir: Path, name: str) -> str:
     fig.savefig(path, dpi=120, bbox_inches="tight", metadata=PNG_META)
     plt.close(fig)
     return path.name
+
+
+def _dau_phay(axis) -> None:
+    """Nhãn trục dùng dấu phẩy thập phân."""
+    axis.set_major_formatter(lambda v, _: f"{v:.10g}".replace(".", ","))
 
 
 def _words(t: pd.Series) -> pd.Series:
@@ -156,6 +161,7 @@ def fig03_length_sources(tr: pd.DataFrame, out_dir: Path) -> dict:
         x = tr.loc[tr.tang == k, "so_tu"].clip(upper=600)
         ax.hist(x, bins=bins, density=True, histtype="step", lw=1.6, color=COLOR[k], label=NAME[k])
     ax.set_xlabel("Số từ (cắt ở 600)"); ax.set_ylabel("Mật độ"); ax.legend(fontsize=8)
+    _dau_phay(ax.yaxis)
     ax.set_title("Độ dài S1 (khách sạn) so với S2 (sản phẩm): Lệch lĩnh vực")
     return {"hinh": _save(fig, out_dir, "eda_03_length_sources"),
             "theo_tang": {k: _q(tr.loc[tr.tang == k, "so_tu"]) for k in ORDER},
@@ -222,6 +228,7 @@ def fig05_ott_signals(tr: pd.DataFrame, out_dir: Path) -> dict:
         out[name] = {"Gia": round(float(a.mean()), 3), "That": round(float(b.mean()), 3),
                      "p_mannwhitney": float(mannwhitneyu(a, b).pvalue)}
     ax.set_xticks(x, list(feats), fontsize=8, rotation=12); ax.set_ylabel("Trên 100 từ"); ax.legend()
+    _dau_phay(ax.yaxis)
     ax.set_title("Tín hiệu Ott 2011 theo nhãn (S1 train)")
     return {"hinh": _save(fig, out_dir, "eda_05_ott_signals"), "tin_hieu": out}
 

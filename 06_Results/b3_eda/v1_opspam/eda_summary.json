@@ -266,24 +266,24 @@
     "hinh": "eda_05_ott_signals.png",
     "tin_hieu": {
       "Ngôi 1 số ít": {
-        "Gia": 1.684,
-        "That": 0.922,
-        "p_mannwhitney": 1.394103472739987e-18
+        "Gia": 4.699,
+        "That": 2.7,
+        "p_mannwhitney": 7.340034147047458e-25
       },
       "Từ không gian": {
-        "Gia": 2.36,
-        "That": 3.75,
-        "p_mannwhitney": 3.3487950138820684e-22
+        "Gia": 2.221,
+        "That": 3.563,
+        "p_mannwhitney": 6.401443689695523e-23
       },
       "Ngữ cảnh ngoài lề": {
-        "Gia": 0.969,
-        "That": 0.617,
-        "p_mannwhitney": 0.0008828787985861394
+        "Gia": 0.914,
+        "That": 0.586,
+        "p_mannwhitney": 0.0010624886698079442
       },
       "Từ cảm thán/tột bậc": {
-        "Gia": 1.009,
-        "That": 0.727,
-        "p_mannwhitney": 0.00012716128742674794
+        "Gia": 0.953,
+        "That": 0.692,
+        "p_mannwhitney": 0.00017024467080093753
       },
       "Chữ số (chi tiết cụ thể)": {
         "Gia": 0.754,
