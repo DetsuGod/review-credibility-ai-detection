@@ -35,7 +35,7 @@ OpSpam gốc ở dạng bán cấu trúc (mỗi bài là một tệp riêng, nh�
 | Danh mục thô (category_raw) | Chuỗi | Mã danh mục gốc trong bộ Amazon | 10 mã danh mục (trống với S1) | 100% / 0% | Cấm (lộ nguồn) |
 | Loại người viết (writer_type) | Phân loại | Phân loại tác giả bài viết | Người thuê, Khách, Nhân viên, GPT-2 | 0% / 0% | Cấm (trùng nhãn) |
 | Cực tính (polarity) | Nhị phân | Sắc thái tích cực hoặc tiêu cực | Tích cực, Tiêu cực (S2 suy từ sao) | 0% / 100% | Phân tích, phân rã |
-| Phân đoạn Ott (ott_fold) | Số nguyên | Năm phân đoạn gốc theo khách sạn | 0 đến 4 (mỗi đoạn 4 khách sạn) | 0% / 100% | Kỹ thuật chia tập |
+| Phân đoạn Ott (ott_fold) | Số nguyên | Năm phân đoạn gốc theo khách sạn | 1 đến 5 (mỗi đoạn 4 khách sạn) | 0% / 100% | Kỹ thuật chia tập |
 | Mã đánh giá (review_id) | Định danh | Khóa duy nhất cho từng bài viết | Mã duy nhất toàn bộ dữ liệu | 0% / 0% | Truy vết |
 | Mã nhóm chia (group_id) | Định danh | Nhóm thực thể khóa chống tách tập | Tên khách sạn (S1); cụm tiền tố (S2) | 0% / 0% | Chia tập |
 | Phân đoạn (fold) | Số nguyên | Mã phân đoạn kiểm định chéo 5 lần | 0 đến 4 | 0% / 0% | Kiểm định chéo |
@@ -99,7 +99,7 @@ Hình 3.3 chỉ ra chênh lệch độ dài lớn giữa hai nguồn (trung vị
 
 ![Hình 3.4. Tần suất năm tín hiệu tâm lý ngôn ngữ của Ott trên 100 từ giữa lớp Giả và lớp Thật](../../06_Results/b3_eda/v1_opspam/eda_05_ott_signals.png)
 
-Hình 3.4 xác nhận cả năm tín hiệu tâm lý ngôn ngữ của Ott [2] đều có ý nghĩa thống kê (Mann-Whitney) và cùng chiều bài báo gốc: bài giả dùng đại từ ngôi thứ nhất số ít nhiều hơn (1,68 so với 0,92 trên 100 từ), còn bài thật chứa nhiều từ chỉ không gian hơn (3,75 so với 2,36) và nhiều chữ số cụ thể hơn (2,39 so với 0,75).
+Hình 3.4 xác nhận cả năm tín hiệu tâm lý ngôn ngữ của Ott [2] đều có ý nghĩa thống kê (Mann-Whitney) và cùng chiều bài báo gốc: bài giả dùng đại từ ngôi thứ nhất số ít nhiều hơn (4,70 so với 2,70 trên 100 từ), còn bài thật chứa nhiều từ chỉ không gian hơn (3,56 so với 2,22) và nhiều chữ số cụ thể hơn (2,39 so với 0,75).
 
 ![Hình 3.5. Các từ phân biệt lớp Giả và lớp Thật theo tỷ số log-odds có tiên nghiệm Dirichlet](../../06_Results/b3_eda/v1_opspam/eda_04_log_odds.png)
 

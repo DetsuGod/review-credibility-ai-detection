@@ -112,6 +112,12 @@ def _choose_widths(header: list[str], ncols: int) -> tuple[list[float], float]:
         return [3.3, 6.2, 5.7, 2.0], 8.5
     if ncols == 4 and "Rủi ro" in h0:
         return [4.2, 2.0, 2.0, 9.0], 8.8
+    if ncols == 4 and "Tiêu chí" in h0:
+        return [2.2, 7.6, 2.0, 5.4], 8.8
+    if ncols == 3 and "Nhóm kiểm tra" in h0:
+        return [3.2, 7.0, 7.0], 8.8
+    if ncols == 6 and "Thuộc tính" in h0:
+        return [2.6, 2.4, 4.4, 4.6, 1.7, 1.5], 8.0
     return [17.2 / ncols] * ncols, 8.8
 
 
@@ -251,7 +257,7 @@ def build_thuyet_minh_docx() -> Path:
                 ip = doc.add_paragraph()
                 ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 ip.paragraph_format.space_before = Pt(2); ip.paragraph_format.space_after = Pt(1); ip.paragraph_format.keep_with_next = True
-                w_cm = 14.2 if "PL." in cap else (13.4 if "Hình 4." in cap else 10.6)
+                w_cm = 17.0 if "PL." in cap else (14.0 if "Hình 4." in cap else 9.2)
                 ip.add_run().add_picture(str(img_p), width=Cm(w_cm))
                 cp = doc.add_paragraph()
                 cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -435,7 +441,7 @@ def build_slides_pptx() -> Path:
 
     # Slide 5: Phát biểu bài toán & Hàm f(x)
     s5 = prs.slides.add_slide(blank); add_header(s5, "4. Phát biểu bài toán và Mô hình hóa hàm hai tầng f(x)", 5)
-    s5.shapes.add_picture(str(ROOT / "08_QuanLyNhom/ThuyetMinh/hinh_ham_f_x_2_tang.png"), Inches(0.5), Inches(1.15), width=Inches(12.3))
+    s5.shapes.add_picture(str(ROOT / "08_QuanLyNhom/ThuyetMinh/hinh_ham_f_x_2_tang.png"), Inches(0.97), Inches(1.2), width=Inches(11.4))
 
     # Slide 6: Tổng quan SOTA & Khoảng trống
     s6 = prs.slides.add_slide(blank); add_header(s6, "5. Tổng quan công trình liên quan và Khoảng trống nghiên cứu", 6)
@@ -478,7 +484,7 @@ def build_slides_pptx() -> Path:
 
     # Slide 10: Kiến trúc hệ thống & Giám sát
     s10 = prs.slides.add_slide(blank); add_header(s10, "9. Kiến trúc triển khai bảy thành phần và Giám sát mô hình", 10)
-    s10.shapes.add_picture(str(ROOT / "06_Results/b2_kien_truc_bi/kien_truc_7_thanh_phan.png"), Inches(0.55), Inches(1.1), width=Inches(12.2))
+    s10.shapes.add_picture(str(ROOT / "06_Results/b2_kien_truc_bi/kien_truc_7_thanh_phan.png"), Inches(1.47), Inches(1.2), width=Inches(10.4))
 
     # Slide 11: Kế hoạch 8 tuần & Phân công
     s11 = prs.slides.add_slide(blank); add_header(s11, "10. Kế hoạch tám tuần và Phân công nhóm (20% mỗi thành viên)", 11)

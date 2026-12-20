@@ -10,17 +10,17 @@ Sinh tự động bởi `src/eda/eda_deception.py`. Chỉ dùng train (hình 1 d
 
 ## Tín hiệu Ott 2011 theo lĩnh vực (trên 100 từ, Giả vs Thật)
 
-- Khách sạn: Ngôi 1 số ít 1.62 vs 0.92*; Từ không gian 2.27 vs 3.75*; Ngữ cảnh ngoài lề 0.89 vs 0.62*; Từ cảm thán/tột bậc 1.05 vs 0.73*; Chữ số 0.76 vs 2.39*
-- Nhà hàng: Ngôi 1 số ít 1.66 vs 0.75*; Từ không gian 0.52 vs 1.11*; Ngữ cảnh ngoài lề 0.89 vs 0.67*; Từ cảm thán/tột bậc 1.14 vs 0.83; Chữ số 0.73 vs 1.83*
-- Bác sĩ: Ngôi 1 số ít 3.61 vs 2.61*; Từ không gian 0.32 vs 0.20*; Ngữ cảnh ngoài lề 0.74 vs 0.73; Từ cảm thán/tột bậc 0.73 vs 1.17*; Chữ số 0.40 vs 1.16*
+- Khách sạn: Ngôi 1 số ít 4.46 vs 2.70*; Từ không gian 2.14 vs 3.56*; Ngữ cảnh ngoài lề 0.84 vs 0.59*; Từ cảm thán/tột bậc 1.00 vs 0.69*; Chữ số 0.76 vs 2.39*
+- Nhà hàng: Ngôi 1 số ít 4.79 vs 2.25*; Từ không gian 0.49 vs 1.06*; Ngữ cảnh ngoài lề 0.84 vs 0.63*; Từ cảm thán/tột bậc 1.07 vs 0.80; Chữ số 0.73 vs 1.83*
+- Bác sĩ: Ngôi 1 số ít 7.45 vs 6.09*; Từ không gian 0.30 vs 0.19*; Ngữ cảnh ngoài lề 0.70 vs 0.69; Từ cảm thán/tột bậc 0.69 vs 1.10*; Chữ số 0.40 vs 1.16*
 
 (* p < 0,05, Mann–Whitney)
 
 ## Khách sạn theo người viết
 
-- Khách (Thật) (479 dòng): ngôi 1 0.92, không gian 3.75, chữ số 2.39, số từ TB 152.
-- Turker (Giả) (480 dòng): ngôi 1 1.68, không gian 2.36, chữ số 0.75, số từ TB 146.
-- Nhân viên (Giả) (168 dòng): ngôi 1 1.43, không gian 2.01, chữ số 0.76, số từ TB 79.
+- Khách (Thật) (479 dòng): ngôi 1 2.70, không gian 3.56, chữ số 2.39, số từ TB 152.
+- Turker (Giả) (480 dòng): ngôi 1 4.70, không gian 2.22, chữ số 0.75, số từ TB 146.
+- Nhân viên (Giả) (168 dòng): ngôi 1 3.79, không gian 1.92, chữ số 0.76, số từ TB 79.
 
 ## Từ phân biệt (log-odds)
 

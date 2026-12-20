@@ -91,24 +91,24 @@
     "tin_hieu": {
       "hotel": {
         "Ngôi 1 số ít": {
-          "Gia": 1.617,
-          "That": 0.922,
-          "p_mannwhitney": 7.633224543025482e-14
+          "Gia": 4.463,
+          "That": 2.7,
+          "p_mannwhitney": 1.2235181586673518e-19
         },
         "Từ không gian": {
-          "Gia": 2.269,
-          "That": 3.75,
-          "p_mannwhitney": 3.3186242519005984e-29
+          "Gia": 2.142,
+          "That": 3.563,
+          "p_mannwhitney": 6.946755409377184e-30
         },
         "Ngữ cảnh ngoài lề": {
-          "Gia": 0.893,
-          "That": 0.617,
-          "p_mannwhitney": 0.03455890553141651
+          "Gia": 0.843,
+          "That": 0.586,
+          "p_mannwhitney": 0.03918500418528674
         },
         "Từ cảm thán/tột bậc": {
-          "Gia": 1.052,
-          "That": 0.727,
-          "p_mannwhitney": 0.0009473197354851983
+          "Gia": 1.001,
+          "That": 0.692,
+          "p_mannwhitney": 0.0011529785338981514
         },
         "Chữ số": {
           "Gia": 0.755,
@@ -118,24 +118,24 @@
       },
       "restaurant": {
         "Ngôi 1 số ít": {
-          "Gia": 1.656,
-          "That": 0.75,
-          "p_mannwhitney": 7.895618944365927e-10
+          "Gia": 4.792,
+          "That": 2.254,
+          "p_mannwhitney": 8.265319277016543e-15
         },
         "Từ không gian": {
-          "Gia": 0.521,
-          "That": 1.108,
-          "p_mannwhitney": 0.00024728857962837597
+          "Gia": 0.488,
+          "That": 1.065,
+          "p_mannwhitney": 0.0002155310927815608
         },
         "Ngữ cảnh ngoài lề": {
-          "Gia": 0.889,
-          "That": 0.669,
-          "p_mannwhitney": 0.04008893155212596
+          "Gia": 0.837,
+          "That": 0.632,
+          "p_mannwhitney": 0.04097363468842887
         },
         "Từ cảm thán/tột bậc": {
-          "Gia": 1.137,
-          "That": 0.832,
-          "p_mannwhitney": 0.06053338669545982
+          "Gia": 1.073,
+          "That": 0.797,
+          "p_mannwhitney": 0.07262220848606118
         },
         "Chữ số": {
           "Gia": 0.726,
@@ -145,24 +145,24 @@
       },
       "doctor": {
         "Ngôi 1 số ít": {
-          "Gia": 3.61,
-          "That": 2.613,
-          "p_mannwhitney": 5.591907291518069e-05
+          "Gia": 7.447,
+          "That": 6.09,
+          "p_mannwhitney": 0.00029436251606713043
         },
         "Từ không gian": {
-          "Gia": 0.32,
-          "That": 0.204,
-          "p_mannwhitney": 0.03775160337167551
+          "Gia": 0.301,
+          "That": 0.193,
+          "p_mannwhitney": 0.03958927342962157
         },
         "Ngữ cảnh ngoài lề": {
-          "Gia": 0.738,
-          "That": 0.728,
-          "p_mannwhitney": 0.958640468934722
+          "Gia": 0.699,
+          "That": 0.693,
+          "p_mannwhitney": 0.9661552996660228
         },
         "Từ cảm thán/tột bậc": {
-          "Gia": 0.734,
-          "That": 1.171,
-          "p_mannwhitney": 0.01220488623692326
+          "Gia": 0.689,
+          "That": 1.103,
+          "p_mannwhitney": 0.011457421950345551
         },
         "Chữ số": {
           "Gia": 0.398,
@@ -258,28 +258,28 @@
     "theo_nguoi_viet": {
       "customer": {
         "so_dong": 479,
-        "Ngôi 1 số ít": 0.922,
-        "Từ không gian": 3.75,
-        "Ngữ cảnh ngoài lề": 0.617,
-        "Từ cảm thán/tột bậc": 0.727,
+        "Ngôi 1 số ít": 2.7,
+        "Từ không gian": 3.563,
+        "Ngữ cảnh ngoài lề": 0.586,
+        "Từ cảm thán/tột bậc": 0.692,
         "Chữ số": 2.386,
         "Số từ / 10": 15.16
       },
       "turker": {
         "so_dong": 480,
-        "Ngôi 1 số ít": 1.684,
-        "Từ không gian": 2.36,
-        "Ngữ cảnh ngoài lề": 0.969,
-        "Từ cảm thán/tột bậc": 1.009,
+        "Ngôi 1 số ít": 4.699,
+        "Từ không gian": 2.221,
+        "Ngữ cảnh ngoài lề": 0.914,
+        "Từ cảm thán/tột bậc": 0.953,
         "Chữ số": 0.754,
         "Số từ / 10": 14.646
       },
       "employee": {
         "so_dong": 168,
-        "Ngôi 1 số ít": 1.426,
-        "Từ không gian": 2.01,
-        "Ngữ cảnh ngoài lề": 0.678,
-        "Từ cảm thán/tột bậc": 1.174,
+        "Ngôi 1 số ít": 3.787,
+        "Từ không gian": 1.915,
+        "Ngữ cảnh ngoài lề": 0.64,
+        "Từ cảm thán/tột bậc": 1.138,
         "Chữ số": 0.76,
         "Số từ / 10": 7.946
       }

@@ -9,8 +9,8 @@ Nhóm trưởng: **Huỳnh Châu Kiệt** (`24520899`, `24520899@gm.uit.edu.vn`,
 
 | STT | Tệp | Nội dung chính |
 |:---:|:---|:---|
-| 1 | `Lab3_DS317.R11_Nhom4_ThuyetMinh.pdf` và `.docx` | Văn bản Thuyết minh đề tài hoàn chỉnh (Phần A và 13 mục Phần B, 7–8 trang chính A4, kèm phụ lục sơ đồ kiến trúc) |
-| 2 | `Lab3_DS317.R11_Nhom4_DataInventory.xlsx` | Bảng rà soát tài sản dữ liệu 7 tiêu chí và từ điển dữ liệu đầy đủ 19 thuộc tính (kèm miền giá trị) cho Tập 1 và Tập 2 |
+| 1 | `Lab3_DS317.R11_Nhom4_ThuyetMinh.pdf` và `.docx` | Văn bản Thuyết minh đề tài hoàn chỉnh (Phần A và 13 mục Phần B, 7 trang chính A4, kèm 3 trang phụ lục gồm sơ đồ, thẩm định khả thi, kiểm kê và từ điển dữ liệu) |
+| 2 | `Lab3_DS317.R11_Nhom4_DataInventory.xlsx` | Bảng rà soát tài sản dữ liệu 7 tiêu chí và từ điển dữ liệu kèm miền giá trị (Tập 1 có 19 thuộc tính, Tập 2 có 16 thuộc tính) |
 | 3 | `Lab3_DS317.R11_Nhom4_Code.ipynb` | Notebook khảo sát dữ liệu (EDA) và kiểm chứng nhanh mô hình cơ sở (hạt giống 317, chạy trên CPU, không mở tập kiểm thử) |
 | 4 | `Lab3_DS317.R11_Nhom4_Slides.pdf` và `.pptx` | Bộ slide 12 trang báo cáo thuyết minh tại buổi thực hành |
 | 5 | `Lab3_DS317.R11_Nhom4_PhanCong.pdf` | Bảng phân công nhiệm vụ và tự đánh giá đóng góp (đều 20% mỗi thành viên) |
