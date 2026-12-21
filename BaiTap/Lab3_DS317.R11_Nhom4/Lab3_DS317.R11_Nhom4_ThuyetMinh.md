@@ -204,7 +204,7 @@ Bốn rủi ro kỹ thuật và vận hành trọng yếu cùng biện pháp ph�
 
 | Tiêu chí | Kết quả rà soát trên ba nguồn dữ liệu | Đánh giá | Biện pháp xử lý |
 |:---|:---|:---:|:---|
-| Nguồn gốc | Ba nguồn học thuật công khai có giấy phép rõ ràng (CC BY-NC-SA 3.0, công khai học thuật, CC-BY 4.0) | Đạt | Trích dẫn đầy đủ nguồn và giới hạn phi thương mại với OpSpam |
+| Nguồn gốc | Ba nguồn học thuật công khai (OpSpam CC BY-NC-SA 3.0, Deception không nêu giấy phép riêng nên chỉ dùng học thuật, Fake Reviews CC-BY 4.0) | Đạt | Trích dẫn đầy đủ nguồn và giới hạn phi thương mại với OpSpam |
 | Quy mô | OpSpam 1.600 bài (1,17 MB), Deception 2.836 dòng x 14 cột (2,45 MB), Fake Reviews 40.432 dòng x 4 cột (15,32 MB). Sau làm sạch: Tập 1 có 41.968 dòng (21.753 dòng có nhãn ba lớp), Tập 2 có 2.832 dòng | Đạt | Đủ cỡ mẫu cho hai tầng, dùng Bootstrap ghép cặp 2.000 lượt cho Tầng 2 |
 | Cấu trúc | Văn bản đánh giá phi cấu trúc, siêu dữ liệu có cấu trúc chuẩn hóa về lược đồ 19 thuộc tính | Đạt | Chuẩn hóa thống nhất về định dạng Parquet khóa SHA-256 |
 | Nhãn | Tầng 1: AI (20.157) và Người (20.215), Tầng 2 OpSpam: 800 Giả / 796 Thật, Deception: 1.636 Giả / 1.196 Thật | Đạt | Giữ nguyên nhãn gốc, không tự ý sửa nhãn |

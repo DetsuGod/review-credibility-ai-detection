@@ -23,6 +23,8 @@ from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer  # 
 from src.data.columns import COLUMN_ROLES  # noqa: E402
 from src.eda.eda import COLOR, NAME, ORDER, PNG_META, pct, stratum, vn  # noqa: E402
 
+# Trong v1, S1 là OpSpam, nên gọi là S1a (Deception là S1b, đo riêng và không có trong các hình này)
+NAME = {k: v.replace("(S1)", "(S1a)") for k, v in NAME.items()}
 LABEL_NAME = {"That": "Thật", "Gia": "Giả"}
 TOKEN = re.compile(r"[a-z][a-z']*")   # giữ từ một chữ cái để đếm được "I"
 
@@ -144,7 +146,7 @@ def fig02_length_s1(tr: pd.DataFrame, out_dir: Path) -> dict:
     b = ax.boxplot(groups, tick_labels=labels, patch_artist=True, showfliers=False)
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
-    ax.set_ylabel("Số từ"); ax.set_title("Độ dài review S1 theo nhãn × cực tính (train)")
+    ax.set_ylabel("Số từ"); ax.set_title("Độ dài review S1a theo nhãn × cực tính (train)")
     d = {f"{lab}_{pol}": _q(s1.loc[(s1.polarity == pol) & (s1.y_t2 == lab), "so_tu"])
          for pol in ("pos", "neg") for lab in ("That", "Gia")}
     from sklearn.metrics import roc_auc_score
@@ -162,7 +164,7 @@ def fig03_length_sources(tr: pd.DataFrame, out_dir: Path) -> dict:
         ax.hist(x, bins=bins, density=True, histtype="step", lw=1.6, color=COLOR[k], label=NAME[k])
     ax.set_xlabel("Số từ (cắt ở 600)"); ax.set_ylabel("Mật độ"); ax.legend(fontsize=8)
     _dau_phay(ax.yaxis)
-    ax.set_title("Độ dài S1 (khách sạn) so với S2 (sản phẩm): Lệch lĩnh vực")
+    ax.set_title("Độ dài S1a (khách sạn) so với S2 (sản phẩm): Lệch lĩnh vực")
     return {"hinh": _save(fig, out_dir, "eda_03_length_sources"),
             "theo_tang": {k: _q(tr.loc[tr.tang == k, "so_tu"]) for k in ORDER},
             "tren_256": float((tr.so_tu > 256).mean()), "tren_512": float((tr.so_tu > 512).mean()),
@@ -193,7 +195,7 @@ def fig04_logodds(tr: pd.DataFrame, out_dir: Path, top: int = 15) -> dict:
     axes[1].barh(t.tu[::-1], -t.z[::-1], color=COLOR["Human_Authentic"]); axes[1].set_title("Nghiêng về Thật")
     for a in axes:
         a.set_xlabel("|z| log-odds"); a.axvline(1.96, ls="--", c="grey", lw=.8)
-    fig.suptitle("Từ phân biệt Thật/Giả (log-odds tiên nghiệm Dirichlet, S1 train)")
+    fig.suptitle("Từ phân biệt Thật/Giả (log-odds tiên nghiệm Dirichlet, S1a train)")
     names = {"hilton", "james", "monaco", "sofitel", "affinia", "ambassador", "hardrock", "talbott", "conrad",
              "fairmont", "hyatt", "omni", "homewood", "knickerbocker", "sheraton", "swissotel", "allegro",
              "amalfi", "intercontinental", "palmer", "chicago"}
@@ -229,7 +231,7 @@ def fig05_ott_signals(tr: pd.DataFrame, out_dir: Path) -> dict:
                      "p_mannwhitney": float(mannwhitneyu(a, b).pvalue)}
     ax.set_xticks(x, list(feats), fontsize=8, rotation=12); ax.set_ylabel("Trên 100 từ"); ax.legend()
     _dau_phay(ax.yaxis)
-    ax.set_title("Tín hiệu Ott 2011 theo nhãn (S1 train)")
+    ax.set_title("Tín hiệu Ott 2011 theo nhãn (S1a train)")
     return {"hinh": _save(fig, out_dir, "eda_05_ott_signals"), "tin_hieu": out}
 
 
@@ -246,7 +248,7 @@ def fig06_hotels(tr: pd.DataFrame, out_dir: Path) -> dict:
     nt = s1.groupby("y_t2")["nhac_ten"].mean()
     axes[1].bar(["Thật", "Giả"], [nt["That"], nt["Gia"]], color=[COLOR["Human_Authentic"], COLOR["Human_Fake"]])
     axes[1].set_ylabel("Tỷ lệ review nhắc tên khách sạn")
-    fig.suptitle("Theo khách sạn: độ dài và việc nhắc tên khách sạn (S1 train)")
+    fig.suptitle("Theo khách sạn: độ dài và việc nhắc tên khách sạn (S1a train)")
     # từ đặc trưng từng khách sạn (TF-IDF trung bình), ghi CSV
     tf = TfidfVectorizer(token_pattern=r"(?u)\b[a-z][a-z']+\b", stop_words="english", min_df=3)
     X = tf.fit_transform(s1.text); vocab = tf.get_feature_names_out()
@@ -282,7 +284,7 @@ def fig07_sentiment(tr: pd.DataFrame, out_dir: Path) -> dict:
     b = ax.boxplot(groups, tick_labels=labels, patch_artist=True, showfliers=False)
     for p, c in zip(b["boxes"], colors):
         p.set_facecolor(c); p.set_alpha(.7)
-    ax.set_ylabel("VADER compound"); ax.set_title("Cảm xúc (VADER) theo cực tính × nhãn (S1 train)")
+    ax.set_ylabel("VADER compound"); ax.set_title("Cảm xúc (VADER) theo cực tính × nhãn (S1a train)")
     return {"hinh": _save(fig, out_dir, "eda_07_sentiment"), "theo_o": d}
 
 
@@ -299,7 +301,7 @@ def fig08_similarity(tr: pd.DataFrame, out_dir: Path) -> dict:
     ax.hist(same, bins=bins, alpha=.6, label="Láng giềng gần nhất cùng lớp", color="#264653")
     ax.hist(other, bins=bins, alpha=.6, label="Láng giềng gần nhất khác lớp", color="#f4a261")
     ax.set_xlabel("Cosine TF-IDF"); ax.set_ylabel("Số review"); ax.legend(fontsize=8)
-    ax.set_title("Độ giống gần nhất trong và giữa lớp (S1 train)")
+    ax.set_title("Độ giống gần nhất trong và giữa lớp (S1a train)")
     knn_acc = float((same > other).mean())
     return {"hinh": _save(fig, out_dir, "eda_08_similarity"),
             "median_cung_lop": round(float(np.median(same)), 4), "median_khac_lop": round(float(np.median(other)), 4),
