@@ -610,7 +610,7 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     _add_front_heading(doc, "BẢNG PHÂN CÔNG VÀ ĐÁNH GIÁ CÔNG VIỆC NHÓM")
     _add_simple_table(doc, ["Họ và tên", "MSSV", "Nhiệm vụ chính phụ trách", "Tỷ lệ đóng góp"], TEAM_TABLE, col_widths_cm=[3.8, 2.8, 7.2, 2.2])
 
-    # Section 4: Main Content (Arabic numerals starting at 1, header + footer)
+    # Section 4: Main Content (Arabic numerals starting at 1, no header, page-number-only footer)
     sec_main = doc.add_section(WD_SECTION.NEW_PAGE)
     _set_page_layout(sec_main)
     _set_page_border(sec_main, val="none")
@@ -618,14 +618,9 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     sec_main.header.is_linked_to_previous = False
     sec_main.footer.is_linked_to_previous = False
 
-    hp = sec_main.header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    _add_runs(hp, "DS317 - Khai phá dữ liệu trong doanh nghiệp | Nhóm 4", font_size=10.0, color=MUTED, force_italic=True)
-
     fp = sec_main.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _add_runs(fp, "Báo cáo Đồ án môn học  |  Trang ", font_size=10.5, color=MUTED)
-    _add_xml_field(fp, "PAGE", font_size=10.5, color=MUTED)
+    _add_xml_field(fp, "PAGE", font_size=11.0, color=BLACK)
 
     for idx, (fname, fallback_title) in enumerate(CHAPTER_FILES, start=1):
         fpath = CHAPTER_DIR / fname
