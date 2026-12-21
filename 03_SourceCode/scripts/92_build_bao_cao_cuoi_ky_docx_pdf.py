@@ -575,12 +575,14 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
     )
     doc.add_page_break()
 
+    from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
     _add_front_heading(doc, "NHẬN XÉT CỦA GIẢNG VIÊN")
     for _ in range(10):
         pl = doc.add_paragraph()
         pl.paragraph_format.first_line_indent = Cm(0.0)
         pl.paragraph_format.line_spacing = 1.8
-        _add_runs(pl, "." * 105, font_size=12.0, color=MUTED)
+        pl.paragraph_format.tab_stops.add_tab_stop(Cm(16.0), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        _add_runs(pl, "\t", font_size=12.0, color=MUTED)
     doc.add_page_break()
 
     _add_front_heading(doc, "MỤC LỤC")
