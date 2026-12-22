@@ -68,7 +68,7 @@ ds317-nhom4/
 ├── 06_Results/                    # PRE_REGISTRATION.md, so_lieu_chot.json, TEST_ACCESS_LOG.csv, nhat_ky_thuc_nghiem.csv,
 │                                  # test_predictions/ và các thư mục kết quả b2 đến b8, h1_nang_cao
 ├── 07_Demo/                       # Kịch bản demo SYS-05 (A1-A9), lô mẫu val 28 dòng và metadata video dự phòng 09:40 (Drive)
-└── 08_QuanLyNhom/                 # Biên bản họp, nhat_ky_thay_doi.md, khai_bao_cong_cu_AI.md, ThuyetMinh/
+└── 08_QuanLyNhom/                 # BienBanHop/, PhanCong/, ThuyetMinh/
 ```
 
 ## Phụ lục C. Tóm tắt nhật ký thực nghiệm chính thức
