@@ -538,18 +538,10 @@ def build_report(out_dir: Path, stem: str = DEFAULT_STEM, export_pdf: bool = Tru
             cs.font.size = Pt(11.5)
             cs.font.italic = True
 
-    # Section 1: Main Cover (double UIT border, no page number)
-    sec_cover1 = doc.sections[0]
-    _set_page_layout(sec_cover1)
-    _set_page_border(sec_cover1, val="double", sz="12", color="1B365D")
-    _render_cover(doc, is_sub_cover=False)
-
-    # Section 2: Sub Cover (single UIT border, no page number)
-    sec_cover2 = doc.add_section(WD_SECTION.NEW_PAGE)
-    _set_page_layout(sec_cover2)
-    _set_page_border(sec_cover2, val="single", sz="6", color="1B365D")
-    sec_cover2.header.is_linked_to_previous = False
-    sec_cover2.footer.is_linked_to_previous = False
+    # Section 1: Cover (double UIT border, full student list, no page number)
+    sec_cover = doc.sections[0]
+    _set_page_layout(sec_cover)
+    _set_page_border(sec_cover, val="double", sz="12", color="1B365D")
     _render_cover(doc, is_sub_cover=True)
 
     # Section 3: Front matter (Roman numerals i, ii, ...; no page border)
