@@ -1,0 +1,179 @@
+{
+  "file": "data/enriched/e_nhom.parquet",
+  "file_sha256": "3482c16d3d8562f52b090149d80f49c2cd80c2d5dcfd64972a8cd222f19912dd",
+  "content_sha256": "9b8f62f5b0545e97445d7495cac8e5031235fb1c094e23df0591b00ec2ffb313",
+  "sha256": "3482c16d3d8562f52b090149d80f49c2cd80c2d5dcfd64972a8cd222f19912dd",
+  "rows_by_split": {
+    "train": 30919,
+    "val": 6942
+  },
+  "columns": [
+    "pham_vi",
+    "data_version",
+    "split",
+    "review_id",
+    "km_cluster",
+    "km_dist",
+    "gmm_cluster",
+    "gmm_maxprob",
+    "gmm_p0",
+    "gmm_p1",
+    "gmm_p2",
+    "gmm_p3",
+    "gmm_p4",
+    "gmm_p5",
+    "gmm_p6",
+    "gmm_p7",
+    "gmm_p8",
+    "if_score",
+    "lof_score",
+    "len_log",
+    "iqr_len_flag",
+    "cluster_fake_rate_km",
+    "cluster_fake_rate_gmm"
+  ],
+  "task": 30,
+  "nguoi_tao": "Kiệt",
+  "seed": 317,
+  "smoothing": 10.0,
+  "cluster_oof_content_sha256": "95f927bf009b65d290415a3bc984be4b77e5399da06da766837bc59c71e4ec64",
+  "recommended_continuous_cols": [
+    "km_dist",
+    "gmm_maxprob",
+    "if_score",
+    "lof_score",
+    "len_log",
+    "iqr_len_flag"
+  ],
+  "tier1_forbidden_cols": [
+    "cluster_fake_rate_gmm",
+    "cluster_fake_rate_km",
+    "iqr_rating_flag",
+    "pol_abs_resid",
+    "pol_conf_oof",
+    "pol_entropy_oof",
+    "pol_prob_oof",
+    "pol_resid",
+    "rating_abs_resid",
+    "rating_dev",
+    "rating_pred_oof",
+    "rating_prod_dev",
+    "rating_resid"
+  ],
+  "pham_vi": {
+    "T1_S2_v1_opspam": {
+      "data_version": "v1-opspam",
+      "tier": "T1",
+      "rows": {
+        "train": 28259,
+        "val": 6057
+      },
+      "include_fake_rate": false,
+      "recommended_continuous_cols": [
+        "km_dist",
+        "gmm_maxprob",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag"
+      ],
+      "columns": [
+        "pham_vi",
+        "review_id",
+        "km_cluster",
+        "km_dist",
+        "gmm_cluster",
+        "gmm_maxprob",
+        "gmm_p0",
+        "gmm_p1",
+        "gmm_p2",
+        "gmm_p3",
+        "gmm_p4",
+        "gmm_p5",
+        "gmm_p6",
+        "gmm_p7",
+        "gmm_p8",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag"
+      ]
+    },
+    "T2_v1_opspam": {
+      "data_version": "v1-opspam",
+      "tier": "T2",
+      "rows": {
+        "train": 959,
+        "val": 319
+      },
+      "include_fake_rate": true,
+      "recommended_continuous_cols": [
+        "km_dist",
+        "gmm_maxprob",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag"
+      ],
+      "columns": [
+        "pham_vi",
+        "review_id",
+        "km_cluster",
+        "km_dist",
+        "gmm_cluster",
+        "gmm_maxprob",
+        "gmm_p0",
+        "gmm_p1",
+        "gmm_p2",
+        "gmm_p3",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag",
+        "cluster_fake_rate_km",
+        "cluster_fake_rate_gmm"
+      ]
+    },
+    "T2_v1_deception": {
+      "data_version": "v1-deception",
+      "tier": "T2",
+      "rows": {
+        "train": 1701,
+        "val": 566
+      },
+      "include_fake_rate": true,
+      "recommended_continuous_cols": [
+        "km_dist",
+        "gmm_maxprob",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag"
+      ],
+      "columns": [
+        "pham_vi",
+        "review_id",
+        "km_cluster",
+        "km_dist",
+        "gmm_cluster",
+        "gmm_maxprob",
+        "gmm_p0",
+        "gmm_p1",
+        "gmm_p2",
+        "gmm_p3",
+        "if_score",
+        "lof_score",
+        "len_log",
+        "iqr_len_flag",
+        "cluster_fake_rate_km",
+        "cluster_fake_rate_gmm"
+      ]
+    }
+  },
+  "test_opened": false,
+  "luu_y": [
+    "Lọc theo cột pham_vi trước khi ghép vào mô hình.",
+    "Theo khuyến nghị Task 29 (km_trung_id_min=0.47 trên T2_v1_opspam), ưu tiên nhóm đặc trưng liên tục recommended_continuous_cols.",
+    "T1_S2_v1_opspam không tính cluster_fake_rate_* để bảo vệ ranh giới Tầng 1 thuần văn bản."
+  ]
+}

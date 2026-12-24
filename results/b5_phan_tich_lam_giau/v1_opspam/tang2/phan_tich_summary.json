@@ -1,0 +1,115 @@
+{
+  "task": 29,
+  "nguoi_tao": "Lên",
+  "pham_vi": "T2_v1_opspam",
+  "data_version": "v1-opspam",
+  "seed": 317,
+  "train_sha256": "6211af39f0e0df82083f68430678705a9f1fb92b445a073502f85e78495b620b",
+  "val_sha256": "bf061ad1f0c898f096ec7a085724e716015bc334ffd3dbfe62cae37a87343033",
+  "bieu_dien": {
+    "tfidf_vocab": 18120,
+    "svd_dim": 128,
+    "svd_explained_var": 0.25307328753701913,
+    "giay": 1.1724827289581299
+  },
+  "mau_noi_bo": {
+    "n": 959,
+    "ghi_chu": "toàn train"
+  },
+  "chon_k": {
+    "kmeans": 4,
+    "gmm": 4,
+    "luat": "không k nào trong 4..10 đạt ARI ổn định min ≥ 0.9; lấy k có ARI ổn định min lớn nhất",
+    "gmm_bic_min_tai": 2,
+    "gmm_bic_o_bien": true,
+    "ghi_chu_gmm": "GMM dùng cùng k với KMeans để so sánh trực tiếp"
+  },
+  "hdbscan": {
+    "n_cum": 0,
+    "ty_le_nhieu": 1.0,
+    "min_cluster_size": 15,
+    "min_samples": 5,
+    "fit_tren": 959
+  },
+  "embedding_minilm": "đã chạy (đọc cache)",
+  "ban_giao": {
+    "n_train": 959,
+    "n_val": 319,
+    "k_kmeans": 4,
+    "k_gmm": 4,
+    "giay": 11.381584405899048,
+    "km_trung_id_min": 0.4718397997496871,
+    "gmm_trung_id_min": 0.6763888888888889,
+    "pipeline": "data/enriched/cluster_pipeline_T2_v1_opspam.joblib"
+  },
+  "ngoai_lai": {
+    "ty_le_canh_bao_iqr_do_dai": 0.009384775808133473,
+    "rao_iqr_len_log": [
+      5.138419120067053,
+      7.951658640660971
+    ]
+  },
+  "cum": {
+    "KMeans": {
+      "silhouette": 0.020568242681132526,
+      "purity_nhan": 0.5620437956204379,
+      "ari_nhan": 0.008059658810257104,
+      "nmi_nhan": 0.009838350805341204,
+      "purity_khach_san": 0.10740354535974973,
+      "ari_khach_san": 0.00015181193852236344,
+      "nmi_khach_san": 0.009765752253539466,
+      "purity_cuc_tinh": 0.8237747653806048,
+      "ari_cuc_tinh": 0.29304806495471597,
+      "nmi_cuc_tinh": 0.3011417410606837
+    },
+    "GMM": {
+      "silhouette": 0.0033819397987149987,
+      "purity_nhan": 0.583941605839416,
+      "ari_nhan": 0.019819091074698026,
+      "nmi_nhan": 0.018958067014589172,
+      "purity_khach_san": 0.14911366006256518,
+      "ari_khach_san": 0.02974950451087899,
+      "nmi_khach_san": 0.0957245540338387,
+      "purity_cuc_tinh": 0.7664233576642335,
+      "ari_cuc_tinh": 0.15992146940241572,
+      "nmi_cuc_tinh": 0.2379425639894881
+    },
+    "Agglomerative (Ward)": {
+      "silhouette": 0.024261230409292747,
+      "purity_nhan": 0.5974973931178311,
+      "ari_nhan": 0.02780978035102926,
+      "nmi_nhan": 0.030186019005520464,
+      "purity_khach_san": 0.14181438998957246,
+      "ari_khach_san": 0.009780487781411808,
+      "nmi_khach_san": 0.061312654336684334,
+      "purity_cuc_tinh": 0.9019812304483837,
+      "ari_cuc_tinh": 0.45847541774172884,
+      "nmi_cuc_tinh": 0.42293679098392073
+    },
+    "HDBSCAN": {
+      "silhouette": null,
+      "purity_nhan": null,
+      "ari_nhan": null,
+      "nmi_nhan": null,
+      "purity_khach_san": null,
+      "ari_khach_san": null,
+      "nmi_khach_san": null,
+      "purity_cuc_tinh": null,
+      "ari_cuc_tinh": null,
+      "nmi_cuc_tinh": null
+    },
+    "KMeans (MiniLM)": {
+      "silhouette": 0.11460842937231064,
+      "purity_nhan": 0.607924921793535,
+      "ari_nhan": 0.03220166062714765,
+      "nmi_nhan": 0.028347786782369065,
+      "purity_khach_san": 0.11887382690302398,
+      "ari_khach_san": 0.0048273109635623744,
+      "nmi_khach_san": 0.019371822730380565,
+      "purity_cuc_tinh": 0.8227320125130344,
+      "ari_cuc_tinh": 0.21770991816921242,
+      "nmi_cuc_tinh": 0.2663192834381232
+    }
+  },
+  "giay_tong": 229.94054436683655
+}

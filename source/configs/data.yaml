@@ -1,0 +1,84 @@
+# Cấu hình dựng bộ dữ liệu (task 10). Giá trị hash lấy từ data/raw/NGUON.md (task 2).
+raw_sha256:
+  S1: b8f332513a5573b54a545b3fce4a32f79eba8bac321799de46cde91b6f7d3b11
+  S2: ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a
+
+s1_label:
+  # false = luật đã ghi trong NGUON.md (task 2).
+  # true  = lớp Thật loại thêm sản phẩm có fake_review_product = True
+  #         (cột mô hình chỉ dùng để LOẠI BỚT, không dùng để gán nhãn).
+  # Chốt 03/12/2026 (Lên, task 10): giữ false. Bản chặt mất 34% lớp Thật và làm lối tắt
+  # Tầng 2 nặng hơn (AUC quý đăng 0,70 -> 0,77; độ dài 0,64 -> 0,70). Xem PR #6.
+  strict_real: false
+
+# Task 10 làm lại cho v1-opspam (đổi dữ liệu T2 — chờ Kiệt duyệt). Các mục dedup, grouping,
+# leak_audit bên dưới dùng chung. Mục raw_sha256/s1_label phía trên là của v0 (S1 Hollenbeck).
+v1_opspam:
+  raw_sha256:
+    S1a_zip: e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa
+    S2: ea03422988824bc917b5f7217e3867e27b597c647d5261adfae73cd7a85e1e1a
+  output: data/interim/dataset_t10_opspam.parquet
+  results_dir: results/b3_eda/v1_opspam
+
+# S1b Deception (Li 2014): file riêng, đo riêng (task 10, đổi dữ liệu T2)
+v1_deception:
+  raw_sha256: 92dc9b5271eac4cbe76a0470650e7bb88ca515285bfc4364720e2bd6ccd7f960
+  output: data/interim/dataset_t10_deception.parquet
+  results_dir: results/b3_eda/v1_deception
+
+dedup:
+  shingle_words: 5        # shingle theo từ
+  jaccard: 0.9            # ngưỡng gần trùng (xác nhận lại bằng Jaccard thật sau LSH)
+  num_perm: 128
+  minhash_seed: 317
+
+grouping:
+  # S2: CG và OR cùng danh mục, cùng N từ đầu -> chung cluster_dup_id (task 11 chia theo nhóm)
+  s2_prefix_words: 5
+
+leak_audit:
+  folds: 5
+
+split:
+  # Task 11 — chia tập 1 lần (plan 3.5). Đầu vào phải đúng bản task 10 (hash dưới), lệch thì dừng.
+  input: data/interim/dataset_t10.parquet
+  input_sha256: e7ba018147c7fbf366c63cba816bab418f2cc527b6306fd6c3088c053d78e95b
+  # method: greedy = gán nhóm theo phần còn thiếu của từng tầng (src/data/split.py greedy_group_assign).
+  #         sgkf   = StratifiedGroupKFold(n_outer) gộp 14/3/3 như plan; chỉ giữ để so sánh: sản phẩm S1
+  #                  thuần một lớp và to nên Thật lệch 11-16% ở val/test, PSI y_t2 trong S1 vượt 0,1.
+  # Đổi so với plan: Lên, 03/12/2026, task 11 — xem nhat_ky_thay_doi.md.
+  method: greedy
+  n_outer: 20             # chỉ dùng khi method = sgkf
+  assign: {train: 14, val: 3, test: 3}
+  # Fold OOF trong train (cột `fold` 0..n_inner-1), cùng nhóm, cùng tầng.
+  n_inner: 5
+  # Tầng = y_3lop; S2-OR (y_3lop trống) thành tầng riêng "S2_OR". Nhóm = group_id (S1 P_<asin>, S2 C_<cluster_dup_id>).
+  or_stratum: S2_OR
+  # Ngưỡng kiểm tra sau khi chia
+  psi_max: 0.1
+  psi_bins: 10
+  stratum_share_tol: 0.02   # tỷ lệ mỗi tầng trong mỗi tập (và mỗi fold OOF) lệch tối đa ±2 điểm %
+
+split_v1:
+  # Task 11 v1-opspam — phương án B (PR #38, Lên chốt theo ủy quyền của Kiệt, 05/12/2026).
+  input: data/interim/dataset_t10_opspam.parquet
+  input_sha256: 9c2a55dd3d4949e85c6a1a464d2d200bbcf5687a66df41684d99ee518e6ab4ea
+  # S1: fold Ott nguyên khối; rng(317).permutation([1..5]) -> test = phần tử 1, val = phần tử 2.
+  # S2: giữ split v0 theo review_id (data/processed/row_hashes.csv.gz) và fold v0 (train.parquet).
+  s2_split_ledger: data/processed/row_hashes.csv.gz
+  s2_fold_source: data/processed/train.parquet
+  s1_oof_sizes: [3, 3, 2, 2, 2]   # 12 khách sạn train -> 5 fold OOF
+  out_dir: data/processed/v1_opspam
+  results_dir: results/b3_eda/v1_opspam
+  psi_bins: 10
+
+split_deception:
+  # Task 11 Deception (S1b) — Lên chốt 06/12/2026. OpSpam giữ tập v1-opspam; phần còn lại phân tầng lĩnh vực × nhãn.
+  input: data/interim/dataset_t10_deception.parquet
+  input_sha256: 97df6fa0e14ee5da8c4a1f07763da28fb7f2f6751f9b400f886b62a93951664f
+  opspam_split_ledger: data/processed/v1_opspam/row_hashes.csv.gz
+  opspam_fold_source: data/processed/v1_opspam/train.parquet
+  ratios: [0.6, 0.2, 0.2]
+  n_folds: 5
+  out_dir: data/processed/v1_deception
+  results_dir: results/b3_eda/v1_deception

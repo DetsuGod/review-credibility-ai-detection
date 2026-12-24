@@ -1,0 +1,86 @@
+{
+  "file": "data/enriched/e_hq.parquet",
+  "file_sha256": "a4dbfbf3a4b3a9ae9c6d5298b37cdc409d0654bc81e3b984199176f914a8bdaa",
+  "content_sha256": "74380932e72296742a98d4c0cb2f11d8504bd6f0d8bb59879e3ee52941115307",
+  "sha256": "a4dbfbf3a4b3a9ae9c6d5298b37cdc409d0654bc81e3b984199176f914a8bdaa",
+  "rows_by_split": {
+    "train": 2660,
+    "val": 885
+  },
+  "columns": [
+    "pham_vi",
+    "data_version",
+    "split",
+    "review_id",
+    "pol_prob_oof",
+    "pol_conf_oof",
+    "pol_entropy_oof"
+  ],
+  "task": 30,
+  "nguoi_tao": "Kiệt",
+  "seed": 317,
+  "model_type": "logreg",
+  "feature_cols": [
+    "pol_prob_oof",
+    "pol_conf_oof",
+    "pol_entropy_oof"
+  ],
+  "text_only_inference": true,
+  "tier1_forbidden_cols": [
+    "cluster_fake_rate_gmm",
+    "cluster_fake_rate_km",
+    "iqr_rating_flag",
+    "pol_abs_resid",
+    "pol_conf_oof",
+    "pol_entropy_oof",
+    "pol_prob_oof",
+    "pol_resid",
+    "rating_abs_resid",
+    "rating_dev",
+    "rating_pred_oof",
+    "rating_prod_dev",
+    "rating_resid"
+  ],
+  "pham_vi": {
+    "T2_v1_opspam": {
+      "data_version": "v1-opspam",
+      "tier": "T2",
+      "rows": {
+        "train": 959,
+        "val": 319
+      },
+      "oof_diagnostics": {
+        "oof_polarity_auc": 0.987561,
+        "oof_polarity_mae": 0.324729
+      },
+      "feature_cols": [
+        "pol_prob_oof",
+        "pol_conf_oof",
+        "pol_entropy_oof"
+      ]
+    },
+    "T2_v1_deception": {
+      "data_version": "v1-deception",
+      "tier": "T2",
+      "rows": {
+        "train": 1701,
+        "val": 566
+      },
+      "oof_diagnostics": {
+        "oof_polarity_auc": 0.988481,
+        "oof_polarity_mae": 0.262945
+      },
+      "feature_cols": [
+        "pol_prob_oof",
+        "pol_conf_oof",
+        "pol_entropy_oof"
+      ]
+    }
+  },
+  "test_opened": false,
+  "luu_y": [
+    "E_HQ bản v1 thay hồi quy rating (không tồn tại trên OpSpam/Deception) bằng hồi quy cực tính (polarity) OOF từ văn bản đã chuẩn hóa preprocess_text_series.",
+    "Tuyệt đối không dùng cột polarity thô làm đặc trưng đầu vào lúc suy luận; chỉ xuất pol_prob_oof, pol_conf_oof, pol_entropy_oof.",
+    "Chỉ dùng cho Tầng 2 (T2_v1_opspam và T2_v1_deception fit tách riêng, không gộp); cấm ở Tầng 1."
+  ]
+}

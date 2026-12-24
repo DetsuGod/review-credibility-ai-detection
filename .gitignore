@@ -15,19 +15,19 @@ venv/
 credentials.json
 
 # Raw and large data
-04_Data/raw/*
-!04_Data/raw/.gitkeep
-!04_Data/raw/NGUON.md
-04_Data/interim/*
-04_Data/processed/*.parquet
-04_Data/processed/*/*.parquet
-04_Data/enriched/*
-05_Model/**/*.pt
-05_Model/**/*.bin
-05_Model/**/*.safetensors
-05_Model/**/*.ckpt
-05_Model/tier1/tokenizer_deberta_*/
-05_Model/tier2/tokenizer_qwen3b/
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/NGUON.md
+data/interim/*
+data/processed/*.parquet
+data/processed/*/*.parquet
+data/enriched/*
+models/**/*.pt
+models/**/*.bin
+models/**/*.safetensors
+models/**/*.ckpt
+models/tier1/tokenizer_deberta_*/
+models/tier2/tokenizer_qwen3b/
 
 # Generated temporary files
 *.tmp
@@ -36,9 +36,9 @@ credentials.json
 Thumbs.db
 
 # Keep folder placeholders
-!04_Data/raw/.gitkeep
-!04_Data/interim/.gitkeep
-!04_Data/enriched/.gitkeep
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/enriched/.gitkeep
 
 *.joblib
 
