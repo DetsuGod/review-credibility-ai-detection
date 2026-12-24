@@ -1,7 +1,0 @@
-Ma_CHI_SO,Chi_so_Giam_sat,Nguong_Canh_bao,Tan_suat_Truc_do,Hanh_dong_Khac_phuc
-M-01,PSI đặc trưng văn bản & phong cách (7 chỉ số `text_only` + `rating` S2 nếu có),Vàng `0.10–0.25` | Đỏ **`>= 0.25`**,"Mỗi lô giả lập `0..9`, mỗi khách sạn `entity`, mỗi lĩnh vực `domain` *(bỏ trục ngày S1)*",Kiểm C10 Lỗi 7; nếu đỏ kéo dài `>= 3` lô hoặc `DQ < 0.95` thì điều tra trôi & chuẩn bị Retrain
-M-02,PSI / JSD / KS phân phối xác suất `p_AI` (T1) & `p_Gia` (T2 Primary `SYS-05` / `#2a`),Vàng `0.10–0.25` | Đỏ **`>= 0.25`**,Mỗi lô suy luận,Kiểm tỷ lệ rơi vào vùng xám; đối chiếu nhãn hậu kiểm `>= 200` mẫu; kích hoạt Champion-Challenger
-M-03,"Điểm CLDL 6 khía cạnh (Quality Gate Bronze -> Silver, Bước 4)","`DQ_5dim < 0.95` *(Warn `<0.95`, Block `<0.85`)*",Mỗi lô trước khi suy luận,Cổng CLDL chặn lô lỗi (HTML/khoảng trắng/trùng/mất cột); kiểm tra `s_leak = 0.500`
-M-04,Tỷ lệ gắn cờ & Kích thước Hàng đợi vùng xám `A6` (`margin = ±0.05`),`Queue > 20.0%` hoặc vượt năng lực duyệt,Mỗi lô / Mỗi ngày vận hành,"Nới/siết biên vùng xám quanh `tau1=0.50`, `tau2*=0.550` cân bằng tải kiểm duyệt viên"
-M-05,Macro-F1 3 lớp trên mẫu hậu kiểm đã có nhãn (`>= 200` mẫu),Giảm **`> 5.0` điểm %** so với mốc chốt *(hoặc `< 0.85` KPI-01)*,Hằng tuần,Kích hoạt ngay quy trình **Champion–Challenger** 2 tuần với ngưỡng Bootstrap `CI95 > 0`
-M-06,Tỷ lệ tố oan thực tế `FPR` (`Thật -> Giả/AI`) từ khiếu nại & hậu kiểm,**`> 10.0%`** (`KPI-03 alpha = 0.10`),Hằng tuần,Nâng `tau2*` (hoặc đưa thêm ca biên `neg|ngan` vào A6); kiểm lệch `domain` & định kiến `ALL CAPS`

@@ -41,3 +41,21 @@ Thumbs.db
 !04_Data/enriched/.gitkeep
 
 *.joblib
+
+# Local-only backups, course reports, slides, homework & large media (archived on Google Drive)
+.agent-memory/
+AGENTS.md
+_LOCAL_ONLY/
+NOP_DO_AN_DS317_NHOM4/
+01_BaoCao/
+02_Slides/
+08_QuanLyNhom/
+BaiTap/
+ThucHanh/
+TaiLieu/
+KeHoach/
+PR.md
+CONTRIBUTION.md
+*.pptx
+*.mp4
+DS317 slide.pdf
