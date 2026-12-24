@@ -17,7 +17,7 @@
 - **Psycholinguistic Gated Fusion (`M0 → M1 → M2 / SYS-05`):** After rigorously testing and closing external tabular enrichment (**84 configurations, 4 screening gates G1–G4, 0/14 significant gains on Transformer/LLM**), we fused **12 Ott psycholinguistic signals** directly inside `Qwen2.5-3B-Instruct` (4-bit NF4 + `rsLoRA`, training only `0.96%` of parameters — `29.94M / 3.12B`) via a learned sigmoid gate (`g ≈ 0.62`), **Asymmetric Focal Loss** (`γ = 1.5`, authentic weight `0.60` vs. fake `0.40`), and **5-fold hotel-grouped OOF Temperature Scaling** (`T = 0.7696`, `τ₂ = 0.550`).
   - Improved 5-seed mean Macro-F1 by **`+0.01945`** (`5/5` seeds won) and reduced cross-seed standard deviation by **6.6×** (`0.01752 → 0.00267`).
   - Cut Expected Calibration Error (**ECE**) by **2.8×** and reduced unseen-domain doctor FPR from **37.5% → 25.0%** on test.
-- **Pre-Registered, Single-Shot Test Evaluation & Economic Breakeven:** All models, thresholds, and SHA-256 locks were frozen in `06_Results/PRE_REGISTRATION.md` prior to opening `test.parquet` **exactly once** (`06_Results/TEST_ACCESS_LOG.csv`). **`SYS-05`** is the **only system** achieving all KPIs and beating the `10,000 CU` no-moderation economic breakeven baseline (`9,529.5 CU`).
+- **Pre-Registered, Single-Shot Test Evaluation & Economic Breakeven:** All models, thresholds, and SHA-256 locks were frozen in `results/PRE_REGISTRATION.md` prior to opening `test.parquet` **exactly once** (`results/TEST_ACCESS_LOG.csv`). **`SYS-05`** is the **only system** achieving all KPIs and beating the `10,000 CU` no-moderation economic breakeven baseline (`9,529.5 CU`).
 - **Interactive 6-Page Streamlit Demo (CPU & GPU):** Supports lightweight CPU inference (`~144 MB`, LightGBM + Hybrid LinearSVC) and live GPU `SYS-05` inference (`3.16 GB VRAM`, SHA-256 verified), batch CSV moderation with gray-zone priority queue, instant `54/54` test-metric verification (`0.21s`), BI/Data-Quality dashboard, and PSI/JSD/KS drift monitoring.
 
 ---
@@ -74,11 +74,11 @@ Evaluated on the locked 3-class test split (**N = 3,342** reviews: `3,024` AI + 
 
 | Final Test Evaluation (`SYS-01` – `SYS-05`) | Gated Fusion Ablation (`M0 → M1 → M2`) |
 |---|---|
-| ![Final Test Summary](06_Results/b7_danh_gia/id51_outputs/t51_final_test_summary.png) | ![Direction 2 Ablation](06_Results/h1_nang_cao/huong2_full/t40_1_huong2_ablation_m0_m1_m2.png) |
+| ![Final Test Summary](results/b7_danh_gia/id51_outputs/t51_final_test_summary.png) | ![Direction 2 Ablation](results/h1_nang_cao/huong2_full/t40_1_huong2_ablation_m0_m1_m2.png) |
 
 | Gate Dynamics & Cross-Domain Slices | Asymmetric Cost & Breakeven Analysis |
 |---|---|
-| ![Gated Fusion Mechanism](06_Results/h1_nang_cao/phan_tich_vi_sao/t49_huong2_gate_and_slices.png) | ![Business Value Cost Analysis](06_Results/b7_danh_gia/id47_outputs/t47_business_value_cost_analysis.png) |
+| ![Gated Fusion Mechanism](results/h1_nang_cao/phan_tich_vi_sao/t49_huong2_gate_and_slices.png) | ![Business Value Cost Analysis](results/b7_danh_gia/id47_outputs/t47_business_value_cost_analysis.png) |
 
 ---
 
@@ -90,8 +90,8 @@ Evaluated on the locked 3-class test split (**N = 3,342** reviews: `3,024` AI + 
 | **S1b** | Deception *(Li et al., 2014)* | Hotels, Restaurants, Doctors | 2,836 | 2,832 | Academic Public | Cross-domain Tier 2 generalization (`191` unseen-domain + `56` employee) |
 | **S2** | Fake Reviews *(Salminen et al., 2022)* | 10 Amazon categories | 40,432 | 40,372 | CC BY 4.0 | Tier 1 AI (GPT-2) vs. Human (`70/15/15` prefix-cluster split) |
 
-- **Split integrity:** Fixed split seed `317` (stability seeds `2026–2030`), greedy stratified group splitting (`val/test PSI = 0.0013`), `0` overlap across IDs, text, prefix clusters, and hotel entities, SHA-256 locked in `04_Data/processed/HASHES.json`.
-- Raw datasets and heavy model checkpoints are kept out of Git; see [`04_Data/raw/NGUON.md`](04_Data/raw/NGUON.md) and [`05_Model/README.md`](05_Model/README.md) for source links and SHA-256 manifests.
+- **Split integrity:** Fixed split seed `317` (stability seeds `2026–2030`), greedy stratified group splitting (`val/test PSI = 0.0013`), `0` overlap across IDs, text, prefix clusters, and hotel entities, SHA-256 locked in `data/processed/HASHES.json`.
+- Raw datasets and heavy model checkpoints are kept out of Git; see [`data/raw/NGUON.md`](data/raw/NGUON.md) and [`models/README.md`](models/README.md) for source links and SHA-256 manifests.
 
 ---
 
@@ -99,7 +99,7 @@ Evaluated on the locked 3-class test split (**N = 3,342** reviews: `3,024` AI + 
 
 ```text
 .
-├── 03_SourceCode/
+├── source/
 │   ├── configs/          # Seed registry (317, 2026–2030) & experiment configs
 │   ├── demo/             # 6-page Streamlit app (CPU & GPU SYS-05 inference, BI, drift)
 │   ├── notebooks/        # Reproducible EDA, DQ/AccTEMPO, modeling & Kaggle GPU notebooks
@@ -107,10 +107,10 @@ Evaluated on the locked 3-class test split (**N = 3,342** reviews: `3,024` AI + 
 │   ├── src/              # Modular Python package (data, eda, quality, enrich, models, xai)
 │   ├── tests/            # 168 automated pytest checks (unit, integration, demo, BI, drift)
 │   └── requirements.txt
-├── 04_Data/              # Data provenance manifests & SHA-256 split locks (HASHES.json)
-├── 05_Model/             # Model checkpoint SHA-256 locks (checkpoint_lock.json) & setup guide
-├── 06_Results/           # Locked metrics (so_lieu_chot.json), experiment logs, XAI & charts
-└── 07_Demo/              # Sample batch CSV & demo walkthrough script
+├── data/              # Data provenance manifests & SHA-256 split locks (HASHES.json)
+├── models/             # Model checkpoint SHA-256 locks (checkpoint_lock.json) & setup guide
+├── results/           # Locked metrics (so_lieu_chot.json), experiment logs, XAI & charts
+└── demo_assets/              # Sample batch CSV & demo walkthrough script
 ```
 
 ---
@@ -125,16 +125,16 @@ python -m venv .venv
 # Linux / macOS:
 # source .venv/bin/activate
 
-pip install -r 03_SourceCode/requirements.txt
+pip install -r source/requirements.txt
 python -c "import nltk; nltk.download('vader_lexicon')"
 ```
 
 ### 2. Run the Interactive 6-Page Streamlit Demo
 ```bash
-streamlit run 03_SourceCode/demo/app.py
+streamlit run source/demo/app.py
 ```
 - **Page 01:** Single-review 2-tier moderation (4-color decision + local explanation + 1-click `SYS-05` GPU toggle).
-- **Page 02:** Batch CSV upload (`07_Demo/demo_sample_batch_val.csv`) with priority gray-zone queue & CSV export.
+- **Page 02:** Batch CSV upload (`demo_assets/demo_sample_batch_val.csv`) with priority gray-zone queue & CSV export.
 - **Page 03:** Live SHA-256 verification (`13/13` artifacts) & instant recomputation of `54/54` test metrics (`0.21s`) + interactive threshold/cost simulator.
 - **Page 04:** BI Dashboard (5 KPIs, 25 Data Quality rules, AccTEMPO leakage audit).
 - **Page 05:** Empirical comparison of tabular enrichment contexts (`D0–D3`) & Direction 1 closure evidence.
@@ -142,7 +142,7 @@ streamlit run 03_SourceCode/demo/app.py
 
 ### 3. Testing & Reproducibility
 ```bash
-pytest 03_SourceCode/tests -q
+pytest source/tests -q
 ```
 All data loaders use `src.data.load_split(name)` with relative paths anchored at `src.paths.ROOT` (zero hardcoded machine paths).
 

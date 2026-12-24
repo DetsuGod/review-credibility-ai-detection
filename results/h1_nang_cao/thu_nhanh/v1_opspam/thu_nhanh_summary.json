@@ -1,0 +1,243 @@
+{
+  "seed": 317,
+  "khong_dung_llm": true,
+  "data_version": "v1_opspam",
+  "u3_file": {
+    "file": "data/enriched/u3_lm_style_v1_opspam.parquet",
+    "rows": 34316,
+    "bytes": 1273839,
+    "file_sha256": "a3784fa2ac621b44a5dbe60f385dbdfb3c6755447270d032cf791b697d060344",
+    "content_sha256": "efdaab3e0a15a66a59cc8a487f6bb71b4b2a8fcb408d274d07a1553d8cb0c942"
+  },
+  "u2_tam_file": {
+    "file": "data/enriched/u2_hoi_quy_cuc_tinh_v1_opspam.parquet",
+    "rows": 1278,
+    "bytes": 35159,
+    "file_sha256": "2bed42d9f950e7000cf115edb8cccc254f62b434fb53cf1353bf1abe89f7db7d",
+    "content_sha256": "b924ca75984cf8e205353a6aac14c58a25418a33b88ce3cf0c2c3809e370e965"
+  },
+  "u4_file": {
+    "file": "data/enriched/u4_sem_style_v1_opspam.parquet",
+    "rows": 1278,
+    "bytes": 49997,
+    "file_sha256": "19424b168ef77ba45cd639a126c464665aa096533ec64a497c6797f7bce65038",
+    "content_sha256": "e9fa3429ee734cae9ab7809ac4071eff493a7908d829ca7e6cf7a380237cf840"
+  },
+  "u1_nguon": {
+    "file": "data/enriched/e_nhom.parquet (task 30)",
+    "pham_vi": "T2_v1_opspam",
+    "cot": [
+      "km_dist",
+      "gmm_maxprob",
+      "if_score",
+      "lof_score",
+      "len_log",
+      "iqr_len_flag",
+      "cluster_fake_rate_km",
+      "cluster_fake_rate_gmm"
+    ]
+  },
+  "u2_nguon": {
+    "file": "data/enriched/e_hq.parquet (task 30)",
+    "pham_vi": "T2_v1_opspam",
+    "cot": [
+      "pol_prob_oof",
+      "pol_conf_oof",
+      "pol_entropy_oof"
+    ]
+  },
+  "u5_eda_file": {
+    "file": "data/enriched/u5_aug_eda_v1_opspam.parquet",
+    "rows": 863,
+    "bytes": 455320,
+    "file_sha256": "9df8ac64ef492fbcbc49dff7c41715a9a02e212c396a10bc0d0c24b19160fe79",
+    "content_sha256": "fe6bfc5e610cf5f2bc57857b36dfe07bbe30b2d47a49417a64b66bf8641b78d4"
+  },
+  "u5_bt_file": {
+    "file": "data/enriched/u5_aug_bt_v1_opspam.parquet",
+    "rows": 795,
+    "bytes": 396142,
+    "file_sha256": "2fbfff9decf093e7e86945f46a504ee6c52082f824906ef5ed96bd07e462d5f3",
+    "content_sha256": "0ef4eb56d0966fa8b7ef1f400b743b7902c3609f14a55f2d77257929b7d75c81"
+  },
+  "g1": [
+    {
+      "ung_vien": "U3",
+      "probe": "y_t1 (AI/Người) trên S2",
+      "n": 28259,
+      "auc": 0.9375003199471454,
+      "ket_luan_g1": "CHẶN (≥ 0,90)"
+    },
+    {
+      "ung_vien": "U3 (ablation bỏ dấu câu cuối)",
+      "probe": "y_t1 (AI/Người) trên S2",
+      "n": 28259,
+      "auc": 0.9381840726679485,
+      "ket_luan_g1": "CHẶN (≥ 0,90)"
+    },
+    {
+      "ung_vien": "U3 [lm_top10]",
+      "probe": "y_t1 trên S2, chỉ 1 cột",
+      "n": 28259,
+      "auc": 0.9077787127831345,
+      "ket_luan_g1": "CHẶN (≥ 0,90)"
+    },
+    {
+      "ung_vien": "U3 [lm_log_ppl]",
+      "probe": "y_t1 trên S2, chỉ 1 cột",
+      "n": 28259,
+      "auc": 0.8887218217978299,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U3 [sty_flesch]",
+      "probe": "y_t1 trên S2, chỉ 1 cột",
+      "n": 28259,
+      "auc": 0.7167860125870087,
+      "ket_luan_g1": "cần giải thích (0,70–0,90)"
+    },
+    {
+      "ung_vien": "U3 [sty_ttr]",
+      "probe": "y_t1 trên S2, chỉ 1 cột",
+      "n": 28259,
+      "auc": 0.6226666160761982,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U3 [sty_sent_len]",
+      "probe": "y_t1 trên S2, chỉ 1 cột",
+      "n": 28259,
+      "auc": 0.6236038019989245,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U1",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.6329557932437084,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U1",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 959,
+      "auc": 0.5348816979819068,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.4854473650074862,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U2",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 959,
+      "auc": 0.5796059498956159,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U2 tạm",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.4779506681713231,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U2 tạm",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 959,
+      "auc": 0.5849947807933193,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "entity (thực thể, StratifiedKFold theo dòng, AUC OvR macro)",
+      "n": 959,
+      "auc": 0.5101700544347,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U4",
+      "probe": "y_t2 (Giả/Thật) — tham khảo độ hữu ích, không phải rò rỉ",
+      "n": 959,
+      "auc": 0.6693502087682672,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U2 tạm",
+      "probe": "polarity (đích hồi quy, đo độ khớp OOF, không phải rò rỉ)",
+      "n": 959,
+      "auc": 0.9868128044537231,
+      "ket_luan_g1": "tham khảo"
+    },
+    {
+      "ung_vien": "U1 (Tầng 1)",
+      "probe": "y_t1 (AI/Người) trên S2",
+      "n": 28259,
+      "auc": 0.652780579871956,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U5-eda",
+      "probe": "dòng sinh vs dòng gốc (phong cách)",
+      "n": 1726,
+      "auc": 0.5452630278650159,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    },
+    {
+      "ung_vien": "U5-bt",
+      "probe": "dòng sinh vs dòng gốc (phong cách)",
+      "n": 1590,
+      "auc": 0.5397966852577034,
+      "ket_luan_g1": "ĐẠT (< 0,70)"
+    }
+  ],
+  "g2": [
+    {
+      "phuong_phap": "eda",
+      "n_goc": 959,
+      "n_qua_g2": 863,
+      "ty_le_loai": 0.10010427528675703,
+      "sbert_tb": 0.9405593276023865,
+      "ty_le_sbert_duoi_0_85": 0.049009384775808136,
+      "ty_le_lat_nhan": 0.043795620437956206,
+      "dp_ai_tb": -0.0046677362645788385,
+      "ty_le_p_ai_tang_qua_delta": 0.01251303441084463,
+      "ty_le_trung_nguyen_van": 0.0,
+      "n_qua_g2_gia": 419,
+      "n_qua_g2_that": 444,
+      "lat_nhan_duoi_5pct": true,
+      "loai_khong_qua_30pct": true,
+      "ket_luan_g2": "ĐẠT"
+    },
+    {
+      "phuong_phap": "bt",
+      "n_goc": 959,
+      "n_qua_g2": 795,
+      "ty_le_loai": 0.1710114702815433,
+      "sbert_tb": 0.9634663462638855,
+      "ty_le_sbert_duoi_0_85": 0.006256517205422315,
+      "ty_le_lat_nhan": 0.06047966631908238,
+      "dp_ai_tb": 0.013403633732643845,
+      "ty_le_p_ai_tang_qua_delta": 0.11157455683003129,
+      "ty_le_trung_nguyen_van": 0.0,
+      "n_qua_g2_gia": 406,
+      "n_qua_g2_that": 389,
+      "lat_nhan_duoi_5pct": false,
+      "loai_khong_qua_30pct": true,
+      "ket_luan_g2": "TRƯỢT"
+    }
+  ],
+  "psi_max": {
+    "U1": 5.512325496025219,
+    "U1 (Tầng 1)": 0.013159254283212187,
+    "U2": 0.07708946355489424,
+    "U2 tạm": 0.07708946355489424,
+    "U3": 0.002287488145118436,
+    "U4": 0.08620004840370649
+  },
+  "thoi_gian_giay": 46
+}
